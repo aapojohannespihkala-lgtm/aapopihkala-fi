@@ -1,3 +1,4 @@
+import { R36_RK92_PANEL_CIRCUIT, assessR36SourceCircuitCoverage } from '../../src/scripts/privateModelR36SourceCircuitCoverage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -107,4 +108,38 @@ test('viewer wires the checklist into the point-in-model panel', () => {
     'ec-add', 'ec-copy']) assert.ok(index.includes(`id="${id}"`), id);
   assert.ok(index.includes("from '../../scripts/privateModelElectricalChecklist.mjs'"));
   assert.ok(index.includes('electricalChecklistOnPick?.(point)'));
+});
+
+// R36 RK9.2 source coverage regression is synthetic and validation-only.
+// It does not read the private R36 ZIP or certify actual installed wiring.
+test('R36 RK9.2: 31 groups cannot conceal a missing 2026 KTR source circuit', () => {
+  const groups = Array.from({ length: 31 }, (_, i) => ({ circuit: `OTHER_${i}` }));
+  const result = assessR36SourceCircuitCoverage({ panelSourceVerified: true,
+    groups, devices: [{ circuit: '9.1' }], routes: [{ circuit: '9.1' }] });
+  assert.equal(R36_RK92_PANEL_CIRCUIT.label, 'KTR');
+  assert.deepEqual(result, { circuit: '9.2', status: 'SOURCE_COVERAGE_GAP',
+    groupCount: 0, deviceCount: 0, routeCount: 0, currentVerified: false });
+});
+
+test('R36 RK9.2: circuit group without endpoint or route remains HOLD', () => {
+  const src = { panelSourceVerified: true, groups: ['9.2'], devices: [], routes: [] };
+  assert.equal(assessR36SourceCircuitCoverage(src).status, 'DEVICE_BINDING_HOLD');
+  assert.equal(assessR36SourceCircuitCoverage({
+    ...src, devices: [{ groupId: '9.2' }],
+  }).status, 'ROUTE_BINDING_HOLD');
+});
+
+test('R36 RK9.2: model bindings never imply CURRENT or physical validation', () => {
+  const r = assessR36SourceCircuitCoverage({ panelSourceVerified: true,
+    groups: ['9.2'], devices: [{ circuitId: '9.2' }], routes: [{ group: '9.2' }] });
+  assert.equal(r.status, 'PHYSICAL_HOST_HOLD');
+  assert.equal(r.currentVerified, false);
+});
+
+test('R36 RK9.2: absent source or incomplete export fails closed', () => {
+  assert.equal(assessR36SourceCircuitCoverage({ panelSourceVerified: false,
+    groups: ['9.2'], devices: ['9.2'], routes: ['9.2'] }).status,
+  'SOURCE_OR_EXPORT_HOLD');
+  assert.equal(assessR36SourceCircuitCoverage({ panelSourceVerified: true,
+    groups: ['9.2'], devices: ['9.2'] }).status, 'SOURCE_OR_EXPORT_HOLD');
 });
