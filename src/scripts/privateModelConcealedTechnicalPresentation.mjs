@@ -4,6 +4,7 @@ import { isM6263Mj72Kiv005Pk1SuccessorSourceScene, SUCCESSOR_R1_SCENES } from '.
 import { isTate4Mj62Mj63SourceScene, TATE4_MJ6263_SCENES } from './privateModelTate4Mj62Mj63SourceProfile.mjs';
 import { sameSourceName } from './privateModelSourceNodeAssociations.mjs';
 import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, C80_R36_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R37_VISUAL_SHA256 } from './privateModelC80R31TechnicalReview.mjs';
 import { C80_614_GLB_SHA256, C80_614_SCENES, isC80614SourceScene } from './privateModelC80614SourceProfile.mjs';
 import { C80_620R10_GLB_SHA256, C80_620R10_SCENES, isC80620R10SourceScene } from './privateModelC80620R10SourceProfile.mjs';
 import { C80_620R11_GLB_SHA256, C80_620R11_SCENES, isC80620R11SourceScene } from './privateModelC80620R11SourceProfile.mjs';
@@ -214,6 +215,15 @@ export const R36_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R36_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
 
+/** R37 original GLB 09668bb5: distinct floor/feed split roots, not the legacy R36 roots.
+ * Source nodes 14267/14268, extras.ylisElectricalNetwork=R37_BEST_ESTIMATE_ROUTES;
+ * inspection only, WORK_TEST_HOST_HOLD (not as-built or physical connection proof). */
+export const R37_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
+  { node: 14267, name: 'R37_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WORK_TEST', floors: ['BOTH'] },
+  { node: 14268, name: 'R37_D_SAHKOVERKKO_2F_YLAPOHJA_RISER_WORK_TEST', floors: ['2F', 'BOTH'] },
+].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
+  semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R37_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
+
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
 // The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
@@ -235,10 +245,13 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     if (!proof) return null;
     const roots = json.scenes[sceneIndex].nodes;
     const isR36 = loadedSha === C80_R36_SOURCE.glbSha256;
-    const guides = isR36
+    const isR37 = loadedSha === C80_R37_VISUAL_SHA256;
+    // No R37 activation unless the authenticated R31-family scene receipt above also passes.
+    const guides = isR36 || isR37
       ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
       : R31_FAMILY_SCHEMATIC_GUIDES;
-    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS]
+    const networkRoots = isR37 ? R37_ELECTRICAL_NETWORK_ROOTS : R36_ELECTRICAL_NETWORK_ROOTS;
+    const specs = [...guides, ...networkRoots]
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }
