@@ -4723,6 +4723,19 @@ const C80_R34_9921_WORK_TEST_CANDIDATE = {
 // exact scene selection and output-SHA sourceLinks are NOT yet verified. The Worker
 // permits protected upload/verify but hides this candidate from the viewer until all
 // gates are completed in the current combined viewer integration.
+// R34 FOURWAY 904/905: source-verified new 3-donor + B/C north transfer.
+// The original ZIP is NOT an uploaded R2 object. Keep the existing readback,
+// protected upload and SHA/size checks; the unreceived viewer entry stays hidden.
+const C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE = {
+  id: 'c80-r34-fourway-e51bf6f5-both-sc904-sc905-work-test',
+  label: 'R34 FOURWAY 904 BOTH / 905 2F - WORK_TEST/HOST_HOLD (viewer intake pending)',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r34-fourway-e51bf6f5-both-sc904-sc905-work-test.glb`,
+  objectKey: 'work-test/c80-r34-fourway-e51bf6f5-both-sc904-sc905-work-test.glb',
+  expectedSize: 71_671_556,
+  expectedSha256: 'e51bf6f5ea5313b3601d4e9111fde909c44f3f0f1bed51fc4e4385c8f5770995',
+  viewerReady: false,
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R34_IV125_894_895_WORK_TEST_CANDIDATE = {
   id: 'c80-r34-iv125-cdb38108-both-sc894-sc895-work-test',
   label: 'R34 IV125 scene894/895 BOTH - WORK_TEST/HOST_HOLD (viewer intake pending)',
@@ -4791,6 +4804,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   D_C80_HI12_WORK_TEST_CANDIDATE,
   D_C80_SOURCE_ONLY_PREVIEW_CANDIDATE,
   D_C70_SOURCE_ONLY_PREVIEW_CANDIDATE,
+  C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
   C80_R34_9921_WORK_TEST_CANDIDATE,
   C80_R33_3A22_WORK_TEST_CANDIDATE,
