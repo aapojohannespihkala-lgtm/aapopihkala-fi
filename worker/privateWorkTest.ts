@@ -4719,10 +4719,6 @@ const C80_R34_9921_WORK_TEST_CANDIDATE = {
   expectedSha256: '99210ea517c18cf24fa5f9702abe12ed2a8058a0c606d38b863e19802a270725',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R34 IV125 s894/895: source-verified append-only BOTH successor. R2 object/readback,
-// exact scene selection and output-SHA sourceLinks are NOT yet verified. The Worker
-// permits protected upload/verify but hides this candidate from the viewer until all
-// gates are completed in the current combined viewer integration.
 // R34 FOURWAY 904/905: source-verified new 3-donor + B/C north transfer.
 // The original ZIP is NOT an uploaded R2 object. Keep the existing readback,
 // protected upload and SHA/size checks; the unreceived viewer entry stays hidden.
@@ -4736,6 +4732,10 @@ const C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE = {
   viewerReady: false,
 } as const satisfies PrivateWorkTestCandidate;
 
+// R34 IV125 s894/895: source-verified append-only BOTH successor. R2 object/readback,
+// exact scene selection and output-SHA sourceLinks are NOT yet verified. The Worker
+// permits protected upload/verify but hides this candidate from the viewer until all
+// gates are completed in the current combined viewer integration.
 const C80_R34_IV125_894_895_WORK_TEST_CANDIDATE = {
   id: 'c80-r34-iv125-cdb38108-both-sc894-sc895-work-test',
   label: 'R34 IV125 scene894/895 BOTH - WORK_TEST/HOST_HOLD (viewer intake pending)',
