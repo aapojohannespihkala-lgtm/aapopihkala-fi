@@ -206,6 +206,14 @@ export const R31_FAMILY_SCHEMATIC_GUIDES = Object.freeze([
     path: [13506], semantic: [13506, ['ylisTechRole'], 'HISTORICAL_SCHEMATIC_REVIEW_GUIDE'], floors: ['2F', 'BOTH'] },
 ].map(e => Object.freeze({ ...e, path: Object.freeze(e.path), semantic: Object.freeze(e.semantic), floors: Object.freeze(e.floors) })));
 
+// R36 (owner decision 29.11.2026 00.43): the D electrical network (best-estimate routes inside the
+// structures) is shown in technical review only. Group roots: the whole subtree follows the root.
+export const R36_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
+  { node: 14224, name: 'R36_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WORK_TEST', floors: ['BOTH'] },
+  { node: 14225, name: 'R36_D_SAHKOVERKKO_2F_VALIPOHJA_YLAPOHJA_WORK_TEST', floors: ['2F', 'BOTH'] },
+].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
+  semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R36_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
+
 /** Resolve only the declared concealed route nodes in the active exact source. */
 export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loadedSha, expectedSha) {
   const json = gltf?.parser?.json;
@@ -216,7 +224,8 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const proof = r31ViewerLayerSceneReceipt(json, loadedSha, sceneIndex);
     if (!proof) return null;
     const roots = json.scenes[sceneIndex].nodes;
-    const specs = R31_FAMILY_SCHEMATIC_GUIDES.filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
+    const specs = [...R31_FAMILY_SCHEMATIC_GUIDES, ...R36_ELECTRICAL_NETWORK_ROOTS]
+      .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }
   if (loadedSha !== expectedSha || gltf?.scenes?.[sceneIndex] !== scene ||
@@ -283,8 +292,8 @@ function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, dia
     const definition = json.nodes[spec.node];
     const [semanticNode, keys, expected] = spec.semantic;
     const semantic = keys.reduce((value, key) => value?.[key], json.nodes[semanticNode]?.extras);
-    if (definition?.name !== spec.name || definition.mesh !== spec.mesh ||
-        (definition.children?.length ?? 0) !== 0 || semantic !== expected) return null;
+    if (definition?.name !== spec.name || semantic !== expected ||
+        (!spec.group && (definition.mesh !== spec.mesh || (definition.children?.length ?? 0) !== 0))) return null;
     const matches = [];
     scene.traverse(object => {
       if (associations.get(object)?.nodes === spec.node &&
