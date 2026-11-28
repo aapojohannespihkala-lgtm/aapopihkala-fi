@@ -68,3 +68,27 @@ test('info cards tell the source facts and the depth assumption apart', () => {
   assert.match(well.drainWellDepthM, /kansi maanpinnassa/);
   assert.match(well.drainUncertainty, /^Oletus:/);
 });
+
+test('owner 28.11: building-end runs end at the surveyed plugs, the NW ring stays open', () => {
+  // Drainman 21.7.2026 p4: SOK2 -> end 9.8 m and SOK3 -> end 23.9 m, both 'tulppa' (KL5).
+  const wellR = 0.315 / 2;
+  const len = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2]), 0);
+  for (const [name, well, cam] of [['SOK2_BUILDING_END', 'SOK2', 9.8], ['SOK3_BUILDING_END', 'SOK3', 23.9]]) {
+    const r = P.routes[name];
+    assert.equal(r.plug.well, well); assert.equal(r.plug.cameraM, cam);
+    assert.equal(r.to, well, `${name} drains plug -> well`);
+    assert.ok(Math.abs(len(r.points) - (cam + wellR)) < 0.01, `${name} drawn length ${len(r.points)}`);
+    const w = P.wells[well];
+    assert.ok(Math.hypot(r.points.at(-1)[0] - w.x, r.points.at(-1)[2] - w.z) < 1e-6, `${name} ends in ${well}`);
+    assert.deepEqual(r.points[0], r.plug.point);
+  }
+  // Nothing reaches the NW corner any more: the two plugs are > 5 m apart along the ring.
+  const a = P.routes.SOK2_BUILDING_END.plug.point, b = P.routes.SOK3_BUILDING_END.plug.point;
+  const nw = [-0.75, 0, -11.56];
+  assert.ok(Math.abs(a[2] - nw[2]) + Math.abs(b[0] - nw[0]) > 5, 'open gap around the NW corner');
+  for (const r of Object.values(P.routes)) assert.notEqual(r.to, 'NW_CORNER');
+  const card = r31DrainageRouteCard('SOK3_BUILDING_END', P.routes.SOK3_BUILDING_END);
+  assert.equal(card.drainFlow, 'tulppa → SOK3');
+  assert.match(card.drainPlug, /^Päättyy tulppaan 23,90 m päässä kaivosta SOK3/);
+  assert.equal(r31DrainageRouteCard('PVK_SOK1', P.routes.PVK_SOK1).drainPlug, undefined);
+});

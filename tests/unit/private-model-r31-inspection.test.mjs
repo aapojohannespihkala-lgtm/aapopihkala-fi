@@ -87,6 +87,30 @@ test('owner 23.11: profiled drains are real pipes 1 m+ below ground, wells reach
   assert.equal(w.userData.drainWell, 'PVK');
 });
 
+test('owner 28.11: a plugged source route is drawn to the surveyed plug with an end cap', () => {
+  const scenes = Array.from({ length: 60 }, () => new THREE.Group());
+  const scene = scenes[59];
+  scene.userData = { Pass: R31_DRAINAGE_SOURCE.pass };
+  const route = new THREE.Group();
+  route.userData = { representationKind: 'referenceRouteWork', sourceConnection: 'SOK3_BUILDING_END' };
+  // Whole source route SOK3 -> NW corner (the source drew a closed ring).
+  route.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(26.15, -0.667, -11.56), new THREE.Vector3(-0.75, -0.173, -11.56)]), new THREE.LineBasicMaterial()));
+  scene.add(route);
+  const json = { scenes: scenes.map((_, i) => ({ name: i === 59 ? R31_DRAINAGE_SOURCE.sceneName : `s${i}` })) };
+  const overlay = buildR31DrainageOverlay(THREE, { scenes, parser: { json } });
+  assert.deepEqual(overlay.userData.counts, { well: 0, route: 1, open: 0, plug: 1 });
+  const pipe = overlay.children.find((c) => c.userData.r31InspectionKind === 'route');
+  pipe.geometry.computeBoundingBox();
+  const plug = R31_DRAINAGE_PROFILE.routes.SOK3_BUILDING_END.plug.point;
+  assert.ok(pipe.geometry.boundingBox.min.x > plug[0] - R31_DRAINAGE_PROFILE.pipeRadiusM - 1e-3, 'pipe stops at the plug');
+  assert.ok(pipe.geometry.boundingBox.min.x > 1.5, 'does not reach the NW corner');
+  assert.equal(pipe.userData.drainFlow, 'tulppa → SOK3');
+  const cap = overlay.children.find((c) => c.userData.r31InspectionKind === 'plug');
+  assert.ok(cap.position.distanceTo(new THREE.Vector3(...plug)) < 1e-6);
+  assert.match(cap.userData.drainPlug, /tulppaan 23,90 m/);
+});
+
 test('infra overlay maps G1 XY + work elevation into the Y-up frame and marks parcels uncertain', () => {
   const routes = [
     { name: 'P139AD_LOCUS_WATER_MAIN_WORK_Z', system: 'WATER', points: [[10, 20, 18], [12, 20, 18]] },

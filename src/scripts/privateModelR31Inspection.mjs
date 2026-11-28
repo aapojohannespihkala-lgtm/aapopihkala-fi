@@ -205,7 +205,10 @@ export function r31DrainageRouteProfile(connection, sourcePoints) {
   if (!profile || !sourcePoints?.length) return null;
   const a = sourcePoints[0], b = sourcePoints[sourcePoints.length - 1];
   const s = [[a.x, a.y, a.z], [b.x, b.y, b.z]];
-  const e = [profile.points[0], profile.points[profile.points.length - 1]];
+  // A plugged run is drawn shorter than its source route; the whole source route still binds it.
+  const e = profile.plug
+    ? profile.plug.sourceEnds.map(([x, z]) => [x, 0, z])
+    : [profile.points[0], profile.points[profile.points.length - 1]];
   return (nearXZ(s[0], e[0]) && nearXZ(s[1], e[1])) || (nearXZ(s[0], e[1]) && nearXZ(s[1], e[0])) ? profile : null;
 }
 
@@ -224,7 +227,7 @@ export function r31DrainageOpenEndProfiled(linkId) {
 
 const drainFmt = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 const DRAIN_NAMES = Object.freeze({ SOK1: 'SOK1', SOK2: 'SOK2', SOK3: 'SOK3', PVK: 'PVK', NW_CORNER: 'luoteisnurkka',
-  DISCHARGE_END: 'purkupää', PARKING_END: 'pysäköinnin suunta' });
+  DISCHARGE_END: 'purkupää', PARKING_END: 'pysäköinnin suunta', PLUG_SOK2: 'tulppa', PLUG_SOK3: 'tulppa' });
 
 /** Info card: what the sources say and what the depth assumption is. */
 export function r31DrainageRouteCard(connection, profile) {
@@ -236,6 +239,10 @@ export function r31DrainageRouteCard(connection, profile) {
     drainCertainty: 'Varmaa: kaivot, yhteydet, pituudet, kuntoluokat, materiaali ja Ø (Drainman 2015/2021/2026).',
     drainUncertainty: 'Oletus: syvyys vähintään 1,0 m maanpinnasta ja kaato virtaussuuntaan; syvyyksiä ei ole mitattu.',
     drainDepthBasis: R31_DRAINAGE_PROFILE.basis,
+    ...(profile.plug ? {
+      drainPlug: `Päättyy tulppaan ${drainFmt(profile.plug.cameraM)} m päässä kaivosta ${profile.plug.well} ` +
+        '(Drainman 21.7.2026 kuvaus, KL5; 2021 kuvaus myös päättyi). Rengas ei ole kuvausten mukaan yhtenäinen luoteisnurkassa.',
+    } : {}),
     physicalZClaim: false,
   };
 }
@@ -295,6 +302,19 @@ export function buildR31DrainageOverlay(THREE, gltf) {
         mesh = new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(8, p.length * 8), R31_DRAINAGE_PROFILE.pipeRadiusM, 10, false), material(kind));
         card = r31DrainageRouteCard(data.sourceConnection, profile);
         profiled.route += 1;
+        if (profile.plug) {
+          // Owner 28.11: the camera ended at a plug; the pipe ends there with an end cap.
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(R31_DRAINAGE_PROFILE.pipeRadiusM * 1.25,
+            R31_DRAINAGE_PROFILE.pipeRadiusM * 1.25, 0.06, 16), material(kind));
+          cap.position.copy(p[0]);
+          cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p[1].clone().sub(p[0]).normalize());
+          cap.name = `${object.name}_PLUG`;
+          cap.renderOrder = 6;
+          cap.userData = { ...object.userData, ...card, r31InspectionKind: 'plug', presentationOnly: true,
+            ModelStage: 'WORK_TEST_VIEW', currentClaim: false, asBuiltClaim: false };
+          group.add(cap);
+          counts.plug = (counts.plug ?? 0) + 1;
+        }
       } else {
         // Line strips in source order; LINES pairs are joined the same way.
         const path = new THREE.CurvePath();

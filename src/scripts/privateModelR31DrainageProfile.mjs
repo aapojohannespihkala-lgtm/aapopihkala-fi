@@ -8,7 +8,12 @@
 //    refill n6850 (same world in R31 9e0bf34f and R32H c26d99c1), gaps under the porch
 //    interpolated along the route;
 //  - falls in the source flow direction with the source slope (min 0.5 %):
-//    SOK2 -> NW corner -> SOK3 -> PVK, SOK2 -> SOK1 -> PVK, PVK -> discharge / parking;
+//    SOK2 -> SOK1 -> PVK, SOK3 -> PVK, PVK -> discharge / parking;
+//  - 28.11.2026: the ring is NOT closed at the NW corner. The 2021 and 2026 camera surveys end
+//    both building-end runs at plugs (Drainman 21.7.2026 p4: SOK2 -> end 9.8 m, SOK3 -> end
+//    23.9 m, tulppa KL5; 2021: 8.8 m / 25.2 m 'paattyy'). Each plugged run follows the exact
+//    source polyline from its well for camera length + well radius and drains plug -> well;
+//    the source endpoints (whole source route) still bind the profile (plug.sourceEnds);
 //  - PVK outlets 50 mm below the lowest inlet; wells from sump (SOK 0.3 m, PVK 0.5 m
 //    below the lowest pipe) to ground, D 315 mm (2026 Drainman aggregate).
 // Absolute depths are NOT measured (2015/2021/2026 reports give lengths, classes, slopes).
@@ -18,10 +23,14 @@ export const R31_DRAINAGE_PROFILE = Object.freeze({
   coverM: 1.0, pipeRadiusM: 0.05, minSlope: 0.005,
   groundSource: 'SCALGO n9007 + refill n6850 (R31 9e0bf34f / R32H c26d99c1)',
   routes: Object.freeze({
-    SOK2_BUILDING_END: Object.freeze({ from: 'SOK2', to: 'NW_CORNER', lengthM: 12.31, sourceSlope: 0.0184, slope: 0.0184, coverM: Object.freeze([1.0, 1.94]),
-      points: Object.freeze([[-0.75,-1.279,0.75],[-0.75,-1.505,-11.56]]) }),
-    SOK3_BUILDING_END: Object.freeze({ from: 'NW_CORNER', to: 'SOK3', lengthM: 26.9, sourceSlope: 0.0184, slope: 0.0184, coverM: Object.freeze([1.0, 1.96]),
-      points: Object.freeze([[-0.75,-1.505,-11.56],[16.685,-1.825,-11.56],[16.934,-1.844,-11.56],[17.183,-1.873,-11.56],[18.18,-1.92,-11.56],[18.678,-1.991,-11.56],[19.176,-2.049,-11.56],[19.425,-2.064,-11.56],[26.15,-2.187,-11.56]]) }),
+    SOK2_BUILDING_END: Object.freeze({ from: 'PLUG_SOK2', to: 'SOK2', lengthM: 9.96, sourceSlope: 0.0, slope: 0.005, coverM: Object.freeze([1.0, 1.07]),
+      plug: Object.freeze({ well: 'SOK2', cameraM: 9.8, fromWellCentreM: 9.958, point: Object.freeze([-0.75,-0.9,-9.208]),
+        sourceEnds: Object.freeze([[-0.75,0.75],[-0.75,-11.56]]) }),
+      points: Object.freeze([[-0.75,-0.9,-9.208],[-0.75,-0.908,-8.71],[-0.75,-0.927,-8.461],[-0.75,-1.002,-7.963],[-0.75,-1.028,-7.714],[-0.75,-1.04,-7.465],[-0.75,-1.056,-4.229],[-0.75,-1.086,-3.731],[-0.75,-1.132,-3.233],[-0.75,-1.144,-2.984],[-0.75,-1.15,-1.739],[-0.75,-1.158,-1.49],[-0.75,-1.198,-0.993],[-0.75,-1.207,-0.744],[-0.75,-1.211,0.003],[-0.75,-1.23,0.252],[-0.75,-1.258,0.501],[-0.75,-1.279,0.75]]) }),
+    SOK3_BUILDING_END: Object.freeze({ from: 'PLUG_SOK3', to: 'SOK3', lengthM: 24.06, sourceSlope: 0.0184, slope: 0.0184, coverM: Object.freeze([1.0, 1.22]),
+      plug: Object.freeze({ well: 'SOK3', cameraM: 23.9, fromWellCentreM: 24.057, point: Object.freeze([2.093,-0.694,-11.56]),
+        sourceEnds: Object.freeze([[26.15,-11.56],[-0.75,-11.56]]) }),
+      points: Object.freeze([[2.093,-0.694,-11.56],[2.341,-0.785,-11.56],[2.589,-0.87,-11.56],[2.837,-0.921,-11.56],[3.085,-0.953,-11.56],[3.333,-0.994,-11.56],[8.293,-1.085,-11.56],[8.541,-1.102,-11.56],[11.269,-1.152,-11.56],[11.517,-1.168,-11.56],[11.765,-1.206,-11.56],[12.757,-1.453,-11.56],[13.501,-1.525,-11.56],[13.749,-1.529,-11.56],[13.997,-1.551,-11.56],[14.741,-1.68,-11.56],[14.989,-1.714,-11.56],[15.981,-1.732,-11.56],[16.229,-1.744,-11.56],[16.973,-1.849,-11.56],[17.221,-1.875,-11.56],[18.214,-1.922,-11.56],[18.462,-1.963,-11.56],[19.206,-2.053,-11.56],[19.454,-2.064,-11.56],[26.15,-2.187,-11.56]]) }),
     SOK1_SOK2: Object.freeze({ from: 'SOK2', to: 'SOK1', lengthM: 26.9, sourceSlope: 0.0424, slope: 0.0424, coverM: Object.freeze([1.0, 2.08]),
       points: Object.freeze([[-0.75,-1.279,0.75],[-0.567,-1.309,0.75],[-0.383,-1.351,0.75],[-0.2,-1.387,0.75],[0.049,-1.455,0.75],[26.15,-2.561,0.75]]) }),
     PVK_SOK1: Object.freeze({ from: 'SOK1', to: 'PVK', lengthM: 6.5, sourceSlope: 0.0231, slope: 0.0231, coverM: Object.freeze([1.15, 1.57]),
