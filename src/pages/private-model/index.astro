@@ -95,6 +95,11 @@ const title = 'Private 3D viewer';
         border: 1px solid var(--viewer-line);
         box-shadow: inset 0 0 0 1px var(--viewer-line);
       }
+      /* Preset selection must stay distinguishable from inactive hover and other tool groups. */
+      .viewer-shell > .toolbar .desk-icon[data-desk-kind='preset'][aria-pressed='true']:not(:disabled) {
+        border-color: var(--viewer-preset-outline);
+        box-shadow: inset 0 0 0 1px var(--viewer-preset-outline);
+      }
       .viewport > aside[data-viewport-minimized],
       .viewport-panel-dock[hidden],
       .viewport-panel-tab[hidden] { display: none !important; }
@@ -1453,8 +1458,9 @@ const title = 'Private 3D viewer';
         --viewer-line-soft: #46535d;
         --viewer-hover: #344450;
         --viewer-icon-hover: #303840;
-        --viewer-preset-selected: #414a53;
-        --viewer-preset-selected-hover: #4e565e;
+        --viewer-preset-selected: #52616d;
+        --viewer-preset-selected-hover: #5f707d;
+        --viewer-preset-outline: #c4cdd2;
         background: var(--viewer-page);
         color: var(--viewer-ink);
       }
