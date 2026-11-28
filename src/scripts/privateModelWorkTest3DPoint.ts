@@ -87,11 +87,14 @@ export const pickVisibleWorkTest3DPoint = ({
   /** Optional validated frontmost visible source mesh hit for snap consumers. */
   onVisibleHit?: (hit:THREE.Intersection)=>void;
 }): WorkTest3DPoint | null => {
-  if(![clientX,clientY,rect?.left,rect?.top,rect?.width,rect?.height]
+  // Like Select, reject overflowed canvas edges before raycasting.
+  const right = rect?.left + rect?.width;
+  const bottom = rect?.top + rect?.height;
+  if(![clientX,clientY,rect?.left,rect?.top,rect?.width,rect?.height,right,bottom]
     .every((v)=>Number.isFinite(v)) ||
     rect.width<=0 || rect.height<=0 ||
-    clientX<rect.left || clientX>rect.left+rect.width ||
-    clientY<rect.top || clientY>rect.top+rect.height ||
+    clientX<rect.left || clientX>right ||
+    clientY<rect.top || clientY>bottom ||
     modelRoot.children.length===0) return null;
 
   const ndc = new THREE.Vector2(
