@@ -4,6 +4,14 @@
  */
 export const TECHNICAL_REVIEW_PICK_ROLE = 'ylisTechnicalReviewPickRole';
 
+/** Exclude only source-labelled schematic association meshes, not whole GLB
+ * presentationOnly roots. These 2015 circuit guides are not physical wires.
+ * Both source selection and WORK_TEST 3D point picking use this hit gate.
+ */
+const isNonPhysicalSchematicGuideHit = hit =>
+  hit?.object?.userData?.visualGeometryRole === 'SCHEMATIC_ASSOCIATION_DIAGRAM_NON_PHYSICAL' ||
+  hit?.object?.userData?.ylisTechRole === 'HISTORICAL_SCHEMATIC_REVIEW_GUIDE';
+
 export function markTechnicalReviewPickMaterials(materials) {
   if (!materials?.systems || typeof materials.systems !== 'object') return materials;
   const mark = (material, role) => {
@@ -36,7 +44,7 @@ export function technicalReviewHitRole(hit) {
 export function firstVisibleTechnicalReviewHit(hits, acceptsHit) {
   let foreground = null;
   for (const hit of hits ?? []) {
-    if (!acceptsHit(hit)) continue;
+    if (!acceptsHit(hit) || isNonPhysicalSchematicGuideHit(hit)) continue;
     const role = technicalReviewHitRole(hit);
     if (!foreground) {
       foreground = hit;
