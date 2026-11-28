@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { firstVisibleTechnicalReviewHit } from '../../src/scripts/privateModelTechnicalReviewHitPriority.mjs';
 import { C80_R35_SOURCE, C80_R35_VIEWS } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import {
   R31_FAMILY_SCHEMATIC_GUIDES, resolveConcealedTechnicalObjects, createConcealedTechnicalPresentation,
@@ -26,7 +27,7 @@ function model() {
 function mounted(json, sceneIndex) {
   const associations = new Map();
   const make = (id, parent) => {
-    const o = { name: json.nodes[id].name, parent, children: [], visible: true };
+    const o = { name: json.nodes[id].name, parent, children: [], visible: true, userData: { ...(json.nodes[id].extras ?? {}) } };
     associations.set(o, { nodes: id });
     for (const c of json.nodes[id].children ?? []) o.children.push(make(c, o));
     return o;
@@ -60,4 +61,29 @@ test('schematic guides fail closed on source role, SHA and unauthenticated scene
   assert.equal(resolveConcealedTechnicalObjects(m.gltf, m.scene, v.sceneIndex, SHA, 'f'.repeat(64)), null);
   m = mounted(ok, 905);
   assert.equal(resolveConcealedTechnicalObjects(m.gltf, m.scene, 905, SHA, SHA), null);
+});
+
+
+test('R35 explicit nonphysical schematic guide roles cannot win frontmost pick hits', () => {
+  const v = C80_R35_VIEWS.dNormal;
+  const json = model();
+  const { gltf, scene } = mounted(json, v.sceneIndex);
+  const found = resolveConcealedTechnicalObjects(gltf, scene, v.sceneIndex, SHA, SHA);
+  assert.ok(found);
+  assert.equal(found.objects.length, 2);
+  const wall = { name: 'verified-physical-source-surface', userData: {}, visible: true };
+  const wallHit = { object: wall, distance: 2 };
+  const presentation = createConcealedTechnicalPresentation(found);
+  for (const reviewOn of [false, true]) {
+    presentation.apply(reviewOn);
+    for (const guide of found.objects) {
+      const guideHit = { object: guide, distance: 1 };
+      assert.equal(firstVisibleTechnicalReviewHit([guideHit, wallHit], hit => hit.object.visible), wallHit,
+        'source-labelled diagram never masks real surface in either picking consumer');
+    }
+  }
+  presentation.dispose();
+  const physical = { object: { userData: { visualGeometryRole: 'PHYSICAL_CABLE' }, visible: true }, distance: 0.5 };
+  assert.equal(firstVisibleTechnicalReviewHit([physical, wallHit], hit => hit.object.visible), physical,
+    'ordinary source-model geometry must remain pickable');
 });
