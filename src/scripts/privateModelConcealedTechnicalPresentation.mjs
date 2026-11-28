@@ -3,6 +3,7 @@ import {C80_437_GLB_SHA256,C80_437_SCENES,isC80437SourceScene,resolveC80437Techn
 import { isM6263Mj72Kiv005Pk1SuccessorSourceScene, SUCCESSOR_R1_SCENES } from './privateModelM6263Mj72Kiv005Pk1SuccessorSourceProfile.mjs';
 import { isTate4Mj62Mj63SourceScene, TATE4_MJ6263_SCENES } from './privateModelTate4Mj62Mj63SourceProfile.mjs';
 import { sameSourceName } from './privateModelSourceNodeAssociations.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt } from './privateModelC80R31ReviewRuntime.mjs';
 import { C80_614_GLB_SHA256, C80_614_SCENES, isC80614SourceScene } from './privateModelC80614SourceProfile.mjs';
 import { C80_620R10_GLB_SHA256, C80_620R10_SCENES, isC80620R10SourceScene } from './privateModelC80620R10SourceProfile.mjs';
 import { C80_620R11_GLB_SHA256, C80_620R11_SCENES, isC80620R11SourceScene } from './privateModelC80620R11SourceProfile.mjs';
@@ -194,10 +195,30 @@ const CONCEALED = [
   }
 ];
 
+// R31/R32H family (R31 ... R35): the two 2015 circuit-group guides are schematic association
+// lines, not cables (source extras say so). Owner 29.11.2026 00.30: they cut across the 2F
+// rooms in the normal view; show them only in technical review. Exact node/mesh/name/parent
+// and the source role field; a guide absent from the authenticated view is simply skipped.
+export const R31_FAMILY_SCHEMATIC_GUIDES = Object.freeze([
+  { node: 13498, mesh: 5166, name: 'K8_R31_D2F_RK14_2_VIINIKAAPPI_2015_SCHEMATIC_VISUAL_ONLY_NOT_PHYSICAL_CABLE',
+    path: [13499, 13498], semantic: [13498, ['visualGeometryRole'], 'SCHEMATIC_ASSOCIATION_DIAGRAM_NON_PHYSICAL'], floors: ['2F', 'BOTH'] },
+  { node: 13506, mesh: 5168, name: 'K8_RK14_1_2F_LIVING_2015_GROUP_VISUAL_WORK_ASSUMPTION_NOT_CABLE_2026__REBASED_SCENE768',
+    path: [13506], semantic: [13506, ['ylisTechRole'], 'HISTORICAL_SCHEMATIC_REVIEW_GUIDE'], floors: ['2F', 'BOTH'] },
+].map(e => Object.freeze({ ...e, path: Object.freeze(e.path), semantic: Object.freeze(e.semantic), floors: Object.freeze(e.floors) })));
+
 /** Resolve only the declared concealed route nodes in the active exact source. */
 export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loadedSha, expectedSha) {
   const json = gltf?.parser?.json;
   const associations = gltf?.parser?.associations;
+  if (isR31FamilyViewerSha(loadedSha)) {
+    if (loadedSha !== expectedSha || gltf?.scenes?.[sceneIndex] !== scene ||
+        typeof scene?.traverse !== 'function' || typeof associations?.get !== 'function') return null;
+    const proof = r31ViewerLayerSceneReceipt(json, loadedSha, sceneIndex);
+    if (!proof) return null;
+    const roots = json.scenes[sceneIndex].nodes;
+    const specs = R31_FAMILY_SCHEMATIC_GUIDES.filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
+    return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
+  }
   if (loadedSha !== expectedSha || gltf?.scenes?.[sceneIndex] !== scene ||
       typeof scene?.traverse !== 'function' || typeof associations?.get !== 'function' ||
       (!isC80437SourceScene(json,loadedSha,sceneIndex) &&
@@ -244,7 +265,6 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
   const is620 = is620R22 || is620R21 || is620R20 || is620R19 || is620R18 || is620R17 || is620R16 || is620R15 || is620R14 || is620R13 || is620R12 || is620R11 || loadedSha === C80_620R10_GLB_SHA256;
   const profile = is620R22 ? C80_620R22_SCENES[sceneIndex] : is620R21 ? C80_620R21_SCENES[sceneIndex] : is620R20 ? C80_620R20_SCENES[sceneIndex] : is620R19 ? C80_620R19_SCENES[sceneIndex] : is620R18 ? C80_620R18_SCENES[sceneIndex] : is620R17 ? C80_620R17_SCENES[sceneIndex] : is620R16 ? C80_620R16_SCENES[sceneIndex] : is620R15 ? C80_620R15_SCENES[sceneIndex] : is620R14 ? C80_620R14_SCENES[sceneIndex] : is620R13 ? C80_620R13_SCENES[sceneIndex] : is620R12 ? C80_620R12_SCENES[sceneIndex] : is620R11 ? C80_620R11_SCENES[sceneIndex] : is620 ? C80_620R10_SCENES[sceneIndex] : is614 ? C80_614_SCENES[sceneIndex]
     : C80_437_SCENES[sceneIndex] ?? SUCCESSOR_R1_SCENES[sceneIndex] ?? TATE4_MJ6263_SCENES[sceneIndex];
-  const objects = [];
   const specs=is620R22 ? [...C80_620R22_CONCEALED] : is620R21 ? [...C80_620R21_CONCEALED] : is620R20 ? [...C80_620R20_CONCEALED] : is620 ? [...C80_620R10_CONCEALED] : is614 ? [...C80_614_CONCEALED]
     : loadedSha===C80_437_GLB_SHA256 ? CONCEALED.filter(e=>![11829,11909,11911].includes(e.node)) : CONCEALED;
   if(loadedSha===C80_437_GLB_SHA256 && profile.floor!=='2F'){
@@ -253,8 +273,13 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     if(!exact || exact.paths.length!==1)return null;
     specs.push({node,mesh:exact.mesh,name:exact.name,path:exact.paths[0],semantic:[node,['hiddenRoutingVerified'],false],floors:[profile.floor]});
   }
+  return resolveConcealedSpecs(json, associations, scene, sceneIndex,
+    specs.filter(spec => spec.floors.includes(profile.floor)), profile.cutaway === true);
+}
+
+function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, diagnosticScene) {
+  const objects = [];
   for (const spec of specs) {
-    if (!spec.floors.includes(profile.floor)) continue;
     const definition = json.nodes[spec.node];
     const [semanticNode, keys, expected] = spec.semantic;
     const semantic = keys.reduce((value, key) => value?.[key], json.nodes[semanticNode]?.extras);
@@ -279,7 +304,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     if (ancestor !== scene) return null;
     objects.push(object);
   }
-  return { objects, diagnosticScene: profile.cutaway === true };
+  return { objects, diagnosticScene };
 }
 
 /**
