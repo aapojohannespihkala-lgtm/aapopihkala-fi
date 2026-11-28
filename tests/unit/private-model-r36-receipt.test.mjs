@@ -128,3 +128,25 @@ test('R36 corrected leaf pointer still cannot assert physical wiring or CURRENT'
   const b = r36BedroomLeafFixture(); b.nodes[11887].extras.electricalConnection = 'CONNECTED';
   assert.equal(auditLeafLinks(b).status, 'SOURCE_NODE_PARITY_HOLD');
 });
+
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// Optional real-original validation. The private ZIP stays outside GitHub;
+// default CI records SKIP instead of claiming that fixtures prove the raw export.
+test('R36 optional original ZIP export checks device rows and GLB leaf identities', {
+  skip: !process.env.R36_RAW_ZIP,
+}, () => {
+  const script = fileURLToPath(new URL('../../src/scripts/private_model_r36_raw_export_proof.py', import.meta.url));
+  const output = execFileSync('python3', [script, process.env.R36_RAW_ZIP], {
+    encoding: 'utf8', timeout: 90_000, maxBuffer: 1024 * 1024,
+  });
+  const proof = JSON.parse(output);
+  assert.equal(proof.status, 'ORIGINAL_SOURCE_GLTF_PARITY_PASS_PHYSICAL_HOLD');
+  assert.equal(proof.zipSha256, leafSource.zipSha256);
+  assert.equal(proof.glbSha256, leafSource.glbSha256);
+  assert.deepEqual(proof.results.map(({ circuit, sourceNode, leafNode }) => [circuit, sourceNode, leafNode]),
+    [['12.2', 11858, 11887], ['12.3', 11858, 11883]]);
+  assert.equal(proof.currentVerified, false);
+  assert.equal(proof.physicalCircuitVerified, false);
+});
