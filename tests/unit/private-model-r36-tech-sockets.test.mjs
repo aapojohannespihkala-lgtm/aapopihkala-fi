@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { C80_R36_SOURCE, C80_R36_VIEWS, C80_R35_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
-import { C80_R36_SOCKET_ROOTS, resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
-import { R36_ELECTRICAL_NETWORK_ROOTS, resolveConcealedTechnicalObjects, createConcealedTechnicalPresentation } from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
+import { C80_R36_SOCKET_ROOTS, C80_R37_VISUAL_SHA256, resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
+import { R36_ELECTRICAL_NETWORK_ROOTS, R37_ELECTRICAL_NETWORK_ROOTS, resolveConcealedTechnicalObjects, createConcealedTechnicalPresentation } from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
 import { createTechnicalReviewPresentation } from '../../src/scripts/privateModelTechnicalReviewPresentation.mjs';
 
 // Owner 29.11.2026 01.12: no floating dashed work-assumption lines in "Talotekniikka korostettuna";
@@ -91,4 +91,21 @@ test('R36: socket meshes get full electrical orange, also with a light DEVICE ro
   assert.equal(p.lightRoleCount, 0);
   p.dispose();
   assert.equal(fridge.material.name, 'own-12497');
+});
+
+// R37 ZIP Drive1tPygdH07iKrE3O_XnTkxdyoHXafNxoTx verified SHA26cf0e21,
+// GLB SHA09668bb5; floor-split roots differ from R36. Production receipt/registration
+// are a separate acceptance step; this test must not impersonate an R37 viewer receipt.
+test('R37: exact new network roots prepared, but mismatched R36 source remains closed', () => {
+  assert.equal(C80_R37_VISUAL_SHA256, '09668bb5c8f2e514b3440b02d2995ecd13583e500447253822457f721bc80c49');
+  assert.deepEqual(R37_ELECTRICAL_NETWORK_ROOTS.map(({ node, name, floors, semantic }) =>
+    ({ node, name, floors, semantic })), [
+    { node: 14267, name: 'R37_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WORK_TEST',
+      floors: ['BOTH'], semantic: [14267, ['ylisElectricalNetwork'], 'R37_BEST_ESTIMATE_ROUTES'] },
+    { node: 14268, name: 'R37_D_SAHKOVERKKO_2F_YLAPOHJA_RISER_WORK_TEST',
+      floors: ['2F', 'BOTH'], semantic: [14268, ['ylisElectricalNetwork'], 'R37_BEST_ESTIMATE_ROUTES'] },
+  ]);
+  const { gltf, scene } = mounted(json(), C80_R36_VIEWS.dNormal.sceneIndex);
+  assert.equal(resolveC80R36SocketRoots(gltf, scene, 909, C80_R37_VISUAL_SHA256, C80_R37_VISUAL_SHA256), null);
+  assert.equal(resolveConcealedTechnicalObjects(gltf, scene, 909, C80_R37_VISUAL_SHA256, C80_R37_VISUAL_SHA256), null);
 });
