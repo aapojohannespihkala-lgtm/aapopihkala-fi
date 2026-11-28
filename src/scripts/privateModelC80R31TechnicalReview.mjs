@@ -11,7 +11,7 @@
  * WORK_TEST/HOST_HOLD only: no CURRENT, as-built or installation claim.
  */
 import { C80_620R22_REVIEW_MEP_NODES } from './privateModelC80620R22FloorRuntime.mjs';
-import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha } from './privateModelC80R31ReviewRuntime.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 /** R31 COW successors of R22 review roots and R31-only technical roots. */
 export const C80_R31_TECHNICAL_REVIEW_ADDITIONS = Object.freeze([
@@ -62,10 +62,19 @@ export const C80_R32H_ROOFWATER_REVIEW_ROOTS = Object.freeze([
   [13808, 'R32_T12_GUTTERS_AND_5_DOWNPIPES_OWNER_POINTS'],
   [13812, 'P6_2022_GUTTERS_CARRIER_G1_ZUP_TO_GLTF_YUP_R32'],
 ].map(([node, name]) => Object.freeze({ node, name })));
+/**
+ * R35 (FOURWAY): the T12/KATTO5 gutters, outlets and the five downpipes are the COW root 14184
+ * inside the BC north envelope 14185 (13808 stays in the JSON but in no R35 view scene).
+ */
+export const C80_R35_ROOFWATER_REVIEW_ROOTS = Object.freeze([
+  [14184, 'BC_NORTH_WATER_TRANSFER_PHOTO5_FIVE_OUTLETS_COW_ROOT'],
+  [13812, 'P6_2022_GUTTERS_CARRIER_G1_ZUP_TO_GLTF_YUP_R32'],
+].map(([node, name]) => Object.freeze({ node, name })));
+const roofWaterRootsFor = sha => (sha === C80_R35_SOURCE.glbSha256 ? C80_R35_ROOFWATER_REVIEW_ROOTS : C80_R32H_ROOFWATER_REVIEW_ROOTS);
 
 /** Review system key of the roof-water parts (gutters, downpipes). */
 export const C80_R31_ROOFWATER_SYSTEM = 'SADEVESI';
-const ROOFWATER_ROOT_NAMES = new Set(C80_R32H_ROOFWATER_REVIEW_ROOTS.map(({ name }) => name));
+const ROOFWATER_ROOT_NAMES = new Set([...C80_R32H_ROOFWATER_REVIEW_ROOTS, ...C80_R35_ROOFWATER_REVIEW_ROOTS].map(({ name }) => name));
 
 /** SADEVESI for a mesh inside an exact roof-water review root, otherwise null. */
 export function c80R31RoofWaterSystemOf(object, root) {
@@ -99,7 +108,7 @@ export function c80R31TechnicalReviewNodeSet(json, loadedSha = null) {
   });
   if (isR32HFamilySha(loadedSha)) {
     // Optional on top: a mismatch drops only the roof-water roots, not the review.
-    const roof = C80_R32H_ROOFWATER_REVIEW_ROOTS;
+    const roof = roofWaterRootsFor(loadedSha);
     if (roof.every(({ node, name }) => nodes[node]?.name === name)) for (const { node } of roof) keep.add(node);
   }
   return keep;
