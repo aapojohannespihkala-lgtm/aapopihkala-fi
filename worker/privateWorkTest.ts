@@ -4719,6 +4719,19 @@ const C80_R34_9921_WORK_TEST_CANDIDATE = {
   expectedSha256: '99210ea517c18cf24fa5f9702abe12ed2a8058a0c606d38b863e19802a270725',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R37 09668bb5: floor-split successor to R36. Source is the original G2b TYÖ ZIP.
+// Full GLB only: __scene913..916 are authored scene names, not extractScene indices.
+// SourceLinks/outputSHA, R2 readback, authenticated WebGL and HUMAN_REVIEW remain HOLD.
+const C80_R37_0966_WORK_TEST_CANDIDATE = {
+  id: 'c80-r37-09668bb5-d-2f-floorsplit-work-test',
+  label: 'C80 R37 - D-sahkoverkon 1F/2F-kerrosjako - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r37-09668bb5-d-2f-floorsplit-work-test.glb`,
+  objectKey: 'work-test/c80-r37-09668bb5-d-2f-floorsplit-work-test.glb',
+  expectedSize: 72_225_012,
+  expectedSha256: '09668bb5c8f2e514b3440b02d2995ecd13583e500447253822457f721bc80c49',
+  viewerReady: false,
+} as const satisfies PrivateWorkTestCandidate;
+
 // R36 71bb9b73 (CLAUDE-SAHKOVERKKO-R36-20261129): R35 + D electrical network (best estimate); 909-912.
 const C80_R36_71BB_WORK_TEST_CANDIDATE = {
   id: 'c80-r36-71bb9b73-d-2f-sc909-sc912-work-test',
@@ -4825,6 +4838,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   D_C80_HI12_WORK_TEST_CANDIDATE,
   D_C80_SOURCE_ONLY_PREVIEW_CANDIDATE,
   D_C70_SOURCE_ONLY_PREVIEW_CANDIDATE,
+  C80_R37_0966_WORK_TEST_CANDIDATE,
   C80_R36_71BB_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
