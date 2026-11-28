@@ -64,6 +64,30 @@ test('pressed camera angle follows the actual camera and its valid elevation dir
   assert.equal(activeDesktopAngle({ viewPreset: 'bottom' }), null);
 });
 
+test('selected preset has a distinct high-contrast outline rather than hover-only fill', async () => {
+  const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const hex = name => {
+    const value = source.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`, 'i'))?.[1];
+    assert.ok(value, `missing CSS color ${name}`);
+    return value;
+  };
+  const luminance = color => {
+    const [r, g, b] = color.slice(1).match(/../g).map(
+      pair => parseInt(pair, 16) / 255,
+    ).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (left, right) => {
+    const a = luminance(left);
+    const b = luminance(right);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  const outline = hex('viewer-preset-outline');
+  assert.ok(contrast(outline, hex('viewer-preset-selected')) >= 3, 'selected ring is legible against selected fill');
+  assert.ok(contrast(outline, hex('viewer-icon-hover')) >= 3, 'selected ring differs from inactive hover');
+  assert.match(source, /\.desk-icon\[data-desk-kind='preset'\]\[aria-pressed='true'\]:not\(:disabled\)\s*\{\s*border-color: var\(--viewer-preset-outline\);\s*box-shadow: inset 0 0 0 1px var\(--viewer-preset-outline\);/);
+});
+
 test('plain startup uses the whole-building preset after the pinned source has loaded', async () => {
   const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   const start = source.slice(source.indexOf('let deskStartCatalogLoaded = false;'),
