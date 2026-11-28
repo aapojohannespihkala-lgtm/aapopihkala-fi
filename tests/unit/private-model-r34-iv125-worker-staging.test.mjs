@@ -26,3 +26,20 @@ test('unreceived scene and sourceLinks cannot leak through catalog or direct vie
   assert.ok(worker.includes('object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256'), 'metadata SHA guard removed');
   assert.ok(worker.includes('verifyPrivateModelReadbackAccess(request, env)'), 'readback authentication removed');
 });
+
+const fourwayId = 'c80-r34-fourway-e51bf6f5-both-sc904-sc905-work-test';
+const fourwaySha = 'e51bf6f5ea5313b3601d4e9111fde909c44f3f0f1bed51fc4e4385c8f5770995';
+
+test('FOURWAY 904/905 is SHA-locked and hidden pending authenticated intake', () => {
+  const at = worker.indexOf("id: '" + fourwayId + "'");
+  assert.ok(at > 0, 'missing FOURWAY Worker candidate');
+  const definition = worker.slice(at, at + 650);
+  assert.ok(definition.includes('expectedSize: 71_671_556,'), 'wrong FOURWAY GLB size');
+  assert.ok(definition.includes("expectedSha256: '" + fourwaySha + "'"), 'wrong FOURWAY GLB SHA');
+  assert.ok(definition.includes('viewerReady: false,'), 'FOURWAY must not be browsable');
+  assert.ok(worker.includes('  C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,\\n'.replace('\\n', '\n')));
+  assert.equal(registry.candidates[fourwayId].driveFileId, '17xgXxFgIx6ryrovJWVfCyv6LVuoHGelx');
+  assert.ok(worker.includes('object.size === candidate.expectedSize'), 'size gate');
+  assert.ok(worker.includes('object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256'), 'SHA gate');
+  assert.ok(worker.includes('verifyPrivateModelReadbackAccess(request, env)'), 'auth gate');
+});
