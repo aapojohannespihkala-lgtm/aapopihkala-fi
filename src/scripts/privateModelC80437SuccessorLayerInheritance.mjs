@@ -83,7 +83,7 @@ import {
   isC80620R21SourceScene,
 } from './privateModelC80620R21SourceProfile.mjs';
 import {C80_620R22_GLB_SHA256,C80_620R22_SCENES,C80_620R22_COW_ALIASES,isC80620R22SourceScene} from './privateModelC80620R22SourceProfile.mjs';
-import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
+import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
 
 // Work-test identity only. The outer loader MUST authenticate the entire GLB
 // bytes before supplying sha. This never approves a new physical/as-built part.
@@ -268,7 +268,57 @@ const R33_COW_ALIASES = Object.freeze({
 const R34_SHA = C80_R34_SOURCE.glbSha256;
 const R34 = Object.freeze(Object.fromEntries(Object.values(C80_R34_VIEWS).map(view =>
   [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
-const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA;
+// R35 = GPT FOURWAY e51bf6f5 (R34 + KATTO5/ABC/D2F/BC NORTH COW roots) + three view scenes.
+const R35_SHA = C80_R35_SOURCE.glbSha256;
+const R35 = Object.freeze(Object.fromEntries(Object.values(C80_R35_VIEWS).map(view =>
+  [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
+const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA;
+// FOURWAY COW roots keep the receipt identity of the R34 root they replace (exact own fingerprint);
+// building:true = same fixture with a FOURWAY-edited mesh (KATTO5/IV125 apertures, SA80 host).
+const R35_COW_ALIASES = Object.freeze({
+  ...Object.fromEntries(Object.entries(R33_COW_ALIASES).filter(([n]) => n !== '13844' && n !== '13845')),
+  13897: Object.freeze({orig:11918,fnv:'0be3b196',name:"MJ46_1F_KPH_SG_JUNISTAR_WORKTEST_OWNER_LED04_HOST_PROVISIONAL_COFIT_PARENT_B47K__PH5_RIM_SEAT"}),
+  13898: Object.freeze({orig:11924,fnv:'f8a75805',name:"MJ46_1F_KPH_SG_JUNISTAR_WORKTEST_OWNER_LED05_HOST_PROVISIONAL_COFIT_PARENT_B47K__PH5_RIM_SEAT"}),
+  13899: Object.freeze({orig:11930,fnv:'5867e53a',name:"MJ46_1F_KPH_SG_JUNISTAR_WORKTEST_OWNER_LED06_HOST_PROVISIONAL_COFIT_PARENT_B47K__PH5_RIM_SEAT"}),
+  13900: Object.freeze({orig:11936,fnv:'eb2280e1',name:"MJ46_1F_KPH_SG_JUNISTAR_WORKTEST_OWNER_LED07_HOST_PROVISIONAL_COFIT_PARENT_B47K__PH5_RIM_SEAT"}),
+  13901: Object.freeze({orig:11942,fnv:'fd1029e8',name:"MJ46_1F_KPH_SG_JUNISTAR_WORKTEST_OWNER_LED09_HOST_PROVISIONAL_COFIT_PARENT_B47K__PH5_RIM_SEAT"}),
+  13902: Object.freeze({orig:12521,fnv:'a022ea55',name:"C80_620R18_D1F_BATHROOM_WHITE_BOARD_CEILING_Z2430_ROOM_HEIGHT_2350_WORK_TEST__PH6_NOMINAL83",mesh:5281,building:true}),
+  13909: Object.freeze({orig:12298,fnv:'3215d378',name:"K02_SMALL_GREY_1F_MARKERS_COW_WORK_TEST_HOST_HOLD__PH6_LED08_REPLACED"}),
+  13917: Object.freeze({orig:12358,fnv:'ee4c6c02',name:"K02_SMALL_GREY_2F_MARKERS_COW_WORK_TEST_HOST_HOLD__WC1_PRODUCT"}),
+  13923: Object.freeze({orig:13495,fnv:'e1b2e32d',name:"H1911-3_C80_R31_D1F_WC_HOLLOW_ACCESS_WALL_REPLACEMENT_WORK_TEST_HOST_HOLD__SA80HOST_WORK_TEST_HOST_HOLD",mesh:5283,building:true}),
+  13924: Object.freeze({orig:13187,fnv:'4b6ea8bb',name:"C80_620R23_SAUNA_NORTH_WALL_BOARDS_SIDE_TOP_STRIPS__SA80HOST_WORK_TEST_HOST_HOLD",mesh:5284,building:true}),
+  13926: Object.freeze({orig:13631,fnv:'622f129a',name:"V87_IV2015_D1F_SAUNA_KSO100_09_UNDER_BENCH__VM20_R31_H1911_3_COW__SA80_COW_WORK_TEST_HOST_HOLD__SA80HOST_WORK_TEST_HOST_HOLD"}),
+  13928: Object.freeze({orig:11732,fnv:'d5d5699f',name:"P04_D1F_SAUNA_140X40_VERTICAL_IN_PARTITION__SA80_COW_WORK_TEST_HOST_HOLD__SA80HOST_WORK_TEST_HOST_HOLD"}),
+  13929: Object.freeze({orig:11730,fnv:'0ae35e57',name:"P04_D1F_SAUNA_KSO100_TO_K11_IV2_TO_TCOLLECTOR_E220S_ROOT_WORK_TEST_HOST_HOLD__SA80_COW_WORK_TEST_HOST_HOLD__SA80HOST_WORK_TEST_HOST_HOLD"}),
+  13930: Object.freeze({orig:13188,fnv:'91cbeb78',name:"C80_620R23_L4_SAUNA_CEILING_AND_WALL_BOARDING_WORK_TEST__SA80HOST_WORK_TEST_HOST_HOLD"}),
+  13966: Object.freeze({orig:11317,fnv:'59c0e4a5',name:"V87_IV2015_D1F_RISER125_THROUGH_D2F_SHAFT_TO_ONEBORE160__LOWER_PORT_RIM_COW__HOLLOW_UPPER_TRANSITION_COW__STRAIGHT_2F_RISER_COW",mesh:5299,building:true}),
+  13968: Object.freeze({orig:11681,fnv:'8b519d96',name:"P02_NIBE_COLD_RISER_2F_WORK_TEST__KV_LOCAL_45DEG_BENDS_COW",mesh:5301,building:true}),
+  13969: Object.freeze({orig:11319,fnv:'922870b6',name:"V87_D2F_IV_RISER_SHAFT_BOXING_WORK_ASSUMPTION__BOXING_2_SERVICE_HOLES_COW",mesh:5302,building:true}),
+  13971: Object.freeze({orig:13489,fnv:'3054bdbf',name:"P02_2F_KV_KYTKENNAT_WORK_TEST_R300_CASING_INTERSECTIONS_EXCLUDED__COFIT_COW"}),
+  13972: Object.freeze({orig:13491,fnv:'6c9db3dd',name:"P02_2F_KV_LV_CONNECTIONS_WORK_TEST_ROOT_R300_CASING_INTERSECTIONS_EXCLUDED__COFIT_COW"}),
+  13976: Object.freeze({orig:8003,fnv:'757793c7',name:"C80R2_V16_D2F_INNER_CEILING_WHITE_VISIBLE_FROM_BELOW_ONLY__WC1_NOMINAL83__IV_NOMINAL_CLEARANCE_COW",mesh:5304,building:true}),
+  13977: Object.freeze({orig:9911,fnv:'ed32a899',name:"HL1_V35_WC_FLOOR_FROM_NODE9331__KATTO5_IV125_FINISH_APERTURE_WORK_TEST_HOST_HOLD",mesh:5305,building:true}),
+  13978: Object.freeze({orig:12430,fnv:'b03f5d6d',name:"C80_614R9_D1F_CEILING_Z2430_SINGLE_POLYGON_NO_SEAMS_WORK_TEST__KATTO5_IV125_NOMINAL_OPEN_WORK_TEST_HOST_HOLD",mesh:5306,building:true}),
+  14060: Object.freeze({orig:13365,fnv:'4ab0d5a3',name:"C80_P186_RAKENNUSMASSA_VIITE_682_K5_OPTIN_VISUAL_CUT",mesh:5311,building:true}),
+  14061: Object.freeze({orig:13367,fnv:'ae594027',name:"C80_P186_RAKENNUSMASSA_VIITE_684_K5_OPTIN_VISUAL_CUT",mesh:5312,building:true}),
+  14063: Object.freeze({orig:12468,fnv:'b5e2cccf',name:"C80_620C_TOSHIBA_G2S09_BBOX_SOURCE_COW_FROM_608C_DONOR__R34_BBOX_META_COW__K5_WPT2_COFIT"}),
+  14064: Object.freeze({orig:12539,fnv:'e06a27c7',name:"C80_620R18_ILP4_POSTS_COW_REBASE__R34_BBOX_META_COW__K5_WPT2_COFIT"}),
+  14065: Object.freeze({orig:12554,fnv:'8eac66d1',name:"R19_ILP4_FOUR_SUPPORTS_PAVER_CONTACT_NEW_SCENES_ONLY__R34_BBOX_META_COW__K5_WPT2_COFIT"}),
+  14066: Object.freeze({orig:9199,fnv:'37ff061e',name:"D2F_WC_LEVER_SIDE_M__R33_WCDOOR_COW__ROSE_SEAT_WORK_TEST__ROOF_ELEC_ILP4_COFIT"}),
+  14067: Object.freeze({orig:9200,fnv:'6c3e1d12',name:"D2F_WC_LEVER_SIDE_P__R33_WCDOOR_COW__ROSE_SEAT_WORK_TEST__ROOF_ELEC_ILP4_COFIT"}),
+  14072: Object.freeze({orig:11646,fnv:'bc5c683f',name:"V93_D2F_KITCHEN_KV_V75_CLEARANCE_R2_CONCEALED_WORK_TEST__LOCAL_BEND_COFIT",mesh:5316,building:true}),
+  14073: Object.freeze({orig:11648,fnv:'e4aeff18',name:"V93_D2F_KITCHEN_KVLV_CLEARANCE_V75_R2_ROOT__LOCAL_BEND_COFIT"}),
+  14077: Object.freeze({orig:13315,fnv:'a06a56ef',name:"D2F_KITCHEN_2026_PHOTO_WHITE_VERTICAL_U_BEND_D2F_KITCHEN_WASTE_CLASSIFY_VIEMARI_COW__PHOTO_RIGHT_WORK_TEST"}),
+  14078: Object.freeze({orig:13318,fnv:'e870efb7',name:"D2F_KITCHEN_2026_PHOTO_FLEX_BRANCH_METAL_CLAMP_D2F_KITCHEN_WASTE_CLASSIFY_VIEMARI_COW__PHOTO_BRANCH_COW"}),
+  14079: Object.freeze({orig:13310,fnv:'72a96fe1',name:"M5_VV2015_D2F_KITCHEN_V75_ALAS_FLOOR_APPROACH_SC312_313_OPEN_HOST_HOLD_D2F_KITCHEN_WASTE_CLASSIFY_VIEMARI_COW__PHOTO_VISIBLE_APPROACH_SHORTENED_WORK_TEST"}),
+  14081: Object.freeze({orig:13319,fnv:'c6f5d7b6',name:"D2F_KITCHEN_2026_PHOTO_WASTE_VISIBLE_TRAP_U_ELBOW_APPLIANCE_HOSE_ROOT_WORK_TEST_D2F_KITCHEN_WASTE_SEMANTIC_PARENT_COW__PHOTO_RIGHT_COW__APK_VISIBLE_LOOP"}),
+  14085: Object.freeze({orig:13358,fnv:'95b943a0',name:"V93_IV_B_MJ01_REV2_TECH_2F_EXCLUDE_HIST2015_HIGH_WALL_P02_COW_P02_COW_R24_L12_WW_SEMANTIC_COW_ROOT_D2F_KITCHEN_WASTE_SEMANTIC_PARENT_COW_E220S_ROOF_HOST_WT__LOWER_PORT_COW__HOLLOW_UPPER_COW__COFIT_COW__ARKI01_APK_PHOTO_INFERRED_COFIT"}),
+  14112: Object.freeze({orig:13544,fnv:'a295d43a',name:"C80_KV17_IV15_OPTIN__D1F_HOST_XMIRROR_IV15_D1F_RISER125_ORIGINAL_DONOR__VM20_R31_H1911_3_COW__LOWER_OFFSET_COW_VISUAL_SEAM_NO_DOUBLE_CAP_COW",mesh:5336,building:true}),
+  14148: Object.freeze({orig:13542,fnv:'69aa702e',name:"D2F_KITCHEN_DUAL_SUPPLY_COW_OF_R34_14113_WORK_TEST_HOST_HOLD"}),
+  14171: Object.freeze({orig:13364,fnv:'47d63cf0',name:"C80_P186_RAKENNUSMASSA_VIITE_681_KP011_REAL_NORTH_DOOR_CUT_COW_1985_WORK_TEST",mesh:5365,building:true}),
+  14172: Object.freeze({orig:13366,fnv:'7c8c6b4d',name:"C80_P186_RAKENNUSMASSA_VIITE_683_KP011_REAL_NORTH_DOOR_CUT_COW_1985_WORK_TEST",mesh:5366,building:true}),
+  14173: Object.freeze({orig:13369,fnv:'2f557b43',name:"C80_P186_ABC_RAKENNUSMASSAT_VIITE_SIX_K5_TOP_HOLES_VISUAL_OPTIN_KP011_ABC_GENUINE_NORTH_DOOR_CUT_COW_WORK_TEST"}),
+});
 // The authored R31 roof is present only on the two whole-D review scenes.
 const R31_ROOF_ROOT = 13363;
 const R31_ROOF_ROOT_FNV = 'b9e1f9aa';
@@ -276,6 +326,17 @@ const R31_ROOF_PARTS = Object.freeze({
   13333: '04909ef6', 13334: '641b7365', 13335: '0b353e0b', 13336: 'bede8ae5',
   13360: '98d31910', 13361: 'b4316ba7', 13362: '4c703065',
 });
+const R31_ROOF = Object.freeze({root:R31_ROOF_ROOT,rootFnv:R31_ROOF_ROOT_FNV,parts:R31_ROOF_PARTS});
+// R35: FOURWAY KATTO5 roof group 13895 (COW of 13363): dark rib-visual roof planes 13860/13861
+// replace 13360/13361; the K5 roof-light wells/curbs/domes are part of the roof group.
+const R35_ROOF = Object.freeze({root:13895,rootFnv:'15ef7397',parts:Object.freeze({
+  13860:'2035e12d', 13861:'e11a16ff', 13362:'4c703065',
+  13333:'04909ef6', 13334:'641b7365', 13335:'0b353e0b', 13336:'bede8ae5',
+  13862:'23fd7f51', 13863:'1f955ced', 13887:'bf48a9f6', 13865:'57af9755', 13866:'5be7c021', 13888:'0a0537a5',
+  13868:'1dffe35f', 13869:'aa6dff60', 13889:'a33cbea9', 13871:'d95295d3', 13872:'852b657d', 13890:'cf948c11',
+  13874:'fee9c704', 13875:'a693416e', 13891:'82b6dc23', 13877:'7eb46925', 13878:'648383d7', 13892:'879ddb5d',
+  13880:'cba3d8f6', 13881:'5e420b5c', 13893:'6d364a5f', 13883:'d302fbcf', 13884:'81f3699a', 13894:'51e8577c',
+})});
 // SHA-locked copy-on-write aliases: a COW node keeps the receipt identity of
 // its original node only when its own JSON fingerprint matches exactly.
 const COW_ALIASES = Object.freeze({
@@ -298,6 +359,7 @@ const COW_ALIASES = Object.freeze({
   [R32H_SHA]: C80_620R22_COW_ALIASES,
   [R33_SHA]: R33_COW_ALIASES,
   [R34_SHA]: R33_COW_ALIASES,
+  [R35_SHA]: R35_COW_ALIASES,
 });
 const aliasOf = (sha,node) => COW_ALIASES[sha]?.[node] ?? null;
 const toOrig = (sha,node) => aliasOf(sha,node)?.orig ?? node;
@@ -313,7 +375,7 @@ export const isC80LayerSuccessorSha = sha => [
   C80_620R15_GLB_SHA256, C80_620R16_GLB_SHA256, C80_620R17_GLB_SHA256,
   C80_620R18_GLB_SHA256, C80_620R19_GLB_SHA256,
   C80_620R20_GLB_SHA256, C80_620R21_GLB_SHA256, C80_620R22_GLB_SHA256,
-  R31_SHA, R32H_SHA, R33_SHA, R34_SHA,
+  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA,
 ].includes(sha);
 const specFor = (sha,index) => {
   if (sha===C80_SUCC455_SAVO483_GLB_SHA256) return V483[index];
@@ -341,6 +403,7 @@ const specFor = (sha,index) => {
   if (sha===R32H_SHA) return R32H[index];
   if (sha===R33_SHA) return R33[index];
   if (sha===R34_SHA) return R34[index];
+  if (sha===R35_SHA) return R35[index];
   if (sha===C80_524_RAIN_GLB_SHA256) return V524[index];
   return null;
 };
@@ -457,12 +520,13 @@ function exactInheritedPath(json,sceneIndex,path,sha=null) {
 export function resolveC80437SuccessorBuildingNode(json,sha,sceneIndex,node,path){
   const receiptScene=resolveC80437SuccessorReceiptScene(json,sha,sceneIndex);
   if (!receiptScene || !Number.isInteger(node)) return null;
-  if ((sha===R31_SHA || R32H_FAMILY_SHA(sha)) && Object.hasOwn(R31_ROOF_PARTS,node)) {
-    const root=json.nodes[R31_ROOF_ROOT], part=json.nodes[node];
-    if (receiptScene.floor!=='BOTH' || !equalPath(path,[R31_ROOF_ROOT,node]) ||
-        !json.scenes[sceneIndex].nodes.includes(R31_ROOF_ROOT) ||
-        nodeFingerprint(root)!==R31_ROOF_ROOT_FNV ||
-        nodeFingerprint(part)!==R31_ROOF_PARTS[node]) return null;
+  const roof=sha===R35_SHA?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
+  if (roof && Object.hasOwn(roof.parts,node)) {
+    const root=json.nodes[roof.root], part=json.nodes[node];
+    if (receiptScene.floor!=='BOTH' || !equalPath(path,[roof.root,node]) ||
+        !json.scenes[sceneIndex].nodes.includes(roof.root) ||
+        nodeFingerprint(root)!==roof.rootFnv ||
+        nodeFingerprint(part)!==roof.parts[node]) return null;
     return {id:'roof',name:part.name,mesh:part.mesh};
   }
   const src=toOrig(sha,node);

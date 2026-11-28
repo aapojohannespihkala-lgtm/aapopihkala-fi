@@ -4719,6 +4719,17 @@ const C80_R34_9921_WORK_TEST_CANDIDATE = {
   expectedSha256: '99210ea517c18cf24fa5f9702abe12ed2a8058a0c606d38b863e19802a270725',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R35 74f21501 (CLAUDE-FOURWAY-904-RECEIPT-20261128): FOURWAY e51bf6f5 + the three missing viewer
+// views (906 whole-D service, 907/908 2F); whole D 904/906 and 2F 907/908. Viewer-ready.
+const C80_R35_74F2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r35-74f21501-d-2f-sc904-sc908-work-test',
+  label: 'C80 R35 - R34 FOURWAY: KATTO5-katto, ABC/BC-pohjoinen, D2F LV/KV + näkymät - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r35-74f21501-d-2f-sc904-sc908-work-test.glb`,
+  objectKey: 'work-test/c80-r35-74f21501-d-2f-sc904-sc908-work-test.glb',
+  expectedSize: 71_695_560,
+  expectedSha256: '74f215012351846b4ad97c538aec8af8e471b76478d0d111c3a26a76ca39955c',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R34 FOURWAY 904/905: source-verified new 3-donor + B/C north transfer.
 // The original ZIP is NOT an uploaded R2 object. Keep the existing readback,
 // protected upload and SHA/size checks; the unreceived viewer entry stays hidden.
@@ -4804,6 +4815,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   D_C80_HI12_WORK_TEST_CANDIDATE,
   D_C80_SOURCE_ONLY_PREVIEW_CANDIDATE,
   D_C70_SOURCE_ONLY_PREVIEW_CANDIDATE,
+  C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
   C80_R34_9921_WORK_TEST_CANDIDATE,
