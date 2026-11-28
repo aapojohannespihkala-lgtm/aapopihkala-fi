@@ -3,7 +3,7 @@ import {C80_437_GLB_SHA256,C80_437_SCENES,isC80437SourceScene,resolveC80437Techn
 import { isM6263Mj72Kiv005Pk1SuccessorSourceScene, SUCCESSOR_R1_SCENES } from './privateModelM6263Mj72Kiv005Pk1SuccessorSourceProfile.mjs';
 import { isTate4Mj62Mj63SourceScene, TATE4_MJ6263_SCENES } from './privateModelTate4Mj62Mj63SourceProfile.mjs';
 import { sameSourceName } from './privateModelSourceNodeAssociations.mjs';
-import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt } from './privateModelC80R31ReviewRuntime.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, C80_R36_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 import { C80_614_GLB_SHA256, C80_614_SCENES, isC80614SourceScene } from './privateModelC80614SourceProfile.mjs';
 import { C80_620R10_GLB_SHA256, C80_620R10_SCENES, isC80620R10SourceScene } from './privateModelC80620R10SourceProfile.mjs';
 import { C80_620R11_GLB_SHA256, C80_620R11_SCENES, isC80620R11SourceScene } from './privateModelC80620R11SourceProfile.mjs';
@@ -214,6 +214,16 @@ export const R36_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R36_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
 
+// R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
+// schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
+// The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
+export const R36_RETIRED_2015_DIAGRAM_NODES = Object.freeze([13498, 13506, 13500]);
+export const R36_RK14_3_LOGICAL_DIAGRAM = Object.freeze({
+  node: 13500, mesh: 5167, name: 'D2F_RK14_3_2015_LIESITUULETIN_TO_SAVO_LOGICAL_DIAGRAM_WORK_TEST_HOST_HOLD',
+  path: Object.freeze([13500]), semantic: Object.freeze([13500, ['sourceRole'], 'HISTORICAL_2015_GROUP_TO_EXISTING_2026_HOOD_VISUAL']),
+  floors: Object.freeze(['2F', 'BOTH']), retired: true,
+});
+
 /** Resolve only the declared concealed route nodes in the active exact source. */
 export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loadedSha, expectedSha) {
   const json = gltf?.parser?.json;
@@ -224,7 +234,11 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const proof = r31ViewerLayerSceneReceipt(json, loadedSha, sceneIndex);
     if (!proof) return null;
     const roots = json.scenes[sceneIndex].nodes;
-    const specs = [...R31_FAMILY_SCHEMATIC_GUIDES, ...R36_ELECTRICAL_NETWORK_ROOTS]
+    const isR36 = loadedSha === C80_R36_SOURCE.glbSha256;
+    const guides = isR36
+      ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
+      : R31_FAMILY_SCHEMATIC_GUIDES;
+    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS]
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }
@@ -288,6 +302,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
 
 function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, diagnosticScene) {
   const objects = [];
+  const retired = [];
   for (const spec of specs) {
     const definition = json.nodes[spec.node];
     const [semanticNode, keys, expected] = spec.semantic;
@@ -311,9 +326,9 @@ function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, dia
       ancestor = ancestor.parent;
     }
     if (ancestor !== scene) return null;
-    objects.push(object);
+    (spec.retired ? retired : objects).push(object);
   }
-  return { objects, diagnosticScene };
+  return { objects, retired, diagnosticScene };
 }
 
 /**
@@ -321,12 +336,17 @@ function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, dia
  * restores only the saved local visibility: it never unhides a layer, ancestor
  * or an authored-hidden object. Camera, source geometry and materials are untouched.
  */
-export function createConcealedTechnicalPresentation({ objects, diagnosticScene = false }) {
+export function createConcealedTechnicalPresentation({ objects, retired = [], diagnosticScene = false }) {
   const saved = new Map(objects.map(object => [object, object.visible]));
+  // Retired diagrams: hidden in every mode (also technical review); restored only on dispose.
+  const retiredSet = new Set(retired);
+  for (const object of retired) saved.set(object, object.visible);
   let disposed = false;
   const apply = inspectionOn => {
     if (disposed) return;
-    for (const [object, visible] of saved) object.visible = (inspectionOn || diagnosticScene) ? visible : false;
+    for (const [object, visible] of saved) {
+      object.visible = retiredSet.has(object) ? false : (inspectionOn || diagnosticScene) ? visible : false;
+    }
   };
   const dispose = () => {
     if (disposed) return;
@@ -334,5 +354,5 @@ export function createConcealedTechnicalPresentation({ objects, diagnosticScene 
     saved.clear();
     disposed = true;
   };
-  return { apply, dispose, get count() { return saved.size; } };
+  return { apply, dispose, get count() { return saved.size; }, get retiredCount() { return retiredSet.size; } };
 }
