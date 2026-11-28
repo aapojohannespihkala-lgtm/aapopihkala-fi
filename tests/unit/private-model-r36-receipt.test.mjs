@@ -81,3 +81,50 @@ test('worker allowlist pins the R36 GLB bytes and the registry its Drive origina
   const reg = JSON.parse(readFileSync(new URL('../../.github/work-test-candidates.json', import.meta.url), 'utf8'));
   assert.equal(reg.candidates['c80-r36-71bb9b73-d-2f-sc909-sc912-work-test'].driveFileId, C80_R36_SOURCE.zipDriveId);
 });
+
+
+import { R36_BEDROOM_LEAF_SOURCE as leafSource, auditR36BedroomLeafLinks as auditLeafLinks } from '../../src/scripts/privateModelR36BedroomLeafGate.mjs';
+
+// These two circuit/device rows and four glTF source-node fields were read from
+// original R36 ZIP SHA d271bc46 / GLB SHA 71bb9b73. No wiring is verified.
+const r36BedroomLeafFixture = () => ({
+  zipSha256: leafSource.zipSha256, glbSha256: leafSource.glbSha256,
+  devices: [
+    { circuit: '12.2', deviceNode: 11858, label: 'MH yk iso kattopistorasia CP-08' },
+    { circuit: '12.3', deviceNode: 11858, label: 'MH yk pieni kattopistorasia CP-07' },
+  ],
+  nodes: {
+    11858: { children: [11883, 11887], extras: { noCircuitsModeled: true } },
+    11883: { extras: { featureKey: '2F-CP-07', electricalConnection: 'NOT_TRACED', asBuilt: false, current: false } },
+    11887: { extras: { featureKey: '2F-CP-08', electricalConnection: 'NOT_TRACED', asBuilt: false, current: false } },
+  },
+});
+
+test('R36 12.2/12.3 bedroom ceiling endpoints bind only aggregate root in original', () => {
+  const a = auditLeafLinks(r36BedroomLeafFixture());
+  assert.equal(a.status, 'AGGREGATE_LINK_HOLD');
+  assert.deepEqual(a.results.map(x => [x.circuit, x.modelNode, x.leafNode]),
+    [['12.2', 11858, 11887], ['12.3', 11858, 11883]]);
+  assert.equal(a.currentVerified, false);
+  assert.equal(a.physicalCircuitVerified, false);
+});
+
+test('R36 bedroom leaf source identity, parent, key and missing endpoint fail closed', () => {
+  const a = r36BedroomLeafFixture(); a.zipSha256 = 'other';
+  assert.equal(auditLeafLinks(a).status, 'SOURCE_IDENTITY_OR_EXPORT_HOLD');
+  const b = r36BedroomLeafFixture(); b.nodes[11858].children = [11883];
+  assert.equal(auditLeafLinks(b).status, 'SOURCE_NODE_PARITY_HOLD');
+  const c = r36BedroomLeafFixture(); c.nodes[11883].extras.featureKey = '2F-CP-08';
+  assert.equal(auditLeafLinks(c).status, 'SOURCE_NODE_PARITY_HOLD');
+  const d = r36BedroomLeafFixture(); d.devices.pop();
+  assert.equal(auditLeafLinks(d).status, 'SOURCE_NODE_PARITY_HOLD');
+});
+
+test('R36 corrected leaf pointer still cannot assert physical wiring or CURRENT', () => {
+  const a = r36BedroomLeafFixture();
+  a.devices[0].deviceNode = 11887; a.devices[1].deviceNode = 11883;
+  assert.equal(auditLeafLinks(a).status, 'LEAF_CANDIDATES_PHYSICAL_HOLD');
+  assert.equal(auditLeafLinks(a).physicalCircuitVerified, false);
+  const b = r36BedroomLeafFixture(); b.nodes[11887].extras.electricalConnection = 'CONNECTED';
+  assert.equal(auditLeafLinks(b).status, 'SOURCE_NODE_PARITY_HOLD');
+});
