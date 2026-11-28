@@ -336,6 +336,7 @@ function resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, dia
  * restores only the saved local visibility: it never unhides a layer, ancestor
  * or an authored-hidden object. Camera, source geometry and materials are untouched.
  */
+/** @param {{ objects: any[], retired?: any[], diagnosticScene?: boolean }} input */
 export function createConcealedTechnicalPresentation({ objects, retired = [], diagnosticScene = false }) {
   const saved = new Map(objects.map(object => [object, object.visible]));
   // Retired diagrams: hidden in every mode (also technical review); restored only on dispose.
