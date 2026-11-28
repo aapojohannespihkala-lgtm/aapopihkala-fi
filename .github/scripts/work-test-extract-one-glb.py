@@ -12,8 +12,10 @@ import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
-MAX_TRANSPORT_BYTES = 64 * 1024 * 1024
-MAX_GLB_BYTES = 64 * 1024 * 1024
+# 28.11.2026: R34 FOURWAY/R35 GLBs are ~70-72 MB. 90 MiB keeps a margin under the
+# Cloudflare 100 MB request body limit of the protected PUT; exact SHA/size gates are unchanged.
+MAX_TRANSPORT_BYTES = 90 * 1024 * 1024
+MAX_GLB_BYTES = 90 * 1024 * 1024
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 128 * 1024 * 1024
 
 class InvalidSource(ValueError):
