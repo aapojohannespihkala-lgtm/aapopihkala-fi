@@ -37,7 +37,7 @@ test('FOURWAY 904/905 is SHA-locked and hidden pending authenticated intake', ()
   assert.ok(definition.includes('expectedSize: 71_671_556,'), 'wrong FOURWAY GLB size');
   assert.ok(definition.includes("expectedSha256: '" + fourwaySha + "'"), 'wrong FOURWAY GLB SHA');
   assert.ok(definition.includes('viewerReady: false,'), 'FOURWAY must not be browsable');
-  assert.ok(worker.includes('  C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,\\n'.replace('\\n', '\n')));
+  assert.ok(worker.includes('  C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,'));
   assert.equal(registry.candidates[fourwayId].driveFileId, '17xgXxFgIx6ryrovJWVfCyv6LVuoHGelx');
   assert.ok(worker.includes('object.size === candidate.expectedSize'), 'size gate');
   assert.ok(worker.includes('object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256'), 'SHA gate');
