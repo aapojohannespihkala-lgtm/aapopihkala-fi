@@ -7,7 +7,7 @@ import {
 } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import { r31ViewerSourceCapabilities } from '../../src/scripts/privateModelR31SourceCapabilities.mjs';
 import { c80R31TechnicalReviewNodeSet, C80_R31_TECHNICAL_REVIEW_ADDITIONS } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
-import { R36_ELECTRICAL_NETWORK_ROOTS, R31_FAMILY_SCHEMATIC_GUIDES, resolveConcealedTechnicalObjects } from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
+import { R36_ELECTRICAL_NETWORK_ROOTS, R31_FAMILY_SCHEMATIC_GUIDES, R36_RK14_3_LOGICAL_DIAGRAM, resolveConcealedTechnicalObjects } from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
 
 // Real scene roots and network nodes of the R36 GLB (71bb9b73), extracted from the original file.
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/private-model-r36-scene-roots.json', import.meta.url), 'utf8'));
@@ -23,6 +23,7 @@ function json() {
   nodes[13499] = { name: 'K8_R31_RK14_2_2015_SOURCE_ASSOCIATION_OPTIN_ROOT', children: [13498] };
   nodes[13498] = { name: R31_FAMILY_SCHEMATIC_GUIDES[0].name, mesh: 5166, extras: { visualGeometryRole: 'SCHEMATIC_ASSOCIATION_DIAGRAM_NON_PHYSICAL' } };
   nodes[13506] = { name: R31_FAMILY_SCHEMATIC_GUIDES[1].name, mesh: 5168, extras: { ylisTechRole: 'HISTORICAL_SCHEMATIC_REVIEW_GUIDE' } };
+  nodes[13500] = { name: R36_RK14_3_LOGICAL_DIAGRAM.name, mesh: 5167, extras: { sourceRole: 'HISTORICAL_2015_GROUP_TO_EXISTING_2026_HOOD_VISUAL' } };
   return { asset: { extras: { ...fixture.asset } }, scene: fixture.defaultScene, scenes, nodes, meshes: arr(c.meshes),
     materials: arr(c.materials), accessors: arr(c.accessors), bufferViews: arr(c.bufferViews) };
 }
@@ -58,7 +59,7 @@ test('R36 network: 31 SAHKO groups, technical review roots, concealed outside te
   assert.equal(r32hFamilyOf(SHA).views.dNormal.sceneIndex, 909);
   assert.equal(r31WorkTestReview({ id: C80_R36_WORK_TEST_ID, path: `/private-model/work-test/${C80_R36_WORK_TEST_ID}.glb` }).source, C80_R36_SOURCE);
   assert.equal(r31ViewerSourceCapabilities(SHA).label, 'R36 71bb9b73 (scene909)');
-  // Concealed: both network roots (and the 2015 guides) resolve in the whole-D view.
+  // Concealed: both network roots resolve in the whole-D view; the 2015 diagrams are retired (always hidden).
   const associations = new Map();
   const make = (id, parent) => { const o = { name: j.nodes[id].name, parent, children: [], visible: true }; associations.set(o, { nodes: id });
     for (const c of j.nodes[id].children ?? []) if (j.nodes[c]?.name) o.children.push(make(c, o)); return o; };
@@ -67,8 +68,9 @@ test('R36 network: 31 SAHKO groups, technical review roots, concealed outside te
   scene.traverse = (fn) => { const w = (o) => { fn(o); o.children.forEach(w); }; w(scene); };
   const scenes = []; scenes[909] = scene;
   const found = resolveConcealedTechnicalObjects({ parser: { json: j, associations }, scenes }, scene, 909, SHA, SHA);
-  assert.deepEqual(found.objects.map((o) => o.name).sort(),
-    [...R36_ELECTRICAL_NETWORK_ROOTS, ...R31_FAMILY_SCHEMATIC_GUIDES].map((r) => r.name).sort());
+  assert.deepEqual(found.objects.map((o) => o.name).sort(), R36_ELECTRICAL_NETWORK_ROOTS.map((r) => r.name).sort());
+  assert.deepEqual(found.retired.map((o) => o.name).sort(),
+    [...R31_FAMILY_SCHEMATIC_GUIDES, R36_RK14_3_LOGICAL_DIAGRAM].map((r) => r.name).sort());
 });
 
 test('worker allowlist pins the R36 GLB bytes and the registry its Drive original', () => {

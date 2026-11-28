@@ -138,3 +138,62 @@ export function resolveC80R31TechnicalReviewRoots(gltf, scene, sceneIndex, loade
   });
   return roots.length ? roots : null;
 }
+
+/**
+ * R36 71bb9b73 (owner 29.11.2026 01.12): power sockets of D in full electrical orange in
+ * "Talotekniikka korostettuna" (also those whose source role is a light DEVICE tint).
+ * Exact source node + name; telecom/TV points, appliances and plumbing "sockets" are not listed.
+ */
+export const C80_R36_SOCKET_ROOTS = Object.freeze([
+  [12098, 'MJ72_OWNER2026_STORAGE_SOCKET_TWO_CLOSED_COVERS_UPPER_DOOR_WALL_COW_ROOT_WORK_TEST_HOST_HOLD'],
+  [11560, 'D_1F_EXTERIOR_DOUBLE_OUTLET_COMMON_WEATHER_FLAP_OWNER_APPROVED_ROOT_WORK_TEST_HOST_HOLD'],
+  [11574, 'D_2F_EXTERIOR_DOUBLE_OUTLET_COMMON_WEATHER_FLAP_OWNER_APPROVED_ROOT_WORK_TEST_HOST_HOLD'],
+  [12507, 'C80_620R15_1F-PR-10_SOCKET_ON_BATHROOM_FACE_OF_PARTITION_X3888_WORK_TEST'],
+  [12508, 'C80_620R15_1F-PR-11_SOCKET_ON_BATHROOM_FACE_OF_PARTITION_X3888_WORK_TEST'],
+  [12509, 'C80_620R15_1F-PR-14_SOCKET_ON_WEST_WALL_X0220_WORK_TEST'],
+  [11744, 'D1F_PR08_OWNER2026_UNDER_WINDOW_FACEHOST_WORK_TEST_ROOT_PR09_DEDUP_SC328_329_PR0305_TVPAIR_SC330_331_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335'],
+  [11748, 'D1F_PR03_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335'],
+  [11751, 'D1F_PR05_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335'],
+  [11757, 'D1F_PR02_OWNER_LOWER_EDGE_10_15CM_WEST_WALL_WORK_TEST_ROOT_PR0607_HOSTED_SC334_335'],
+  [11760, 'D1F_PR06_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT'],
+  [11763, 'D1F_PR07_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT'],
+  [11819, 'OWNER_1F_CEILING_PLUG_OUTLETS_1_ROOT_WORK_TEST_HOST_HOLD'],
+  [11858, 'OWNER_2F_CEILING_PLUG_OUTLETS_8_ROOT_WORK_TEST_HOST_HOLD'],
+  [12418, 'MJ89_C_D1F_LOBBY_ONE_STACKED_TWO_SOCKET_FRAME_BELOW_A_B_PHOTO_RELATIVE_WORK_TEST_HOST_HOLD'],
+  [12504, 'C80_620R15_2F-PR-PEILIKAAPPI_SOCKET_RIGHT_HALF_INSIDE_WC_MIRROR_CABINET_WORK_TEST'],
+  [12497, 'C80_620R14_2F-PR-JAAKAAPPI_SOCKET_ABOVE_FRIDGE_FREEZER_OWNER_POINT_WORK_TEST'],
+  [13829, 'D2F_BEDROOM_DOORPAIR_TWO_GROUNDED_OUTLETS_OWNERPHOTO_WORK_TEST'],
+].map(([node, name]) => Object.freeze({ node, name })));
+
+/**
+ * Mounted socket root objects of the receipt-verified R36 scene (roots absent from a floor view
+ * are skipped), or null. Any listed root whose source name differs fails the whole set closed.
+ */
+export function resolveC80R36SocketRoots(gltf, scene, sceneIndex, loadedSha, expectedSha) {
+  const json = gltf?.parser?.json;
+  const associations = gltf?.parser?.associations;
+  if (loadedSha !== C80_R36_SOURCE.glbSha256 || expectedSha !== loadedSha) return null;
+  if (!r31ViewerLayerSceneReceipt(json, loadedSha, sceneIndex)) return null;
+  if (gltf?.scenes?.[sceneIndex] !== scene || typeof associations?.get !== 'function' ||
+      typeof scene?.traverse !== 'function') return null;
+  const wanted = new Map();
+  for (const { node, name } of C80_R36_SOCKET_ROOTS) {
+    if (json.nodes?.[node]?.name !== name) return null;
+    wanted.set(node, name);
+  }
+  const found = new Set();
+  scene.traverse((object) => {
+    const index = associations.get(object)?.nodes;
+    if (!wanted.has(index) || associations.get(object.parent)?.nodes === index) return;
+    if (typeof object.name !== 'string' || !object.name.startsWith(wanted.get(index).slice(0, 40))) return;
+    found.add(object);
+  });
+  return found.size ? found : null;
+}
+
+/** SAHKO for an object inside a resolved R36 socket root, otherwise null. */
+export function c80R36SocketSystemOf(object, root, socketRoots) {
+  if (!socketRoots) return null;
+  for (let node = object; node && node !== root; node = node.parent) if (socketRoots.has(node)) return 'SAHKO';
+  return null;
+}

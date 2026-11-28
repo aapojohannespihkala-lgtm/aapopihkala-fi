@@ -351,8 +351,9 @@ const isRenderable = object => object?.isMesh === true || object?.isLine === tru
  * @param createMaterials () => ({ surface, line, systems? }) shared presentation materials;
  *   systems maps a technical system key to one shared highlight material
  * @param {(object: any) => (string | null)} [systemOf] system key for a kept renderable, or null to keep its own material
+ * @param {(object: any) => boolean} [solidOf] true = full system color even for a light device/enclosure role
  */
-export function createTechnicalReviewPresentation(root, keepRoots, createMaterials, systemOf = () => null) {
+export function createTechnicalReviewPresentation(root, keepRoots, createMaterials, systemOf = () => null, solidOf = () => false) {
   const keep = new Set(keepRoots.filter(Boolean));
   const saved = new Map();
   let materials = null;
@@ -435,7 +436,7 @@ export function createTechnicalReviewPresentation(root, keepRoots, createMateria
           if (!materials.systems) return;
           const system = object.isMesh ? systemOf(object) : null;
           const systemMaterial = object.isMesh ? materials.systems[system ?? ''] : null;
-          const light = !!systemMaterial && LIGHT_TECH_ROLES.has(technicalReviewRoleOf(object, root));
+          const light = !!systemMaterial && LIGHT_TECH_ROLES.has(technicalReviewRoleOf(object, root)) && !solidOf(object);
           if (light) lightRoleCount += 1;
           shared = object.isMesh
             ? forGeometry(light ? lightOf(systemMaterial) : systemMaterial ?? materials.surface, object)

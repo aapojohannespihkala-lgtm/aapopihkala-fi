@@ -2571,7 +2571,7 @@ const title = 'Private 3D viewer';
       import { V90_H20_SOURCE_SHA256 } from '../../scripts/privateModelC80R2V90H20LayerSourceProfile.mjs';
       import { V90_IV_P04_SOURCE_SHA256 } from '../../scripts/privateModelC80R2V90IVP04LayerSourceProfile.mjs';
       // @ts-ignore - R31 review roots and inspection overlays have unit coverage.
-      import { resolveC80R31TechnicalReviewRoots, c80R31RoofWaterSystemOf } from '../../scripts/privateModelC80R31TechnicalReview.mjs';
+      import { resolveC80R31TechnicalReviewRoots, c80R31RoofWaterSystemOf, resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../scripts/privateModelC80R31TechnicalReview.mjs';
       // @ts-ignore - pure overlay builders, THREE injected.
       import { R31_DRAINAGE_SOURCE, R31_EXTERIOR_DONORS, buildR31DrainageOverlay, buildR31RoofWaterOverlay, buildR31InfraOverlay, buildR31FiberOverlay, buildR31StormOverlay, buildR31LowVoltageOverlay, buildR31ExteriorDonorOverlay, buildR31WestGableInfill, buildR31GableBoarding, buildR31WestBrickCompletion, buildR31FiberEntryBox, buildR31FiberEntryLink, isR31WestGableBoardingSource, R31_GABLE_BOARDING_COLOR, isR31ReplacedWestDownpipe, loadR31EastGableOverlay, relocateR31Downpipes, syncR31ExteriorDonorMaterials, setR31SiteNetworkLayerMode } from '../../scripts/privateModelR31Inspection.mjs';
       import { R31_LOCUS_FIBER_LINES } from '../../scripts/privateModelR31LocusFiber.mjs';
@@ -15111,11 +15111,13 @@ const title = 'Private 3D viewer';
         concealedTechnical?.dispose();
         concealedTechnical = null;
         delete canvas.dataset.concealedTechnicalCount;
+        delete canvas.dataset.concealedTechnicalRetiredCount;
         // Restore the review materials first: they were applied after Layers.
         technicalReview?.dispose();
         technicalReview = null;
         technicalReviewRow.hidden = true;
         delete canvas.dataset.technicalReview;
+        delete canvas.dataset.technicalReviewSockets;
         if (layersContext) layersContext.root.visible = layersContext.baseline;
         layersContext = null;
         layersContextRow.hidden = true;
@@ -15292,10 +15294,14 @@ const title = 'Private 3D viewer';
               // Kept meshes without a source system take the color of the
               // exact-source Sisältö technical layer they are bound to.
               const layerIdByRoot = new Map<THREE.Object3D, string>(bindings.map(binding => [binding.root, binding.id]));
+              // R36: D power sockets in full electrical orange (owner 29.11.2026 01.12).
+              const socketRoots: Set<THREE.Object3D> | null = resolveC80R36SocketRoots(source, root, sceneIndex, layersLoadedSha, layersExpectedSha);
               technicalReview = createTechnicalReviewPresentation(root,
-                [...reviewRoots, ...filterNonTechnicalBoundObjects(technical.boundObjects, layersLoadedSha).map((item: { object: THREE.Object3D }) => item.object)], createTechnicalReviewMaterials,
-                (object: THREE.Object3D) => c80R31RoofWaterSystemOf(object, root) ??
-                  refineTechnicalReviewSystem(technicalReviewSystemOf(object, root) ?? technicalReviewLayerSystemOf(object, root, layerIdByRoot), object, root));
+                [...reviewRoots, ...(socketRoots ? [...socketRoots] : []), ...filterNonTechnicalBoundObjects(technical.boundObjects, layersLoadedSha).map((item: { object: THREE.Object3D }) => item.object)], createTechnicalReviewMaterials,
+                (object: THREE.Object3D) => c80R31RoofWaterSystemOf(object, root) ?? c80R36SocketSystemOf(object, root, socketRoots) ??
+                  refineTechnicalReviewSystem(technicalReviewSystemOf(object, root) ?? technicalReviewLayerSystemOf(object, root, layerIdByRoot), object, root),
+                (object: THREE.Object3D) => c80R36SocketSystemOf(object, root, socketRoots) !== null);
+              canvas.dataset.technicalReviewSockets = socketRoots ? String(socketRoots.size) : '';
               technicalReviewInput.checked = technicalReviewOn;
               technicalReview.apply(technicalReviewOn);
               canvas.dataset.technicalReview = technicalReviewOn && technicalReview.applied ? 'on' : 'off';
@@ -15310,6 +15316,7 @@ const title = 'Private 3D viewer';
               concealedTechnical = createConcealedTechnicalPresentation(concealed);
               concealedTechnical.apply(technicalReviewOn);
               canvas.dataset.concealedTechnicalCount = String(concealedTechnical.count);
+              canvas.dataset.concealedTechnicalRetiredCount = String(concealedTechnical.retiredCount);
             }
             canvas.dataset.layersBindingCount = String(bindings.length);
             canvas.dataset.layersSourceSceneIndex = String(sceneIndex);
