@@ -4729,6 +4729,19 @@ const C80_R36_71BB_WORK_TEST_CANDIDATE = {
   expectedSha256: '71bb9b73a96a2fee0003f3e54e845024d25cfdf0d69371e79be06aadf223b264',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R37 floor/feed split (GPT6-R37-FLOORSPLIT-20261129-K1). Full original GLB, __scene913-916.
+// This is an intake-only WORK_TEST entry: registration does not establish R2/sourceLinks,
+// production readback, authenticated WebGL or HUMAN_REVIEW. Never expose as CURRENT.
+const C80_R37_0966_WORK_TEST_CANDIDATE = {
+  id: 'c80-r37-09668bb5-d-2f-sc913-sc916-work-test',
+  label: 'C80 R37 - D sähköverkoston 1F/2F feed-split, 8 virheluokittelua korjattu - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r37-09668bb5-d-2f-sc913-sc916-work-test.glb`,
+  objectKey: 'work-test/c80-r37-09668bb5-d-2f-sc913-sc916-work-test.glb',
+  expectedSize: 72_225_012,
+  expectedSha256: '09668bb5c8f2e514b3440b02d2995ecd13583e500447253822457f721bc80c49',
+  viewerReady: false,
+} as const satisfies PrivateWorkTestCandidate;
+
 // R35 74f21501 (CLAUDE-FOURWAY-904-RECEIPT-20261128): FOURWAY e51bf6f5 + the three missing viewer
 // views (906 whole-D service, 907/908 2F); whole D 904/906 and 2F 907/908. Viewer-ready.
 const C80_R35_74F2_WORK_TEST_CANDIDATE = {
@@ -4826,6 +4839,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   D_C80_SOURCE_ONLY_PREVIEW_CANDIDATE,
   D_C70_SOURCE_ONLY_PREVIEW_CANDIDATE,
   C80_R36_71BB_WORK_TEST_CANDIDATE,
+  C80_R37_0966_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
