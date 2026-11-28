@@ -84,6 +84,7 @@ test('selected preset has a distinct high-contrast outline rather than hover-onl
   };
   const outline = hex('viewer-preset-outline');
   assert.ok(contrast(outline, hex('viewer-preset-selected')) >= 3, 'selected ring is legible against selected fill');
+  assert.ok(contrast(outline, hex('viewer-preset-selected-hover')) >= 3, 'selected ring stays legible during hover');
   assert.ok(contrast(outline, hex('viewer-icon-hover')) >= 3, 'selected ring differs from inactive hover');
   assert.match(source, /\.desk-icon\[data-desk-kind='preset'\]\[aria-pressed='true'\]:not\(:disabled\)\s*\{\s*border-color: var\(--viewer-preset-outline\);\s*box-shadow: inset 0 0 0 1px var\(--viewer-preset-outline\);/);
 });
