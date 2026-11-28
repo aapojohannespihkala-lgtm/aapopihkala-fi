@@ -139,6 +139,10 @@ export function resolveC80R31TechnicalReviewRoots(gltf, scene, sceneIndex, loade
   return roots.length ? roots : null;
 }
 
+/** R37 original ZIP 26cf0e21 / GLB 09668bb5, 29.11.2026: append-only source. Visual
+ * rules remain gated by the existing authenticated scene receipt and do not publish R37. */
+export const C80_R37_VISUAL_SHA256 = '09668bb5c8f2e514b3440b02d2995ecd13583e500447253822457f721bc80c49';
+
 /**
  * R36 71bb9b73 (owner 29.11.2026 01.12): power sockets of D in full electrical orange in
  * "Talotekniikka korostettuna" (also those whose source role is a light DEVICE tint).
@@ -172,7 +176,7 @@ export const C80_R36_SOCKET_ROOTS = Object.freeze([
 export function resolveC80R36SocketRoots(gltf, scene, sceneIndex, loadedSha, expectedSha) {
   const json = gltf?.parser?.json;
   const associations = gltf?.parser?.associations;
-  if (loadedSha !== C80_R36_SOURCE.glbSha256 || expectedSha !== loadedSha) return null;
+  if ((loadedSha !== C80_R36_SOURCE.glbSha256 && loadedSha !== C80_R37_VISUAL_SHA256) || expectedSha !== loadedSha) return null;
   if (!r31ViewerLayerSceneReceipt(json, loadedSha, sceneIndex)) return null;
   if (gltf?.scenes?.[sceneIndex] !== scene || typeof associations?.get !== 'function' ||
       typeof scene?.traverse !== 'function') return null;
