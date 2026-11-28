@@ -24,8 +24,10 @@
  * 29.11.2026 00.10: R35 74f21501 (GPT's R34 FOURWAY: KATTO5 roof, ABC/BC north, D2F LV/KV
  * + views 906-908) after its production check (904/906/907/908, Layerit, technical review
  * SADEVESI 31, site networks).
+ * 29.11.2026 01.15: R36 71bb9b73 (R35 + D electrical network, best estimate, technical review
+ * only) after its production check (909/911, concealed 4/3, SAHKO 258/57).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r35-74f21501-d-2f-sc904-sc908-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r36-71bb9b73-d-2f-sc909-sc912-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
