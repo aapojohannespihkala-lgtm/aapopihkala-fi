@@ -4719,6 +4719,16 @@ const C80_R34_9921_WORK_TEST_CANDIDATE = {
   expectedSha256: '99210ea517c18cf24fa5f9702abe12ed2a8058a0c606d38b863e19802a270725',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R36 71bb9b73 (CLAUDE-SAHKOVERKKO-R36-20261129): R35 + D electrical network (best estimate); 909-912.
+const C80_R36_71BB_WORK_TEST_CANDIDATE = {
+  id: 'c80-r36-71bb9b73-d-2f-sc909-sc912-work-test',
+  label: 'C80 R36 - R35 + D-asunnon sähköverkosto (paras arvio, Talotekniikka) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r36-71bb9b73-d-2f-sc909-sc912-work-test.glb`,
+  objectKey: 'work-test/c80-r36-71bb9b73-d-2f-sc909-sc912-work-test.glb',
+  expectedSize: 71_942_976,
+  expectedSha256: '71bb9b73a96a2fee0003f3e54e845024d25cfdf0d69371e79be06aadf223b264',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R35 74f21501 (CLAUDE-FOURWAY-904-RECEIPT-20261128): FOURWAY e51bf6f5 + the three missing viewer
 // views (906 whole-D service, 907/908 2F); whole D 904/906 and 2F 907/908. Viewer-ready.
 const C80_R35_74F2_WORK_TEST_CANDIDATE = {
@@ -4815,6 +4825,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   D_C80_HI12_WORK_TEST_CANDIDATE,
   D_C80_SOURCE_ONLY_PREVIEW_CANDIDATE,
   D_C70_SOURCE_ONLY_PREVIEW_CANDIDATE,
+  C80_R36_71BB_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
