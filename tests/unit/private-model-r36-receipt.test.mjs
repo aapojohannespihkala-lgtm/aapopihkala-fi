@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { assessR37RK12LeafAssociations } from '../../src/scripts/privateModelR37RK12LeafAssociations.mjs';
 import {
   C80_R36_SOURCE, C80_R36_VIEWS, C80_R36_WORK_TEST_ID, C80_R35_SOURCE, C80_R35_VIEWS,
   isC80R32HSceneSource, isR32HFamilySha, r32hFamilyOf, r31ViewerLayerSceneReceipt, r31WorkTestReview, C80_R31_REVIEW_ROLES,
@@ -82,4 +83,56 @@ test('worker allowlist pins the R36 GLB bytes and the registry its Drive origina
   assert.match(worker, /\n  C80_R36_71BB_WORK_TEST_CANDIDATE,\n/);
   const reg = JSON.parse(readFileSync(new URL('../../.github/work-test-candidates.json', import.meta.url), 'utf8'));
   assert.equal(reg.candidates['c80-r36-71bb9b73-d-2f-sc909-sc912-work-test'].driveFileId, C80_R36_SOURCE.zipDriveId);
+});
+
+test('R37 12.2/12.3 aggregate metadata must not be accepted as individual ceiling-socket wiring', () => {
+  // Synthetic semantic replay of the recorded R36/R37 mismatch, NOT a raw ZIP/GLB replay.
+  const identity = {
+    r36ZipSha256: 'd271bc46ce5b3a98e40fb08a2cc69952de0109b1472c94140315b6c2769580d3',
+    r37GlbSha256: '09668bb5c8f2e514b3440b02d2995ecd13583e500447253822457f721bc80c49',
+  };
+  const routes = [
+    { circuit: '12.2', segmentId: 14251 }, { circuit: '12.2', segmentId: 14252 },
+    { circuit: '12.3', segmentId: 14253 }, { circuit: '12.3', segmentId: 14254 },
+  ];
+  const aggregate = assessR37RK12LeafAssociations({
+    ...identity, routes,
+    assignments: [{ circuit: '12.2', sourceNode: 11858 }, { circuit: '12.3', sourceNode: 11858 }],
+  });
+  assert.deepEqual(aggregate.entries.map(x => x.status), [
+    'AGGREGATE_NODE_NOT_LEAF_HOLD', 'AGGREGATE_NODE_NOT_LEAF_HOLD',
+  ]);
+  assert.deepEqual(aggregate.entries.map(x => x.expectedLeafNode), [11887, 11883]);
+  assert.deepEqual(aggregate.entries.map(x => x.routeSegments), [2, 2]);
+  assert.equal(aggregate.modelLeafAssociationsComplete, false);
+  for (const key of ['digestBytesVerifiedByThisHelper', 'electricalConnectivityVerified',
+    'physicalHostVerified', 'authenticatedWebGLVerified', 'currentVerified',
+    'asBuiltVerified', 'publishAllowed']) assert.equal(aggregate[key], false, key);
+  assert.equal(aggregate.humanReview, 'NOT_RUN');
+
+  const leaves = assessR37RK12LeafAssociations({
+    ...identity, routes,
+    assignments: [{ circuit: '12.2', sourceNode: 11887 }, { circuit: '12.3', sourceNode: 11883 }],
+  });
+  assert.deepEqual(leaves.entries.map(x => x.status), [
+    'LEAF_MODEL_ASSOCIATION_ONLY', 'LEAF_MODEL_ASSOCIATION_ONLY',
+  ]);
+  assert.equal(leaves.modelLeafAssociationsComplete, true);
+  assert.equal(leaves.electricalConnectivityVerified, false);
+  assert.equal(leaves.publishAllowed, false);
+
+  const switched = assessR37RK12LeafAssociations({
+    ...identity, routes,
+    assignments: [{ circuit: '12.2', sourceNode: 11883 }, { circuit: '12.3', sourceNode: 11887 }],
+  });
+  assert.deepEqual(switched.entries.map(x => x.status), [
+    'LEAF_NODE_MISMATCH_HOLD', 'LEAF_NODE_MISMATCH_HOLD',
+  ]);
+  const unpinned = assessR37RK12LeafAssociations({ ...identity, r37GlbSha256: 'not-R37',
+    routes, assignments: [{ circuit: '12.2', sourceNode: 11887 }] });
+  assert.deepEqual(unpinned.entries.map(x => x.status), [
+    'SOURCE_IDENTITY_HOLD', 'SOURCE_IDENTITY_HOLD',
+  ]);
+  const absent = assessR37RK12LeafAssociations(identity);
+  assert.deepEqual(absent.entries.map(x => x.status), ['SOURCE_EXPORT_HOLD', 'SOURCE_EXPORT_HOLD']);
 });
