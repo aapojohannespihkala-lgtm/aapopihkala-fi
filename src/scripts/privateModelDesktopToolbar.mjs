@@ -26,8 +26,10 @@
  * SADEVESI 31, site networks).
  * 29.11.2026 01.15: R36 71bb9b73 (R35 + D electrical network, best estimate, technical review
  * only) after its production check (909/911, concealed 4/3, SAHKO 258/57).
+ * 29.11.2026 14.40: R38 c27c39e7 (R36 + rebuilt D network: floor split, 9.2/13.1 sockets, 4.1 fan
+ * feed) after its production check (913/915, concealed 2/1, sockets 21/7, SAHKO 310/77).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r36-71bb9b73-d-2f-sc909-sc912-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r38-c27c39e7-d-2f-sc913-sc916-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
