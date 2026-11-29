@@ -268,6 +268,33 @@ export const C80_R39_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R39_2F_SERVICE_PLEXI_OFF',sceneIndex:920,rootCount:206,rootFnv32:'a3b3e3e1',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R39_D_SAHKO_INVENTAARIO_2F_SERVICE_PLEXI_OFF_WORK_TEST_HOST_HOLD__scene920'}),
 });
+/**
+ * R40 fcd19db0 (CLAUDE-R40-NAKYMAKATSELMUS-20261129, owner 29.11.2026 16.17): R39 append-only; the outdoor
+ * storage exhaust duct n12486 (teal) is replaced in the R40 views 921-924 by the COW n14339 with a
+ * galvanized steel material (m5System IV kept, so Talotekniikka still colours it).
+ */
+export const C80_R40_WORK_TEST_ID='c80-r40-fcd19db0-d-2f-sc921-sc924-work-test';
+export const C80_R40_SOURCE=Object.freeze({
+ ...C80_R39_SOURCE,
+ glbSha256:'fcd19db0a2ca50fb7dffc63c11896fe516efe4743e16bcd655fc4fc19ade81bb',glbBytes:72610152,
+ zipDriveId:'1AgGq3JKAm9ADYiAuvbRiJZBP8BnU0lEW',
+ zipSha256:'e7c7d0fc86d69b6e5190cb6cc0ffeb9f5f5f6c0c4590f826dcf7b30d2770ce17',
+ baseGlbSha256:C80_R39_SOURCE.glbSha256,
+ sceneCount:925,nodeCount:14340,meshCount:5514,materialCount:859,
+ accessorCount:12159,bufferViewCount:12166,
+ replacedHallRoots:Object.freeze([...C80_R39_SOURCE.replacedHallRoots,12486]),
+ extraRootsBoth:Object.freeze([...C80_R39_SOURCE.extraRootsBoth,14339]),
+});
+export const C80_R40_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R40_D_NORMAL_PLEXI_ON',sceneIndex:921,rootCount:505,rootFnv32:'2cbcd425',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R40_D_NAKYMAT_BOTH_NORMAL_PLEXI_ON_WORK_TEST_HOST_HOLD__scene921'}),
+ dService:Object.freeze({role:'R40_D_SERVICE_PLEXI_OFF',sceneIndex:922,rootCount:504,rootFnv32:'c4780007',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R40_D_NAKYMAT_BOTH_SERVICE_PLEXI_OFF_WORK_TEST_HOST_HOLD__scene922'}),
+ upperNormal:Object.freeze({role:'R40_2F_NORMAL_PLEXI_ON',sceneIndex:923,rootCount:207,rootFnv32:'6bba43be',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R40_D_NAKYMAT_2F_NORMAL_PLEXI_ON_WORK_TEST_HOST_HOLD__scene923'}),
+ upperService:Object.freeze({role:'R40_2F_SERVICE_PLEXI_OFF',sceneIndex:924,rootCount:206,rootFnv32:'a3b3e3e1',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R40_D_NAKYMAT_2F_SERVICE_PLEXI_OFF_WORK_TEST_HOST_HOLD__scene924'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -277,6 +304,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R36_SOURCE,views:C80_R36_VIEWS}),
  Object.freeze({source:C80_R38_SOURCE,views:C80_R38_VIEWS}),
  Object.freeze({source:C80_R39_SOURCE,views:C80_R39_VIEWS}),
+ Object.freeze({source:C80_R40_SOURCE,views:C80_R40_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -401,6 +429,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R38_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R38 D'},
   [C80_R39_WORK_TEST_ID]:{source:C80_R39_SOURCE,views:C80_R39_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R39_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R39 D'},
+  [C80_R40_WORK_TEST_ID]:{source:C80_R40_SOURCE,views:C80_R40_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R40_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R40 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -449,6 +479,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R36_VIEWS).map(v=>[v.role,r32hView(v,C80_R36_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R38_VIEWS).map(v=>[v.role,r32hView(v,C80_R38_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R39_VIEWS).map(v=>[v.role,r32hView(v,C80_R39_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R40_VIEWS).map(v=>[v.role,r32hView(v,C80_R40_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{

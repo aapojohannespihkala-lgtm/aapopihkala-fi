@@ -4749,6 +4749,16 @@ const C80_R39_A02C_WORK_TEST_CANDIDATE = {
   expectedSha256: 'a02cef91529a8ca5a5dd75c14d2a063e6894a2a53c544d3237b2dd0c5a260f41',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R40 fcd19db0 (CLAUDE-R40-NAKYMAKATSELMUS-20261129): R39 + galvanized storage duct; 921-924.
+const C80_R40_FCD1_WORK_TEST_CANDIDATE = {
+  id: 'c80-r40-fcd19db0-d-2f-sc921-sc924-work-test',
+  label: 'C80 R40 - D-asunto, näkymäkatselmus: varaston IV-kanava metallinen (Talotekniikka) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r40-fcd19db0-d-2f-sc921-sc924-work-test.glb`,
+  objectKey: 'work-test/c80-r40-fcd19db0-d-2f-sc921-sc924-work-test.glb',
+  expectedSize: 72_610_152,
+  expectedSha256: 'fcd19db0a2ca50fb7dffc63c11896fe516efe4743e16bcd655fc4fc19ade81bb',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R35 74f21501 (CLAUDE-FOURWAY-904-RECEIPT-20261128): FOURWAY e51bf6f5 + the three missing viewer
 // views (906 whole-D service, 907/908 2F); whole D 904/906 and 2F 907/908. Viewer-ready.
 const C80_R35_74F2_WORK_TEST_CANDIDATE = {
@@ -4848,6 +4858,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R36_71BB_WORK_TEST_CANDIDATE,
   C80_R38_C27C_WORK_TEST_CANDIDATE,
   C80_R39_A02C_WORK_TEST_CANDIDATE,
+  C80_R40_FCD1_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
