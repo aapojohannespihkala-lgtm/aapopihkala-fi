@@ -2784,7 +2784,7 @@ const title = 'Private 3D viewer';
       import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, isR31FamilyViewerSha, r32hFamilyOf } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
-        runDesktopStartupAttempt,
+        runDesktopStartupAttempt, r31DeskBothView,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint } from '../../scripts/privateModelDFocusGhost';
@@ -15942,15 +15942,37 @@ const title = 'Private 3D viewer';
           }
         }, true);
       }
+      // Desktop presets use the authenticated BOTH scene for floor ghosting.
+      // The old R31 buttons separately choose normal/service GLB scenes.
+      // Reapply their normal/service role after the whole-scene reset so a
+      // desktop preset cannot silently turn Huolto back into Normaali.
+      // Camera is untouched here; the caller restores its exact captured pose.
+      const deskRestoreR31ViewRole = (before: string | null | undefined) => {
+        const wanted = r31DeskBothView(before);
+        if (!wanted || !r300ViewSwitch || r300ViewSwitch.activeView() === wanted) return;
+        try {
+          if (!r300ViewSwitch.select(wanted)) {
+            status.textContent = 'R39 - lähdenäkymän palautus estetty';
+          }
+        } catch (error) {
+          console.error(error);
+          status.textContent = 'R39 - lähdenäkymän palautus keskeytettiin';
+        }
+        syncR300WorkTestViews();
+      };
       const deskEnterWholeBuilding = () => {
+        const sourceViewBefore = r300ViewSwitch?.activeView();
         applyStandardViewPreset('whole-building', true);
+        deskRestoreR31ViewRole(sourceViewBefore);
         applyViewerLayerState({ roofVisible: true }, 'preset:whole-building');
         deskSyncLayerRoof(true);
         deskQueueDownspoutZones();
       };
       const deskEnterDFocus = (roof: boolean, storey: '1F' | '2F' | null = null) => {
+        const sourceViewBefore = r300ViewSwitch?.activeView();
         const key = storey === '1F' ? 'd-1f' : storey === '2F' ? 'd-2f' : roof ? 'd-roof' : 'd-apartment';
         applyStandardViewPreset('whole-building', true);
+        deskRestoreR31ViewRole(sourceViewBefore);
         // Owner 22.11.2026 16.39: "Koko D, katto piilossa" shows the roof faint
         // (Layerit "himmeä": ghost material, not raycast-selectable). Storey
         // views keep the roof hidden.
