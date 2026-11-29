@@ -164,3 +164,33 @@ test('empty synthetic source keeps a valid north projection and animation frames
     return bitmap.width > 300 && bitmap.height > 150;
   })).toBe(true);
 });
+
+test('painted cube toggles north while transparent SVG corners pass pointer input through', async ({ page }) => {
+  await loadSyntheticViewer(page);
+  const gizmo = page.locator('#orientation-gizmo');
+  const svg = gizmo.locator('svg');
+  await expect(svg).toHaveCSS('pointer-events', 'none');
+  await expect(svg.locator('.nav-cube')).toHaveCSS('pointer-events', 'visiblePainted');
+
+  const points = await page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>('#orientation-gizmo svg')!;
+    const faces = [...svg.querySelectorAll<SVGPolygonElement>('.nav-cube-face')];
+    const faceBox = faces[faces.length - 1].getBoundingClientRect();
+    const svgBox = svg.getBoundingClientRect();
+    const face = { x: faceBox.x + faceBox.width / 2, y: faceBox.y + faceBox.height / 2 };
+    const empty = { x: svgBox.x + 3, y: svgBox.y + 3 };
+    const onCube = (point: { x: number; y: number }) =>
+      Boolean(document.elementFromPoint(point.x, point.y)?.closest('.nav-cube'));
+    return { face, empty, faceHit: onCube(face), emptyHit: onCube(empty) };
+  });
+  expect(points.faceHit).toBe(true);
+  expect(points.emptyHit).toBe(false);
+  const cameraBefore = await activeCameraState(page);
+  await page.mouse.click(points.face.x, points.face.y);
+  await expect(gizmo).toHaveAttribute('data-north-frame', 'map');
+  await page.mouse.click(points.empty.x, points.empty.y);
+  await expect(gizmo).toHaveAttribute('data-north-frame', 'map');
+  expect(await activeCameraState(page)).toEqual(cameraBefore);
+  await page.mouse.click(points.face.x, points.face.y);
+  await expect(gizmo).toHaveAttribute('data-north-frame', 'local');
+});
