@@ -35,7 +35,7 @@
  * 29.11.2026 23.10: R43 8ff802b8 (R41 ladder+T2, R42 duct, owner review: brown gutters, gables, roof vent,
  * storages) after its production check (933, sockets 21, concealed 2, SADEVESI 31).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r43-8ff802b8-d-2f-sc933-sc936-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r44-621790ad-d-2f-sc937-sc940-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
