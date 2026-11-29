@@ -26,12 +26,18 @@ def fixture():
     scenes = [{'name': f'legacy_{i}', 'nodes': []} for i in range(917)]
     for si in gate.SCENES:
         scenes[si] = {'name': f'R37_TEST__scene{si}', 'nodes': [14267, 14268] if si < 915 else [14268]}
-    return {'asset': {'version': '2.0'}, 'nodes': nodes, 'scenes': scenes}
+    return {'asset': {'version': '2.0'}, 'buffers': [{'byteLength': 16}],
+            'bufferViews': [{'buffer': 0, 'byteOffset': 4, 'byteLength': 8}],
+            'nodes': nodes, 'scenes': scenes}
 
 def to_glb(gltf):
     payload = json.dumps(gltf, separators=(',', ':')).encode()
     payload += b' ' * (-len(payload) % 4)
-    return struct.pack('<4sII', b'glTF', 2, 20 + len(payload)) + struct.pack('<I4s', len(payload), b'JSON') + payload
+    binary = b'\x00' * 16
+    total = 20 + len(payload) + 8 + len(binary)
+    return (struct.pack('<4sII', b'glTF', 2, total) +
+            struct.pack('<I4s', len(payload), b'JSON') + payload +
+            struct.pack('<I4s', len(binary), b'BIN\x00') + binary)
 
 class R37SourceLinksTests(unittest.TestCase):
     def test_41_child_groups_164_links_and_four_scenes(self):
@@ -60,6 +66,36 @@ class R37SourceLinksTests(unittest.TestCase):
             else:
                 obj['nodes'][31]['extras']['current'] = True
             with self.subTest(mutate=mutate), self.assertRaises(gate.R37SourceError):
+                gate.verify_gltf(to_glb(obj))
+
+    def test_glb_bin_chunk_integrity_fails_closed(self):
+        good = to_glb(fixture())
+        self.assertEqual(gate.verify_gltf(good)['groupNodes'], 41)
+        bin_start = 20 + struct.unpack_from('<I', good, 12)[0]
+        bad_type = bytearray(good)
+        bad_type[bin_start + 4:bin_start + 8] = b'BAD!'
+        truncated = bytearray(good[:-4])
+        struct.pack_into('<I', truncated, 8, len(truncated))
+        missing = bytearray(good[:bin_start])
+        struct.pack_into('<I', missing, 8, len(missing))
+        bogus_length = bytearray(good)
+        struct.pack_into('<I', bogus_length, bin_start, 20)
+        for label, blob in [('type', bad_type), ('truncated', truncated),
+                            ('missing', missing), ('length', bogus_length)]:
+            with self.subTest(label=label), self.assertRaises(gate.R37SourceError):
+                gate.verify_gltf(blob)
+
+    def test_glb_buffer_and_view_bounds_fail_closed(self):
+        for label in ('declared_length', 'wrong_buffer', 'out_of_bounds'):
+            obj = fixture()
+            if label == 'declared_length':
+                obj['buffers'][0]['byteLength'] = 32
+            elif label == 'wrong_buffer':
+                obj['bufferViews'][0]['buffer'] = 1
+            else:
+                obj['bufferViews'][0]['byteOffset'] = 12
+                obj['bufferViews'][0]['byteLength'] = 8
+            with self.subTest(label=label), self.assertRaises(gate.R37SourceError):
                 gate.verify_gltf(to_glb(obj))
 
     def test_bad_header_fails_closed(self):
