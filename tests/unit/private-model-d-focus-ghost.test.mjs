@@ -74,7 +74,13 @@ test('outside meshes share one faint material; small crossing meshes are classif
 test('storey focus: 1F below the split, 2F above; a two-storey wall is split by height', () => {
   const f1 = dStoreyFootprint(F, '1F'), f2 = dStoreyFootprint(F, '2F');
   assert.equal(f1.y1, D_STOREY_SPLIT_Y);
-  assert.ok(f2.y0 < D_STOREY_SPLIT_Y && f2.y1 === undefined);
+  assert.ok(f2.y0 === D_STOREY_SPLIT_Y && f2.y1 === undefined);
+  // Owner 29.11.2026 15.53: the 2F floor surface (flat at 2.76 m) belongs to 2F, not to the 1F view;
+  // the välipohja (2.50-2.70) is context in the 2F view.
+  assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.76, -6), new Vector3(5, 2.76, -2)), f1), 0);
+  assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.76, -6), new Vector3(5, 2.76, -2)), f2), 1);
+  assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.50, -6), new Vector3(5, 2.66, -2)), f2), 0);
+  assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.42, -6), new Vector3(5, 2.42, -2)), f1), 1);
   const root = new Group();
   const wall = new Mesh(new BoxGeometry(5, 5.3, 0.2), new MeshStandardMaterial());
   wall.position.set(3, 2.65, -5);
