@@ -144,6 +144,9 @@ jobs:
       - name: Verify WORK_TEST publisher contract
         run: python3 .github/scripts/test-publish-work-test-workflow.py
 
+      - name: Verify R37 sourceLinks scene-descendant contract (synthetic)
+        run: python3 tests/test-private-model-r37-source-links-gate.py -v
+
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
 
