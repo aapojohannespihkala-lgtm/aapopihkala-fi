@@ -34,8 +34,27 @@ def verify_gltf(data):
     magic, version, length = struct.unpack_from('<4sII', data)
     require((magic, version, length) == (b'glTF', 2, len(data)), 'invalid GLB identity')
     json_len, json_type = struct.unpack_from('<I4s', data, 12)
-    require(json_type == b'JSON' and 0 < json_len <= len(data) - 20, 'invalid JSON chunk')
-    doc = json.loads(data[20:20 + json_len].decode('utf-8'))
+    require(json_type == b'JSON' and 0 < json_len <= len(data) - 20 and
+            json_len % 4 == 0, 'invalid JSON chunk')
+    json_end = 20 + json_len
+    doc = json.loads(data[20:json_end].decode('utf-8'))
+    # Offline GLB2 structural integrity only. No protected PUT, WebGL or CURRENT claim.
+    buffers = doc.get('buffers')
+    require(isinstance(buffers, list) and len(buffers) == 1, 'R37 expects one GLB buffer')
+    buffer = buffers[0]
+    require(isinstance(buffer, dict) and type(buffer.get('byteLength')) is int and
+            buffer['byteLength'] > 0 and 'uri' not in buffer, 'invalid embedded GLB buffer')
+    require(json_end + 8 <= len(data), 'missing BIN chunk')
+    bin_len, bin_type = struct.unpack_from('<I4s', data, json_end)
+    require(bin_type == b'BIN\x00' and bin_len % 4 == 0, 'invalid BIN chunk header')
+    require(json_end + 8 + bin_len == len(data), 'BIN chunk truncated or trailing bytes')
+    require(buffer['byteLength'] <= bin_len <= buffer['byteLength'] + 3,
+            'BIN length disagrees with glTF buffer')
+    for view in doc.get('bufferViews', []):
+        require(isinstance(view, dict) and view.get('buffer') == 0, 'bufferView references wrong buffer')
+        offset, size = view.get('byteOffset', 0), view.get('byteLength')
+        require(type(offset) is int and type(size) is int and offset >= 0 and size >= 0 and
+                offset + size <= buffer['byteLength'], 'bufferView exceeds BIN buffer')
     scenes, nodes = doc['scenes'], doc['nodes']
     require(len(scenes) == 917 and len(nodes) > ROOTS[-1], 'R37 scene/node range changed')
     actual_roots = []
