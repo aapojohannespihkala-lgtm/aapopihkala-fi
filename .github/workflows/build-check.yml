@@ -147,6 +147,9 @@ jobs:
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
 
+      - name: Verify R36 original-source binding fail-closed regression
+        run: python3 tests/test_private_model_r36_source_bind.py -v
+
       - name: Verify source156 WORK_TEST staging bindings
         if: steps.changes.outputs.docs_only != 'true'
         shell: bash
