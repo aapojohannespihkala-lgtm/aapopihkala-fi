@@ -311,7 +311,7 @@ jobs:
       # is opt-in to a trusted runner and is expected to reveal V50 HOLD.
       - name: Verify active mesh geometry HOLD diagnostic
         if: steps.changes.outputs.docs_only != 'true' && steps.changes.outputs.css_only != 'true'
-        run: python3 -m unittest discover -s tests -p 'test-private-model-active-mesh-geometry-gate.py' -v
+        run: python3 tests/test-private-model-active-mesh-geometry-gate.py -v
 
       # Four self-contained K16-b/c scene33 builder guards run on every
       # executable PR. The optional original-Drive-source replay remains
