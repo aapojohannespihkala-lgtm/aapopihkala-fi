@@ -19,9 +19,12 @@ export type DFootprint = { x0: number; x1: number; z0: number; z1: number; y0?: 
 export const D_FOOTPRINT_FALLBACK: DFootprint = Object.freeze({ x0: -0.4, x1: 6.75, z0: -11.1, z1: 6.2 });
 /**
  * D storey split in world Y (R22/R31 D scope): 1F content tops at 2.43 m and
- * 1F walls at 2.76 m, 2F content starts at 2.77 m.
+ * 1F walls at 2.76 m; the 2F floor surfaces lie at 2.76 m (owner 29.11.2026 15.53:
+ * "D alakerta" showed the 2F floor at full strength). The split lies just below
+ * the floor surface: 1F = below it, 2F = from it upwards (the välipohja between
+ * the 1F ceiling and the 2F floor is faint context in the 2F view).
  */
-export const D_STOREY_SPLIT_Y = 2.77;
+export const D_STOREY_SPLIT_Y = 2.755;
 /** Meshes at least this long (m) are split at the focus box instead of classified whole. */
 export const D_FOCUS_SPLIT_MIN_SIZE = 2.5;
 /**
@@ -59,7 +62,7 @@ export const dFootprintFromScope = (root: Object3D, pad = 0.25): DFootprint => {
 
 /** The same footprint limited to one D storey. */
 export const dStoreyFootprint = (f: DFootprint, storey: '1F' | '2F'): DFootprint =>
-  storey === '1F' ? { ...f, y0: undefined, y1: D_STOREY_SPLIT_Y } : { ...f, y0: D_STOREY_SPLIT_Y - 0.27, y1: undefined };
+  storey === '1F' ? { ...f, y0: undefined, y1: D_STOREY_SPLIT_Y } : { ...f, y0: D_STOREY_SPLIT_Y, y1: undefined };
 
 const span = (lo: number, hi: number, a: number | undefined, b: number | undefined) => {
   // A flat extent (single-plane wall, window glass, facade face, floor) is
