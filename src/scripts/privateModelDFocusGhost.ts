@@ -1,4 +1,4 @@
-import { Box3, Mesh, MeshBasicMaterial, Plane, Vector3, type Material, type Object3D } from 'three';
+import { BackSide, Box3, DoubleSide, FrontSide, Mesh, MeshBasicMaterial, Plane, Vector3, type Material, type Object3D } from 'three';
 
 /**
  * D-focus presentation (owner 22.11.2026): the D apartment (or one D floor)
@@ -158,8 +158,17 @@ type Snapshot = {
   suppressEdges: unknown;
   hadSuppressEdges: boolean;
   ghostChild: Mesh | null;
+  capChild?: Mesh | null;
   temporary: Material[];
 };
+
+/**
+ * Owner 29.11.2026 21.39 ("väliseinissä voisi olla täyte tai siis niin että sisään ei näe"):
+ * in the architectural storey cut a cut wall shows a flat section fill instead of its hollow
+ * inside. The kept part draws its front faces only; the inside (back faces) of the same clipped
+ * geometry is drawn in one unlit fill colour.
+ */
+export const D_SECTION_FILL_COLOR = 0xcfcac1;
 
 const noRaycast: Mesh['raycast'] = () => {};
 
@@ -263,6 +272,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       if (s.hadSuppressEdges) mesh.userData.viewerSuppressEdgeOverlay = s.suppressEdges;
       else delete mesh.userData.viewerSuppressEdgeOverlay;
       if (s.ghostChild) mesh.remove(s.ghostChild);
+      if (s.capChild) mesh.remove(s.capChild);
       for (const material of s.temporary) material.dispose();
     }
     snapshots.clear();
@@ -314,6 +324,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       return value;
     };
     const keptBySource = new Map<Material, Material>();
+    const capBySource = new Map<Material, MeshBasicMaterial>();
     for (const mesh of meshes) {
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
       box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
@@ -362,13 +373,27 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       }
       // Crossing the box: the D part keeps its look (one clipped clone per
       // source material, shared between meshes), the rest is the faint material.
+      const sectionFill = Number.isFinite(footprint.ceilingFromY);
       const keep = (m: Material) => {
         let c = keptBySource.get(m);
         if (!c) {
           c = m.clone();
           c.clippingPlanes = [...(m.clippingPlanes ?? []), ...keepInside];
           c.clipIntersection = false;
+          if (sectionFill && c.side === DoubleSide) c.side = FrontSide;
           keptBySource.set(m, c);
+          snapshot.temporary.push(c);
+        }
+        return c;
+      };
+      const cap = (m: Material) => {
+        let c = capBySource.get(m);
+        if (!c) {
+          c = new MeshBasicMaterial({
+            color: D_SECTION_FILL_COLOR, side: BackSide,
+            clippingPlanes: [...(m.clippingPlanes ?? []), ...keepInside], clipIntersection: false,
+          });
+          capBySource.set(m, c);
           snapshot.temporary.push(c);
         }
         return c;
@@ -383,6 +408,15 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       child.renderOrder = mesh.renderOrder;
       mesh.add(child);
       snapshot.ghostChild = child;
+      if (sectionFill) {
+        const fill = new Mesh(mesh.geometry, Array.isArray(originalMaterial) ? originalMaterial.map(cap) : cap(originalMaterial));
+        fill.name = `${mesh.name}__D_SECTION_FILL`;
+        fill.userData = { viewerSuppressEdgeOverlay: true, dFocusSectionFill: true };
+        fill.raycast = noRaycast;
+        fill.renderOrder = mesh.renderOrder;
+        mesh.add(fill);
+        snapshot.capChild = fill;
+      }
       split += 1;
     }
     return { inside, outside, split, hidden, aids };

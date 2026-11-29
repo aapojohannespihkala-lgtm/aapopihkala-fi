@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
+import { BackSide, Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
   const m = new Mesh(new BoxGeometry(sx, 1, sz), new MeshStandardMaterial());
@@ -190,6 +190,18 @@ test('architectural 1F cut: walls end at the ceiling, ceilings faint, wardrobe t
   assert.ok(ceiling.material.polygonOffsetFactor > 0 && ceiling.material.polygonOffsetUnits > 0);
   assert.equal(wall.children[0].material.polygonOffset, true);
   assert.ok(wall.material.clippingPlanes.some((p) => p.normal.y === -1 && Math.abs(p.constant - D_STOREY_CUT_1F_Y) < 1e-9));
+  // Owner 29.11.2026 21.39: a cut wall is filled (back faces in one flat section colour), not hollow.
+  assert.equal(wall.children.length, 2);
+  assert.equal(wall.children[1].userData.dFocusSectionFill, true);
+  assert.equal(wall.children[1].material.side, BackSide);
+  assert.equal(wall.children[1].material.color.getHex(), D_SECTION_FILL_COLOR);
+  assert.equal(wall.children[1].material.clippingPlanes.length, wall.material.clippingPlanes.length);
   ghost.restore();
+  assert.equal(wall.children.length, 0);
   assert.deepEqual([wall, ceiling, wardrobeTop, wardrobeSide].map((m) => m.material), originals);
+  // With Talotekniikka (no architectural cut) a split wall gets no section fill.
+  const technical = createDFocusGhost(0.1);
+  technical.apply(root, dStoreyFootprint(F, '1F', true));
+  assert.ok(!wall.children.some((c) => c.userData.dFocusSectionFill));
+  technical.restore();
 });
