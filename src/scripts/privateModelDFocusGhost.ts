@@ -13,7 +13,19 @@ import { Box3, Mesh, MeshBasicMaterial, Plane, Vector3, type Material, type Obje
  * Only large meshes that cross the box (roof,
  * terrain, two-storey walls) are split with local clipping planes.
  */
-export type DFootprint = { x0: number; x1: number; z0: number; z1: number; y0?: number; y1?: number };
+export type DFootprint = {
+  x0: number; x1: number; z0: number; z1: number; y0?: number; y1?: number;
+  /**
+   * Architectural cut only: thin horizontal planes (ceilings) at least 1 m wide in plan whose
+   * underside lies at or above this height are faint context, wherever the cut height is.
+   */
+  ceilingFromY?: number;
+  /**
+   * Architectural cut only: small thin parts (< 1.2 m in plan) whose underside rests on the cut,
+   * up to this much above it, stay whole inside D (ceiling-high wardrobe tops).
+   */
+  restingTopOverCut?: number;
+};
 
 /** R22/R31 D-scoped objects (ylisViewScope D, active) span this world box. */
 export const D_FOOTPRINT_FALLBACK: DFootprint = Object.freeze({ x0: -0.4, x1: 6.75, z0: -11.1, z1: 6.2 });
@@ -62,13 +74,24 @@ export const dFootprintFromScope = (root: Object3D, pad = 0.25): DFootprint => {
 
 /**
  * Architectural cut heights of the storey views (owner 29.11.2026 16.17), used when
- * "Talotekniikka korostettuna" is off: 1F is cut just below the 1F ceilings (2.42-2.43 m:
- * sauna, bathroom and room ceilings faint, partitions at one height, the balcony slab faint);
- * 2F is cut just below the 2F ceiling (5.28 m) so the walls end without attic/roof structures
- * (roof walks faint, skylight wells as faint reference).
+ * "Talotekniikka korostettuna" is off: 1F walls end at the 1F ceiling height (2.43 m), so the
+ * partitions are at one height and the balcony slab is faint; the ceilings themselves (sauna
+ * 2.42, bathroom and rooms 2.43) are faint as thin planes (`ceilingFromY`). Owner 29.11.2026
+ * 21.11: a 2.40 cut opened the tops of the ceiling-high wardrobes (tops 2.43-2.45), so small
+ * furniture tops resting on the cut stay whole. 2F is cut just below the 2F ceiling (5.28 m) so
+ * the walls end without attic/roof structures (roof walks faint, skylight wells faint).
  */
-export const D_STOREY_CUT_1F_Y = 2.40;
+export const D_STOREY_CUT_1F_Y = 2.43;
 export const D_STOREY_CUT_2F_Y = 5.24;
+/** Ceilings (thin, >= 1 m planes) from these heights are faint in the architectural cut. */
+export const D_STOREY_CEILING_1F_FROM_Y = 2.30;
+export const D_STOREY_CEILING_2F_FROM_Y = 5.0;
+/** Thin horizontal parts up to this thick and this wide count as planes / furniture tops. */
+const THIN_PLANE_Y = 0.06;
+const CEILING_MIN_PLAN = 1.0;
+const FURNITURE_TOP_MAX_PLAN = 1.2;
+/** 1F wardrobe tops reach 2.45 m; the 2F ceiling (5.28) is too close to its cut for this rule. */
+export const D_STOREY_1F_RESTING_TOP_OVER_CUT = 0.05;
 
 /**
  * The same footprint limited to one D storey. With `technical` the bands stay open towards the
@@ -77,8 +100,34 @@ export const D_STOREY_CUT_2F_Y = 5.24;
  */
 export const dStoreyFootprint = (f: DFootprint, storey: '1F' | '2F', technical = true): DFootprint =>
   storey === '1F'
-    ? { ...f, y0: undefined, y1: technical ? D_STOREY_SPLIT_Y : D_STOREY_CUT_1F_Y }
-    : { ...f, y0: D_STOREY_SPLIT_Y, y1: technical ? undefined : D_STOREY_CUT_2F_Y };
+    ? technical
+      ? { ...f, y0: undefined, y1: D_STOREY_SPLIT_Y }
+      : {
+        ...f, y0: undefined, y1: D_STOREY_CUT_1F_Y,
+        ceilingFromY: D_STOREY_CEILING_1F_FROM_Y, restingTopOverCut: D_STOREY_1F_RESTING_TOP_OVER_CUT,
+      }
+    : technical
+      ? { ...f, y0: D_STOREY_SPLIT_Y, y1: undefined }
+      : { ...f, y0: D_STOREY_SPLIT_Y, y1: D_STOREY_CUT_2F_Y, ceilingFromY: D_STOREY_CEILING_2F_FROM_Y };
+
+/**
+ * Architectural cut refinements for one mesh box: 'outside' for a ceiling plane, 'inside' for a
+ * small furniture top resting on the cut (inside D in plan), null = the ordinary classification.
+ */
+export const architecturalCutMode = (box: Box3, f: DFootprint): 'inside' | 'outside' | null => {
+  if (!Number.isFinite(f.ceilingFromY)) return null;
+  const sx = box.max.x - box.min.x, sy = box.max.y - box.min.y, sz = box.max.z - box.min.z;
+  if (sy > THIN_PLANE_Y) return null;
+  if (Math.min(sx, sz) >= CEILING_MIN_PLAN && box.min.y >= f.ceilingFromY! - 1e-4 &&
+      box.max.y <= (f.y1 ?? Infinity) + 0.1) return 'outside';
+  if (Number.isFinite(f.y1) && Number.isFinite(f.restingTopOverCut) &&
+      Math.max(sx, sz) < FURNITURE_TOP_MAX_PLAN &&
+      box.min.y >= f.y1! - 0.01 && box.min.y <= f.y1! + f.restingTopOverCut!) {
+    const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+    return cx >= f.x0 && cx <= f.x1 && cz >= f.z0 && cz <= f.z1 ? 'inside' : null;
+  }
+  return null;
+};
 
 const span = (lo: number, hi: number, a: number | undefined, b: number | undefined) => {
   // A flat extent (single-plane wall, window glass, facade face, floor) is
@@ -124,7 +173,13 @@ export type DFocusGhostOptions = { hideObject?: (object: Object3D) => boolean };
 export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {}) => {
   const snapshots = new Map<Mesh, Snapshot>();
   const level = Math.max(0.03, Math.min(0.3, opacity));
-  const ghostBase = { color: 0xa9b6bf, transparent: true, opacity: level, depthWrite: false };
+  // Owner 29.11.2026 21.11 ("ensimmäisen kerroksen seinissä on paljon vilkkumista"): a faint
+  // surface coplanar with a kept one (C mass on the D/C party wall, split walls) z-fought it.
+  // The faint layer is pushed slightly back in depth so a kept surface always wins.
+  const ghostBase = {
+    color: 0xa9b6bf, transparent: true, opacity: level, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4,
+  };
   // One shared faint material for everything outside: a single shader program.
   const ghost = new MeshBasicMaterial(ghostBase);
   let ghostClipped: MeshBasicMaterial | null = null;
@@ -276,10 +331,10 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       }
       const overlap = footprintOverlap(box, footprint);
       const large = Math.max(...box.getSize(size).toArray()) >= D_FOCUS_SPLIT_MIN_SIZE;
-      const mode = overlap >= 0.98 ? 'inside'
+      const mode = architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
         : overlap <= 0.02 ? 'outside'
           : large ? 'split'
-            : insideCenter(box, footprint) ? 'inside' : 'outside';
+            : insideCenter(box, footprint) ? 'inside' : 'outside');
       if (mode === 'inside') { inside += 1; continue; }
       const snapshot: Snapshot = {
         material: mesh.material,
