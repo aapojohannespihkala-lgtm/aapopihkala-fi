@@ -30,8 +30,10 @@
  * feed) after its production check (913/915, concealed 2/1, sockets 21/7, SAHKO 310/77).
  * 29.11.2026 15.50: R39 a02cef91 (owner review: 13.1 to the existing Exxact sockets, island socket
  * above the plinth) after its production check (917/919, concealed 2/1, sockets 21/7, SAHKO 357/124).
+ * 29.11.2026 16.50: R40 fcd19db0 (R39 + storage IV duct as galvanized steel outside Talotekniikka)
+ * after its production check (921, d-1f: duct grey, IV colour in Talotekniikka, sockets 21).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r39-a02cef91-d-2f-sc917-sc920-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r40-fcd19db0-d-2f-sc921-sc924-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
