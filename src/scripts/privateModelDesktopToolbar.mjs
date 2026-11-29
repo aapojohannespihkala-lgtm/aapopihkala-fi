@@ -28,8 +28,10 @@
  * only) after its production check (909/911, concealed 4/3, SAHKO 258/57).
  * 29.11.2026 14.40: R38 c27c39e7 (R36 + rebuilt D network: floor split, 9.2/13.1 sockets, 4.1 fan
  * feed) after its production check (913/915, concealed 2/1, sockets 21/7, SAHKO 310/77).
+ * 29.11.2026 15.50: R39 a02cef91 (owner review: 13.1 to the existing Exxact sockets, island socket
+ * above the plinth) after its production check (917/919, concealed 2/1, sockets 21/7, SAHKO 357/124).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r38-c27c39e7-d-2f-sc913-sc916-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r39-a02cef91-d-2f-sc917-sc920-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
