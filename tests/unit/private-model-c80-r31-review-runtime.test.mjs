@@ -50,7 +50,7 @@ test('R31 opt-in runtime binds the R31 roles plus the R32H family views',()=>{
  assert.notEqual(ROLES.L16_CURVE_KIV_CASE_COMBINED.spec.curveDonorGlbSha256,
   ROLES.L16_CURVE_KIV_CASE_COMBINED.spec.caseDonorGlbSha256);
  const hashes=Object.values(ROLES).map(r=>r.spec.glbSha256);
- assert.equal(new Set(hashes).size,14);
+ assert.equal(new Set(hashes).size,15);
  assert.equal(ROLES[NORMAL_R300].spec.glbSha256,ROLES[SERVICE_R300].spec.glbSha256);
  assert.equal(ROLES[NORMAL_R300].spec.sceneIndex,759);
  assert.equal(ROLES[SERVICE_R300].spec.sceneIndex,760);
