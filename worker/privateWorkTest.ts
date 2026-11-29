@@ -4750,6 +4750,17 @@ const C80_R39_A02C_WORK_TEST_CANDIDATE = {
 } as const satisfies PrivateWorkTestCandidate;
 
 // R40 fcd19db0 (CLAUDE-R40-NAKYMAKATSELMUS-20261129): R39 + galvanized storage duct; 921-924.
+// R43 8ff802b8 (CLAUDE-R43-KOURUT-PAADYT-20261129): R42 55974bfd (R41 KP011+T2 + R42 duct) + owner review
+// 29.11.2026 (brown gutters, gable triangles, roof vent, coplanar layers, C/B/A storages). WORK_TEST/HOST_HOLD.
+const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
+  id: 'c80-r43-8ff802b8-d-2f-sc933-sc936-work-test',
+  label: 'C80 R43 - ruskeat kourut, päätykolmiot, kattoputki, C/B/A-ulkovarastot (paras arvio) + R41 tikkaat/T2 + R42 kanava - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r43-8ff802b8-d-2f-sc933-sc936-work-test.glb`,
+  objectKey: 'work-test/c80-r43-8ff802b8-d-2f-sc933-sc936-work-test.glb',
+  expectedSize: 73_086_932,
+  expectedSha256: '8ff802b8891c4b63d088f192550282163250f88761ac332220c57183e940ab39',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R40_FCD1_WORK_TEST_CANDIDATE = {
   id: 'c80-r40-fcd19db0-d-2f-sc921-sc924-work-test',
   label: 'C80 R40 - D-asunto, näkymäkatselmus: varaston IV-kanava metallinen (Talotekniikka) - WORK_TEST/HOST_HOLD',
@@ -4859,6 +4870,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R38_C27C_WORK_TEST_CANDIDATE,
   C80_R39_A02C_WORK_TEST_CANDIDATE,
   C80_R40_FCD1_WORK_TEST_CANDIDATE,
+  C80_R43_8FF8_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
