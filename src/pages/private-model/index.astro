@@ -15372,6 +15372,8 @@ const title = 'Private 3D viewer';
               canvas.dataset.concealedTechnicalRetiredCount = String(concealedTechnical.retiredCount);
             }
             syncUndergroundTechnical();
+            // Site networks / exterior donors follow the rebuilt review state (preset transitions).
+            r31SyncExteriorDonorsHook();
             canvas.dataset.layersBindingCount = String(bindings.length);
             canvas.dataset.layersSourceSceneIndex = String(sceneIndex);
             canvas.dataset.layersSourceSha256 = layersLoadedSha!;
@@ -15835,7 +15837,10 @@ const title = 'Private 3D viewer';
         // change standardViewPreset and must not drop the whole-building additions.
         const whole = r31 && !focus &&
           (canvas.dataset.researchPreset ?? canvas.dataset.standardViewPreset) === 'whole-building';
-        const technical = whole && canvas.dataset.technicalReview === 'on';
+        // Owner 30.11.2026 00.50: the preset buttons run this before Layerit has rebuilt the review
+        // (dataset briefly off), so the switch state decides; refreshLayers re-syncs afterwards.
+        const technical = whole && (canvas.dataset.technicalReview === 'on' ||
+          (technicalReviewInput.checked && canvas.dataset.objectVisibilityFilter !== 'active'));
         let shown = 0;
         for (const [key, group] of Object.entries(r31ExteriorDonors)) {
           if (!group) continue;
