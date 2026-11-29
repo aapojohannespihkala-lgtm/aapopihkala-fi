@@ -32,8 +32,10 @@
  * above the plinth) after its production check (917/919, concealed 2/1, sockets 21/7, SAHKO 357/124).
  * 29.11.2026 16.50: R40 fcd19db0 (R39 + storage IV duct as galvanized steel outside Talotekniikka)
  * after its production check (921, d-1f: duct grey, IV colour in Talotekniikka, sockets 21).
+ * 29.11.2026 23.10: R43 8ff802b8 (R41 ladder+T2, R42 duct, owner review: brown gutters, gables, roof vent,
+ * storages) after its production check (933, sockets 21, concealed 2, SADEVESI 31).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r40-fcd19db0-d-2f-sc921-sc924-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r43-8ff802b8-d-2f-sc933-sc936-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
