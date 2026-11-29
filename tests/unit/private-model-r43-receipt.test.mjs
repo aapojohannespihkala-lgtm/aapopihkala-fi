@@ -6,7 +6,7 @@ import {
   isC80R32HSceneSource, isR32HFamilySha, r32hFamilyOf, r31ViewerLayerSceneReceipt, r31WorkTestReview, C80_R31_REVIEW_ROLES,
 } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import { r31ViewerSourceCapabilities } from '../../src/scripts/privateModelR31SourceCapabilities.mjs';
-import { c80R31TechnicalReviewNodeSet, C80_R31_TECHNICAL_REVIEW_ADDITIONS, C80_R39_SOCKET_NODES, C80_R43_ROOFWATER_REVIEW_ROOTS,
+import { c80R31TechnicalReviewNodeSet, c80R31RoofWaterSystemOf, C80_R31_TECHNICAL_REVIEW_ADDITIONS, C80_R39_SOCKET_NODES, C80_R43_ROOFWATER_REVIEW_ROOTS,
   resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
 import { R41_ELECTRICAL_NETWORK_ROOTS, resolveConcealedTechnicalObjects } from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
 
@@ -81,6 +81,12 @@ test('R43: brown gutters stay roof water, duct IV, T2 network concealed, sockets
   const keep = c80R31TechnicalReviewNodeSet(tj, SHA);
   assert.ok(keep.has(14350));
   for (const { node } of C80_R43_ROOFWATER_REVIEW_ROOTS) assert.ok(keep.has(node), `roof water ${node}`);
+  // Production 29.11.2026 22.01: the brown gutter COW roots must still colour as SADEVESI.
+  for (const { name } of C80_R43_ROOFWATER_REVIEW_ROOTS) {
+    const root = { name: 'scene', parent: null };
+    const gutter = { name, parent: root, userData: {} };
+    assert.equal(c80R31RoofWaterSystemOf({ name: 'part', parent: gutter }, root), 'SADEVESI', name);
+  }
   for (const n of Object.keys(fixture.groupNodes)) assert.ok(keep.has(Number(n)), `group ${n}`);
   assert.ok(isR32HFamilySha(SHA));
   assert.equal(r32hFamilyOf(SHA).views.dNormal.sceneIndex, 933);
