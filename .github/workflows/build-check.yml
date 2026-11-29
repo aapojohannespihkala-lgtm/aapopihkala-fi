@@ -288,6 +288,7 @@ jobs:
             tests/unit/private-model-r31-schematic-guides-concealed.test.mjs \
             tests/unit/private-model-r36-tech-sockets.test.mjs \
             tests/unit/private-model-r38-receipt.test.mjs \
+            tests/unit/private-model-r39-receipt.test.mjs \
             tests/unit/private-model-d-focus-ghost.test.mjs \
             tests/unit/private-model-technical-review-hot-water.test.mjs \
             tests/unit/private-model-hidden-seam-edges.test.mjs \
