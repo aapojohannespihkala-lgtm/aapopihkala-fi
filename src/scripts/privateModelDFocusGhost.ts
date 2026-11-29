@@ -60,9 +60,25 @@ export const dFootprintFromScope = (root: Object3D, pad = 0.25): DFootprint => {
   return { x0: box.min.x - pad, x1: box.max.x + pad, z0: box.min.z - pad, z1: box.max.z + pad };
 };
 
-/** The same footprint limited to one D storey. */
-export const dStoreyFootprint = (f: DFootprint, storey: '1F' | '2F'): DFootprint =>
-  storey === '1F' ? { ...f, y0: undefined, y1: D_STOREY_SPLIT_Y } : { ...f, y0: D_STOREY_SPLIT_Y, y1: undefined };
+/**
+ * Architectural cut heights of the storey views (owner 29.11.2026 16.17), used when
+ * "Talotekniikka korostettuna" is off: 1F is cut just below the 1F ceilings (2.42-2.43 m:
+ * sauna, bathroom and room ceilings faint, partitions at one height, the balcony slab faint);
+ * 2F is cut just below the 2F ceiling (5.28 m) so the walls end without attic/roof structures
+ * (roof walks faint, skylight wells as faint reference).
+ */
+export const D_STOREY_CUT_1F_Y = 2.40;
+export const D_STOREY_CUT_2F_Y = 5.24;
+
+/**
+ * The same footprint limited to one D storey. With `technical` the bands stay open towards the
+ * välipohja/attic (technical routes there belong to the storey's review); without it the
+ * architectural cut applies.
+ */
+export const dStoreyFootprint = (f: DFootprint, storey: '1F' | '2F', technical = true): DFootprint =>
+  storey === '1F'
+    ? { ...f, y0: undefined, y1: technical ? D_STOREY_SPLIT_Y : D_STOREY_CUT_1F_Y }
+    : { ...f, y0: D_STOREY_SPLIT_Y, y1: technical ? undefined : D_STOREY_CUT_2F_Y };
 
 const span = (lo: number, hi: number, a: number | undefined, b: number | undefined) => {
   // A flat extent (single-plane wall, window glass, facade face, floor) is

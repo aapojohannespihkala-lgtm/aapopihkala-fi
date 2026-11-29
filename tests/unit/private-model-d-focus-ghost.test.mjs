@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, D_STOREY_SPLIT_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
+import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
   const m = new Mesh(new BoxGeometry(sx, 1, sz), new MeshStandardMaterial());
@@ -91,6 +91,24 @@ test('storey focus: 1F below the split, 2F above; a two-storey wall is split by 
   assert.deepEqual(counts, { inside: 0, outside: 1, split: 1, hidden: 0, aids: 0 });
   assert.equal(wall.material.clippingPlanes.length, 5);
   ghost.restore();
+});
+
+test('architectural storey cut (Talotekniikka off): 1F below the 1F ceilings, 2F below the 2F ceiling', () => {
+  const a1 = dStoreyFootprint(F, '1F', false), a2 = dStoreyFootprint(F, '2F', false);
+  assert.equal(a1.y1, D_STOREY_CUT_1F_Y);
+  assert.equal(a2.y0, D_STOREY_SPLIT_Y);
+  assert.equal(a2.y1, D_STOREY_CUT_2F_Y);
+  const plane = (y) => new Box3(new Vector3(1, y, -6), new Vector3(5, y, -2));
+  // Owner 29.11.2026 16.17: the sauna/bathroom ceilings (2.42-2.43) and the balcony slab are faint in 1F.
+  assert.equal(footprintOverlap(plane(2.43), a1), 0);
+  assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.64, -6), new Vector3(5, 2.9, -2)), a1), 0);
+  assert.equal(footprintOverlap(plane(0.0), a1), 1);
+  // 2F: the ceiling (5.28) and the roof walks above it are faint; the 2F floor (2.76) stays.
+  assert.equal(footprintOverlap(plane(5.28), a2), 0);
+  assert.equal(footprintOverlap(plane(2.76), a2), 1);
+  // With Talotekniikka the bands stay open to the välipohja and the attic.
+  assert.equal(dStoreyFootprint(F, '1F', true).y1, D_STOREY_SPLIT_Y);
+  assert.equal(dStoreyFootprint(F, '2F', true).y1, undefined);
 });
 
 test('Layerit transition rebinds underlying material without losing D ghost or exposing hidden meshes', () => {

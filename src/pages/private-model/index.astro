@@ -2801,14 +2801,24 @@ const title = 'Private 3D viewer';
         return d.representationKind === 'downspoutPresenceZoneWork' ||
           d.presentationGroup === 'MEP_STORMWATER_DOWNSPOUT_PRESENCE';
       };
+      const deskAidBox = new THREE.Box3();
       const isDeskReviewAid = (object: any) => {
         if (technicalReviewInput?.checked) return false;
         const d = object?.userData ?? {};
         const text = [d.ylisTechRole, d.classification, d.representationKind, d.stage, d.sourceRole]
           .filter((v) => typeof v === 'string').join(' ');
-        return isDownspoutPresenceZone(object) ||
+        if (isDownspoutPresenceZone(object) ||
           /SCHEMATIC|REVIEW_GUIDE|ASSUMED_ROUTE|ReviewOnly|REFERENCE_GUIDE|LOGICAL_DIAGRAM/i.test(text) ||
-          /LOGICAL_DIAGRAM|_SCHEMATIC_|ELECTRICAL_ROUTE_OPTIN|REVIEW_BENT_GUIDES|RAIN_ZONES_PRESENTATION_ONLY/.test(object?.name ?? '');
+          // Owner 29.11.2026 16.17: the hood airflow arrows belong to Talotekniikka only.
+          /LOGICAL_DIAGRAM|_SCHEMATIC_|ELECTRICAL_ROUTE_OPTIN|REVIEW_BENT_GUIDES|RAIN_ZONES_PRESENTATION_ONLY|_ARROW_VISUAL/.test(object?.name ?? '')) return true;
+        // Owner 29.11.2026 16.17: pipes under the floor/ground are not shown in the building views
+        // (only with Talotekniikka): a technical mesh that lies wholly below the 1F floor level.
+        if (!object?.isMesh || !object.geometry) return false;
+        const root = modelRoot.children[0] ?? modelRoot;
+        if (!technicalReviewSystemOf(object, root)) return false;
+        if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+        deskAidBox.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+        return deskAidBox.max.y < -0.03;
       };
       const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid });
       const status = document.querySelector<HTMLElement>('#viewer-status');
@@ -15357,7 +15367,7 @@ const title = 'Private 3D viewer';
             const [x0, x1, z0, z1] = dFocusCoordinates;
             const currentFootprint = { x0, x1, z0, z1 };
               const focusFootprint = dFocusLabel === 'd-1f' || dFocusLabel === 'd-2f'
-                ? dStoreyFootprint(currentFootprint, dFocusLabel === 'd-1f' ? '1F' : '2F')
+                ? dStoreyFootprint(currentFootprint, dFocusLabel === 'd-1f' ? '1F' : '2F', technicalReviewInput.checked)
                 : currentFootprint;
               const counts = deskDFocus.apply(root, focusFootprint);
             canvas.dataset.dFocusGhost = `${dFocusLabel}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}`;
@@ -15962,7 +15972,7 @@ const title = 'Private 3D viewer';
         // No padding: the C building masses start exactly at the D/C party wall
         // (x 6.38); a padded box drew a 0.37 m opaque slice of C onto D's wall.
         const whole = dFootprintFromScope(root, 0);
-        const footprint = storey ? dStoreyFootprint(whole, storey) : whole;
+        const footprint = storey ? dStoreyFootprint(whole, storey, technicalReviewInput.checked) : whole;
         const counts = deskDFocus.apply(root, footprint);
         canvas.dataset.dFocusGhost = `${key}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}|hidden:${counts.hidden}|aids:${counts.aids}`;
         canvas.dataset.dFocusFootprint = [footprint.x0, footprint.x1, footprint.z0, footprint.z1].map((v) => v.toFixed(2)).join(',');
