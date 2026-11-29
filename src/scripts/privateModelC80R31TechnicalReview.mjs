@@ -98,6 +98,10 @@ const ADDED = new Map(C80_R31_TECHNICAL_REVIEW_ADDITIONS.map(({ node, name }) =>
 const SYSTEMS = new Set(C80_R31_TECHNICAL_SYSTEMS);
 
 /** Which source nodes of the R31 JSON are review roots (pure, for tests). */
+/** R43/R44: the grey T110 roof vent is a COW root of review node 12239 and stays in technical review (VIEMARI). */
+export const C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS = Object.freeze([
+  [14381, 'C80_512_T110_2015_ROOF_VENT_OPEN_END_2F_BOTH_WORK_TEST_HOST_HOLD__R43_ROOF_GREY'],
+].map(([node, name]) => Object.freeze({ node, name })));
 /** R44: COW copies of two explicit review additions (their wall/floor neighbours moved 1.3 mm, model QA). */
 export const C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS = Object.freeze([
   [14502, 'C80_620R22_S2_HEADLESS_HANDSHOWER_ONLY_R21_DONOR_EXACT_WORK_TEST_HOST_HOLD__R44_COW'],
@@ -116,6 +120,9 @@ export function c80R31TechnicalReviewNodeSet(json, loadedSha = null) {
   nodes.forEach((node, index) => {
     if (SYSTEMS.has(node?.extras?.m5System) && node?.extras?.presentationOnly !== true) keep.add(index);
   });
+  if (loadedSha === C80_R43_SOURCE.glbSha256 || loadedSha === C80_R44_SOURCE.glbSha256) {
+    for (const { node, name } of C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
+  }
   if (loadedSha === C80_R44_SOURCE.glbSha256) {
     for (const { node, name } of C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
   }

@@ -6,7 +6,7 @@ import {
   isC80R32HSceneSource, isR32HFamilySha, r32hFamilyOf, r31ViewerLayerSceneReceipt, r31WorkTestReview, C80_R31_REVIEW_ROLES,
 } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import { r31ViewerSourceCapabilities } from '../../src/scripts/privateModelR31SourceCapabilities.mjs';
-import { c80R31TechnicalReviewNodeSet, C80_R31_TECHNICAL_REVIEW_ADDITIONS, C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
+import { c80R31TechnicalReviewNodeSet, C80_R31_TECHNICAL_REVIEW_ADDITIONS, C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS, C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
 import { c80SuccessorCowAliasOf, resolveC80SuccessorNewTechnicalNode } from '../../src/scripts/privateModelC80437SuccessorLayerInheritance.mjs';
 import { c80437Fingerprint } from '../../src/scripts/privateModelC80437SourceProfile.mjs';
 import receipt from '../../src/scripts/privateModelC80437Receipt.json' with { type: 'json' };
@@ -71,7 +71,7 @@ test('R44: technical additions, T110 vent stays drainage, registry', () => {
   const j = json();
   for (const { node, name } of C80_R31_TECHNICAL_REVIEW_ADDITIONS) if (!fixture.nodes[node]) j.nodes[node] = { ...j.nodes[node], name };
   const keep = c80R31TechnicalReviewNodeSet(j, SHA);
-  for (const { node } of C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS) assert.ok(keep.has(node), String(node));
+  for (const { node } of [...C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS, ...C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS]) assert.ok(keep.has(node), String(node));
   const vent = resolveC80SuccessorNewTechnicalNode(j, SHA, 939, 14381);
   assert.equal(vent, null); // 2F view has no vent root
   const both = resolveC80SuccessorNewTechnicalNode(j, SHA, 937, 14381);
