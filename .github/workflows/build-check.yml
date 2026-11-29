@@ -283,6 +283,7 @@ jobs:
             tests/unit/private-model-r32h-receipt.test.mjs \
             tests/unit/private-model-r33-receipt.test.mjs \
             tests/unit/private-model-r34-receipt.test.mjs \
+            tests/unit/private-model-r34-mep-network-contract.test.mjs \
             tests/unit/private-model-r35-receipt.test.mjs \
             tests/unit/private-model-r36-receipt.test.mjs \
             tests/unit/private-model-r31-schematic-guides-concealed.test.mjs \
