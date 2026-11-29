@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   DESKTOP_PRESETS, DESKTOP_ANGLES, DESKTOP_EDGES, DESKTOP_START_CANDIDATE_ID,
-  activeDesktopPreset, activeDesktopAngle, runDesktopStartupAttempt,
+  activeDesktopPreset, activeDesktopAngle, runDesktopStartupAttempt, r31DeskBothView,
 } from '../../src/scripts/privateModelDesktopToolbar.mjs';
 
 test('desktop toolbar shows the agreed one-click presets and camera angles', () => {
@@ -47,6 +47,20 @@ test('building, camera and edge icons retain the approved geometry and mode mapp
   assert.equal([...edge('unified').matchAll(/ stroke="#F7F8F9"/g)].length, 1);
   assert.match(edge('object'), /M12 3\.7v8\.65/);
   assert.doesNotMatch(edge('object'), /stroke-dasharray/);
+});
+
+test('desktop D presets preserve R39 normal/service while keeping BOTH source for floor ghosting', async () => {
+  assert.equal(r31DeskBothView('dNormal'), 'dNormal');
+  assert.equal(r31DeskBothView('upperNormal'), 'dNormal');
+  assert.equal(r31DeskBothView('dService'), 'dService');
+  assert.equal(r31DeskBothView('upperService'), 'dService');
+  for (const invalid of [null, undefined, 'normal', 'service', 'unknown']) {
+    assert.equal(r31DeskBothView(invalid), null);
+  }
+  const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  assert.match(source, /const sourceViewBefore = r300ViewSwitch\?\.activeView\(\);[\s\S]*?applyStandardViewPreset\('whole-building', true\);\s*deskRestoreR31ViewRole\(sourceViewBefore\)/);
+  assert.match(source, /if \(!r300ViewSwitch\.select\(wanted\)\)/);
+  assert.match(source, /const pose = deskCapturePose\(\);[\s\S]*?if \(pose && !deskApplyPose\(pose\)\)/);
 });
 
 test('pressed preset separates whole D with and without the roof', () => {
