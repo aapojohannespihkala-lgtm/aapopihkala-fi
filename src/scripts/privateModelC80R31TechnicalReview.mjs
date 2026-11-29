@@ -79,7 +79,7 @@ const roofWaterRootsFor = sha => sha === C80_R43_SOURCE.glbSha256 ? C80_R43_ROOF
 
 /** Review system key of the roof-water parts (gutters, downpipes). */
 export const C80_R31_ROOFWATER_SYSTEM = 'SADEVESI';
-const ROOFWATER_ROOT_NAMES = new Set([...C80_R32H_ROOFWATER_REVIEW_ROOTS, ...C80_R35_ROOFWATER_REVIEW_ROOTS].map(({ name }) => name));
+const ROOFWATER_ROOT_NAMES = new Set([...C80_R32H_ROOFWATER_REVIEW_ROOTS, ...C80_R35_ROOFWATER_REVIEW_ROOTS, ...C80_R43_ROOFWATER_REVIEW_ROOTS].map(({ name }) => name));
 
 /** SADEVESI for a mesh inside an exact roof-water review root, otherwise null. */
 export function c80R31RoofWaterSystemOf(object, root) {
