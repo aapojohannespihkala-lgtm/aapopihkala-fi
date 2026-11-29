@@ -38,7 +38,7 @@ test('fails closed for unknown, malformed and not-yet-received models', () => {
     assert.equal(r31ViewerSourceCapabilities(sha), null, String(sha));
     assert.equal(r31RuntimeExteriorAllowed(r31ViewerSourceCapabilities(sha), 'rainwater'), false);
   }
-  assert.equal(Object.keys(R31_VIEWER_SOURCE_CAPABILITY_TABLE).length, 8);
+  assert.equal(Object.keys(R31_VIEWER_SOURCE_CAPABILITY_TABLE).length, 9);
 });
 
 test('a successor with baked parts keeps networks but never doubles baked geometry', () => {
