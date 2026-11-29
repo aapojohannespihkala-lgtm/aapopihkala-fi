@@ -342,8 +342,8 @@ export const C80_R44_WORK_TEST_ID='c80-r44-621790ad-d-2f-sc937-sc940-work-test';
 export const C80_R44_SOURCE=Object.freeze({
  ...C80_R43_SOURCE,
  glbSha256:'621790ad5a228c894200b8b3d79e45e2c7bd52c3ce0379950050218141e2dc5b',glbBytes:73287116,
- zipDriveId:'__ZIP_DRIVE_ID__',
- zipSha256:'__ZIP_SHA__',
+ zipDriveId:'1ZL57jpXsc5rBGLOPGtCtgrX46L-E0wLC',
+ zipSha256:'85be72b1329c21eaf888e64741469add52e183ffde6c9e1770dd738ce673bd67',
  baseGlbSha256:'8ff802b8891c4b63d088f192550282163250f88761ac332220c57183e940ab39',
  chainGlbSha256:Object.freeze({...C80_R43_SOURCE.chainGlbSha256,R43:'8ff802b8891c4b63d088f192550282163250f88761ac332220c57183e940ab39'}),
  sceneCount:941,nodeCount:14516,meshCount:5546,materialCount:862,
