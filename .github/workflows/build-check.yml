@@ -307,6 +307,12 @@ jobs:
             tests/unit/private-model-c80-505-h24-floor-runtime.test.mjs \
             tests/unit/private-model-c80-410-source-profile.test.mjs
 
+      # Geometry source diagnostic is synthetic in public CI. Original R36 ZIP
+      # is opt-in to a trusted runner and is expected to reveal V50 HOLD.
+      - name: Verify active mesh geometry HOLD diagnostic
+        if: steps.changes.outputs.docs_only != 'true' && steps.changes.outputs.css_only != 'true'
+        run: python3 -m unittest discover -s tests -p 'test-private-model-active-mesh-geometry-gate.py' -v
+
       # Four self-contained K16-b/c scene33 builder guards run on every
       # executable PR. The optional original-Drive-source replay remains
       # skipped without the SHA-pinned private source ZIP.
