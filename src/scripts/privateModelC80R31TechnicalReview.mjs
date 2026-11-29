@@ -11,7 +11,7 @@
  * WORK_TEST/HOST_HOLD only: no CURRENT, as-built or installation claim.
  */
 import { C80_620R22_REVIEW_MEP_NODES } from './privateModelC80620R22FloorRuntime.mjs';
-import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R41_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 /** R31 COW successors of R22 review roots and R31-only technical roots. */
 export const C80_R31_TECHNICAL_REVIEW_ADDITIONS = Object.freeze([
@@ -70,7 +70,7 @@ export const C80_R35_ROOFWATER_REVIEW_ROOTS = Object.freeze([
   [14184, 'BC_NORTH_WATER_TRANSFER_PHOTO5_FIVE_OUTLETS_COW_ROOT'],
   [13812, 'P6_2022_GUTTERS_CARRIER_G1_ZUP_TO_GLTF_YUP_R32'],
 ].map(([node, name]) => Object.freeze({ node, name })));
-const roofWaterRootsFor = sha => (sha === C80_R35_SOURCE.glbSha256 || sha === C80_R36_SOURCE.glbSha256 || sha === C80_R38_SOURCE.glbSha256 || sha === C80_R39_SOURCE.glbSha256 ? C80_R35_ROOFWATER_REVIEW_ROOTS : C80_R32H_ROOFWATER_REVIEW_ROOTS);
+const roofWaterRootsFor = sha => (sha === C80_R35_SOURCE.glbSha256 || sha === C80_R36_SOURCE.glbSha256 || sha === C80_R38_SOURCE.glbSha256 || sha === C80_R39_SOURCE.glbSha256 || sha === C80_R41_SOURCE.glbSha256 ? C80_R35_ROOFWATER_REVIEW_ROOTS : C80_R32H_ROOFWATER_REVIEW_ROOTS);
 
 /** Review system key of the roof-water parts (gutters, downpipes). */
 export const C80_R31_ROOFWATER_SYSTEM = 'SADEVESI';
@@ -179,7 +179,7 @@ export const C80_R39_SOCKET_NODES = Object.freeze([
 ].map(([node, name]) => Object.freeze({ node, name })));
 const socketListFor = sha => (sha === C80_R36_SOURCE.glbSha256 ? C80_R36_SOCKET_ROOTS
   : sha === C80_R38_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R38_NEW_SOCKET_NODES]
-  : sha === C80_R39_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R39_SOCKET_NODES] : null);
+  : sha === C80_R39_SOURCE.glbSha256 || sha === C80_R41_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R39_SOCKET_NODES] : null);
 
 /**
  * Mounted socket root objects of the receipt-verified R36/R38 scene (roots absent from a floor view
