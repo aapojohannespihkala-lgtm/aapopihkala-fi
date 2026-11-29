@@ -268,6 +268,36 @@ export const C80_R39_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R39_2F_SERVICE_PLEXI_OFF',sceneIndex:920,rootCount:206,rootFnv32:'a3b3e3e1',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R39_D_SAHKO_INVENTAARIO_2F_SERVICE_PLEXI_OFF_WORK_TEST_HOST_HOLD__scene920'}),
 });
+/** R41 0cc6f495: KP011 ladder + T2 electrical correction, append-only on R39/KP011.
+ * SHA-locked WORK_TEST/HOST_HOLD. SW02 group 14.1 is an unverified best estimate.
+ * Scenes 925-928 use electrical roots 14348/14349 and west ladder roots
+ * 14342 (BOTH) / 14343 (2F). R39 electrical roots 14337/14338 are retired.
+ */
+export const C80_R41_WORK_TEST_ID='c80-r41-0cc6f495-d-2f-sc925-sc928-work-test';
+export const C80_R41_SOURCE=Object.freeze({
+ ...C80_R39_SOURCE,
+ glbSha256:'0cc6f4958e3d9d1486ff6a796e0df8f453c6ce258863afe786f6f57f3a23951f',
+ glbBytes:72812208,zipDriveId:'1cXjFg5PO6WjAmh7nssP36cB94VXFblYS',
+ zipSha256:'79683b5314422fa093d8aaec4b2d14564684a33b364d1c8a0bcd132a6fe9e4b4',
+ baseGlbSha256:'777bfa76ce0f5592cd114ae658c95344e2c760549971dfc4b5c198b47c88a854',
+ sceneCount:929,nodeCount:14350,meshCount:5517,materialCount:861,
+ accessorCount:12180,bufferViewCount:12187,
+ replacedHallRoots:Object.freeze([...C80_R39_SOURCE.replacedHallRoots,14337,14338]),
+ extraRoots:Object.freeze([...C80_R35_SOURCE.extraRoots,14349]),
+ extraRootsBoth:Object.freeze([...C80_R35_SOURCE.extraRootsBoth,14348,14342]),
+ extraRootsUpper:Object.freeze([14343]),
+ electricalNetworkRoots:Object.freeze([14348,14349]),
+});
+export const C80_R41_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R41_D_NORMAL_PLEXI_ON',sceneIndex:925,rootCount:506,rootFnv32:'4fa6c6e2',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R41_R39_KP011_T2_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene925'}),
+ dService:Object.freeze({role:'R41_D_SERVICE_PLEXI_OFF',sceneIndex:926,rootCount:505,rootFnv32:'3570cc40',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R41_R39_KP011_T2_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene926'}),
+ upperNormal:Object.freeze({role:'R41_2F_NORMAL_PLEXI_ON',sceneIndex:927,rootCount:208,rootFnv32:'8ed40d08',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R41_R39_KP011_T2_2F_NORMAL_WORK_TEST_HOST_HOLD__scene927'}),
+ upperService:Object.freeze({role:'R41_2F_SERVICE_PLEXI_OFF',sceneIndex:928,rootCount:207,rootFnv32:'8a2af8c1',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R41_R39_KP011_T2_2F_SERVICE_WORK_TEST_HOST_HOLD__scene928'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -277,6 +307,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R36_SOURCE,views:C80_R36_VIEWS}),
  Object.freeze({source:C80_R38_SOURCE,views:C80_R38_VIEWS}),
  Object.freeze({source:C80_R39_SOURCE,views:C80_R39_VIEWS}),
+ Object.freeze({source:C80_R41_SOURCE,views:C80_R41_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -310,7 +341,8 @@ export function isC80R32HSceneSource(json,sha,index,role,floor){
  const must=v.floor==='BOTH'?[s.envelopeRoot,s.p6Root,s.p6GutterRoot,s.sw04,s.sw05]:[s.sw04,s.sw05];
  if(!must.every(x=>r.includes(x))||s.replacedHallRoots.some(x=>r.includes(x))||
   r.includes(s.plexi)!==v.plexi||!(s.extraRoots??[]).every(x=>r.includes(x))||
-  (v.floor==='BOTH'&&!(s.extraRootsBoth??[]).every(x=>r.includes(x))))return false;
+  (v.floor==='BOTH'&&!(s.extraRootsBoth??[]).every(x=>r.includes(x)))||
+  (v.floor==='2F'&&!(s.extraRootsUpper??[]).every(x=>r.includes(x))))return false;
  const e=scene.extras??{};
  return e.current!==true&&e.asBuilt!==true&&e.CURRENT!==true;
 }
@@ -401,6 +433,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R38_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R38 D'},
   [C80_R39_WORK_TEST_ID]:{source:C80_R39_SOURCE,views:C80_R39_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R39_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R39 D'},
+   [C80_R41_WORK_TEST_ID]:{source:C80_R41_SOURCE,views:C80_R41_VIEWS,
+    labels:Object.fromEntries(Object.entries(C80_R41_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R41 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -449,6 +483,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R36_VIEWS).map(v=>[v.role,r32hView(v,C80_R36_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R38_VIEWS).map(v=>[v.role,r32hView(v,C80_R38_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R39_VIEWS).map(v=>[v.role,r32hView(v,C80_R39_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R41_VIEWS).map(v=>[v.role,r32hView(v,C80_R41_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
