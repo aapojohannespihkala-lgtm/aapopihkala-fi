@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
+import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
   const m = new Mesh(new BoxGeometry(sx, 1, sz), new MeshStandardMaterial());
@@ -100,8 +100,18 @@ test('architectural storey cut (Talotekniikka off): 1F below the 1F ceilings, 2F
   assert.equal(a2.y1, D_STOREY_CUT_2F_Y);
   const plane = (y) => new Box3(new Vector3(1, y, -6), new Vector3(5, y, -2));
   // Owner 29.11.2026 16.17: the sauna/bathroom ceilings (2.42-2.43) and the balcony slab are faint in 1F.
-  assert.equal(footprintOverlap(plane(2.43), a1), 0);
+  assert.equal(architecturalCutMode(plane(2.43), a1), 'outside');
+  assert.equal(architecturalCutMode(new Box3(new Vector3(3.9, 2.416, -1.9), new Vector3(6.25, 2.43, -0.27)), a1), 'outside');
   assert.equal(footprintOverlap(new Box3(new Vector3(1, 2.64, -6), new Vector3(5, 2.9, -2)), a1), 0);
+  // Owner 29.11.2026 21.11: the ceiling-high wardrobe tops (2.43-2.45, 0.6 m deep) stay whole.
+  assert.equal(architecturalCutMode(new Box3(new Vector3(5.7, 2.43, -8.14), new Vector3(6.3, 2.45, -7.18)), a1), 'inside');
+  // Only in the architectural cut, and not for big planes or parts well above it.
+  assert.equal(architecturalCutMode(new Box3(new Vector3(5.7, 2.43, -8.14), new Vector3(6.3, 2.45, -7.18)), dStoreyFootprint(F, '1F', true)), null);
+  assert.equal(architecturalCutMode(new Box3(new Vector3(5.7, 2.60, -8.14), new Vector3(6.3, 2.62, -7.18)), a1), null);
+  assert.equal(architecturalCutMode(new Box3(new Vector3(1, 0, -6), new Vector3(5, 2.43, -2)), a1), null);
+  // 2F: small skylight trims at the ceiling (5.28) are not "resting tops"; the ceiling is faint.
+  assert.equal(architecturalCutMode(new Box3(new Vector3(2, 5.28, -6), new Vector3(2.8, 5.30, -5.2)), a2), null);
+  assert.equal(architecturalCutMode(plane(5.28), a2), 'outside');
   assert.equal(footprintOverlap(plane(0.0), a1), 1);
   // 2F: the ceiling (5.28) and the roof walks above it are faint; the 2F floor (2.76) stays.
   assert.equal(footprintOverlap(plane(5.28), a2), 0);
@@ -155,4 +165,31 @@ test('review aids (schematic, assumed routes, review guides) are left out and re
   assert.equal(wall.visible, true);
   ghost.restore();
   assert.equal(aidMesh.visible, true);
+});
+
+test('architectural 1F cut: walls end at the ceiling, ceilings faint, wardrobe tops whole, faint layer behind kept surfaces', () => {
+  const a1 = dStoreyFootprint(F, '1F', false);
+  const root = new Group();
+  const wall = new Mesh(new BoxGeometry(5, 2.76, 0.2), new MeshStandardMaterial());
+  wall.position.set(3, 1.38, -5);
+  const ceiling = new Mesh(new BoxGeometry(5, 0.001, 8), new MeshStandardMaterial());
+  ceiling.position.set(3, 2.43, -5);
+  const wardrobeTop = new Mesh(new BoxGeometry(0.6, 0.02, 0.96), new MeshStandardMaterial());
+  wardrobeTop.position.set(5, 2.44, -7.6);
+  const wardrobeSide = new Mesh(new BoxGeometry(0.6, 2.45, 0.02), new MeshStandardMaterial());
+  wardrobeSide.position.set(5, 1.225, -7.1);
+  const originals = [wall, ceiling, wardrobeTop, wardrobeSide].map((m) => m.material);
+  root.add(wall, ceiling, wardrobeTop, wardrobeSide);
+  const ghost = createDFocusGhost(0.1);
+  const counts = ghost.apply(root, a1);
+  assert.deepEqual(counts, { inside: 2, outside: 1, split: 1, hidden: 0, aids: 0 });
+  assert.equal(wardrobeTop.material, originals[2]);
+  assert.equal(wardrobeSide.material, originals[3]);
+  assert.ok(ceiling.material.transparent && ceiling.material.opacity <= 0.1);
+  assert.equal(ceiling.material.polygonOffset, true);
+  assert.ok(ceiling.material.polygonOffsetFactor > 0 && ceiling.material.polygonOffsetUnits > 0);
+  assert.equal(wall.children[0].material.polygonOffset, true);
+  assert.ok(wall.material.clippingPlanes.some((p) => p.normal.y === -1 && Math.abs(p.constant - D_STOREY_CUT_1F_Y) < 1e-9));
+  ghost.restore();
+  assert.deepEqual([wall, ceiling, wardrobeTop, wardrobeSide].map((m) => m.material), originals);
 });
