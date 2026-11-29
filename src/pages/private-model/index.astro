@@ -204,6 +204,14 @@ const title = 'Private 3D viewer';
 
       .viewer-info .model-source-badge,
       .viewer-info .status { min-width: 0; overflow-wrap: anywhere; }
+      /* Owner 29.11.2026 21.39: the info footer must not grow to a third line when PIN/STATE
+         appear (the viewport above resized and flickered). Two fixed single lines, cut at the end. */
+      @media (min-width: 701px) {
+        .viewer-info { height: 28px; overflow: hidden; }
+        .viewer-info .status { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+        .viewer-info :global(.viewer-info-camera) { flex-wrap: nowrap !important; white-space: nowrap; overflow: hidden; }
+        .viewer-info :global(.viewer-info-reading:not([hidden])) { flex-wrap: nowrap !important; flex: 0 0 auto; }
+      }
 
       .toolbar-menu {
         position: relative;
