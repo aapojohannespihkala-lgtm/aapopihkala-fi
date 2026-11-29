@@ -83,7 +83,7 @@ import {
   isC80620R21SourceScene,
 } from './privateModelC80620R21SourceProfile.mjs';
 import {C80_620R22_GLB_SHA256,C80_620R22_SCENES,C80_620R22_COW_ALIASES,isC80620R22SourceScene} from './privateModelC80620R22SourceProfile.mjs';
-import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
+import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,C80_R44_SOURCE,C80_R44_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
 
 // Work-test identity only. The outer loader MUST authenticate the entire GLB
 // bytes before supplying sha. This never approves a new physical/as-built part.
@@ -291,7 +291,10 @@ const R40 = Object.freeze(Object.fromEntries(Object.values(C80_R40_VIEWS).map(vi
 const R43_SHA = C80_R43_SOURCE.glbSha256;
 const R43 = Object.freeze(Object.fromEntries(Object.values(C80_R43_VIEWS).map(view =>
   [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
-const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA;
+const R44_SHA = C80_R44_SOURCE.glbSha256;
+const R44 = Object.freeze(Object.fromEntries(Object.values(C80_R44_VIEWS).map(view =>
+  [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
+const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA || sha===R44_SHA;
 // FOURWAY COW roots keep the receipt identity of the R34 root they replace (exact own fingerprint);
 // building:true = same fixture with a FOURWAY-edited mesh (KATTO5/IV125 apertures, SA80 host).
 const R35_COW_ALIASES = Object.freeze({
@@ -356,6 +359,9 @@ const R35_ROOF = Object.freeze({root:13895,rootFnv:'15ef7397',parts:Object.freez
   13874:'fee9c704', 13875:'a693416e', 13891:'82b6dc23', 13877:'7eb46925', 13878:'648383d7', 13892:'879ddb5d',
   13880:'cba3d8f6', 13881:'5e420b5c', 13893:'6d364a5f', 13883:'d302fbcf', 13884:'81f3699a', 13894:'51e8577c',
 })});
+// R44: the roof step 13362 moved 1.3 mm off the roof plane (COW 14418) inside the COW roof group 14510.
+const R44_ROOF = Object.freeze({root:14510,rootFnv:'de390be1',parts:Object.freeze(Object.fromEntries(
+  [...Object.entries(R35_ROOF.parts).filter(([n])=>n!=='13362'),['14418','4cd39963']]))});
 // SHA-locked copy-on-write aliases: a COW node keeps the receipt identity of
 // its original node only when its own JSON fingerprint matches exactly.
 const COW_ALIASES = Object.freeze({
@@ -387,8 +393,88 @@ const COW_ALIASES = Object.freeze({
   [R43_SHA]: Object.freeze({...R35_COW_ALIASES,
     14382: Object.freeze({orig:8199,fnv:'508f0d5d',name:'C80R2_V20_D2F_PW26_PINK_WEST_WALL_CONTINUOUS_Y0P025_5P05__R43_OFFSET_NO_ZFIGHT'}),
   }),
+  // R44: coplanar layers moved 1.3 mm (model QA) and their COW ancestors keep the receipt identity of
+  // the node they copy (exact own name/fingerprint; generated from the R44 GLB, R44_cowOfNode extras).
+  [R44_SHA]: Object.freeze({...R35_COW_ALIASES,
+    14382: Object.freeze({orig:8199,fnv:'508f0d5d',name:'C80R2_V20_D2F_PW26_PINK_WEST_WALL_CONTINUOUS_Y0P025_5P05__R43_OFFSET_NO_ZFIGHT'}),
+  14421: Object.freeze({orig:9762,fnv:"92a706d2",name:"V62_K17_LONG_WALL_105_ROOM_FACE_FIXED_STAIRS_FLUSH_WITH_CAP__R44_OFFSET_NO_ZFIGHT"}),
+  14422: Object.freeze({orig:6564,fnv:"b9681787",name:"C80R2_INTEGRATED_K11R2_D2F_DARK_GRAPHITE_PHOTO_CURRENT_FLOOR_EXACT_SOURCE_GEOMETRY__R44_OFFSET_NO_ZFIGHT"}),
+  14423: Object.freeze({orig:6431,fnv:"f9e987bf",name:"HI07_C80R1_007_D2F_BEDROOM_NORTH_APERTURED_FACADE_FACE_WORK_TEST__SCENE_1__C80_043_WHITE_SC41__IN_44SCENE_2F__REBASED_IN_WP6WP8G3_46SCENE_6431__R44_OFFSET_NO_ZFIGHT"}),
+  14424: Object.freeze({orig:10566,fnv:"82b53832",name:"C80_012_1F_V4_PHOTO_4NOV_WORLD_HOST_01_OPENING_REVEAL_TOP__V4_PHOTO_RATIO_WORK_ASSUMPTION__REB_V69P12R1__R44_OFFSET_NO_ZFIGHT"}),
+  14425: Object.freeze({orig:9004,fnv:"6eb90fd6",name:"HJ3_GRAY_PAVERS_7x3_G1_DRAPED_V29_HJ3V2_WORK_TEST__R44_OFFSET_NO_ZFIGHT"}),
+  14426: Object.freeze({orig:9277,fnv:"d557f2f2",name:"C80R2_V34_PLINTH_PALE_BLUE_RECESSED_25MM_BEHIND_CLADDING__R44_OFFSET_NO_ZFIGHT"}),
+  14428: Object.freeze({orig:9272,fnv:"3c7854eb",name:"C80R2_V34_D1F_NORTH_ENTRY_EAST_SIDE_WALL_WHITE_VERTICAL_BOARDS_MIRROR_OF_HJ2__R44_OFFSET_NO_ZFIGHT"}),
+  14430: Object.freeze({orig:5880,fnv:"b1c96e3c",name:"R22_K2_COW_HI20_WP3_C80-020_X0_WEST_ENDWALL_220MM_OPTIN_24__R44_OFFSET_NO_ZFIGHT",mesh:5084}),
+  14434: Object.freeze({orig:10875,fnv:"55e40b73",name:"R9_RIGHT_RETURN_GREY_GROUT_BASE_PANEL_WORK_ASSUMED_V16_DARK__R44_OFFSET_NO_ZFIGHT"}),
+  14435: Object.freeze({orig:10850,fnv:"6619692e",name:"HOB32_OWNER2026_ISLAND_LIGHT_COUNTER_COW_BOTH_V17_SOLID_V20_V51_WT_ONLY_COW__R44_OFFSET_NO_ZFIGHT"}),
+  14436: Object.freeze({orig:9764,fnv:"42fab6ce",name:"V62_K17_SHORT_WALL_25_WITH_CAP_LIP45_PRESERVED__R44_OFFSET_NO_ZFIGHT"}),
+  14437: Object.freeze({orig:9393,fnv:"48166a21",name:"V49_D1F_RIGHT_WHITE_CASING_52MM_SOURCE_ONLY_MOVED_TO_Z5112__R44_OFFSET_NO_ZFIGHT",mesh:4671}),
+  14439: Object.freeze({orig:10968,fnv:"e85d1355",name:"V52_HIGH4_4_RUOKAKAAPPI_B_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT"}),
+  14440: Object.freeze({orig:10962,fnv:"a7f369e8",name:"V52_HIGH4_3_RUOKAKAAPPI_A_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT"}),
+  14441: Object.freeze({orig:10956,fnv:"0d8d8153",name:"V52_HIGH4_2_JAAKAAPPI_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT"}),
+  14442: Object.freeze({orig:10949,fnv:"608035b5",name:"V52_HIGH4_1_PAKASTIN_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT"}),
+  14443: Object.freeze({orig:10790,fnv:"d3d994c2",name:"H1911_4_SHRUNK_CENTER_DRAWER_10790__R44_OFFSET_NO_ZFIGHT",mesh:4781,building:true}),
+  14444: Object.freeze({orig:10789,fnv:"85abcca0",name:"H1911_4_SHRUNK_CENTER_DRAWER_10789__R44_OFFSET_NO_ZFIGHT",mesh:4780,building:true}),
+  14445: Object.freeze({orig:10788,fnv:"46e3a953",name:"H1911_4_SHRUNK_CENTER_DRAWER_10788__R44_OFFSET_NO_ZFIGHT",mesh:4779,building:true}),
+  14446: Object.freeze({orig:10785,fnv:"fa618feb",name:"V84_D2F_ISLAND_LIVING_DOOR3_600_UPPER_140__R44_OFFSET_NO_ZFIGHT"}),
+  14447: Object.freeze({orig:10784,fnv:"2c8a6998",name:"V84_D2F_ISLAND_LIVING_DOOR3_600_MIDDLE_300__R44_OFFSET_NO_ZFIGHT"}),
+  14448: Object.freeze({orig:10783,fnv:"348ce1ce",name:"V84_D2F_ISLAND_LIVING_DOOR3_600_LOWER_300__R44_OFFSET_NO_ZFIGHT"}),
+  14449: Object.freeze({orig:10780,fnv:"ee5fc424",name:"V84_D2F_ISLAND_LIVING_DOOR2_600_UPPER_140__R44_OFFSET_NO_ZFIGHT"}),
+  14450: Object.freeze({orig:10779,fnv:"68e89bbe",name:"V84_D2F_ISLAND_LIVING_DOOR2_600_MIDDLE_300__R44_OFFSET_NO_ZFIGHT"}),
+  14451: Object.freeze({orig:10778,fnv:"2ca4585a",name:"V84_D2F_ISLAND_LIVING_DOOR2_600_LOWER_300__R44_OFFSET_NO_ZFIGHT"}),
+  14452: Object.freeze({orig:10775,fnv:"f30a5089",name:"V84_D2F_ISLAND_LIVING_DOOR1_600_UPPER_140__R44_OFFSET_NO_ZFIGHT"}),
+  14453: Object.freeze({orig:10774,fnv:"74a7508a",name:"V84_D2F_ISLAND_LIVING_DOOR1_600_MIDDLE_300__R44_OFFSET_NO_ZFIGHT"}),
+  14454: Object.freeze({orig:10773,fnv:"ababaa70",name:"V84_D2F_ISLAND_LIVING_DOOR1_600_LOWER_300__R44_OFFSET_NO_ZFIGHT"}),
+  14455: Object.freeze({orig:11011,fnv:"d41b6600",name:"C80R2_V69_P12_OPTIN__V59P8_DARK_COUNTER_R12_FROM_NODE_9909__R44_OFFSET_NO_ZFIGHT"}),
+  14456: Object.freeze({orig:10973,fnv:"dfdbc93b",name:"K9_RUOKAKAAPPI_B_PANEL_3_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14457: Object.freeze({orig:10972,fnv:"a1626ddd",name:"K9_RUOKAKAAPPI_B_PANEL_2_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14458: Object.freeze({orig:10971,fnv:"ae570bea",name:"K9_RUOKAKAAPPI_B_PANEL_1_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14459: Object.freeze({orig:10967,fnv:"ec8426cf",name:"K9_RUOKAKAAPPI_A_PANEL_3_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14460: Object.freeze({orig:10966,fnv:"0ed430b7",name:"K9_RUOKAKAAPPI_A_PANEL_2_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14461: Object.freeze({orig:10965,fnv:"9784671a",name:"K9_RUOKAKAAPPI_A_PANEL_1_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14462: Object.freeze({orig:10961,fnv:"01f47b1c",name:"K9_JAAKAAPPI_PANEL_3_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14463: Object.freeze({orig:10960,fnv:"c5349f6a",name:"K9_JAAKAAPPI_PANEL_2_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14464: Object.freeze({orig:10959,fnv:"0290cd12",name:"K9_JAAKAAPPI_PANEL_1_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14465: Object.freeze({orig:10955,fnv:"8e467ea8",name:"K9_PAKASTIN_PANEL_3_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14466: Object.freeze({orig:10954,fnv:"132e8934",name:"K9_PAKASTIN_PANEL_2_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14467: Object.freeze({orig:10953,fnv:"aafb2bdd",name:"K9_PAKASTIN_PANEL_1_595W_TO_592P5W_2P5MM_JOINT_COW__R44_OFFSET_NO_ZFIGHT",mesh:3352,building:true}),
+  14468: Object.freeze({orig:9911,fnv:"7d0484a6",name:"HL1_V35_WC_FLOOR_FROM_NODE9331__KATTO5_IV125_FINISH_APERTURE_WORK_TEST_HOST_HOLD__R44_OFFSET_NO_ZFIGHT",mesh:5305,building:true}),
+  14469: Object.freeze({orig:8729,fnv:"1699da1b",name:"D_TERRACE_WORK_DC_SCREEN_POST_1_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPPER_AND_BAYS_MINUS220_FIXED_FOOTINGS__R44_OFFSET_NO_ZFIGHT"}),
+  14470: Object.freeze({orig:7350,fnv:"a02548bb",name:"K9_SC14_D2F_BALCONY_2015_WORK_PROXY_OUT_SIDE_R_V7BROWN_V8__R44_OFFSET_NO_ZFIGHT"}),
+  14471: Object.freeze({orig:7349,fnv:"61f65378",name:"K9_SC14_D2F_BALCONY_2015_WORK_PROXY_OUT_SIDE_L_V7BROWN_V8__R44_OFFSET_NO_ZFIGHT"}),
+  14472: Object.freeze({orig:7602,fnv:"38661fba",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_OUT_TOP_V7BROWN_V8_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14473: Object.freeze({orig:7601,fnv:"857e3164",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_OUT_SIDE_R_V7BROWN_V8_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14474: Object.freeze({orig:7600,fnv:"b6427be6",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_OUT_SIDE_L_V7BROWN_V8_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14475: Object.freeze({orig:2514,fnv:"da1e509b",name:"K9_SC14_D2F_BALCONY_2015_WORK_PROXY_IN_SIDE_R__R44_OFFSET_NO_ZFIGHT"}),
+  14476: Object.freeze({orig:2513,fnv:"58287f7a",name:"K9_SC14_D2F_BALCONY_2015_WORK_PROXY_IN_SIDE_L__R44_OFFSET_NO_ZFIGHT"}),
+  14477: Object.freeze({orig:7608,fnv:"31f53099",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_IN_TOP_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14478: Object.freeze({orig:7607,fnv:"229464cb",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_IN_SIDE_R_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14479: Object.freeze({orig:7606,fnv:"d531d3a8",name:"K9_SC14_D1F_TERRACE_WORK_PROXY_IN_SIDE_L_V9_PHOTO_POS__R44_OFFSET_NO_ZFIGHT"}),
+  14480: Object.freeze({orig:10563,fnv:"9b7acf3c",name:"C80_012_1F_V4_PHOTO_4NOV_WORLD_HOST_01_OPENING_REVEAL_BOTTOM__V4_PHOTO_RATIO_WORK_ASSUMPTION__REB_V69P12R1__R44_OFFSET_NO_ZFIGHT"}),
+  14481: Object.freeze({orig:8893,fnv:"e2db8b53",name:"HJ2_D1F_STORAGE_EAST_WHITE_VERTICAL_BOARDS_SOURCE_CLIPPED__R44_OFFSET_NO_ZFIGHT"}),
+  14482: Object.freeze({orig:8698,fnv:"2b213e82",name:"K15_DECK_X022_K7B_WESTEDGE_D_TERRACE_WORK_DECK_BOARD_04_V13_FULL_LSTEP_BRIDGE_CLONE_V14_MEASURED_ALT_V16_DECK_28_WORK_ASSUMED_28BOARDS_V16D_WALL_JOIN_PROXY_V7BROWN_V8_V27_DECK_FASCIA_JOIST_MINUS220__R44_OFFSET_NO_ZFIGHT"}),
+  14483: Object.freeze({orig:2201,fnv:"95223a4b",name:"K18_PHYSICAL_PREVIEW__R989_FLOOR_INTEGRATION_DERIVED_CLONE_2895_PRESENTATION_CLONE_2580_D1F_COUNTER_60MM_WEST_ANCHOR_725_895_740_WC_THEMO_20261015_SERVICE_WC3530_CENTERED_LID450_ODENSVIK00193937_WORK_TEST_WINDING_FIX104__ROOM139_SOURCE_REFITTED_NONCANONICAL__R44_OFFSET_NO_ZFIGHT"}),
+  14484: Object.freeze({orig:7355,fnv:"c2b309dc",name:"K9_SC14_D_2F_SOUTH_PIHLA_LIKE_OWNER_COLOR_FRAME_WORK_TEST_V7COW_V8COW__R44_COW"}),
+  14485: Object.freeze({orig:7356,fnv:"d6d558cb",name:"K9_SC14_SOUTH_DOORS_AND_SCOPED_APERTURED_WALL_BANDS_ZUP_TO_YUP_WORK_TEST_V7COW_V8COW__R44_COW"}),
+  14488: Object.freeze({orig:8761,fnv:"00729bcb",name:"K15_COW_K7B_TERRACE_DECK_WESTEND_PATCH_GROUP_WORK_TEST_SC22_COPY_ON_WRITE_V7COW_V8COW_V27_TERRACE_PATH_COW__R44_COW"}),
+  14489: Object.freeze({orig:8762,fnv:"c1f94eca",name:"K15_COW_K7B_TERRACE_DECK_WESTEDGE_YUP_TO_G1_ZUP_WORK_TEST_SC22_COPY_ON_WRITE_V7COW_V8COW_V27_TERRACE_PATH_COW__R44_COW"}),
+  14490: Object.freeze({orig:9006,fnv:"50d8764a",name:"HJ3_V2_ENTRY_PAVING_ROOT_GLTF_WORLD_V29_REBASE__R44_COW"}),
+  14491: Object.freeze({orig:9279,fnv:"8adb0054",name:"K9_SC14_D_1F_SOUTH_PIHLA_LIKE_OWNER_COLOR_FRAME_WORK_TEST_V7COW_V8COW_V9COW_V27_TERRACE_PATH_COW_V28_COW_PATH_V9COW__R44_COW"}),
+  14492: Object.freeze({orig:9280,fnv:"6c4dbbb8",name:"K9_SC14_SOUTH_DOORS_AND_SCOPED_APERTURED_WALL_BANDS_ZUP_TO_YUP_WORK_TEST_V7COW_V8COW_V9COW_V27_TERRACE_PATH_COW_V28_COW_PATH_V9COW__R44_COW"}),
+  14493: Object.freeze({orig:10874,fnv:"ac9bb115",name:"V55_ALL7_PHOTO_JOIN03_R9_RIGHT_RETURN_TILE_COW_2ROWS__R44_COW"}),
+  14494: Object.freeze({orig:9250,fnv:"37e37f30",name:"K15_COW_K14_COW_K13_SC29_MAIN_COPY_ON_WRITE_UNIFIED_GABLES_K16BC_COW_SC33_WITHOUT_LIGHT_SLATS_SC71_P1_DEDUP_C72_JUNCTION_COW_C73_SHELL_COW__HI17_C80_0_V33M__R44_COW"}),
+  14495: Object.freeze({orig:10851,fnv:"d6c977ed",name:"H1911_4_OPTIN_10851_R6_ISLAND_APPLIANCES_WITH_OVEN_LEFT_DOMETIC_RIGHT_SOURCE_WORK_TEST_K10_SAVO_SC17_HOOD_HIDDEN_AEG_WORK_TEST_SC0_HOB27_INTEGRATED_COW_HOB32_LIGHT_ISLAND_COW_PATH_V9COW_V9COW_AEG_OWNER_PRINT_COW_2F_20261102_V9COW_V51_WT_ONLY_COW_HOB_RELHEIGHT16_COW_V53_COHERENT_K17_ISLAND_HOB16__R44_COW"}),
+  14496: Object.freeze({orig:10849,fnv:"ec4aad12",name:"H1911_4_OPTIN_10849_R6_D2F_ISLAND_FRONT_PHOTO_CORRECTION_2024_WORK_TEST_K10_SAVO_SC17_HOOD_HIDDEN_AEG_WORK_TEST_SC0_HOB27_INTEGRATED_COW_HOB32_LIGHT_ISLAND_COW_PATH_V9COW_V9COW_AEG_OWNER_PRINT_COW_2F_20261102_V9COW_V51_WT_ONLY_COW_HOB_RELHEIGHT16_COW_V53_COHERENT_K17_ISLAND_HOB16__R44_COW"}),
+  14497: Object.freeze({orig:10951,fnv:"3847a58a",name:"K9_R21_20261119_HIGH4_4COL_X3_FACES_COW_ROOT_WORK_TEST_HOST_HOLD__R44_COW"}),
+  14498: Object.freeze({orig:10950,fnv:"e27923d1",name:"K9_PAKASTIN_595MM_3_FACES_COW__R44_COW"}),
+  14499: Object.freeze({orig:10957,fnv:"d13b9d50",name:"K9_JAAKAAPPI_595MM_3_FACES_COW__R44_COW"}),
+  14500: Object.freeze({orig:10963,fnv:"a5736978",name:"K9_RUOKAKAAPPI_A_595MM_3_FACES_COW__R44_COW"}),
+  14501: Object.freeze({orig:10969,fnv:"05ada24d",name:"K9_RUOKAKAAPPI_B_595MM_3_FACES_COW__R44_COW"}),
+  }),
 });
 const aliasOf = (sha,node) => COW_ALIASES[sha]?.[node] ?? null;
+/** Read-only receipt alias of a COW node (used to derive successor alias tables in tests/tools). */
+export const c80SuccessorCowAliasOf = (sha,node) => aliasOf(sha,node);
 const toOrig = (sha,node) => aliasOf(sha,node)?.orig ?? node;
 const forwardAliases = new Map(Object.entries(COW_ALIASES).map(([sha,table])=>
   [sha,new Map(Object.entries(table).map(([n,a])=>[a.orig,Number(n)]))]));
@@ -402,7 +488,7 @@ export const isC80LayerSuccessorSha = sha => [
   C80_620R15_GLB_SHA256, C80_620R16_GLB_SHA256, C80_620R17_GLB_SHA256,
   C80_620R18_GLB_SHA256, C80_620R19_GLB_SHA256,
   C80_620R20_GLB_SHA256, C80_620R21_GLB_SHA256, C80_620R22_GLB_SHA256,
-  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA,
+  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA, R44_SHA,
 ].includes(sha);
 const specFor = (sha,index) => {
   if (sha===C80_SUCC455_SAVO483_GLB_SHA256) return V483[index];
@@ -436,6 +522,7 @@ const specFor = (sha,index) => {
   if (sha===R39_SHA) return R39[index];
   if (sha===R40_SHA) return R40[index];
   if (sha===R43_SHA) return R43[index];
+  if (sha===R44_SHA) return R44[index];
   if (sha===C80_524_RAIN_GLB_SHA256) return V524[index];
   return null;
 };
@@ -552,7 +639,7 @@ function exactInheritedPath(json,sceneIndex,path,sha=null) {
 export function resolveC80437SuccessorBuildingNode(json,sha,sceneIndex,node,path){
   const receiptScene=resolveC80437SuccessorReceiptScene(json,sha,sceneIndex);
   if (!receiptScene || !Number.isInteger(node)) return null;
-  const roof=(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
+  const roof=sha===R44_SHA?R44_ROOF:(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
   if (roof && Object.hasOwn(roof.parts,node)) {
     const root=json.nodes[roof.root], part=json.nodes[node];
     if (receiptScene.floor!=='BOTH' || !equalPath(path,[roof.root,node]) ||
@@ -592,6 +679,8 @@ const overrides = Object.freeze([
   { root:12230, id:'technical-electrical',storey:'2F',min:495 },
   { root:12237, id:'technical-drainage',storey:'1F',apartment:'SHARED_OTHER',min:500 },
   { root:12239, id:'technical-drainage',storey:'2F',min:524 },
+  // R43/R44: the grey T110 roof vent is a COW root (12239->14381) and stays in the drainage layer.
+  { root:14381, id:'technical-drainage',storey:'2F',min:631 },
   { root:12242, id:'technical-drainage',storey:'2F',min:524 },
   ...[12243,12245,12247].map(root=>({ root, id:'technical-water',storey:'1F',apartment:'SHARED_OTHER',min:524 })),
   ...[12244,12246,12248].map(root=>({ root, id:'technical-water',storey:'2F',apartment:'SHARED_OTHER',min:524 })),
