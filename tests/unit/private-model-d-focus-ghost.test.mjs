@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BackSide, Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
+import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_FOCUS_CLIP_EPSILON, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
   const m = new Mesh(new BoxGeometry(sx, 1, sz), new MeshStandardMaterial());
@@ -189,7 +189,7 @@ test('architectural 1F cut: walls end at the ceiling, ceilings faint, wardrobe t
   assert.equal(ceiling.material.polygonOffset, true);
   assert.ok(ceiling.material.polygonOffsetFactor > 0 && ceiling.material.polygonOffsetUnits > 0);
   assert.equal(wall.children[0].material.polygonOffset, true);
-  assert.ok(wall.material.clippingPlanes.some((p) => p.normal.y === -1 && Math.abs(p.constant - D_STOREY_CUT_1F_Y) < 1e-9));
+  assert.ok(wall.material.clippingPlanes.some((p) => p.normal.y === -1 && Math.abs(p.constant - (D_STOREY_CUT_1F_Y + D_FOCUS_CLIP_EPSILON)) < 1e-9));
   // Owner 29.11.2026 21.39: a cut wall is filled (back faces in one flat section colour), not hollow.
   assert.equal(wall.children.length, 2);
   assert.equal(wall.children[1].userData.dFocusSectionFill, true);
@@ -204,4 +204,24 @@ test('architectural 1F cut: walls end at the ceiling, ceilings faint, wardrobe t
   technical.apply(root, dStoreyFootprint(F, '1F', true));
   assert.ok(!wall.children.some((c) => c.userData.dFocusSectionFill));
   technical.restore();
+});
+
+test('no face that lies on the footprint boundary is cut by a clip plane (owner 29.11.2026 23.38)', () => {
+  const ghost = createDFocusGhost(0.1);
+  const root = new Group();
+  // A long wall whose +x face lies exactly on x1 = 6 (the D/C party wall face) and a cut-height wall top.
+  const party = new Mesh(new BoxGeometry(0.12, 2.76, 10), new MeshStandardMaterial());
+  party.position.set(5.94, 1.38, -4);
+  root.add(party);
+  ghost.apply(root, dStoreyFootprint(F, '1F', false));
+  const planes = party.material.clippingPlanes;
+  const x1 = planes.find((p) => p.normal.x === -1);
+  const top = planes.find((p) => p.normal.y === -1);
+  // Every clip plane keeps a margin from the boundary faces (x = 6, y = 2.43).
+  assert.ok(x1.constant - F.x1 >= D_FOCUS_CLIP_EPSILON - 1e-12);
+  assert.ok(top.constant - D_STOREY_CUT_1F_Y >= D_FOCUS_CLIP_EPSILON - 1e-12);
+  // The faint remainder uses the same grown box, so the boundary face is not drawn twice.
+  const ghostPlanes = party.children[0].material.clippingPlanes;
+  assert.ok(ghostPlanes.some((p) => p.normal.x === 1 && Math.abs(-p.constant - x1.constant) < 1e-12));
+  ghost.restore();
 });
