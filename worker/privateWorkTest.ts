@@ -4749,6 +4749,16 @@ const C80_R39_A02C_WORK_TEST_CANDIDATE = {
   expectedSha256: 'a02cef91529a8ca5a5dd75c14d2a063e6894a2a53c544d3237b2dd0c5a260f41',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R41 0cc6f495: canonical R39 KP011 A1 + T2 cofit, source-locked WORK_TEST/HOST_HOLD only.
+const C80_R41_0CC6_WORK_TEST_CANDIDATE = {
+  id: 'c80-r41-0cc6f495-d-2f-sc925-sc928-work-test',
+  label: 'C80 R41 - länsipäädyn kattotikkaat + WC SW02:n sähköryhmäkorjaus (paras arvio, Talotekniikka) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r41-0cc6f495-d-2f-sc925-sc928-work-test.glb`,
+  objectKey: 'work-test/c80-r41-0cc6f495-d-2f-sc925-sc928-work-test.glb',
+  expectedSize: 72_812_208,
+  expectedSha256: '0cc6f4958e3d9d1486ff6a796e0df8f453c6ce258863afe786f6f57f3a23951f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R35 74f21501 (CLAUDE-FOURWAY-904-RECEIPT-20261128): FOURWAY e51bf6f5 + the three missing viewer
 // views (906 whole-D service, 907/908 2F); whole D 904/906 and 2F 907/908. Viewer-ready.
 const C80_R35_74F2_WORK_TEST_CANDIDATE = {
@@ -4848,6 +4858,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R36_71BB_WORK_TEST_CANDIDATE,
   C80_R38_C27C_WORK_TEST_CANDIDATE,
   C80_R39_A02C_WORK_TEST_CANDIDATE,
+  C80_R41_0CC6_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
