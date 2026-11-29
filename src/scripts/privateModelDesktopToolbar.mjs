@@ -167,6 +167,15 @@ export const DESKTOP_NAV_CUBE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" wi
   <polygon points="20,16.95 17.75,13.64 16.01,16.67" fill="currentColor"/>
 </svg>`;
 
+/** The desk focus/ghost modes need a BOTH-scene. Keep the authenticated
+ * R31 family's normal/service source role even when the old 2F source button
+ * was selected. Non-R31 candidates have no source-role handoff. */
+export function r31DeskBothView(sourceView) {
+  if (sourceView === 'dService' || sourceView === 'upperService') return 'dService';
+  if (sourceView === 'dNormal' || sourceView === 'upperNormal') return 'dNormal';
+  return null;
+}
+
 /** Which preset icon is pressed for a viewer state. */
 export function activeDesktopPreset({ standardViewPreset, roofVisible }) {
   if (standardViewPreset === 'd-apartment') return roofVisible ? 'd-roof' : 'd-apartment';
