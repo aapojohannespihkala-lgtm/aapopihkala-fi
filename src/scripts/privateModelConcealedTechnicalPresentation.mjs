@@ -213,6 +213,12 @@ export const R36_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
   { node: 14225, name: 'R36_D_SAHKOVERKKO_2F_VALIPOHJA_YLAPOHJA_WORK_TEST', floors: ['2F', 'BOTH'] },
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R36_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
+// R38: the rebuilt network (1F = välipohja trunk + 1F devices, 2F = 2F device legs + riser + yläpohja).
+export const R38_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
+  { node: 14281, name: 'R38_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WORK_TEST', floors: ['BOTH'] },
+  { node: 14282, name: 'R38_D_SAHKOVERKKO_2F_LAITTEET_YLAPOHJA_WORK_TEST', floors: ['2F', 'BOTH'] },
+].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
+  semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R38_BEST_ESTIMATE_ROUTES']), floors: Object.freeze(e.floors) })));
 
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
@@ -238,7 +244,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const guides = isR36
       ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
       : R31_FAMILY_SCHEMATIC_GUIDES;
-    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS]
+    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS]
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }
