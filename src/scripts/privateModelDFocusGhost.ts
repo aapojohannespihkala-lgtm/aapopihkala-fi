@@ -44,6 +44,11 @@ export const D_FOCUS_SPLIT_MIN_SIZE = 2.5;
  * out instead of drawn at 10 %: they add draw calls but no readable context.
  */
 export const D_FOCUS_HIDE_MAX_SIZE = 0.8;
+/**
+ * Owner 29.11.2026 23.38 (flicker on the D/C party wall at x 6.50 in "D alakerta"): clip planes
+ * sit this far (m) outside the footprint so no model face lies exactly on a clip plane.
+ */
+export const D_FOCUS_CLIP_EPSILON = 0.004;
 
 const renderableMesh = (object: Object3D): object is Mesh =>
   (object as Mesh).isMesh === true && !!(object as Mesh).geometry;
@@ -288,26 +293,31 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
   const apply = (root: Object3D, footprint: DFootprint) => {
     restore();
     root.updateMatrixWorld(true);
+    // The clip box is the footprint grown by D_FOCUS_CLIP_EPSILON: a face lying exactly on a box
+    // side (the D/C party wall face at x 6.50, wall tops at the 2.43 cut) is then wholly kept
+    // instead of being split per pixel between the kept part and the faint remainder.
+    const e = D_FOCUS_CLIP_EPSILON;
+    const bx0 = footprint.x0 - e, bx1 = footprint.x1 + e, bz0 = footprint.z0 - e, bz1 = footprint.z1 + e;
     const keepInside = [
-      new Plane(new Vector3(1, 0, 0), -footprint.x0),
-      new Plane(new Vector3(-1, 0, 0), footprint.x1),
-      new Plane(new Vector3(0, 0, 1), -footprint.z0),
-      new Plane(new Vector3(0, 0, -1), footprint.z1),
+      new Plane(new Vector3(1, 0, 0), -bx0),
+      new Plane(new Vector3(-1, 0, 0), bx1),
+      new Plane(new Vector3(0, 0, 1), -bz0),
+      new Plane(new Vector3(0, 0, -1), bz1),
     ];
     // Faint remainder: clipIntersection clips only where every plane clips (= inside the box).
     const clipInside = [
-      new Plane(new Vector3(-1, 0, 0), footprint.x0),
-      new Plane(new Vector3(1, 0, 0), -footprint.x1),
-      new Plane(new Vector3(0, 0, -1), footprint.z0),
-      new Plane(new Vector3(0, 0, 1), -footprint.z1),
+      new Plane(new Vector3(-1, 0, 0), bx0),
+      new Plane(new Vector3(1, 0, 0), -bx1),
+      new Plane(new Vector3(0, 0, -1), bz0),
+      new Plane(new Vector3(0, 0, 1), -bz1),
     ];
     if (Number.isFinite(footprint.y0)) {
-      keepInside.push(new Plane(new Vector3(0, 1, 0), -footprint.y0!));
-      clipInside.push(new Plane(new Vector3(0, -1, 0), footprint.y0!));
+      keepInside.push(new Plane(new Vector3(0, 1, 0), -(footprint.y0! - e)));
+      clipInside.push(new Plane(new Vector3(0, -1, 0), footprint.y0! - e));
     }
     if (Number.isFinite(footprint.y1)) {
-      keepInside.push(new Plane(new Vector3(0, -1, 0), footprint.y1!));
-      clipInside.push(new Plane(new Vector3(0, 1, 0), -footprint.y1!));
+      keepInside.push(new Plane(new Vector3(0, -1, 0), footprint.y1! + e));
+      clipInside.push(new Plane(new Vector3(0, 1, 0), -(footprint.y1! + e)));
     }
     ghostClipped = new MeshBasicMaterial({ ...ghostBase, clippingPlanes: clipInside, clipIntersection: true });
     const meshes: Mesh[] = [];
