@@ -212,21 +212,25 @@ export const createOrientationGizmoController = ({
       touchAction: 'manipulation',
     });
     root.append(northFrameController.button);
-    // Owner decision 21.11.2026: clicking the cube itself switches YLIS-G1 /
-    // map north; the text under it only shows the active frame.
-    northFrameSvg!.style.pointerEvents = 'auto';
-    northFrameSvg!.style.cursor = 'pointer';
+    // Owner decision 21.11.2026: only the painted navigation cube, not the
+    // surrounding transparent SVG rectangle, should switch north frames.
+    // Keep the unpainted area available for canvas orbit/pan gestures.
+    northFrameSvg!.style.pointerEvents = 'none';
     northFrameSvg!.setAttribute('aria-hidden', 'true');
-    northFrameSvg!.addEventListener('click', (event) => {
+  }
+
+  // The cube rotates with the camera and never changes the camera itself.
+  // SVG pointer-events inherit, so re-enable hits on the painted cube group
+  // only. Empty SVG corners must not capture or toggle a viewer gesture.
+  const navCube = northFrameSvg ? mountNavigationCube({ svg: northFrameSvg, root }) : null;
+  if (northFrameController && navCube) {
+    navCube.group.style.pointerEvents = 'visiblePainted';
+    navCube.group.style.cursor = 'pointer';
+    navCube.group.addEventListener('click', (event) => {
       event.stopPropagation();
       northFrameController.button.click();
     });
   }
-
-  // Owner request 22.11.2026: a navigation cube behind the axes. It turns with
-  // the camera and follows the selected north frame; clicking it (the svg)
-  // switches the frame as before. It never moves the camera.
-  const navCube = northFrameSvg ? mountNavigationCube({ svg: northFrameSvg, root }) : null;
 
   const findControls = (
     quaternion: QuaternionLike,
