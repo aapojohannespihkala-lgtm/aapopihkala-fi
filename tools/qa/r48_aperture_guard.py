@@ -8,7 +8,9 @@ Known R47 baseline:
    --expect-sha 0d43c39c4623f6fc6f5abee7ba5dd496c28d7f478d02bd064ca6c523e6cf37e5 \
    --expect-status fail --output r47_apertures.json
 
-For R48, run against its NEW BOTH scenes with --expect-status pass.
+For the initial R48 G2b scene953/954, front opening rays PASS but six old
+KP011 north door/window side returns make the lateral guard FAIL. Run with
+--expect-status fail until an R49 scene-local fix passes BOTH checks.
 """
 
 import argparse
@@ -84,6 +86,47 @@ def sample_coverage(target_box: np.ndarray, surfaces: list, facade: str,
             "opaque_near_backing": behind, "blocked_or_backed": front + coplanar + behind}
 
 
+
+def sample_lateral_intrusion(target_box: np.ndarray, side_surfaces: list,
+                             facade: str, grid: int = 5, depth_samples: int = 3,
+                             max_depth: float = 0.20, edge_margin: float = 0.02) -> dict:
+    """Find opaque X-normal mass returns INSIDE north opening, beyond front-ray QA.
+
+    Samples the Y/Z footprint of the target at three shallow depths behind
+    its visible face. Only side planes strictly inside the opening's X span
+    qualify; legitimate opening-edge returns remain outside this check.
+    This is WORK_TEST geometry QA, not an as-built clearance measurement.
+    """
+    if facade != "N":
+        return {"lateral_samples": 0, "lateral_blocked": 0, "lateral_planes": 0}
+    lo, hi = target_box
+    if hi[0] - lo[0] < 0.1 or hi[2] - lo[2] < 0.1:
+        raise ValueError("Aperture mesh has implausibly small G1 X/Z bbox")
+    face_y = float((lo[1] + hi[1]) / 2)
+    eligible = [
+        tri for tri in side_surfaces
+        if (lo[0] + edge_margin < float(tri[:, 0].mean()) < hi[0] - edge_margin
+            and tri[:, 1].max() >= face_y - max_depth
+            and tri[:, 1].min() <= face_y + 0.005
+            and tri[:, 2].max() > lo[2] and tri[:, 2].min() < hi[2])
+    ]
+    hit_planes = set()
+    blocked = 0
+    for iy in range(depth_samples):
+        y = float(face_y - (iy + 0.5) * max_depth / depth_samples)
+        for iz in range(grid):
+            z = float(lo[2] + (iz + 0.5) * (hi[2] - lo[2]) / grid)
+            hits = [tri for tri in eligible
+                    if in_tri_2d(y, z, tri[:, [1, 0, 2]])]
+            if hits:
+                blocked += 1
+                hit_planes.update(round(float(tri[:, 0].mean()), 3)
+                                  for tri in hits)
+    return {"lateral_samples": grid * depth_samples,
+            "lateral_blocked": blocked,
+            "lateral_planes": len(hit_planes)}
+
+
 def to_g1(world: np.ndarray) -> np.ndarray:
     """World GLB Y-up -> canonical G1 (+X east, +Y north, +Z up)."""
     return np.stack((world[..., 0], -world[..., 2], world[..., 1]), axis=-1)
@@ -101,6 +144,7 @@ def inspect(j, b: bytes, scene_index: int) -> dict:
     path_matrices = list(scene_paths(j, scene_index))
     node_matrices = {}
     masses = {"N": [], "S": []}
+    north_side_masses = []
     target_ids = {n for units in TARGETS.values() for n in units.values()}
     for path, matrix in path_matrices:
         node_id = path[-1]
@@ -116,6 +160,9 @@ def inspect(j, b: bytes, scene_index: int) -> dict:
             if not material_is_opaque(j, material):
                 continue
             for tri in to_g1(coords[idx]):
+                if (np.ptp(tri[:, 0]) <= SURFACE_PLANAR_TOL_M and
+                        np.ptp(tri[:, 1]) > 0.02 and tri[:, 1].max() > 7):
+                    north_side_masses.append(tri)
                 if np.ptp(tri[:, 1]) > SURFACE_PLANAR_TOL_M:
                     continue
                 if tri[:, 1].mean() > 7:
@@ -139,12 +186,15 @@ def inspect(j, b: bytes, scene_index: int) -> dict:
             bbox = np.stack((v.min(axis=0), v.max(axis=0)))
             facade = kind[0]
             stats = sample_coverage(bbox, masses[facade], facade)
+            lateral = sample_lateral_intrusion(bbox, north_side_masses, facade)
             findings.append({"unit": unit, "aperture": kind, "node": node_id,
-                             "bbox_g1": np.round(bbox, 4).tolist(), **stats})
+                             "bbox_g1": np.round(bbox, 4).tolist(), **stats, **lateral})
     counts = {k: sum(f[k] for f in findings)
               for k in ("samples", "opaque_front", "opaque_coplanar",
-                        "opaque_near_backing", "blocked_or_backed")}
-    return {"status": "FAIL" if counts["blocked_or_backed"] else "PASS",
+                        "opaque_near_backing", "blocked_or_backed",
+                        "lateral_samples", "lateral_blocked", "lateral_planes")}
+    return {"status": "FAIL" if (counts["blocked_or_backed"] or
+                                  counts["lateral_blocked"]) else "PASS",
             "model_stage": "WORK_TEST/HOST_HOLD", "scene_index": scene_index,
             "scene_name": j["scenes"][scene_index].get("name", ""),
             "mass_faces": {k: len(v) for k, v in masses.items()},
