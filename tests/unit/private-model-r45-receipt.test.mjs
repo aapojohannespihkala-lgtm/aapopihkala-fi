@@ -46,8 +46,8 @@ test('R45 = R44 without the raster Savo keypad root: descriptor, views, gate', (
 });
 
 test('R45 keeps R44 receipt aliases and registry entries', () => {
-  for (const n of [14418, 14510, 14512]) assert.deepEqual(c80SuccessorCowAliasOf(SHA, n), c80SuccessorCowAliasOf(C80_R44_SOURCE.glbSha256, n));
-  assert.ok(c80SuccessorCowAliasOf(SHA, 14418));
+  for (const n of [14421, 14382, 14510]) assert.deepEqual(c80SuccessorCowAliasOf(SHA, n), c80SuccessorCowAliasOf(C80_R44_SOURCE.glbSha256, n));
+  assert.ok(c80SuccessorCowAliasOf(SHA, 14421)); assert.ok(c80SuccessorCowAliasOf(SHA, 14382));
   assert.ok(isR32HFamilySha(SHA));
   assert.equal(r32hFamilyOf(SHA).views.dNormal.sceneIndex, 941);
   assert.equal(r31WorkTestReview({ id: C80_R45_WORK_TEST_ID, path: `/private-model/work-test/${C80_R45_WORK_TEST_ID}.glb` }).source, C80_R45_SOURCE);
