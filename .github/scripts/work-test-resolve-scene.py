@@ -15,8 +15,8 @@ import struct
 import sys
 from pathlib import Path
 
-TOKEN_RE = re.compile(r"[0-9]{1,4}\\Z")
-SCENE_LABEL_RE = re.compile(r"__scene([0-9]{1,4})(?=$|[_.\\- ])", re.IGNORECASE)
+TOKEN_RE = re.compile(r"[0-9]{1,4}$")
+SCENE_LABEL_RE = re.compile(r"__scene([0-9]{1,4})(?=$|[_. -])", re.IGNORECASE)
 GLTF_MAGIC = b"glTF"
 JSON_CHUNK = 0x4E4F534A
 
@@ -65,7 +65,7 @@ def read_gltf_json(path):
         if len(payload) != json_bytes:
             raise ValueError("truncated GLB JSON")
     gltf = json.loads(payload)
-    if not isinstance(gltf, dict) or gltf.get("asset", {}).get("version") != "2.0":
+    if not isinstance(gltf, dict) or not isinstance(gltf.get("asset"), dict) or gltf["asset"].get("version") != "2.0":
         raise ValueError("invalid glTF 2.0 asset")
     return gltf
 
