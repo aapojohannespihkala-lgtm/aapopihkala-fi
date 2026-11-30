@@ -88,6 +88,15 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_'))) {
     return null;
   }
+  // R56 adds four visual-only storage-top modes at 985-988 (989 scenes).
+  // Its viewerFloorScenes still names historical C80R2 floors 350/351/352.
+  // Mode selection belongs to the exact R56 SHA-pinned receiver instead.
+  // Any recognizable R56 mode blocks fallback, even after partial renames.
+  if (scenes.length === 989 &&
+      [985, 986, 987, 988].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
