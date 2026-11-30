@@ -129,6 +129,44 @@ class ExtractSceneTests(unittest.TestCase):
         match = subprocess.run(verify, capture_output=True, text=True)
         self.assertEqual(match.returncode, 1, match.stdout + match.stderr)
 
+    def test_strips_historical_top_level_floor_selectors_but_keeps_provenance(self):
+        g, b = make_glb()
+        floor_maps = {
+            "viewerFloorScenes": {"1F": 350, "2F": 351, "BOTH": 352},
+            "latestWorkTestScenes": {"1F": 290, "2F": 293, "BOTH": 294},
+            "previousViewerFloorScenes": {"1F": 290, "2F": 293, "BOTH": 294},
+            "p02ParentOriginalFloorScenes": {"1F": 295, "2F": 296, "BOTH": 297},
+        }
+        g["asset"]["extras"] = {**floor_maps,
+                                "sourceLinksStatus": "REBIND_REQUIRED_NOT_RUN",
+                                "current": False, "HUMAN_REVIEW": "NOT_RUN"}
+        module.write_glb(self.src, g, b)
+        output = self.extract()
+        source_after, _ = module.read_glb(self.src)
+        extracted, _ = module.read_glb(output)
+        self.assertEqual(source_after["asset"]["extras"], g["asset"]["extras"])
+        for selector in floor_maps:
+            self.assertNotIn(selector, extracted["asset"]["extras"])
+        self.assertEqual(extracted["asset"]["extras"], {
+            "sourceLinksStatus": "REBIND_REQUIRED_NOT_RUN",
+            "current": False, "HUMAN_REVIEW": "NOT_RUN"})
+        verify = [sys.executable, "-I", str(SCRIPTS / "work-test-verify-scene-equal.py"),
+                  str(self.src), "1", str(output)]
+        result = subprocess.run(verify, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(output.read_bytes(), self.extract("repeat.glb").read_bytes())
+
+    def test_verifier_refuses_single_scene_with_stale_selector(self):
+        output = self.extract()
+        g, b = module.read_glb(output)
+        g["asset"]["extras"] = {"viewerFloorScenes": {"BOTH": 352}}
+        module.write_glb(output, g, b)
+        verify = [sys.executable, "-I", str(SCRIPTS / "work-test-verify-scene-equal.py"),
+                  str(self.src), "1", str(output)]
+        result = subprocess.run(verify, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid extracted scene selector", result.stderr)
+
     def test_external_image_uri_is_refused(self):
         g, b = make_glb({"images": [{"uri": "https://example.test/texture.png", "mimeType": "image/png"}]})
         module.write_glb(self.src, g, b)
