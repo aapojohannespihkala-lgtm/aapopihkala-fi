@@ -3,7 +3,8 @@
 Walks SRC scene S and the OUT default scene in the same depth-first order and
 hashes, per node: name, extras, the chain of local transforms; per primitive:
 mode, full material JSON and the raw element bytes + metadata of every
-accessor. Equal digests mean the same renderable content. Mismatch -> exit 1.
+accessor, plus all embedded image payload bytes / texture and sampler metadata.
+Equal digests mean the same supported renderable content. Mismatch -> exit 1.
 
 usage: python3 -I work-test-verify-scene-equal.py SRC.glb SCENE OUT.glb
 """
@@ -33,8 +34,25 @@ def accessor_bytes(g, b, a):
     return json.dumps(meta, sort_keys=True).encode() + bytes(out)
 
 
+def embedded_images_digest(g, b):
+    """Hash embedded texture content independently of remapped bufferView IDs."""
+    h = hashlib.sha256()
+    for field in ("textures", "samplers"):
+        h.update(json.dumps(g.get(field, []), sort_keys=True).encode())
+    for image in g.get("images", []):
+        assert "uri" not in image and isinstance(image.get("bufferView"), int)
+        view = g["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        end = start + view["byteLength"]
+        assert 0 <= start <= end <= len(b), "image bufferView outside BIN"
+        h.update(json.dumps({k: v for k, v in image.items() if k != "bufferView"}, sort_keys=True).encode())
+        h.update(b[start:end])
+    return h.digest()
+
+
 def walk(g, b, roots):
     h = hashlib.sha256()
+    h.update(embedded_images_digest(g, b))
     count = 0
     stack = [(n, ()) for n in reversed(roots)]
     while stack:
