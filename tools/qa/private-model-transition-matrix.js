@@ -116,6 +116,21 @@
     } catch (error) {
       state.failures.push({ rule: 'ERROR', message: String(error) });
     } finally {
+      // A failed/aborted run must still publish a machine-readable final report.
+      // Without this, callers polling `report` cannot distinguish a failed run
+      // from an unfinished run even when `done` is true.
+      if (!state.report) {
+        state.report = {
+          sha: canvas?.dataset?.mainViewSourceSha256 ?? null,
+          scene: canvas?.dataset?.mainViewSourceSceneIndex ?? null,
+          steps: state.steps,
+          failures: state.failures.length,
+          cameraSampling: '4 stable readouts / 250 ms / 8 s deadline / visible tab',
+          aborted: true,
+          errors: state.failures.filter((f) => f.rule === 'ERROR').map((f) => f.message),
+          states: Object.fromEntries(Object.entries(base).map(([k, s]) => [k, { meshes: s.meshes, faint: s.faint, systems: s.systems, groups: s.groups }])),
+        };
+      }
       state.done = true;
     }
   })();
