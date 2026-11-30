@@ -87,3 +87,28 @@ test('R49 scene957-960 fails closed on inherited historical floor scenes', () =>
     chainJson({ viewerFloorScenes: { '1F': 68, '2F': 104, BOTH: 69 } }));
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
 });
+
+
+test('R50 scene961-964 fails closed instead of selecting historical 350-352', () => {
+  // Exact R50 2eb2a518 shape: 965 scenes, four new BOTH/2F views.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 965; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [index, mode] of [[961, 'BOTH_NORMAL'], [962, 'BOTH_SERVICE'],
+    [963, '2F_NORMAL'], [964, '2F_SERVICE']]) {
+    json.scenes[index].name =
+      `Ylisrinne_R50_ABC_1F_SAUMAT_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // Even a partially missing R50 scene name must not fall through to C80R2.
+  json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+  json.scenes[961].name = 'HISTORICAL_961';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // The earlier C80R2 explicit-floor contract remains unchanged.
+  const legacy = resolveC80R2ChainFloorScenes(
+    chainJson({ viewerFloorScenes: { '1F': 68, '2F': 104, BOTH: 69 } }));
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
+});
