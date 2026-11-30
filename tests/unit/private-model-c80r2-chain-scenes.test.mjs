@@ -201,3 +201,42 @@ test('R53 scene973-976 blocks stale C80R2 floor metadata without affecting legac
   const legacy = resolveC80R2ChainFloorScenes(json);
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
 });
+
+
+test('R54/R55 original-mode successors reject inherited floor map, but preserve legacy', () => {
+  // Native R55 597607e6 has 985 scenes and includes R54's 977-980
+  // and R55's 981-984. Its inherited viewerFloorScenes is 350/351/352.
+  const cases = [
+    { count: 981, first: 977, prefix: 'Ylisrinne_R54_ABC_NORTH_2F_WHITE_WATERBOARD_' },
+    { count: 985, first: 981, prefix: 'Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_' },
+  ];
+  for (const { count, first, prefix } of cases) {
+    const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+    for (let i = json.scenes.length; i < count; i++) {
+      json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+    }
+    for (const [offset, mode] of ['BOTH_NORMAL', 'BOTH_SERVICE',
+      '2F_NORMAL', '2F_SERVICE'].entries()) {
+      json.scenes[first + offset].name =
+        `${prefix}${mode}_WORK_TEST_HOST_HOLD__scene${first + offset}`;
+    }
+    assert.equal(resolveC80R2ChainFloorScenes(json), null,
+      `${prefix} must not present scene350-352 as new modes`);
+    delete json.asset.extras.viewerFloorScenes;
+    assert.equal(resolveC80R2ChainFloorScenes(json), null);
+    json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+    json.scenes[first].name = `HISTORICAL_${first}`;
+    assert.equal(resolveC80R2ChainFloorScenes(json), null,
+      'partial scene rename must still refuse historical fallback');
+    json.asset.extras.current = true;
+    assert.equal(resolveC80R2ChainFloorScenes(json), null);
+    json.asset.extras.current = false;
+    for (let i = first + 1; i < first + 4; i++) {
+      json.scenes[i].name = `HISTORICAL_${i}`;
+    }
+    json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+    const legacy = resolveC80R2ChainFloorScenes(json);
+    assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69],
+      'scene count alone must never disable a separate legacy contract');
+  }
+});
