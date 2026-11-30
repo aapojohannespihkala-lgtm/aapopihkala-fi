@@ -240,3 +240,35 @@ test('R54/R55 original-mode successors reject inherited floor map, but preserve 
       'scene count alone must never disable a separate legacy contract');
   }
 });
+
+
+test('R56 scene985-988 fail closed on inherited historical floor map, preserving legacy', () => {
+  // Native R56 2ef12195: 989 scenes, visual-only C/B/A storage tops.
+  // The R56 SHA-pinned receiver, not historical 350/351/352, owns selection.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 989; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [index, mode] of [[985, 'BOTH_NORMAL'], [986, 'BOTH_SERVICE'],
+    [987, '2F_NORMAL'], [988, '2F_SERVICE']]) {
+    json.scenes[index].name =
+      `Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'R56 cannot present historical scene350-352 as a current floor selector');
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'missing extras must not fall through to historical scene names');
+  json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+  json.scenes[985].name = 'HISTORICAL_985';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'one remaining recognized R56 scene must still block stale selection');
+  json.asset.extras.current = true;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  json.asset.extras.current = false;
+  for (const i of [986, 987, 988]) json.scenes[i].name = `HISTORICAL_${i}`;
+  json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+  const legacy = resolveC80R2ChainFloorScenes(json);
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69],
+    'scene count alone must not disable unrelated legacy floor contracts');
+});
