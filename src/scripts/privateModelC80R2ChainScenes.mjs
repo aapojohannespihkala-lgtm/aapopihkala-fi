@@ -26,6 +26,16 @@ export function resolveC80R2ChainFloorScenes(json) {
       extras?.current !== false || extras?.asBuilt !== false) return null;
   const chain = scenes.filter((scene) => String(scene?.name ?? '').startsWith('C80R2_'));
   if (chain.length < 8) return null;
+  // Exact R49 has 961 append-only scenes. Its four newest views (957-960)
+  // are BOTH/2F modes, not a 1F/2F/BOTH triple. The inherited
+  // viewerFloorScenes (350/351/352) belongs to historical C80R2 scenes.
+  // Fail closed rather than falsely presenting those as R49; the separate
+  // SHA-pinned R49 receiver owns the new scene and mode selection.
+  if (scenes.length === 961 &&
+      [957, 958, 959, 960].every((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
