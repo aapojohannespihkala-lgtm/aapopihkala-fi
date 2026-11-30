@@ -36,6 +36,15 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_'))) {
     return null;
   }
+  // R50 has 965 scenes; its newest BOTH/2F scenes are 961-964. The
+  // inherited 350/351/352 floor references are historical. The SHA-pinned
+  // R50 receiver owns selection, not this generic C80R2 fallback.
+  // Match any of the four R50 names so a partial/renamed scene fails closed.
+  if (scenes.length === 965 &&
+      [961, 962, 963, 964].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R50_ABC_1F_SAUMAT_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
