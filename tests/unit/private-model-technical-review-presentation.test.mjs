@@ -130,6 +130,43 @@ test('kept technical meshes get their system highlight and are restored', () => 
   assert.equal(device.material, originalDeviceMaterial, 'material restored after toggle off');
 });
 
+test('R49 source ILMANVAIHTO route uses the existing IV color; unknown and visual stay grey', () => {
+  const root = node('scene');
+  const tech = node('source-verified technical root');
+  const routeMaterial = disposable('route-original');
+  const unknownMaterial = disposable('unknown-original');
+  const wallMaterial = disposable('wall-original');
+  const route = node('R28_L13_D2F_IV160_ROOFJOIN_49MM_VISUAL_COW_WORK_TEST_HOST_HOLD', {
+    isMesh: true, material: routeMaterial, userData: { m5System: 'ILMANVAIHTO', m5Role: 'ROUTE' },
+  });
+  const unknown = node('unclassified', {
+    isMesh: true, material: unknownMaterial, userData: { m5System: 'UNKNOWN' },
+  });
+  const wall = node('visual construction part', {
+    isMesh: true, material: wallMaterial,
+    userData: { m5System: 'ILMANVAIHTO', m5PresentationRole: 'ARCHITECTURE' },
+  });
+  root.add(tech);
+  tech.add(route).add(unknown).add(wall);
+  assert.equal(technicalReviewSystemOf(route, root), 'IV');
+  assert.equal(technicalReviewSystemOf(unknown, root), null);
+  assert.equal(technicalReviewSystemOf(wall, root), null);
+  const review = createTechnicalReviewPresentation(root, [tech], () => ({
+    surface: disposable('grey'), line: disposable('greyLine'),
+    systems: { IV: disposable('green') },
+  }), object => technicalReviewSystemOf(object, root));
+  assert.equal(review.apply(true), true);
+  assert.equal(route.material.label, 'green');
+  assert.equal(unknown.material.label, 'grey');
+  assert.equal(wall.material.label, 'grey');
+  assert.deepEqual(review.systemCounts, { IV: 1, GREY: 2 });
+  assert.equal(review.apply(false), false);
+  assert.equal(route.material, routeMaterial);
+  assert.equal(unknown.material, unknownMaterial);
+  assert.equal(wall.material, wallMaterial);
+  review.dispose();
+});
+
 test('explicit visual descendants block inherited technical palette and restore originals', () => {
   const root = node('scene');
   const mixed = node('mixed fixture root', { userData: { m5System: 'VESI' } });
