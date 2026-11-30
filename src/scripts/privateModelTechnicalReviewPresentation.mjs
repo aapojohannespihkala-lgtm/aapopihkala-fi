@@ -547,6 +547,9 @@ export function technicalReviewSystemOf(object, root) {
     if (typeof node.name === 'string' && DRAIN_NAME.test(node.name) && !NOT_DRAIN_NAME.test(node.name)) return 'VIEMARI';
     if (extras && Object.hasOwn(extras, 'm5System')) {
       const system = extras.m5System;
+      // Source-authored R28 IV160 roof joint uses ILMANVAIHTO, while the review palette
+      // and other source parts use IV. Keep unknown systems neutral.
+      if (system === 'ILMANVAIHTO') return 'IV';
       return system === 'SAHKO' || system === 'VESI' || system === 'IV' || system === 'VIEMARI' ? system : null;
     }
     if (typeof node.name === 'string' && node.name.startsWith('KV17_P02_AXIS_ROOT')) return 'VESI';
