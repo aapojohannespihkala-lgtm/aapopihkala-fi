@@ -72,6 +72,22 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R53_ABC_2F_DOOR_TRIMS_'))) {
     return null;
   }
+  // R54 inherits C80R2 floor selectors 350/351/352, but appends four
+  // northern waterboard BOTH/2F modes (977-980). Exact model provenance
+  // is WORK_TEST, not a new 1F/2F/BOTH floor-selector contract.
+  if (scenes.length === 981 &&
+      [977, 978, 979, 980].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R54_ABC_NORTH_2F_WHITE_WATERBOARD_'))) {
+    return null;
+  }
+  // Verified R55 orig GLB SHA597607e6 has 985 scenes and adds modes 981-984;
+  // asset.extras.viewerFloorScenes STILL selects 350/351/352. Route the
+  // whole-model modes through its SHA-pinned receiver instead of history.
+  if (scenes.length === 985 &&
+      [981, 982, 983, 984].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
