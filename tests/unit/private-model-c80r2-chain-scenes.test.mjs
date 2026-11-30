@@ -138,3 +138,35 @@ test('R51 scene965-968 fails closed on inherited floor selectors', () => {
   const legacy = resolveC80R2ChainFloorScenes(json);
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
 });
+
+test('R52 scene969-972 fails closed on inherited historical floor metadata', () => {
+  // Real R52 11702872 GLB has 973 scenes; BOTH 969/970, D_ONLY 971/972.
+  // asset.extras.viewerFloorScenes is still the earlier 350/351/352 map.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 973; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [index, mode] of [[969, 'BOTH_NORMAL'], [970, 'BOTH_SERVICE'],
+    [971, '2F_NORMAL'], [972, '2F_SERVICE']]) {
+    json.scenes[index].name =
+      `Ylisrinne_R52_ABC_2F_DOORFRAMES_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'R52 must not select 350/351/352 as if they were new floor views');
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'removing stale extras must not silently fall back to old C80R2 scenes');
+  json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+  json.scenes[969].name = 'HISTORICAL_969';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'even one remaining exact R52 mode must block historic floor fallback');
+  json.asset.extras.current = true;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  json.asset.extras.current = false;
+  // No R52-identifying mode: scene count alone must never disable unrelated
+  // explicit, non-current C80R2 floor selections.
+  for (const index of [970, 971, 972]) json.scenes[index].name = `HISTORICAL_${index}`;
+  json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+  const legacy = resolveC80R2ChainFloorScenes(json);
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
+});
