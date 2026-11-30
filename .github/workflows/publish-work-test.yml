@@ -183,9 +183,13 @@ jobs:
             scene_index="$EXTRACT_SCENE"
             if [[ "$CANDIDATE_ID" == auto-* ]]; then
               scene_index="$(python3 -I .github/scripts/work-test-resolve-scene.py "$model" "$EXTRACT_SCENE")"
+              python3 -I .github/scripts/work-test-extract-scene.py "$model" "$scene_index" "$model.scene"
+              python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$scene_index" "$model.scene"
+            else
+              # Keep the existing explicit-index contract for manual candidates.
+              python3 -I .github/scripts/work-test-extract-scene.py "$model" "$EXTRACT_SCENE" "$model.scene"
+              python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$EXTRACT_SCENE" "$model.scene"
             fi
-            python3 -I .github/scripts/work-test-extract-scene.py "$model" "$scene_index" "$model.scene"
-            python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$scene_index" "$model.scene"
             mv "$model.scene" "$model"
           fi
           actual_size="$(stat -c '%s' "$model")"
