@@ -40,8 +40,10 @@
  * production check (961, sockets 21, concealed 2; matrix 160/0 for R49 and R50).
  * 30.11.2026 22.45: R52 11702872 (High R51 C/B/A 2F balconies + R52 balcony door frames) after its production
  * check (969, sockets 21, concealed 2, matrix 160/0).
+ * 30.11.2026 23.59: R55 597607e6 (High R53 2F door trims, R54/R55 north and south waterboards) after its
+ * production check (981, sockets 21, concealed 2, matrix 159/1: one camera reading taken mid-animation, recheck 4/4 stable).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r52-11702872-d-2f-sc969-sc972-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r55-597607e6-d-2f-sc981-sc984-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
