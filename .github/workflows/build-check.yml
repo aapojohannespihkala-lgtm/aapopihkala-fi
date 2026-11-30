@@ -292,6 +292,7 @@ jobs:
             tests/unit/private-model-r40-receipt.test.mjs \
             tests/unit/private-model-r43-receipt.test.mjs \
             tests/unit/private-model-r44-receipt.test.mjs \
+            tests/unit/private-model-r45-receipt.test.mjs \
             tests/unit/private-model-d-focus-ghost.test.mjs \
             tests/unit/private-model-preset-visibility-probe.test.mjs \
             tests/unit/private-model-technical-review-hot-water.test.mjs \

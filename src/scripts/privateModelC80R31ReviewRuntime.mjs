@@ -363,6 +363,31 @@ export const C80_R44_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R44_2F_SERVICE',sceneIndex:940,rootCount:207,rootFnv32:'99c03df7',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R44_VALKKYMINEN_2F_SERVICE_WORK_TEST_HOST_HOLD__scene940'}),
 });
+/**
+ * R45 af93f17e (CLAUDE-C3-R45-TUPLAT-20261130, owner 30.11.2026 18.37): R44 621790ad append-only; views 941-944 =
+ * 937-940 without root 13502 (R31 raster keypad decal over the clean vector Savo panel root 12312). WORK_TEST/HOST_HOLD.
+ */
+export const C80_R45_WORK_TEST_ID='c80-r45-af93f17e-d-2f-sc941-sc944-work-test';
+export const C80_R45_SOURCE=Object.freeze({
+ ...C80_R44_SOURCE,
+ glbSha256:'af93f17ed0dc5ba87b7ecc3fb1a893a71693cbde0cc7e4af08b659d1a31b1002',glbBytes:73315632,
+ zipDriveId:'1lrYZ79bFBhzHSGYnF6zoVyc3-9Y7Ksm3',
+ zipSha256:'49b753981808666abb901209cb37839611660be28887a216af9bf54de8fc8b89',
+ baseGlbSha256:C80_R44_SOURCE.glbSha256,
+ chainGlbSha256:Object.freeze({...C80_R44_SOURCE.chainGlbSha256,R44:C80_R44_SOURCE.glbSha256}),
+ sceneCount:945,
+ replacedHallRoots:Object.freeze([...C80_R44_SOURCE.replacedHallRoots,13502]),
+});
+export const C80_R45_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R45_D_NORMAL',sceneIndex:941,rootCount:508,rootFnv32:'ecfdef78',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R45_SAVO_VEKTORI_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene941'}),
+ dService:Object.freeze({role:'R45_D_SERVICE',sceneIndex:942,rootCount:507,rootFnv32:'155be09d',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R45_SAVO_VEKTORI_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene942'}),
+ upperNormal:Object.freeze({role:'R45_2F_NORMAL',sceneIndex:943,rootCount:207,rootFnv32:'b39baeca',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R45_SAVO_VEKTORI_2F_NORMAL_WORK_TEST_HOST_HOLD__scene943'}),
+ upperService:Object.freeze({role:'R45_2F_SERVICE',sceneIndex:944,rootCount:206,rootFnv32:'26e597e5',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R45_SAVO_VEKTORI_2F_SERVICE_WORK_TEST_HOST_HOLD__scene944'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -375,6 +400,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R40_SOURCE,views:C80_R40_VIEWS}),
  Object.freeze({source:C80_R43_SOURCE,views:C80_R43_VIEWS}),
  Object.freeze({source:C80_R44_SOURCE,views:C80_R44_VIEWS}),
+ Object.freeze({source:C80_R45_SOURCE,views:C80_R45_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -506,6 +532,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R43_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R43 D'},
   [C80_R44_WORK_TEST_ID]:{source:C80_R44_SOURCE,views:C80_R44_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R44_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R44 D'},
+  [C80_R45_WORK_TEST_ID]:{source:C80_R45_SOURCE,views:C80_R45_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R45_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R45 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -557,6 +585,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R40_VIEWS).map(v=>[v.role,r32hView(v,C80_R40_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R43_VIEWS).map(v=>[v.role,r32hView(v,C80_R43_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R44_VIEWS).map(v=>[v.role,r32hView(v,C80_R44_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R45_VIEWS).map(v=>[v.role,r32hView(v,C80_R45_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{

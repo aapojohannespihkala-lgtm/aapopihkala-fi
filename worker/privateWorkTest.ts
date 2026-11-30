@@ -4763,6 +4763,17 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 
 // R44 621790ad (CLAUDE-R44-QA-ZFIGHT-20261129): R43 8ff802b8 + coplanar surface separation from the model QA
 // (owner 29.11.2026 23.38/23.43). WORK_TEST/HOST_HOLD.
+// R45 af93f17e (CLAUDE-C3-R45-TUPLAT-20261130): R44 without the raster Savo keypad decal (owner 30.11.2026 18.37:
+// the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
+const C80_R45_AF93_WORK_TEST_CANDIDATE = {
+  id: 'c80-r45-af93f17e-d-2f-sc941-sc944-work-test',
+  label: 'C80 R45 - liesikuvun siisti vektoripaneeli (rasteritarran tupla pois) + R44 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r45-af93f17e-d-2f-sc941-sc944-work-test.glb`,
+  objectKey: 'work-test/c80-r45-af93f17e-d-2f-sc941-sc944-work-test.glb',
+  expectedSize: 73_315_632,
+  expectedSha256: 'af93f17ed0dc5ba87b7ecc3fb1a893a71693cbde0cc7e4af08b659d1a31b1002',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R44_6217_WORK_TEST_CANDIDATE = {
   id: 'c80-r44-621790ad-d-2f-sc937-sc940-work-test',
   label: 'C80 R44 - välkkyvät samantasoiset pinnat erotettu (mallitarkistus) + R43 - WORK_TEST/HOST_HOLD',
@@ -4883,6 +4894,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R40_FCD1_WORK_TEST_CANDIDATE,
   C80_R43_8FF8_WORK_TEST_CANDIDATE,
   C80_R44_6217_WORK_TEST_CANDIDATE,
+  C80_R45_AF93_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

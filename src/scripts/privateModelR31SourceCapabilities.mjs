@@ -12,7 +12,7 @@
 //
 // A new model (e.g. R32) is added only after its RELEASED receipt: exact SHA,
 // scene/node checks and an explicit runtimeExterior list. Never by pattern.
-import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 export const R31_RUNTIME_EXTERIOR_KEYS = Object.freeze([
   'eastGable', 'gableBoarding', 'rainwater', 'carport', 'fiberBox',
@@ -68,6 +68,14 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   // R40 fcd19db0 scenes 921-924 = R39 + galvanized storage duct (owner review 16.17).
   // R43 8ff802b8 scenes 933-936: R41 (KP011 ladder, T2) + R42 duct + owner review 29.11 (gutters, gables, storages).
   // R44 621790ad scenes 937-940: R43 + coplanar surface separation (model QA, owner 29.11 23.43).
+  // R45 af93f17e scenes 941-944: R44 without the raster Savo keypad decal over the vector panel.
+  [C80_R45_SOURCE.glbSha256]: Object.freeze({
+    label: 'R45 af93f17e (scene941)',
+    siteNetworks: true,
+    runtimeExterior: Object.freeze({
+      eastGable: false, gableBoarding: false, rainwater: false, carport: false, fiberBox: true,
+    }),
+  }),
   [C80_R44_SOURCE.glbSha256]: Object.freeze({
     label: 'R44 621790ad (scene937)',
     siteNetworks: true,
