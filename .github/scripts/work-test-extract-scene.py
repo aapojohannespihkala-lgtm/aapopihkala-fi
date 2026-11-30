@@ -183,6 +183,16 @@ def main(src, scene_index, dst):
         ]
     out["buffers"] = [{"byteLength": len(new_bin)}]
     asset = dict(out["asset"])
+    # The output has exactly one scene (index 0). Top-level source-GLB scene
+    # selector maps are no longer valid: never advertise old 290/350/... IDs
+    # as renderable floor views in the extracted artifact. Preserve the source
+    # GLB unchanged and keep all other asset/extras provenance and HOLD flags.
+    if isinstance(asset.get("extras"), dict):
+        extras = dict(asset["extras"])
+        for selector in ("viewerFloorScenes", "latestWorkTestScenes",
+                         "previousViewerFloorScenes", "p02ParentOriginalFloorScenes"):
+            extras.pop(selector, None)
+        asset["extras"] = extras
     asset["generator"] = f"work-test-extract-scene.py: scene {scene_index} of {len(g['scenes'])} extracted verbatim (geometry bytes unchanged)"
     out["asset"] = asset
 
