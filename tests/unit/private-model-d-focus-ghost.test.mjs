@@ -225,3 +225,25 @@ test('no face that lies on the footprint boundary is cut by a clip plane (owner 
   assert.ok(ghostPlanes.some((p) => p.normal.x === 1 && Math.abs(-p.constant - x1.constant) < 1e-12));
   ghost.restore();
 });
+
+test('restore -> other presentation swaps -> reapply keeps stack order (Talotekniikka toggle in D focus)', () => {
+  const root = new Group();
+  const outside = meshAt(20, 0), across = meshAt(6, 0, 10, 1);
+  root.add(outside, across);
+  const source = [outside, across].map((m) => m.material);
+  const ghost = createDFocusGhost(0.1);
+  assert.equal(ghost.reapply(), null);
+  ghost.apply(root, F);
+  // Talotekniikka on: D focus undone, review swaps its own material, D focus re-run on top.
+  ghost.restore();
+  const review = new MeshStandardMaterial({ transparent: true, opacity: 0.2 });
+  for (const m of [outside, across]) m.material = review;
+  assert.deepEqual(ghost.reapply(), { inside: 0, outside: 1, split: 1, hidden: 0, aids: 0 });
+  // Talotekniikka off: same order back; the source materials return exactly.
+  ghost.restore();
+  assert.deepEqual([outside, across].map((m) => m.material), [review, review]);
+  outside.material = source[0]; across.material = source[1];
+  ghost.reapply();
+  ghost.restore();
+  assert.deepEqual([outside, across].map((m) => m.material), source);
+});
