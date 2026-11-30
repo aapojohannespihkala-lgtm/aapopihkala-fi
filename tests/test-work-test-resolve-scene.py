@@ -18,7 +18,7 @@ def fixture_glb(path, scenes, asset=None):
     gltf = {"asset": {"version": "2.0"} if asset is None else asset, "scenes": scenes}
     chunk = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     chunk += b" " * (-len(chunk) % 4)
-    bin_chunk = b"\\0" * 4
+    bin_chunk = bytes(4)
     size = 12 + 8 + len(chunk) + 8 + len(bin_chunk)
     path.write_bytes(
         struct.pack("<4sII", b"glTF", 2, size)
