@@ -112,3 +112,29 @@ test('R50 scene961-964 fails closed instead of selecting historical 350-352', ()
     chainJson({ viewerFloorScenes: { '1F': 68, '2F': 104, BOTH: 69 } }));
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
 });
+
+test('R51 scene965-968 fails closed on inherited floor selectors', () => {
+  // Native R51 8d553808: 969 append-only scenes. Its four newest names
+  // are BOTH/2F modes, while the stale C80R2 floor map selects 350-352.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 969; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [index, mode] of [[965, 'BOTH_NORMAL'], [966, 'BOTH_SERVICE'],
+    [967, '2F_NORMAL'], [968, '2F_SERVICE']]) {
+    json.scenes[index].name =
+      `Ylisrinne_R51_ABC_2F_BALCONIES_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // A partial/renamed R51 view must not fall through to historical C80R2.
+  json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+  json.scenes[965].name = 'HISTORICAL_965';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // The scene-count alone must not disable unrelated C80R2 contracts.
+  for (const index of [966, 967, 968]) json.scenes[index].name = `HISTORICAL_${index}`;
+  json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+  const legacy = resolveC80R2ChainFloorScenes(json);
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
+});
