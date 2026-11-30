@@ -36,8 +36,10 @@
  * storages) after its production check (933, sockets 21, concealed 2, SADEVESI 31).
  * 30.11.2026 20.55: R48 2b86d311 (A/B/C 1F apertures, dark depth boxes, north seam bands) after its production
  * check (953, sockets 21, concealed 2, transition matrix 160/0).
+ * 30.11.2026 22.10: R50 2eb2a518 (R49 KP011 jambs out of the new apertures + white 1F seam fills) after its
+ * production check (961, sockets 21, concealed 2; matrix 160/0 for R49 and R50).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r48-2b86d311-d-2f-sc953-sc956-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r50-2eb2a518-d-2f-sc961-sc964-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
