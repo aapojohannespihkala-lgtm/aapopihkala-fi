@@ -101,6 +101,57 @@ class ExtractSceneTests(unittest.TestCase):
         module.write_glb(self.src, g, b + image_bytes)
         return image_bytes
 
+    def morphed_source(self):
+        g, b = make_glb()
+        delta = struct.pack("<9f", 0.125, 0, 0, 0, 0.25, 0, 0, 0, 0.375)
+        g["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(delta)})
+        index = len(g["accessors"])
+        g["accessors"].append({"bufferView": len(g["bufferViews"]) - 1,
+                               "componentType": 5126, "count": 3, "type": "VEC3"})
+        g["meshes"][1]["primitives"][0]["targets"] = [{"POSITION": index}]
+        g["meshes"][1]["weights"] = [0.35]
+        g["nodes"][2]["weights"] = [0.5]
+        g["buffers"][0]["byteLength"] = len(b) + len(delta)
+        module.write_glb(self.src, g, b + delta)
+
+    def verify_morphed(self, output):
+        return subprocess.run(
+            [sys.executable, "-I", str(SCRIPTS / "work-test-verify-scene-equal.py"),
+             str(self.src), "1", str(output)],
+            capture_output=True, text=True,
+        )
+
+    def test_verifier_rejects_changed_morph_target_buffer_bytes(self):
+        self.morphed_source()
+        output = self.extract()
+        good = self.verify_morphed(output)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        out_g, binary = module.read_glb(output)
+        target = out_g["meshes"][0]["primitives"][0]["targets"][0]["POSITION"]
+        acc = out_g["accessors"][target]
+        view = out_g["bufferViews"][acc["bufferView"]]
+        start = view["byteOffset"] + acc.get("byteOffset", 0)
+        changed = bytearray(binary)
+        changed[start:start + 4] = struct.pack("<f", 3.5)
+        module.write_glb(output, out_g, bytes(changed))
+        bad = self.verify_morphed(output)
+        self.assertNotEqual(bad.returncode, 0, bad.stdout + bad.stderr)
+
+    def test_verifier_rejects_changed_morph_weights(self):
+        self.morphed_source()
+        for change in ("mesh", "node"):
+            output = self.extract(f"morph-{change}.glb")
+            good = self.verify_morphed(output)
+            self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+            out_g, binary = module.read_glb(output)
+            if change == "mesh":
+                out_g["meshes"][0]["weights"] = [0.75]
+            else:
+                out_g["nodes"][1]["weights"] = [0.85]
+            module.write_glb(output, out_g, binary)
+            bad = self.verify_morphed(output)
+            self.assertNotEqual(bad.returncode, 0, bad.stdout + bad.stderr)
+
     def test_embedded_texture_survives_scene_extract_byte_exact(self):
         original_image = self.textured_source()
         output = self.extract()
