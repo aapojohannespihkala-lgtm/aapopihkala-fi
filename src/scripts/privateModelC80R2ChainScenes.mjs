@@ -63,6 +63,15 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R52_ABC_2F_DOORFRAMES_'))) {
     return null;
   }
+  // R53 appends six exterior door trims in four new modes at 973-976.
+  // Its inherited viewerFloorScenes (350/351/352) still refers to old
+  // C80R2 views. Let only the exact R53 SHA-pinned receiver select modes;
+  // one identifiable R53 mode is enough to prevent historical fallback.
+  if (scenes.length === 977 &&
+      [973, 974, 975, 976].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R53_ABC_2F_DOOR_TRIMS_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
