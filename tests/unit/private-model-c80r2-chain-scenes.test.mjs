@@ -65,3 +65,25 @@ test('fails closed for CURRENT/as-built, short or non-chain files', () => {
   assert.equal(resolveC80R2ChainFloorScenes(plain), null);
   assert.equal(resolveC80R2ChainFloorScenes(null), null);
 });
+
+test('R49 scene957-960 fails closed on inherited historical floor scenes', () => {
+  // Synthetic shape of original R49 a3e3c8f1: 961 scenes, 957-960 new
+  // BOTH/2F modes, but inherited viewerFloorScenes still points to 350-352.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 961; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [i, role] of [[957, 'BOTH_NORMAL'], [958, 'BOTH_SERVICE'],
+    [959, '2F_NORMAL'], [960, '2F_SERVICE']]) {
+    json.scenes[i].name =
+      `Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_${role}_WORK_TEST_HOST_HOLD__scene${i}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // Dropping the stale declaration must not silently pick old C80R2 scenes.
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // Existing C80R2 contracts must still accept their explicit selections.
+  const legacy = resolveC80R2ChainFloorScenes(
+    chainJson({ viewerFloorScenes: { '1F': 68, '2F': 104, BOTH: 69 } }));
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
+});
