@@ -86,7 +86,9 @@ class ExtractSceneTests(unittest.TestCase):
     def textured_source(self):
         # A tiny embedded PNG-style byte payload exercises byte-copy and the
         # source/extracted image parity gate without a private source GLB.
-        image_bytes = b"\\x89PNG\\r\\n\\x1a\\nR49-embedded-texture-smoke"
+        image_bytes = __import__("base64").b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rN8AAAAASUVORK5CYII="
+        )
         g, b = make_glb()
         g["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(image_bytes)})
         g["images"] = [{"name": "texture", "mimeType": "image/png", "bufferView": 3}]
