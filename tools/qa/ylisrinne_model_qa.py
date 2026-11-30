@@ -128,6 +128,34 @@ for m in meshes:
     if frac < 0.7: routes.append(dict(node=m['node'], name=m['name'][:70], insideFraction=round(frac, 2), tris=len(C)))
 report['routesChecked'] = nroutes
 report['routesExposed'] = sorted(routes, key=lambda r: r['insideFraction'])
+# Match only mirrored triangles in the SAME thin cladding mesh. Box/slat backfaces
+# must not be mistaken for separate, inward-facing cladding installations.
+def paired_thin_backfaces(T, nr, ar, inward, thickness_m=0.03, quantize_m=0.001):
+    """Return inward triangles backed by an opposite face <=30 mm away.
+
+    Both faces must have the same projected triangle geometry, near-opposite
+    horizontal normals and a small non-zero thickness. A single reversed
+    surface, a thick wall and unmatched triangles remain reportable.
+    """
+    paired = np.zeros(len(T), dtype=bool)
+    for ax in (0, 1):
+        perpendicular = (ar > 1e-7) & (np.abs(nr[:, ax]) >= 0.98 * ar)
+        sides = [d for d in range(3) if d != ax]
+        quantized = np.rint(T[:, :, sides] / quantize_m).astype(np.int64)
+        outward_by_shape = {}
+        for k in np.flatnonzero(perpendicular & ~inward):
+            key = tuple(sorted(map(tuple, quantized[k])))
+            outward_by_shape.setdefault(key, []).append(k)
+        for k in np.flatnonzero(perpendicular & inward):
+            key = tuple(sorted(map(tuple, quantized[k])))
+            for other in outward_by_shape.get(key, ()):
+                distance = abs(float(T[k, :, ax].mean() - T[other, :, ax].mean()))
+                if (1e-5 < distance <= thickness_m and
+                        np.dot(nr[k], nr[other]) <= -0.98 * ar[k] * ar[other]):
+                    paired[k] = True
+                    break
+    return paired
+
 # ---- 4 WRONG SIDE candidates: brown exterior cladding faces facing inward inside the envelope
 BROWN = lambda m: m is not None and 'BROWN' in mats[m].get('name', '').upper()
 walls = [m for m in meshes if re.search(r'EXTERIOR|ULKO|FACADE|JULKISIVU|ENVELOPE', m['name'], re.I)]
@@ -142,7 +170,12 @@ if walls:
         C = T.mean(1); outward = C[:, :2] - np.array([cx, cy])
         inner = ok & ((nr[:, :2] * outward).sum(1) < 0) & (np.abs(nr[:, 2]) < 0.5 * ar)
         inside_env = (C[:, 0] > elo[0] + 0.3) & (C[:, 0] < ehi[0] - 0.3) & (C[:, 1] > elo[1] + 0.3) & (C[:, 1] < ehi[1] - 0.3)
-        area = float((ar[inner & inside_env]).sum() / 2)
+        thin_backfaces = paired_thin_backfaces(T, nr, ar, inner & inside_env)
+        matched_area = float((ar[thin_backfaces & inner & inside_env]).sum() / 2)
+        area = float((ar[inner & inside_env & ~thin_backfaces]).sum() / 2)
+        if matched_area > 0.5:
+            report.setdefault('thinCladdingBackfacesPaired', []).append(
+                dict(node=m['node'], name=m['name'][:70], pairedArea_m2=round(matched_area, 2)))
         if area > 0.5: wrong.append(dict(node=m['node'], name=m['name'][:70], inwardBrownArea_m2=round(area, 2)))
     report['wrongSideCandidates'] = sorted(wrong, key=lambda w: -w['inwardBrownArea_m2'])[:20]
 # ---- 6 UNITS: exterior counterparts per apartment band (G1 x)
