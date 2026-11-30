@@ -142,7 +142,9 @@ jobs:
         run: python3 .github/scripts/test-build-check-bot-refresh.py
 
       - name: Verify WORK_TEST publisher contract
-        run: python3 .github/scripts/test-publish-work-test-workflow.py
+        run: |
+          python3 .github/scripts/test-publish-work-test-workflow.py
+          python3 tests/test-work-test-resolve-scene.py -q
 
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
