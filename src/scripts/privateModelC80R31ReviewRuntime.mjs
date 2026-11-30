@@ -471,6 +471,32 @@ export const C80_R49_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R49_2F_SERVICE',sceneIndex:960,rootCount:206,rootFnv32:'26e597e5',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_2F_SERVICE_WORK_TEST_HOST_HOLD__scene960'}),
 });
+/**
+ * R50 2eb2a518 (CLAUDE-C6-R50-1F-SAUMAT-20261130, High H29/H31/H36): R49 + white board fills over the grey 1F
+ * massing strips between the copied boards (root 15120, north C/B and B/A, south D/C, C/B and B/A). Views 961-964. WORK_TEST/HOST_HOLD.
+ */
+export const C80_R50_WORK_TEST_ID='c80-r50-2eb2a518-d-2f-sc961-sc964-work-test';
+export const C80_R50_SOURCE=Object.freeze({
+ ...C80_R49_SOURCE,
+ glbSha256:'2eb2a5181f0c906aa2954603f7083e8a0c2ed95e8ebc9543d436fd4f9f7d6acd',glbBytes:74372736,
+ zipDriveId:'1ksZ52x88CaODdjX4baIbfcvKzyx-XZrv',
+ zipSha256:'55c73ec1fa54801c114ef0682defcbdd6e58893da7a77d270ad925cc23b2752d',
+ baseGlbSha256:C80_R49_SOURCE.glbSha256,
+ chainGlbSha256:Object.freeze({...C80_R49_SOURCE.chainGlbSha256,R49:C80_R49_SOURCE.glbSha256}),
+ sceneCount:965,nodeCount:15121,meshCount:5557,materialCount:865,accessorCount:12226,bufferViewCount:12233,
+ replacedHallRoots:Object.freeze([...C80_R49_SOURCE.replacedHallRoots]),
+ extraRootsBoth:Object.freeze([...C80_R49_SOURCE.extraRootsBoth,15120]),
+});
+export const C80_R50_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R50_D_NORMAL',sceneIndex:961,rootCount:517,rootFnv32:'039ff534',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R50_ABC_1F_SAUMAT_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene961'}),
+ dService:Object.freeze({role:'R50_D_SERVICE',sceneIndex:962,rootCount:516,rootFnv32:'aec41c77',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R50_ABC_1F_SAUMAT_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene962'}),
+ upperNormal:Object.freeze({role:'R50_2F_NORMAL',sceneIndex:963,rootCount:207,rootFnv32:'b39baeca',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R50_ABC_1F_SAUMAT_2F_NORMAL_WORK_TEST_HOST_HOLD__scene963'}),
+ upperService:Object.freeze({role:'R50_2F_SERVICE',sceneIndex:964,rootCount:206,rootFnv32:'26e597e5',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R50_ABC_1F_SAUMAT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene964'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -487,6 +513,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R47_SOURCE,views:C80_R47_VIEWS}),
  Object.freeze({source:C80_R48_SOURCE,views:C80_R48_VIEWS}),
  Object.freeze({source:C80_R49_SOURCE,views:C80_R49_VIEWS}),
+ Object.freeze({source:C80_R50_SOURCE,views:C80_R50_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -626,6 +653,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R48_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R48 D'},
   [C80_R49_WORK_TEST_ID]:{source:C80_R49_SOURCE,views:C80_R49_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R49_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R49 D'},
+  [C80_R50_WORK_TEST_ID]:{source:C80_R50_SOURCE,views:C80_R50_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R50_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R50 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -681,6 +710,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R47_VIEWS).map(v=>[v.role,r32hView(v,C80_R47_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R48_VIEWS).map(v=>[v.role,r32hView(v,C80_R48_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R49_VIEWS).map(v=>[v.role,r32hView(v,C80_R49_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R50_VIEWS).map(v=>[v.role,r32hView(v,C80_R50_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
