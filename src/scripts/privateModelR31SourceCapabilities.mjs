@@ -12,7 +12,7 @@
 //
 // A new model (e.g. R32) is added only after its RELEASED receipt: exact SHA,
 // scene/node checks and an explicit runtimeExterior list. Never by pattern.
-import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 export const R31_RUNTIME_EXTERIOR_KEYS = Object.freeze([
   'eastGable', 'gableBoarding', 'rainwater', 'carport', 'fiberBox',
@@ -60,6 +60,14 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   // gutters are baked in (QA 30/30 + 23/23). The fibre box is not in the GLB.
   [C80_R32H_SOURCE.glbSha256]: Object.freeze({
     label: 'R32H c26d99c1 (scene814)',
+    siteNetworks: true,
+    runtimeExterior: Object.freeze({
+      eastGable: false, gableBoarding: false, rainwater: false, carport: false, fiberBox: true,
+    }),
+  }),
+  // R52 11702872 scenes 969-972: R50 + C/B/A 2F balconies from D (no glazing) + 2F balcony door frames.
+  [C80_R52_SOURCE.glbSha256]: Object.freeze({
+    label: 'R52 11702872 (scene969)',
     siteNetworks: true,
     runtimeExterior: Object.freeze({
       eastGable: false, gableBoarding: false, rainwater: false, carport: false, fiberBox: true,
