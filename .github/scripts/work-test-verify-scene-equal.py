@@ -81,6 +81,18 @@ src_g, src_b = read_glb(sys.argv[1])
 out_g, out_b = read_glb(sys.argv[3])
 s = int(sys.argv[2])
 assert out_g["scene"] == 0 and len(out_g["scenes"]) == 1
+# The raw source may legitimately store selectors for its many historical
+# scenes. A derived ONE-scene GLB must not contain out-of-range floor selectors.
+output_extras = out_g.get("asset", {}).get("extras", {}) or {}
+assert isinstance(output_extras, dict), "invalid extracted asset extras"
+for selector_key in ("viewerFloorScenes", "latestWorkTestScenes",
+                     "previousViewerFloorScenes", "p02ParentOriginalFloorScenes"):
+    if selector_key in output_extras:
+        indices = output_extras[selector_key]
+        assert isinstance(indices, dict) and all(
+            type(value) is int and 0 <= value < len(out_g["scenes"])
+            for value in indices.values()
+        ), f"invalid extracted scene selector: {selector_key}"
 a = walk(src_g, src_b, src_g["scenes"][s]["nodes"])
 o = walk(out_g, out_b, out_g["scenes"][0]["nodes"])
 print("source scene", s, "digest", a[0], "primitives", a[1])
