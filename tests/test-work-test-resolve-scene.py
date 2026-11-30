@@ -86,6 +86,33 @@ class ResolveSceneNameTests(unittest.TestCase):
         self.assertEqual(self.invoke("957;echo").returncode, 1)
         self.assertEqual(self.invoke("12345").returncode, 1)
 
+    def test_r56_production_source_scene_labels(self):
+        # Exact source names/indices from merged PR2426's C80_R56_VIEWS
+        # and private-model-r56-scene-roots.json (989 native scenes).
+        # The filename __sceneN label must identify one valid source scene,
+        # not grant publication, CURRENT, or a scene-index fallback.
+        names = {
+            985: "Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene985",
+            986: "Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene986",
+            987: "Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_2F_NORMAL_WORK_TEST_HOST_HOLD__scene987",
+            988: "Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_2F_SERVICE_WORK_TEST_HOST_HOLD__scene988",
+        }
+        scenes = [{"name": f"historical_{i}", "nodes": []} for i in range(989)]
+        for i, name in names.items():
+            scenes[i] = {"name": name, "nodes": [i]}
+        fixture_glb(self.path, scenes)
+        for i in names:
+            with self.subTest(label=i):
+                result = self.invoke(str(i))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), str(i))
+        # Two claims to __scene985 are not safely auto-resolvable.
+        scenes[987]["name"] = names[985]
+        fixture_glb(self.path, scenes)
+        duplicate = self.invoke("985")
+        self.assertEqual(duplicate.returncode, 1)
+        self.assertIn("found 2", duplicate.stderr)
+
     def test_invalid_glb_header_fails_closed(self):
         self.path.write_bytes(b"not-a-GLB")
         self.assertEqual(self.invoke("957").returncode, 1)
