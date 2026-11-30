@@ -4765,6 +4765,17 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 // (owner 29.11.2026 23.38/23.43). WORK_TEST/HOST_HOLD.
 // R45 af93f17e (CLAUDE-C3-R45-TUPLAT-20261130): R44 without the raster Savo keypad decal (owner 30.11.2026 18.37:
 // the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
+// R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
+// R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+const C80_R47_0D43_WORK_TEST_CANDIDATE = {
+  id: 'c80-r47-0d43c39c-d-2f-sc949-sc952-work-test',
+  label: 'C80 R47 - A/B/C-julkisivut D:n mallista (1F ja 2F) + R45 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r47-0d43c39c-d-2f-sc949-sc952-work-test.glb`,
+  objectKey: 'work-test/c80-r47-0d43c39c-d-2f-sc949-sc952-work-test.glb',
+  expectedSize: 74_181_052,
+  expectedSha256: '0d43c39c4623f6fc6f5abee7ba5dd496c28d7f478d02bd064ca6c523e6cf37e5',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R45_AF93_WORK_TEST_CANDIDATE = {
   id: 'c80-r45-af93f17e-d-2f-sc941-sc944-work-test',
   label: 'C80 R45 - liesikuvun siisti vektoripaneeli (rasteritarran tupla pois) + R44 - WORK_TEST/HOST_HOLD',
@@ -4895,6 +4906,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R43_8FF8_WORK_TEST_CANDIDATE,
   C80_R44_6217_WORK_TEST_CANDIDATE,
   C80_R45_AF93_WORK_TEST_CANDIDATE,
+  C80_R47_0D43_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
