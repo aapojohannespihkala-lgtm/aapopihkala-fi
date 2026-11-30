@@ -4767,6 +4767,17 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 // the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
 // R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
 // R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+// R48 2b86d311 (CLAUDE-C5-R48-AUKOT-SAUMAT-20261130): R47 + High H27/H28/H30 apertures through the C/B/A 1F
+// massing, dark visual-only depth boxes (H18) and D's brown bands on the north 2F seams (P1). WORK_TEST/HOST_HOLD.
+const C80_R48_2B86_WORK_TEST_CANDIDATE = {
+  id: 'c80-r48-2b86d311-d-2f-sc953-sc956-work-test',
+  label: 'C80 R48 - A/B/C 1F-aukot massaan, tumma syvyys, pohjoissaumojen ruskeat vyöt + R47 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r48-2b86d311-d-2f-sc953-sc956-work-test.glb`,
+  objectKey: 'work-test/c80-r48-2b86d311-d-2f-sc953-sc956-work-test.glb',
+  expectedSize: 74_268_544,
+  expectedSha256: '2b86d3114359ae4d91fb2437ed2cccbd58f782f4a10fc3988fa6d2f6e35690ba',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R47_0D43_WORK_TEST_CANDIDATE = {
   id: 'c80-r47-0d43c39c-d-2f-sc949-sc952-work-test',
   label: 'C80 R47 - A/B/C-julkisivut D:n mallista (1F ja 2F) + R45 - WORK_TEST/HOST_HOLD',
@@ -4907,6 +4918,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R44_6217_WORK_TEST_CANDIDATE,
   C80_R45_AF93_WORK_TEST_CANDIDATE,
   C80_R47_0D43_WORK_TEST_CANDIDATE,
+  C80_R48_2B86_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
