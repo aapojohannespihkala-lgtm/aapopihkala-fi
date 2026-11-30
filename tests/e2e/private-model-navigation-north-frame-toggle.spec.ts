@@ -170,7 +170,7 @@ test('painted cube toggles north while transparent SVG corners pass pointer inpu
   const gizmo = page.locator('#orientation-gizmo');
   const svg = gizmo.locator('svg');
   await expect(svg).toHaveCSS('pointer-events', 'none');
-  await expect(svg.locator('.nav-cube')).toHaveCSS('pointer-events', 'visiblePainted');
+  await expect(svg.locator('.nav-cube')).toHaveCSS('pointer-events', /^visiblepainted$/i);
 
   const points = await page.evaluate(() => {
     const svg = document.querySelector<SVGSVGElement>('#orientation-gizmo svg')!;
