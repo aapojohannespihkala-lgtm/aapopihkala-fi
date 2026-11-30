@@ -40,6 +40,17 @@ class ThinSidingTopologyTests(unittest.TestCase):
     def test_closed_14mm_slat_has_real_backface(self):
         self.assertEqual(int(pairing(triangles_of_box(0, .014)).sum()), 2)
 
+    def test_closed_quad_with_opposite_face_diagonals(self):
+        # The two faces of a closed slab need not use the same diagonal.
+        triangles = triangles_of_box(0, .014)
+        vertices = np.array([(x, y, z) for z in (0, 1)
+                             for y in (0, 1) for x in (0, .014)], dtype=float)
+        # Re-triangulate the x-normal quad without changing its orientation.
+        face = (0, 2, 6, 4)
+        triangles[0] = vertices[[face[1], face[2], face[3]]]
+        triangles[6] = vertices[[face[1], face[3], face[0]]]
+        self.assertEqual(int(pairing(triangles).sum()), 2)
+
     def test_unconnected_projected_sheets_not_suppressed(self):
         # Same projected triangle, reversed horizontal normal, 14 mm apart.
         triangles = np.array([[[0, 0, 0], [0, 1, 0], [0, 0, 1]],
