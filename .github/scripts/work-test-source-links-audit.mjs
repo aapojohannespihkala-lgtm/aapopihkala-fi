@@ -51,7 +51,9 @@ export function auditWorkTestSourceLinks(gltf, { nodeIndices, requiredDonorDrive
         continue;
       }
       if (!link || typeof link !== 'object' || Array.isArray(link) ||
-          ((typeof link.driveId === 'string') === (typeof link.docId === 'string'))) {
+          ((typeof link.driveId === 'string') === (typeof link.docId === 'string')) ||
+          (typeof link.driveId === 'string' && !link.driveId.trim()) ||
+          (typeof link.docId === 'string' && !link.docId.trim())) {
         issues.push({ node: index, link: linkIndex, code: 'LINK_ID_TYPE_INVALID' });
         continue;
       }
