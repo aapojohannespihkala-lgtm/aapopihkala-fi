@@ -226,7 +226,7 @@ export const createOrientationGizmoController = ({
   if (northFrameController && navCube) {
     navCube.group.style.pointerEvents = 'visiblePainted';
     navCube.group.style.cursor = 'pointer';
-    navCube.group.addEventListener('click', (event) => {
+    navCube.group.addEventListener('click', (event: MouseEvent) => {
       event.stopPropagation();
       northFrameController.button.click();
     });
