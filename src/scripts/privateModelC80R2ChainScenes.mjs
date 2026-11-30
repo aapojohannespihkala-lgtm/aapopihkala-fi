@@ -54,6 +54,15 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R51_ABC_2F_BALCONIES_'))) {
     return null;
   }
+  // R52 adds door-frame views at native indices 969-972 to the R51 chain.
+  // Its viewerFloorScenes (350/351/352) still points to historical C80R2;
+  // only an exact R52 receiver may select the 973-scene model. Detect any
+  // known R52 mode so a partly renamed successor cannot fall back to history.
+  if (scenes.length === 973 &&
+      [969, 970, 971, 972].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R52_ABC_2F_DOORFRAMES_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
