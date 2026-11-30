@@ -62,9 +62,22 @@ def walk(g, b, roots):
         here = path + (json.dumps(tf, sort_keys=True),)
         h.update(json.dumps([node.get("name"), node.get("extras"), here], sort_keys=True).encode())
         if "mesh" in node:
-            for p in g["meshes"][node["mesh"]]["primitives"]:
+            mesh = g["meshes"][node["mesh"]]
+            # Morph target weights affect rendered vertices independently of
+            # base POSITION data. The extractor preserves both arrays.
+            h.update(json.dumps({"nodeWeights": node.get("weights"),
+                                 "meshWeights": mesh.get("weights")}, sort_keys=True).encode())
+            for p in mesh["primitives"]:
                 count += 1
                 h.update(str(p.get("mode", 4)).encode())
+                # Accessor indices change during extraction, so hash the
+                # ordered morph-target semantic names and their actual bytes.
+                targets = p.get("targets", [])
+                h.update(("morph-count:" + str(len(targets))).encode())
+                for target in targets:
+                    h.update(json.dumps(sorted(target)).encode())
+                    for semantic in sorted(target):
+                        h.update(semantic.encode() + accessor_bytes(g, b, target[semantic]))
                 if "material" in p:
                     h.update(json.dumps(g["materials"][p["material"]], sort_keys=True).encode())
                 for k in sorted(p["attributes"]):
