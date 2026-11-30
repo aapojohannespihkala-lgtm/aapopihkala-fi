@@ -290,8 +290,10 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
   };
 
   /** Apply to the visible meshes under `root`. Returns counts for QA. */
+  let last: { root: Object3D; footprint: DFootprint } | null = null;
   const apply = (root: Object3D, footprint: DFootprint) => {
     restore();
+    last = { root, footprint };
     root.updateMatrixWorld(true);
     // The clip box is the footprint grown by D_FOCUS_CLIP_EPSILON: a face lying exactly on a box
     // side (the D/C party wall face at x 6.50, wall tops at the 2.43 cut) is then wholly kept
@@ -432,5 +434,11 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
     return { inside, outside, split, hidden, aids };
   };
 
-  return { apply, restore, get active() { return snapshots.size > 0; } };
+  /**
+   * Re-run the last focus after another presentation changed materials underneath it. Callers
+   * restore() first, change their own materials, then reapply(), so each layer restores in stack
+   * order (owner 30.11.2026: Talotekniikka off left D-roof parts faint).
+   */
+  const reapply = () => (last ? apply(last.root, last.footprint) : null);
+  return { apply, restore, reapply, get active() { return snapshots.size > 0; } };
 };

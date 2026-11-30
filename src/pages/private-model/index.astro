@@ -15133,9 +15133,15 @@ const title = 'Private 3D viewer';
           return;
         }
         technicalReviewOn = technicalReviewInput.checked;
+        // D focus swaps materials of meshes it cuts or fades. Undo it before the review swaps its own,
+        // and re-run it afterwards, so neither keeps the other's temporary material (owner 30.11.2026:
+        // Talotekniikka off left terrain/roof parts faint in "Koko D katolla").
+        const dFocusWasActive = deskDFocus.active;
+        if (dFocusWasActive) deskDFocus.restore();
         technicalReview?.apply(technicalReviewOn);
         concealedTechnical?.apply(technicalReviewOn);
         syncUndergroundTechnical();
+        if (dFocusWasActive) deskDFocus.reapply();
         if (selectedObject && !isEffectivelyVisible(selectedObject, modelRoot)) clearSelection();
         canvas.dataset.technicalReview = technicalReviewOn && technicalReview?.applied ? 'on' : 'off';
         canvas.dataset.technicalReviewSystems = technicalReview?.applied ? JSON.stringify(technicalReview.systemCounts) : '';
