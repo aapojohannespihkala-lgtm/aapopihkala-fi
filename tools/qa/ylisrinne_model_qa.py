@@ -131,24 +131,62 @@ report['routesExposed'] = sorted(routes, key=lambda r: r['insideFraction'])
 # Match only mirrored triangles in the SAME thin cladding mesh. Box/slat backfaces
 # must not be mistaken for separate, inward-facing cladding installations.
 def paired_thin_backfaces(T, nr, ar, inward, thickness_m=0.03, quantize_m=0.001):
-    """Return inward triangles backed by an opposite face <=30 mm away.
+    """Suppress inward faces only within the SAME CLOSED thin mesh shell.
 
-    Both faces must have the same projected triangle geometry, near-opposite
-    horizontal normals and a small non-zero thickness. A single reversed
-    surface, a thick wall and unmatched triangles remain reportable.
+    Matching projected triangles alone is insufficient: two disconnected,
+    opposing cladding surfaces may be stored in a single glTF mesh.
     """
     paired = np.zeros(len(T), dtype=bool)
+    if not len(T):
+        return paired
+    # Weld geometrically shared edges, including glTF meshes with duplicated
+    # vertex indices. 0.1 mm avoids joining neighbouring panels across a gap.
+    vertices = np.rint(T / 0.0001).astype(np.int64)
+    parents = list(range(len(T)))
+    def root(k):
+        while parents[k] != k:
+            parents[k] = parents[parents[k]]
+            k = parents[k]
+        return k
+    def join(a, b):
+        a, b = root(a), root(b)
+        if a != b:
+            parents[b] = a
+    edges = defaultdict(list)
+    degenerate = np.zeros(len(T), dtype=bool)
+    for i, face in enumerate(vertices):
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            u, v = tuple(face[a]), tuple(face[b])
+            if u == v:
+                degenerate[i] = True
+                continue
+            edges[(u, v) if u < v else (v, u)].append(i)
+    for ids in edges.values():
+        for i in ids[1:]:
+            join(ids[0], i)
+    groups = np.array([root(i) for i in range(len(T))], dtype=np.int64)
+    closed = {int(g): True for g in groups}
+    for i in np.flatnonzero(degenerate):
+        closed[int(groups[i])] = False
+    for ids in edges.values():
+        if len(ids) != 2:
+            closed[int(groups[ids[0]])] = False
     for ax in (0, 1):
         perpendicular = (ar > 1e-7) & (np.abs(nr[:, ax]) >= 0.98 * ar)
         sides = [d for d in range(3) if d != ax]
         quantized = np.rint(T[:, :, sides] / quantize_m).astype(np.int64)
-        outward_by_shape = {}
+        outward_by_shape = defaultdict(list)
         for k in np.flatnonzero(perpendicular & ~inward):
-            key = tuple(sorted(map(tuple, quantized[k])))
-            outward_by_shape.setdefault(key, []).append(k)
+            if closed.get(int(groups[k]), False):
+                key = tuple(sorted(map(tuple, quantized[k])))
+                outward_by_shape[key].append(k)
         for k in np.flatnonzero(perpendicular & inward):
+            if not closed.get(int(groups[k]), False):
+                continue
             key = tuple(sorted(map(tuple, quantized[k])))
             for other in outward_by_shape.get(key, ()):
+                if groups[k] != groups[other]:
+                    continue
                 distance = abs(float(T[k, :, ax].mean() - T[other, :, ax].mean()))
                 if (1e-5 < distance <= thickness_m and
                         np.dot(nr[k], nr[other]) <= -0.98 * ar[k] * ar[other]):
