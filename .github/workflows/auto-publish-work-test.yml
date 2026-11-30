@@ -51,7 +51,9 @@ jobs:
           fetch-depth: 50
 
       - name: Helper regression tests
-        run: python3 tests/test-work-test-auto-queue.py -q
+        run: |
+          python3 tests/test-work-test-auto-queue.py -q
+          python3 tests/test-work-test-extract-scene.py -q
 
       - name: Authenticate to Google Drive
         id: google-auth
