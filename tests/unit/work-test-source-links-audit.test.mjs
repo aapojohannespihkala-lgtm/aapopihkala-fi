@@ -41,6 +41,20 @@ test('cannot promote unproven current/asBuilt/scope to WORK_TEST', () => {
   assert.throws(() => auditWorkTestSourceLinks(work([]), { nodeIndices: [0,0] }), TypeError);
 });
 
+test('empty or whitespace-only driveId/docId cannot pass LINKS_OK_ONLY', () => {
+  const data = work([
+    leaf([{ driveId: '', role: 'source' }]),
+    leaf([{ driveId: '  ', role: 'source' }]),
+    leaf([{ docId: '', role: 'historical source' }]),
+    leaf([{ docId: '\t', role: 'historical source' }]),
+  ]);
+  const report = auditWorkTestSourceLinks(data, { nodeIndices: [0, 1, 2, 3] });
+  assert.equal(report.status, 'HOLD');
+  assert.equal(report.checkedNodes, 4);
+  assert.equal(report.r2Verified, false);
+  assert.equal(report.issues.filter((issue) => issue.code === 'LINK_ID_TYPE_INVALID').length, 4);
+});
+
 test('GLB parser checks original header, JSON chunk and declared length', () => {
   const json = Buffer.from(JSON.stringify(work([])));
   const padded = Buffer.concat([json, Buffer.alloc((4-json.length%4)%4, 0x20)]);
