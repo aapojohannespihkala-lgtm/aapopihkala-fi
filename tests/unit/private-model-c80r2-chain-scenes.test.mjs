@@ -170,3 +170,34 @@ test('R52 scene969-972 fails closed on inherited historical floor metadata', () 
   const legacy = resolveC80R2ChainFloorScenes(json);
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
 });
+
+test('R53 scene973-976 blocks stale C80R2 floor metadata without affecting legacy', () => {
+  // Native R53 d3a3fc25 has 977 scenes, 973/974 BOTH and 975/976 2F.
+  // Its historic viewerFloorScenes remains 350/351/352, not R53 modes.
+  const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+  for (let i = json.scenes.length; i < 977; i++) {
+    json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+  }
+  for (const [index, mode] of [[973, 'BOTH_NORMAL'], [974, 'BOTH_SERVICE'],
+    [975, '2F_NORMAL'], [976, '2F_SERVICE']]) {
+    json.scenes[index].name =
+      `Ylisrinne_R53_ABC_2F_DOOR_TRIMS_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+  }
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'new R53 mode must not be presented as historical scene350-352');
+  delete json.asset.extras.viewerFloorScenes;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'missing extras must not fall through to historical C80R2 scenes');
+  json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+  json.scenes[973].name = 'HISTORICAL_973';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'partial mode rename must still fail closed');
+  json.asset.extras.current = true;
+  assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  json.asset.extras.current = false;
+  // No R53-identifying mode: scene count alone must not break C80R2.
+  for (const index of [974, 975, 976]) json.scenes[index].name = `HISTORICAL_${index}`;
+  json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+  const legacy = resolveC80R2ChainFloorScenes(json);
+  assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69]);
+});
