@@ -192,6 +192,77 @@ def paired_thin_backfaces(T, nr, ar, inward, thickness_m=0.03, quantize_m=0.001)
                         np.dot(nr[k], nr[other]) <= -0.98 * ar[k] * ar[other]):
                     paired[k] = True
                     break
+        # A closed quad can use opposite diagonals on its front and rear.
+        # Require two complete coplanar triangles on EACH side of the SAME
+        # closed component; never match disconnected or partial sheets.
+        by_component = defaultdict(list)
+        for f in np.flatnonzero(perpendicular):
+            if closed.get(int(groups[f]), False):
+                by_component[int(groups[f])].append(int(f))
+        for faces in by_component.values():
+            if len(faces) > 80:  # conservative fallback for complex components
+                continue
+            outward_quads = defaultdict(list)
+            for pos, f in enumerate(faces):
+                if inward[f]:
+                    continue
+                vf = set(map(tuple, quantized[f]))
+                for g in faces[pos + 1:]:
+                    if inward[g]:
+                        continue
+                    vg = set(map(tuple, quantized[g]))
+                    if (len(vf & vg) != 2 or len(vf | vg) != 4 or
+                            abs(float(T[f, :, ax].mean() - T[g, :, ax].mean())) > 0.0002 or
+                            np.dot(nr[f], nr[g]) < 0.98 * ar[f] * ar[g]):
+                        continue
+                    outward_quads[tuple(sorted(vf | vg))].append((f, g))
+            for pos, k in enumerate(faces):
+                if not inward[k] or paired[k]:
+                    continue
+                vk = set(map(tuple, quantized[k]))
+                for j in faces[pos + 1:]:
+                    if not inward[j] or paired[j]:
+                        continue
+                    vj = set(map(tuple, quantized[j]))
+                    if (len(vk & vj) != 2 or len(vk | vj) != 4 or
+                            abs(float(T[k, :, ax].mean() - T[j, :, ax].mean())) > 0.0002 or
+                            np.dot(nr[k], nr[j]) < 0.98 * ar[k] * ar[j]):
+                        continue
+                    key = tuple(sorted(vk | vj))
+                    if key not in outward_quads:
+                        continue
+                    points = np.asarray(key, dtype=float)
+                    centre = points.mean(axis=0)
+                    angles = np.arctan2(points[:, 1] - centre[1],
+                                        points[:, 0] - centre[0])
+                    q = points[np.argsort(angles)]
+                    corner = [np.linalg.det(np.stack((q[(i + 1) % 4] - q[i],
+                                      q[(i + 2) % 4] - q[(i + 1) % 4])))
+                              for i in range(4)]
+                    if min(corner) <= 0:  # only convex, fully covered quads
+                        continue
+                    quad_area = abs(sum(q[i, 0] * q[(i + 1) % 4, 1] -
+                                        q[(i + 1) % 4, 0] * q[i, 1]
+                                        for i in range(4))) / 2
+                    def projected_area(f):
+                        v = quantized[f].astype(float)
+                        return abs(np.linalg.det(np.stack((v[1] - v[0],
+                                                          v[2] - v[0])))) / 2
+                    if abs(projected_area(k) + projected_area(j) - quad_area) > max(1, quad_area * 0.001):
+                        continue
+                    for f, g in outward_quads[key]:
+                        if abs(projected_area(f) + projected_area(g) - quad_area) > max(1, quad_area * 0.001):
+                            continue
+                        gap = abs(float(T[k, :, ax].mean() - T[f, :, ax].mean()))
+                        if not (1e-5 < gap <= thickness_m):
+                            continue
+                        if (np.dot(nr[k], nr[f]) > -0.98 * ar[k] * ar[f] or
+                                np.dot(nr[j], nr[g]) > -0.98 * ar[j] * ar[g]):
+                            continue
+                        paired[k] = paired[j] = True
+                        break
+                    if paired[k]:
+                        break
     return paired
 
 # ---- 4 WRONG SIDE candidates: brown exterior cladding faces facing inward inside the envelope
