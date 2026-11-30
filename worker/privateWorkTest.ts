@@ -4767,6 +4767,16 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 // the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
 // R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
 // R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+// R50 2eb2a518 (CLAUDE-C6-R50-1F-SAUMAT-20261130): R49 + white 1F seam board fills (High H29/H31/H36). WORK_TEST/HOST_HOLD.
+const C80_R50_2EB2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r50-2eb2a518-d-2f-sc961-sc964-work-test',
+  label: 'C80 R50 - 1F-saumojen valkoinen laudoitus + R49 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r50-2eb2a518-d-2f-sc961-sc964-work-test.glb`,
+  objectKey: 'work-test/c80-r50-2eb2a518-d-2f-sc961-sc964-work-test.glb',
+  expectedSize: 74_372_736,
+  expectedSha256: '2eb2a5181f0c906aa2954603f7083e8a0c2ed95e8ebc9543d436fd4f9f7d6acd',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R49 a3e3c8f1 (GPT6-R49-JAMB-MODEL-COW-20261130-A1): R48 without the old KP011 north jamb faces inside the new
 // C/B/A 1F apertures (High H38). WORK_TEST/HOST_HOLD.
 const C80_R49_A3E3_WORK_TEST_CANDIDATE = {
@@ -4931,6 +4941,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R47_0D43_WORK_TEST_CANDIDATE,
   C80_R48_2B86_WORK_TEST_CANDIDATE,
   C80_R49_A3E3_WORK_TEST_CANDIDATE,
+  C80_R50_2EB2_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
