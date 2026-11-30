@@ -45,6 +45,15 @@ export function resolveC80R2ChainFloorScenes(json) {
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R50_ABC_1F_SAUMAT_'))) {
     return null;
   }
+  // R51 appends 965-968 to R50. The 350/351/352 floor metadata is still
+  // historical C80R2 state, not an R51 1F/2F/BOTH selector. As with R50,
+  // match any of the four R51 names to fail closed even on a partial rename.
+  // Its SHA-pinned receiver must choose the mode explicitly.
+  if (scenes.length === 969 &&
+      [965, 966, 967, 968].some((index) =>
+        String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R51_ABC_2F_BALCONIES_'))) {
+    return null;
+  }
   const picked = {};
   let source;
   if (extras.viewerFloorScenes !== undefined) {
