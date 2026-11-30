@@ -146,6 +146,9 @@ jobs:
           python3 .github/scripts/test-publish-work-test-workflow.py
           python3 tests/test-work-test-resolve-scene.py -q
 
+      - name: Verify WORK_TEST scene extraction with embedded textures
+        run: python3 tests/test-work-test-extract-scene.py -q
+
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
 
