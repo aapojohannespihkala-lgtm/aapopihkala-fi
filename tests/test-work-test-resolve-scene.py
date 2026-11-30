@@ -95,5 +95,18 @@ class ResolveSceneNameTests(unittest.TestCase):
         self.assertEqual(self.invoke("957").returncode, 1)
 
 
+class WorkflowContractTests(unittest.TestCase):
+    def test_auto_and_publish_resolve_same_filename_token(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        auto = (workflows / "auto-publish-work-test.yml").read_text(encoding="utf-8")
+        publish = (workflows / "publish-work-test.yml").read_text(encoding="utf-8")
+        for source in (auto, publish):
+            self.assertIn("work-test-resolve-scene.py", source)
+            self.assertIn('"$scene_index" "$model.scene"', source.lower().replace("$MODEL", "$model"))
+        # Explicit manual candidates keep the legacy native scene index.
+        self.assertIn('if [[ "$CANDIDATE_ID" == auto-* ]]; then', publish)
+        self.assertIn('scene_index="$EXTRACT_SCENE"', publish)
+
+
 if __name__ == "__main__":
     unittest.main()
