@@ -300,6 +300,7 @@ jobs:
             tests/unit/private-model-r52-receipt.test.mjs \
             tests/unit/private-model-r55-receipt.test.mjs \
             tests/unit/private-model-r56-receipt.test.mjs \
+            tests/unit/private-model-r57-receipt.test.mjs \
             tests/unit/private-model-d-focus-ghost.test.mjs \
             tests/unit/private-model-preset-visibility-probe.test.mjs \
             tests/unit/private-model-technical-review-hot-water.test.mjs \
