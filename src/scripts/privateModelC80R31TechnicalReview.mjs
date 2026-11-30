@@ -11,7 +11,7 @@
  * WORK_TEST/HOST_HOLD only: no CURRENT, as-built or installation claim.
  */
 import { C80_620R22_REVIEW_MEP_NODES } from './privateModelC80620R22FloorRuntime.mjs';
-import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 /** R31 COW successors of R22 review roots and R31-only technical roots. */
 export const C80_R31_TECHNICAL_REVIEW_ADDITIONS = Object.freeze([
@@ -75,7 +75,7 @@ export const C80_R43_ROOFWATER_REVIEW_ROOTS = Object.freeze([
   [14391, 'BC_NORTH_WATER_TRANSFER_PHOTO5_FIVE_OUTLETS_COW_ROOT__R43_COW'],
   [14389, 'P6_2022_GUTTERS_CARRIER_G1_ZUP_TO_GLTF_YUP_R32__R43_COW'],
 ].map(([node, name]) => Object.freeze({ node, name })));
-const roofWaterRootsFor = sha => sha === C80_R43_SOURCE.glbSha256 || sha === C80_R44_SOURCE.glbSha256 || sha === C80_R45_SOURCE.glbSha256 || sha === C80_R47_SOURCE.glbSha256 || sha === C80_R48_SOURCE.glbSha256 || sha === C80_R49_SOURCE.glbSha256 || sha === C80_R50_SOURCE.glbSha256 || sha === C80_R52_SOURCE.glbSha256 ? C80_R43_ROOFWATER_REVIEW_ROOTS : (sha === C80_R35_SOURCE.glbSha256 || sha === C80_R36_SOURCE.glbSha256 || sha === C80_R38_SOURCE.glbSha256 || sha === C80_R39_SOURCE.glbSha256 || sha === C80_R40_SOURCE.glbSha256 ? C80_R35_ROOFWATER_REVIEW_ROOTS : C80_R32H_ROOFWATER_REVIEW_ROOTS);
+const roofWaterRootsFor = sha => sha === C80_R43_SOURCE.glbSha256 || sha === C80_R44_SOURCE.glbSha256 || sha === C80_R45_SOURCE.glbSha256 || sha === C80_R47_SOURCE.glbSha256 || sha === C80_R48_SOURCE.glbSha256 || sha === C80_R49_SOURCE.glbSha256 || sha === C80_R50_SOURCE.glbSha256 || sha === C80_R52_SOURCE.glbSha256 || sha === C80_R55_SOURCE.glbSha256 ? C80_R43_ROOFWATER_REVIEW_ROOTS : (sha === C80_R35_SOURCE.glbSha256 || sha === C80_R36_SOURCE.glbSha256 || sha === C80_R38_SOURCE.glbSha256 || sha === C80_R39_SOURCE.glbSha256 || sha === C80_R40_SOURCE.glbSha256 ? C80_R35_ROOFWATER_REVIEW_ROOTS : C80_R32H_ROOFWATER_REVIEW_ROOTS);
 
 /** Review system key of the roof-water parts (gutters, downpipes). */
 export const C80_R31_ROOFWATER_SYSTEM = 'SADEVESI';
@@ -120,10 +120,10 @@ export function c80R31TechnicalReviewNodeSet(json, loadedSha = null) {
   nodes.forEach((node, index) => {
     if (SYSTEMS.has(node?.extras?.m5System) && node?.extras?.presentationOnly !== true) keep.add(index);
   });
-  if (loadedSha === C80_R43_SOURCE.glbSha256 || loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256) {
+  if (loadedSha === C80_R43_SOURCE.glbSha256 || loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256) {
     for (const { node, name } of C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
   }
-  if (loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256) {
+  if (loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256) {
     for (const { node, name } of C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
   }
   if (isR32HFamilySha(loadedSha)) {
@@ -199,7 +199,7 @@ export const C80_R39_SOCKET_NODES = Object.freeze([
 ].map(([node, name]) => Object.freeze({ node, name })));
 const socketListFor = sha => (sha === C80_R36_SOURCE.glbSha256 ? C80_R36_SOCKET_ROOTS
   : sha === C80_R38_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R38_NEW_SOCKET_NODES]
-  : sha === C80_R39_SOURCE.glbSha256 || sha === C80_R40_SOURCE.glbSha256 || sha === C80_R43_SOURCE.glbSha256 || sha === C80_R44_SOURCE.glbSha256 || sha === C80_R45_SOURCE.glbSha256 || sha === C80_R47_SOURCE.glbSha256 || sha === C80_R48_SOURCE.glbSha256 || sha === C80_R49_SOURCE.glbSha256 || sha === C80_R50_SOURCE.glbSha256 || sha === C80_R52_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R39_SOCKET_NODES] : null);
+  : sha === C80_R39_SOURCE.glbSha256 || sha === C80_R40_SOURCE.glbSha256 || sha === C80_R43_SOURCE.glbSha256 || sha === C80_R44_SOURCE.glbSha256 || sha === C80_R45_SOURCE.glbSha256 || sha === C80_R47_SOURCE.glbSha256 || sha === C80_R48_SOURCE.glbSha256 || sha === C80_R49_SOURCE.glbSha256 || sha === C80_R50_SOURCE.glbSha256 || sha === C80_R52_SOURCE.glbSha256 || sha === C80_R55_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R39_SOCKET_NODES] : null);
 
 /**
  * Mounted socket root objects of the receipt-verified R36/R38 scene (roots absent from a floor view

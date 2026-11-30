@@ -4767,6 +4767,16 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 // the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
 // R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
 // R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+// R55 597607e6 (High R53 H68 + R54 H72 + R55 H77): R52 + 2F door trims + north and south white waterboards. WORK_TEST/HOST_HOLD.
+const C80_R55_5976_WORK_TEST_CANDIDATE = {
+  id: 'c80-r55-597607e6-d-2f-sc981-sc984-work-test',
+  label: 'C80 R55 - 2F-ovilistat ja pohjois/etelävesilaudat + R52 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r55-597607e6-d-2f-sc981-sc984-work-test.glb`,
+  objectKey: 'work-test/c80-r55-597607e6-d-2f-sc981-sc984-work-test.glb',
+  expectedSize: 74_667_480,
+  expectedSha256: '597607e69420960e9ab64c1225606e5df8447fc297365c9f70fcb502d68dc525',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R52 11702872 (High R51 H44 + R52 H64): R50 + C/B/A 2F balconies from D (no glazing) + 2F balcony door frames. WORK_TEST/HOST_HOLD.
 const C80_R52_1170_WORK_TEST_CANDIDATE = {
   id: 'c80-r52-11702872-d-2f-sc969-sc972-work-test',
@@ -4953,6 +4963,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R49_A3E3_WORK_TEST_CANDIDATE,
   C80_R50_2EB2_WORK_TEST_CANDIDATE,
   C80_R52_1170_WORK_TEST_CANDIDATE,
+  C80_R55_5976_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

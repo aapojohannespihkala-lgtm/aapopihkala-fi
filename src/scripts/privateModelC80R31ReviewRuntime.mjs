@@ -524,6 +524,33 @@ export const C80_R52_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R52_2F_SERVICE',sceneIndex:972,rootCount:206,rootFnv32:'26e597e5',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R52_ABC_2F_DOORFRAMES_2F_SERVICE_WORK_TEST_HOST_HOLD__scene972'}),
 });
+/**
+ * R55 597607e6 (High chain on R52: R53 GPT6 H68 2F exterior door trims root 15149, R54 H72 north 2F white waterboards
+ * root 15159, R55 H77 south 1F/2F white waterboards with 2F threshold gaps root 15163). R53/R54 scenes 973-980 stay in
+ * the file; viewer receives views 981-984. WORK_TEST/HOST_HOLD.
+ */
+export const C80_R55_WORK_TEST_ID='c80-r55-597607e6-d-2f-sc981-sc984-work-test';
+export const C80_R55_SOURCE=Object.freeze({
+ ...C80_R52_SOURCE,
+ glbSha256:'597607e69420960e9ab64c1225606e5df8447fc297365c9f70fcb502d68dc525',glbBytes:74667480,
+ zipDriveId:'1qNGIQDQntiOu99A0sZUlanUc-1RQ4ahP',
+ zipSha256:'a7caaa84204758aaf92786d5af5b26591f0e5c0e8d61d203d3f4bea329b84e0d',
+ baseGlbSha256:C80_R52_SOURCE.glbSha256,
+ chainGlbSha256:Object.freeze({...C80_R52_SOURCE.chainGlbSha256,R52:C80_R52_SOURCE.glbSha256}),
+ sceneCount:985,nodeCount:15170,meshCount:5589,materialCount:866,accessorCount:12290,bufferViewCount:12297,
+ replacedHallRoots:Object.freeze([...C80_R52_SOURCE.replacedHallRoots]),
+ extraRootsBoth:Object.freeze([...C80_R52_SOURCE.extraRootsBoth,15149,15159,15163]),
+});
+export const C80_R55_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R55_D_NORMAL',sceneIndex:981,rootCount:522,rootFnv32:'acf846d8',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene981'}),
+ dService:Object.freeze({role:'R55_D_SERVICE',sceneIndex:982,rootCount:521,rootFnv32:'ef9ac3dd',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene982'}),
+ upperNormal:Object.freeze({role:'R55_2F_NORMAL',sceneIndex:983,rootCount:207,rootFnv32:'b39baeca',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_2F_NORMAL_WORK_TEST_HOST_HOLD__scene983'}),
+ upperService:Object.freeze({role:'R55_2F_SERVICE',sceneIndex:984,rootCount:206,rootFnv32:'26e597e5',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R55_ABC_NORTH_AND_SOUTH_WATERBOARDS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene984'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -542,6 +569,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R49_SOURCE,views:C80_R49_VIEWS}),
  Object.freeze({source:C80_R50_SOURCE,views:C80_R50_VIEWS}),
  Object.freeze({source:C80_R52_SOURCE,views:C80_R52_VIEWS}),
+ Object.freeze({source:C80_R55_SOURCE,views:C80_R55_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -685,6 +713,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R50_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R50 D'},
   [C80_R52_WORK_TEST_ID]:{source:C80_R52_SOURCE,views:C80_R52_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R52_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R52 D'},
+  [C80_R55_WORK_TEST_ID]:{source:C80_R55_SOURCE,views:C80_R55_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R55_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R55 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -742,6 +772,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R49_VIEWS).map(v=>[v.role,r32hView(v,C80_R49_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R50_VIEWS).map(v=>[v.role,r32hView(v,C80_R50_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R52_VIEWS).map(v=>[v.role,r32hView(v,C80_R52_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R55_VIEWS).map(v=>[v.role,r32hView(v,C80_R55_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
