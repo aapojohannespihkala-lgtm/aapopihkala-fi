@@ -51,7 +51,9 @@ jobs:
           fetch-depth: 50
 
       - name: Helper regression tests
-        run: python3 tests/test-work-test-auto-queue.py -q
+        run: |
+          python3 tests/test-work-test-auto-queue.py -q
+          python3 tests/test-work-test-resolve-scene.py -q
 
       - name: Authenticate to Google Drive
         id: google-auth
@@ -149,8 +151,10 @@ jobs:
               python3 -I .github/scripts/work-test-extract-one-glb.py "$DOWNLOAD" "$MODEL"
               [[ "$(head -c 4 "$MODEL")" == "glTF" ]] || { echo "GLB magic guard rejected source" >&2; exit 1; }
               if [[ -n "$SCENE" ]]; then
-                python3 -I .github/scripts/work-test-extract-scene.py "$MODEL" "$SCENE" "$MODEL.scene"
-                python3 -I .github/scripts/work-test-verify-scene-equal.py "$MODEL" "$SCENE" "$MODEL.scene"
+                # Filename __sceneN is a name label, not a glTF array index.
+                scene_index="$(python3 -I .github/scripts/work-test-resolve-scene.py "$MODEL" "$SCENE")"
+                python3 -I .github/scripts/work-test-extract-scene.py "$MODEL" "$scene_index" "$MODEL.scene"
+                python3 -I .github/scripts/work-test-verify-scene-equal.py "$MODEL" "$scene_index" "$MODEL.scene"
                 mv "$MODEL.scene" "$MODEL"
               fi
             '; then
