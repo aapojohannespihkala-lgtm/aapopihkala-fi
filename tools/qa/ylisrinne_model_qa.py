@@ -14,6 +14,7 @@ import numpy as np
 from collections import defaultdict
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from ylisrinne_glb import read_glb, scene_paths, accessor
+from ylisrinne_wrongside import unpaired_inward_faces
 if len(sys.argv) < 3: sys.exit(__doc__)
 GLB, SC = sys.argv[1], int(sys.argv[2]); OUT = sys.argv[3] if len(sys.argv) > 3 else None
 j, b, _ = read_glb(GLB)
@@ -142,7 +143,12 @@ if walls:
         C = T.mean(1); outward = C[:, :2] - np.array([cx, cy])
         inner = ok & ((nr[:, :2] * outward).sum(1) < 0) & (np.abs(nr[:, 2]) < 0.5 * ar)
         inside_env = (C[:, 0] > elo[0] + 0.3) & (C[:, 0] < ehi[0] - 0.3) & (C[:, 1] > elo[1] + 0.3) & (C[:, 1] < ehi[1] - 0.3)
-        area = float((ar[inner & inside_env]).sum() / 2)
+        # Closed thin slats have a legitimate inward rear face and a nearby
+        # corresponding outward front. Exclude only geometrically paired backs.
+        # A truly single-sided inward face remains a candidate.
+        outward_front = ok & ((nr[:, :2] * outward).sum(1) > 0) & (np.abs(nr[:, 2]) < 0.5 * ar)
+        unpaired = unpaired_inward_faces(T, inner & inside_env, outward_front)
+        area = float(ar[unpaired].sum() / 2)
         if area > 0.5: wrong.append(dict(node=m['node'], name=m['name'][:70], inwardBrownArea_m2=round(area, 2)))
     report['wrongSideCandidates'] = sorted(wrong, key=lambda w: -w['inwardBrownArea_m2'])[:20]
 # ---- 6 UNITS: exterior counterparts per apartment band (G1 x)
