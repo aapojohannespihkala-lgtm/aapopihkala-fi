@@ -83,6 +83,66 @@ class ExtractSceneTests(unittest.TestCase):
         bad = subprocess.run(verify + ["0", str(out)], capture_output=True, text=True)
         self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
 
+    def textured_source(self):
+        # A tiny embedded PNG-style byte payload exercises byte-copy and the
+        # source/extracted image parity gate without a private source GLB.
+        image_bytes = __import__("base64").b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rN8AAAAASUVORK5CYII="
+        )
+        g, b = make_glb()
+        g["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(image_bytes)})
+        g["images"] = [{"name": "texture", "mimeType": "image/png", "bufferView": 3}]
+        g["samplers"] = [{"magFilter": 9729, "minFilter": 9729}]
+        g["textures"] = [{"source": 0, "sampler": 0}]
+        g["materials"][1]["pbrMetallicRoughness"] = {"baseColorTexture": {"index": 0}}
+        g["materials"][1]["extensions"] = {"KHR_materials_unlit": {}}
+        g["extensionsUsed"] = ["KHR_materials_unlit"]
+        g["buffers"][0]["byteLength"] = len(b) + len(image_bytes)
+        module.write_glb(self.src, g, b + image_bytes)
+        return image_bytes
+
+    def test_embedded_texture_survives_scene_extract_byte_exact(self):
+        original_image = self.textured_source()
+        output = self.extract()
+        g, binary = module.read_glb(output)
+        self.assertEqual(len(g["scenes"]), 1)
+        self.assertEqual(g["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"], 0)
+        self.assertEqual(g["textures"], [{"source": 0, "sampler": 0}])
+        self.assertEqual(g["images"][0]["name"], "texture")
+        view = g["bufferViews"][g["images"][0]["bufferView"]]
+        start = view["byteOffset"]
+        self.assertEqual(binary[start:start + view["byteLength"]], original_image)
+        self.assertEqual(output.read_bytes(), self.extract("repeat.glb").read_bytes())
+        verify = [sys.executable, "-I", str(SCRIPTS / "work-test-verify-scene-equal.py"),
+                  str(self.src), "1", str(output)]
+        match = subprocess.run(verify, capture_output=True, text=True)
+        self.assertEqual(match.returncode, 0, match.stdout + match.stderr)
+
+    def test_scene_verifier_rejects_changed_embedded_image_bytes(self):
+        image = self.textured_source()
+        output = self.extract()
+        raw = output.read_bytes()
+        self.assertEqual(raw.count(image), 1)
+        output.write_bytes(raw.replace(image, image[:-1] + b"X"))
+        verify = [sys.executable, "-I", str(SCRIPTS / "work-test-verify-scene-equal.py"),
+                  str(self.src), "1", str(output)]
+        match = subprocess.run(verify, capture_output=True, text=True)
+        self.assertEqual(match.returncode, 1, match.stdout + match.stderr)
+
+    def test_external_image_uri_is_refused(self):
+        g, b = make_glb({"images": [{"uri": "https://example.test/texture.png", "mimeType": "image/png"}]})
+        module.write_glb(self.src, g, b)
+        with self.assertRaises(AssertionError):
+            self.extract()
+
+    def test_invalid_texture_reference_is_refused(self):
+        self.textured_source()
+        g, b = module.read_glb(self.src)
+        g["textures"][0]["source"] = 9
+        module.write_glb(self.src, g, b)
+        with self.assertRaises(AssertionError):
+            self.extract()
+
     def test_unsupported_features_are_refused(self):
         module.write_glb(self.src, *make_glb({"animations": [{"channels": [], "samplers": []}]}))
         with self.assertRaises(AssertionError):
