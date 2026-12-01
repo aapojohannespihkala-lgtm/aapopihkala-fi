@@ -98,7 +98,7 @@ def parents_of(nodes):
 
 
 def node_entry(nodes, index):
-    """Fixture node entry in the R47+ shape: name, mesh, extras, childCount."""
+    """Fixture pin: name, mesh, extras, childCount, and exact ordered children."""
     node = nodes[index]
     entry = {"name": node.get("name", "")}
     if "mesh" in node:
@@ -106,8 +106,13 @@ def node_entry(nodes, index):
     if "extras" in node:
         entry["extras"] = node["extras"]
     children = node.get("children") or []
+    if not isinstance(children, list) or any(type(child) is not int or not 0 <= child < len(nodes) for child in children):
+        raise IntakeError("invalid pinned node children")
     if children:
         entry["childCount"] = len(children)
+    # An equal childCount does not prove that the same subtrees are attached.
+    # Older fixtures without this field remain sparse/source-only pins.
+    entry["children"] = list(children)
     return entry
 
 
