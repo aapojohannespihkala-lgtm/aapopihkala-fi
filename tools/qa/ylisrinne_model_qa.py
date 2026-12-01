@@ -128,6 +128,143 @@ for m in meshes:
     if frac < 0.7: routes.append(dict(node=m['node'], name=m['name'][:70], insideFraction=round(frac, 2), tris=len(C)))
 report['routesChecked'] = nroutes
 report['routesExposed'] = sorted(routes, key=lambda r: r['insideFraction'])
+# Match only mirrored triangles in the SAME thin cladding mesh. Box/slat backfaces
+# must not be mistaken for separate, inward-facing cladding installations.
+def paired_thin_backfaces(T, nr, ar, inward, thickness_m=0.03, quantize_m=0.001):
+    """Suppress inward faces only within the SAME CLOSED thin mesh shell.
+
+    Matching projected triangles alone is insufficient: two disconnected,
+    opposing cladding surfaces may be stored in a single glTF mesh.
+    """
+    paired = np.zeros(len(T), dtype=bool)
+    if not len(T):
+        return paired
+    # Weld geometrically shared edges, including glTF meshes with duplicated
+    # vertex indices. 0.1 mm avoids joining neighbouring panels across a gap.
+    vertices = np.rint(T / 0.0001).astype(np.int64)
+    parents = list(range(len(T)))
+    def root(k):
+        while parents[k] != k:
+            parents[k] = parents[parents[k]]
+            k = parents[k]
+        return k
+    def join(a, b):
+        a, b = root(a), root(b)
+        if a != b:
+            parents[b] = a
+    edges = defaultdict(list)
+    degenerate = np.zeros(len(T), dtype=bool)
+    for i, face in enumerate(vertices):
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            u, v = tuple(face[a]), tuple(face[b])
+            if u == v:
+                degenerate[i] = True
+                continue
+            edges[(u, v) if u < v else (v, u)].append(i)
+    for ids in edges.values():
+        for i in ids[1:]:
+            join(ids[0], i)
+    groups = np.array([root(i) for i in range(len(T))], dtype=np.int64)
+    closed = {int(g): True for g in groups}
+    for i in np.flatnonzero(degenerate):
+        closed[int(groups[i])] = False
+    for ids in edges.values():
+        if len(ids) != 2:
+            closed[int(groups[ids[0]])] = False
+    for ax in (0, 1):
+        perpendicular = (ar > 1e-7) & (np.abs(nr[:, ax]) >= 0.98 * ar)
+        sides = [d for d in range(3) if d != ax]
+        quantized = np.rint(T[:, :, sides] / quantize_m).astype(np.int64)
+        outward_by_shape = defaultdict(list)
+        for k in np.flatnonzero(perpendicular & ~inward):
+            if closed.get(int(groups[k]), False):
+                key = tuple(sorted(map(tuple, quantized[k])))
+                outward_by_shape[key].append(k)
+        for k in np.flatnonzero(perpendicular & inward):
+            if not closed.get(int(groups[k]), False):
+                continue
+            key = tuple(sorted(map(tuple, quantized[k])))
+            for other in outward_by_shape.get(key, ()):
+                if groups[k] != groups[other]:
+                    continue
+                distance = abs(float(T[k, :, ax].mean() - T[other, :, ax].mean()))
+                if (1e-5 < distance <= thickness_m and
+                        np.dot(nr[k], nr[other]) <= -0.98 * ar[k] * ar[other]):
+                    paired[k] = True
+                    break
+        # A closed quad can use opposite diagonals on its front and rear.
+        # Require two complete coplanar triangles on EACH side of the SAME
+        # closed component; never match disconnected or partial sheets.
+        by_component = defaultdict(list)
+        for f in np.flatnonzero(perpendicular):
+            if closed.get(int(groups[f]), False):
+                by_component[int(groups[f])].append(int(f))
+        for faces in by_component.values():
+            if len(faces) > 80:  # conservative fallback for complex components
+                continue
+            outward_quads = defaultdict(list)
+            for pos, f in enumerate(faces):
+                if inward[f]:
+                    continue
+                vf = set(map(tuple, quantized[f]))
+                for g in faces[pos + 1:]:
+                    if inward[g]:
+                        continue
+                    vg = set(map(tuple, quantized[g]))
+                    if (len(vf & vg) != 2 or len(vf | vg) != 4 or
+                            abs(float(T[f, :, ax].mean() - T[g, :, ax].mean())) > 0.0002 or
+                            np.dot(nr[f], nr[g]) < 0.98 * ar[f] * ar[g]):
+                        continue
+                    outward_quads[tuple(sorted(vf | vg))].append((f, g))
+            for pos, k in enumerate(faces):
+                if not inward[k] or paired[k]:
+                    continue
+                vk = set(map(tuple, quantized[k]))
+                for j in faces[pos + 1:]:
+                    if not inward[j] or paired[j]:
+                        continue
+                    vj = set(map(tuple, quantized[j]))
+                    if (len(vk & vj) != 2 or len(vk | vj) != 4 or
+                            abs(float(T[k, :, ax].mean() - T[j, :, ax].mean())) > 0.0002 or
+                            np.dot(nr[k], nr[j]) < 0.98 * ar[k] * ar[j]):
+                        continue
+                    key = tuple(sorted(vk | vj))
+                    if key not in outward_quads:
+                        continue
+                    points = np.asarray(key, dtype=float)
+                    centre = points.mean(axis=0)
+                    angles = np.arctan2(points[:, 1] - centre[1],
+                                        points[:, 0] - centre[0])
+                    q = points[np.argsort(angles)]
+                    corner = [np.linalg.det(np.stack((q[(i + 1) % 4] - q[i],
+                                      q[(i + 2) % 4] - q[(i + 1) % 4])))
+                              for i in range(4)]
+                    if min(corner) <= 0:  # only convex, fully covered quads
+                        continue
+                    quad_area = abs(sum(q[i, 0] * q[(i + 1) % 4, 1] -
+                                        q[(i + 1) % 4, 0] * q[i, 1]
+                                        for i in range(4))) / 2
+                    def projected_area(f):
+                        v = quantized[f].astype(float)
+                        return abs(np.linalg.det(np.stack((v[1] - v[0],
+                                                          v[2] - v[0])))) / 2
+                    if abs(projected_area(k) + projected_area(j) - quad_area) > max(1, quad_area * 0.001):
+                        continue
+                    for f, g in outward_quads[key]:
+                        if abs(projected_area(f) + projected_area(g) - quad_area) > max(1, quad_area * 0.001):
+                            continue
+                        gap = abs(float(T[k, :, ax].mean() - T[f, :, ax].mean()))
+                        if not (1e-5 < gap <= thickness_m):
+                            continue
+                        if (np.dot(nr[k], nr[f]) > -0.98 * ar[k] * ar[f] or
+                                np.dot(nr[j], nr[g]) > -0.98 * ar[j] * ar[g]):
+                            continue
+                        paired[k] = paired[j] = True
+                        break
+                    if paired[k]:
+                        break
+    return paired
+
 # ---- 4 WRONG SIDE candidates: brown exterior cladding faces facing inward inside the envelope
 BROWN = lambda m: m is not None and 'BROWN' in mats[m].get('name', '').upper()
 walls = [m for m in meshes if re.search(r'EXTERIOR|ULKO|FACADE|JULKISIVU|ENVELOPE', m['name'], re.I)]
@@ -142,7 +279,12 @@ if walls:
         C = T.mean(1); outward = C[:, :2] - np.array([cx, cy])
         inner = ok & ((nr[:, :2] * outward).sum(1) < 0) & (np.abs(nr[:, 2]) < 0.5 * ar)
         inside_env = (C[:, 0] > elo[0] + 0.3) & (C[:, 0] < ehi[0] - 0.3) & (C[:, 1] > elo[1] + 0.3) & (C[:, 1] < ehi[1] - 0.3)
-        area = float((ar[inner & inside_env]).sum() / 2)
+        thin_backfaces = paired_thin_backfaces(T, nr, ar, inner & inside_env)
+        matched_area = float((ar[thin_backfaces & inner & inside_env]).sum() / 2)
+        area = float((ar[inner & inside_env & ~thin_backfaces]).sum() / 2)
+        if matched_area > 0.5:
+            report.setdefault('thinCladdingBackfacesPaired', []).append(
+                dict(node=m['node'], name=m['name'][:70], pairedArea_m2=round(matched_area, 2)))
         if area > 0.5: wrong.append(dict(node=m['node'], name=m['name'][:70], inwardBrownArea_m2=round(area, 2)))
     report['wrongSideCandidates'] = sorted(wrong, key=lambda w: -w['inwardBrownArea_m2'])[:20]
 # ---- 6 UNITS: exterior counterparts per apartment band (G1 x)

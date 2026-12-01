@@ -332,6 +332,14 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true' && steps.changes.outputs.css_only != 'true'
         run: python3 -m unittest discover -s tests/unit -p 'test_build_k16bc_scene33.py' -v
 
+      # WRONGSIDE must distinguish a real closed 14 mm cladding slat from
+      # separate opposing surfaces within the same glTF mesh.
+      - name: Verify thin-cladding topology regression
+        if: steps.changes.outputs.docs_only != 'true' && steps.changes.outputs.css_only != 'true'
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.2.6
+          python3 -m unittest discover -s tests/unit -p 'test_ylisrinne_wrongside_topology.py' -v
+
       # Synthetic geometry guards cover the front face and old X-normal
       # KP011 side jambs. No private 74 MB GLB or production host is needed.
       # Full R49 SHA/scene replay and authenticated WebGL remain separate.
