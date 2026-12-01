@@ -6373,19 +6373,26 @@ const title = 'Private 3D viewer';
               (canvas.dataset.p137eScene67CameraFace === 'NORTH' ||
                 canvas.dataset.p137eScene67CameraFace === 'SOUTH')) {
               applyP137EScene67SourceFace(canvas.dataset.p137eScene67CameraFace);
-            } else if (activeElevationDirection) fitElevationCamera(activeElevationDirection);
-            else if (canvas.dataset.viewPreset === 'top' || canvas.dataset.viewPreset === 'bottom') {
-              fitAxisCamera(canvas.dataset.viewPreset);
             } else {
               // Owner 22.11.2026: a layout resize (e.g. a longer status line) must
               // not reset the user's isometric pose; keep target, direction and
-              // visible height, adapt only the width to the new aspect.
+              // visible height, adapt only the width to the new aspect. The same
+              // holds for elevations and top/bottom: toggling Talotekniikka in a
+              // D view changed the status line, the resize refitted the elevation
+              // and the camera jumped (transition matrix R55/R58, 1.12.2026).
               const halfHeight = Math.abs(isoCamera.top - isoCamera.bottom) / 2;
               if (halfHeight > 0) {
                 const aspect = width / height;
                 isoCamera.left = -halfHeight * aspect;
                 isoCamera.right = halfHeight * aspect;
                 isoCamera.updateProjectionMatrix();
+                if (activeElevationDirection) {
+                  heightScaleController.invalidate();
+                  updateHeightScale();
+                }
+              } else if (activeElevationDirection) fitElevationCamera(activeElevationDirection);
+              else if (canvas.dataset.viewPreset === 'top' || canvas.dataset.viewPreset === 'bottom') {
+                fitAxisCamera(canvas.dataset.viewPreset);
               } else fitIsometricCamera();
             }
           }
