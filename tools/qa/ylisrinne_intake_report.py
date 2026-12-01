@@ -98,7 +98,11 @@ def parents_of(nodes):
 
 
 def node_entry(nodes, index):
-    """Fixture node entry in the R47+ shape: name, mesh, extras, childCount."""
+    """Pin ordered child IDs as a digest, including the empty list for leaf nodes.
+
+    Old fixtures without childIdsSha256 retain only their historical sparse check.
+    New receipt candidates carry the stronger pin without exposing child IDs.
+    """
     node = nodes[index]
     entry = {"name": node.get("name", "")}
     if "mesh" in node:
@@ -108,6 +112,9 @@ def node_entry(nodes, index):
     children = node.get("children") or []
     if children:
         entry["childCount"] = len(children)
+    entry["childIdsSha256"] = hashlib.sha256(
+        json.dumps(children, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     return entry
 
 
