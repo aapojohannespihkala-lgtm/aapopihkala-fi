@@ -98,17 +98,44 @@ def parents_of(nodes):
 
 
 def node_entry(nodes, index):
-    """Fixture node entry in the R47+ shape: name, mesh, extras, childCount."""
+    """Pin ordered child IDs as well as child count, including empty leaf children."""
     node = nodes[index]
     entry = {"name": node.get("name", "")}
     if "mesh" in node:
         entry["mesh"] = node["mesh"]
     if "extras" in node:
         entry["extras"] = node["extras"]
-    children = node.get("children") or []
+    children = node.get("children", [])
+    if not isinstance(children, list) or any(type(c) is not int or c < 0 or c >= len(nodes) for c in children):
+        raise IntakeError("invalid node children indices")
+    entry["children"] = list(children)
     if children:
         entry["childCount"] = len(children)
     return entry
+
+
+def exact_child_pins(nodes, pinned_nodes):
+    """Reject missing legacy child pins and any order or identity change (SOURCE_HOLD)."""
+    if not isinstance(pinned_nodes, dict) or not pinned_nodes:
+        return False
+    for raw_id, expected in pinned_nodes.items():
+        try:
+            index = int(raw_id)
+        except (ValueError, TypeError):
+            return False
+        if not 0 <= index < len(nodes) or not isinstance(expected, dict):
+            return False
+        child_ids = expected.get("children")
+        actual = nodes[index].get("children", [])
+        if not isinstance(child_ids, list) or not isinstance(actual, list):
+            return False
+        if any(type(c) is not int or c < 0 or c >= len(nodes) for c in child_ids + actual):
+            return False
+        if actual != child_ids:
+            return False
+        if "childCount" in expected and expected["childCount"] != len(child_ids):
+            return False
+    return True
 
 
 def select_base_fixture(gltf, fixture_dir):
@@ -141,6 +168,8 @@ def select_base_fixture(gltf, fixture_dir):
                    or scenes[int(k)].get("name") != entry.get("name")
                    or list(scenes[int(k)].get("nodes") or []) != entry.get("nodes")
                    for k, entry in pinned_scenes.items()):
+                continue
+            if not exact_child_pins(nodes, pinned_nodes):
                 continue
             if any(not 0 <= int(k) < len(nodes)
                    or any(node_entry(nodes, int(k)).get(field) != value
@@ -354,6 +383,8 @@ def main(argv=None):
         else:
             base_path = args.base_fixture
             base = json.loads(base_path.read_text(encoding="utf-8")) if base_path else None
+        if base is not None and not exact_child_pins(gltf.get("nodes", []) or [], base.get("nodes") or {}):
+            raise IntakeError("base fixture lacks exact ordered child-ID pins (SOURCE_HOLD)")
     except (IntakeError, OSError, ValueError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
         return 1
