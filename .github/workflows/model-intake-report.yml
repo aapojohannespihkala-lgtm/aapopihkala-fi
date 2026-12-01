@@ -47,6 +47,12 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]
           [[ "$GITHUB_REF" == "refs/heads/main" ]]
           [[ "$GITHUB_REPOSITORY" == "aapojohannespihkala-lgtm/aapopihkala-fi" ]]
+          # Private Drive GLB names/extras/sourceLinks are not a public release artifact.
+          # Fail before WIF authentication and before any Git branch containing GLB-derived data.
+          if [[ "${GITHUB_REPOSITORY_VISIBILITY:-}" != "private" ]]; then
+            echo "::error::Model intake contains private Drive GLB-derived metadata. Public/internal repositories must not publish intake branches."
+            exit 1
+          fi
 
       - name: Checkout main
         uses: actions/checkout@v7
