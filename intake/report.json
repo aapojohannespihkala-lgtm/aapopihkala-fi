@@ -1,0 +1,57 @@
+{
+ "intake": {
+  "driveId": "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
+  "name": "Ylisrinne_R57_LUMIESTEET_WORK_TEST_HOST_HOLD__scene989.zip",
+  "size": 74784728,
+  "sha256": "80a53ae690b50166587f7db9cc8926ba5382287c990236dc02e59e00655ea5d9",
+  "baseFixture": "private-model-r58-scene-roots.json",
+  "stage": "WORK_TEST",
+  "current": false,
+  "asBuilt": false,
+  "HUMAN_REVIEW": "NOT_RUN"
+ },
+ "counts": {
+  "scenes": 993,
+  "nodes": 15175,
+  "meshes": 5593,
+  "materials": 867,
+  "accessors": 12298,
+  "bufferViews": 12305
+ },
+ "baseCounts": {
+  "scenes": 997,
+  "nodes": 15189,
+  "meshes": 5606,
+  "materials": 867,
+  "accessors": 12324,
+  "bufferViews": 12331
+ },
+ "countDelta": {
+  "scenes": -4,
+  "nodes": -14,
+  "meshes": -13,
+  "materials": 0,
+  "accessors": -26,
+  "bufferViews": -26
+ },
+ "defaultScene": 292,
+ "defaultSceneIsNew": false,
+ "assetExtras": {
+  "_truncated": true,
+  "_json": "{\"C68UnifiedD1FK19D2FHistoryOptin\":{\"classification\":\"WORK_TEST/SOURCE_ONLY/HISTORICAL_2015_OPTIN/STAGING_HOLD\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"newSceneIndices\":[66,67],\"physicalHost\":\"HOLD_K14_K19\",\"publishReady\":false,\"sourceSHA256\":\"acae9854083692d9e759607a544587ef721e568d34b6c10e321064aa70619d40\",\"sourceZIP\":\"1LPeQOr_9A5lC6Gja1UnbXGBvP3N605T1\"},\"Canonical\":false,\"HUMAN_REVIEW\":\"NOT_RUN\",\"ModelStage\":\"WORK_TEST\",\"asBuilt\":false,\"balconyFederation\":{\"asBuilt\":false,\"canonical\":false,\"coordinateSystem\":\"YLIS-G1-LOCAL Z-UP\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"modelStage\":\"WORK_TEST\",\"scene\":1},\"c66D2f2015HistoryOptIn\":{\"baseC64DriveId\":\"1I_jdLMeWhPwEWSC7ZsNb6lB-qjdjO70C\",\"baseC64ZipSHA256\":\"08039fff34e69f3ecce90f4ff1c4414528fe1f8899389a2ededcae52564a476e\",\"historicalC60DoorSiblingId\":\"1sd4DU3uj8zqj_GEHQ8HFahwF97vXCg3N\",\"historicalDoorSiblingZipSHA256\":\"f1b73abc1b18741418a39d21d14ab4de5200c2dbf5bbbbbb01ad8bcca1dd03c6\",\"humanReview\":\"NOT_RUN\",\"newScenes\":[64,65],\"notCurrent\":true,\"physicalHost\":\"HOLD\",\"productionViewer\":\"NOT_RUN\",\"stage\":\"WORK_TEST_SOURCE_ONLY_STAGING_HOLD\"},\"canonical\":false,\"carportFloorElevationAssumptionM\":-1.94,\"coordinateSystem\":\"YLIS-G1-LOCAL\",\"current\":false,\"exteriorFederation\":{\"asBuilt\":false,\"canonical\":false,\"current\":false,\"defaultScene\":3,\"humanReview\":\"NOT_RUN\",\"modelStage\":\"WORK_TEST\"},\"federatedPass\":73,\"g1ContextObjectCount\":7,\"g2BasePass\":70,\"g2NodeCount\":122,\"historicCarportPanelSource\":\"https://drive.google.com/file/d/18JRz20"
+ },
+ "newScenes": [],
+ "sceneTokenMismatch": [],
+ "newNodes": [],
+ "baseNodeChanges": [
+  {
+   "node": 15188,
+   "base": "R58_ABC_2F_BALCONY_DECK_FRONT_SIDES_DOORLEAVES_H74_H76_WORK_TEST_HOST_HOLD",
+   "now": null
+  }
+ ],
+ "warnings": [
+  "no scenes beyond the base fixture scene count",
+  "nodes pinned by the base fixture changed name or disappeared"
+ ]
+}
