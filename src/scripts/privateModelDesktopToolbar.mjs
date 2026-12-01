@@ -46,8 +46,10 @@
  * (985, sockets 21, concealed 2, matrix 160/0).
  * 1.12.2026 02.30: R57 80a53ae6 (north slope snow guards, best estimate from the 2026 oblique photo) after its
  * production check (989, sockets 21, concealed 2, matrix 160/0).
+ * 1.12.2026 03.10: R58 13d6c9c8 (A/B/C balcony tops, fronts, sides, door leaves; High kits H74/H76) after its
+ * production check (993, sockets 21, concealed 2, matrix 159/1: camera reading mid-animation, recheck 6/6 stable).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r57-80a53ae6-d-2f-sc989-sc992-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
