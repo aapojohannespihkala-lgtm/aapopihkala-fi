@@ -4767,6 +4767,16 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 // the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
 // R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
 // R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+// R60 511d65c5 (GPT6-SOL-R60-VISIBLE-20261201): R59 + six visible technical/ceiling fixes. WORK_TEST/HOST_HOLD.
+const C80_R60_511D_WORK_TEST_CANDIDATE = {
+  id: 'c80-r60-511d65c5-d-2f-sc1005-sc1008-work-test',
+  label: 'C80 R60 - talotekniikan ja D1F-katon näkyvät korjaukset + R59 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r60-511d65c5-d-2f-sc1005-sc1008-work-test.glb`,
+  objectKey: 'work-test/c80-r60-511d65c5-d-2f-sc1005-sc1008-work-test.glb',
+  expectedSize: 75_506_000,
+  expectedSha256: '511d65c531a633554080613eea775c2d910641e759e30b7b72b151469b1c121c',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R58_H17_H18_WORK_TEST_CANDIDATE = {
   id: 'c80-r58-h17-h18-8bd26e0b-d-2f-sc1001-sc1004-work-test',
   label: 'C80 R58 H17/H18 - A/B/C-julkisivut ja lasit - WORK_TEST/HOST_HOLD',
@@ -5007,6 +5017,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R57_80A5_WORK_TEST_CANDIDATE,
   C80_R58_13D6_WORK_TEST_CANDIDATE,
   C80_R58_H17_H18_WORK_TEST_CANDIDATE,
+  C80_R60_511D_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
