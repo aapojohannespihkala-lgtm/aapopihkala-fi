@@ -83,7 +83,7 @@ import {
   isC80620R21SourceScene,
 } from './privateModelC80620R21SourceProfile.mjs';
 import {C80_620R22_GLB_SHA256,C80_620R22_SCENES,C80_620R22_COW_ALIASES,isC80620R22SourceScene} from './privateModelC80620R22SourceProfile.mjs';
-import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,C80_R44_SOURCE,C80_R44_VIEWS,C80_R45_SOURCE,C80_R45_VIEWS,C80_R47_SOURCE,C80_R47_VIEWS,C80_R48_SOURCE,C80_R48_VIEWS,C80_R49_SOURCE,C80_R49_VIEWS,C80_R50_SOURCE,C80_R50_VIEWS,C80_R52_SOURCE,C80_R52_VIEWS,C80_R55_SOURCE,C80_R55_VIEWS,C80_R56_SOURCE,C80_R56_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
+import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,C80_R44_SOURCE,C80_R44_VIEWS,C80_R45_SOURCE,C80_R45_VIEWS,C80_R47_SOURCE,C80_R47_VIEWS,C80_R48_SOURCE,C80_R48_VIEWS,C80_R49_SOURCE,C80_R49_VIEWS,C80_R50_SOURCE,C80_R50_VIEWS,C80_R52_SOURCE,C80_R52_VIEWS,C80_R55_SOURCE,C80_R55_VIEWS,C80_R56_SOURCE,C80_R56_VIEWS,C80_R57_SOURCE,C80_R57_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
 
 // Work-test identity only. The outer loader MUST authenticate the entire GLB
 // bytes before supplying sha. This never approves a new physical/as-built part.
@@ -318,7 +318,10 @@ const R55 = Object.freeze(Object.fromEntries(Object.values(C80_R55_VIEWS).map(vi
 const R56_SHA = C80_R56_SOURCE.glbSha256;
 const R56 = Object.freeze(Object.fromEntries(Object.values(C80_R56_VIEWS).map(view =>
   [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
-const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA || sha===R44_SHA || sha===R45_SHA || sha===R47_SHA || sha===R48_SHA || sha===R49_SHA || sha===R50_SHA || sha===R52_SHA || sha===R55_SHA || sha===R56_SHA;
+const R57_SHA = C80_R57_SOURCE.glbSha256;
+const R57 = Object.freeze(Object.fromEntries(Object.values(C80_R57_VIEWS).map(view =>
+  [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
+const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA || sha===R44_SHA || sha===R45_SHA || sha===R47_SHA || sha===R48_SHA || sha===R49_SHA || sha===R50_SHA || sha===R52_SHA || sha===R55_SHA || sha===R56_SHA || sha===R57_SHA;
 // FOURWAY COW roots keep the receipt identity of the R34 root they replace (exact own fingerprint);
 // building:true = same fixture with a FOURWAY-edited mesh (KATTO5/IV125 apertures, SA80 host).
 const R35_COW_ALIASES = Object.freeze({
@@ -511,6 +514,8 @@ const COW_ALIASES = Object.freeze({
   get [R55_SHA]() { return this[R44_SHA]; },
   // R56 only adds a visual-only storage top root (15170).
   get [R56_SHA]() { return this[R44_SHA]; },
+  // R57 only adds a visual-only snow guard root (15174).
+  get [R57_SHA]() { return this[R44_SHA]; },
 });
 const aliasOf = (sha,node) => COW_ALIASES[sha]?.[node] ?? null;
 /** Read-only receipt alias of a COW node (used to derive successor alias tables in tests/tools). */
@@ -528,7 +533,7 @@ export const isC80LayerSuccessorSha = sha => [
   C80_620R15_GLB_SHA256, C80_620R16_GLB_SHA256, C80_620R17_GLB_SHA256,
   C80_620R18_GLB_SHA256, C80_620R19_GLB_SHA256,
   C80_620R20_GLB_SHA256, C80_620R21_GLB_SHA256, C80_620R22_GLB_SHA256,
-  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA, R44_SHA, R45_SHA, R47_SHA, R48_SHA, R49_SHA, R50_SHA, R52_SHA, R55_SHA, R56_SHA,
+  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA, R44_SHA, R45_SHA, R47_SHA, R48_SHA, R49_SHA, R50_SHA, R52_SHA, R55_SHA, R56_SHA, R57_SHA,
 ].includes(sha);
 const specFor = (sha,index) => {
   if (sha===C80_SUCC455_SAVO483_GLB_SHA256) return V483[index];
@@ -571,6 +576,7 @@ const specFor = (sha,index) => {
   if (sha===R52_SHA) return R52[index];
   if (sha===R55_SHA) return R55[index];
   if (sha===R56_SHA) return R56[index];
+  if (sha===R57_SHA) return R57[index];
   if (sha===C80_524_RAIN_GLB_SHA256) return V524[index];
   return null;
 };
@@ -687,7 +693,7 @@ function exactInheritedPath(json,sceneIndex,path,sha=null) {
 export function resolveC80437SuccessorBuildingNode(json,sha,sceneIndex,node,path){
   const receiptScene=resolveC80437SuccessorReceiptScene(json,sha,sceneIndex);
   if (!receiptScene || !Number.isInteger(node)) return null;
-  const roof=(sha===R44_SHA||sha===R45_SHA||sha===R47_SHA||sha===R48_SHA||sha===R49_SHA||sha===R50_SHA||sha===R52_SHA||sha===R55_SHA||sha===R56_SHA)?R44_ROOF:(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
+  const roof=(sha===R44_SHA||sha===R45_SHA||sha===R47_SHA||sha===R48_SHA||sha===R49_SHA||sha===R50_SHA||sha===R52_SHA||sha===R55_SHA||sha===R56_SHA||sha===R57_SHA)?R44_ROOF:(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
   if (roof && Object.hasOwn(roof.parts,node)) {
     const root=json.nodes[roof.root], part=json.nodes[node];
     if (receiptScene.floor!=='BOTH' || !equalPath(path,[roof.root,node]) ||

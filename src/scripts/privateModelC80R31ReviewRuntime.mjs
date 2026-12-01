@@ -577,6 +577,33 @@ export const C80_R56_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R56_2F_SERVICE',sceneIndex:988,rootCount:206,rootFnv32:'26e597e5',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_2F_SERVICE_WORK_TEST_HOST_HOLD__scene988'}),
 });
+/**
+ * R57 80a53ae6 (CLAUDE-C10-R57-LUMIESTEET-20261201): R56 + PiSko-type two-tube snow guard rows on the CD and AB north
+ * slopes near the eave (root 15174), best estimate from the 2026 oblique aerial photo and the 2017 roof documents.
+ * Views 989-992. WORK_TEST/HOST_HOLD.
+ */
+export const C80_R57_WORK_TEST_ID='c80-r57-80a53ae6-d-2f-sc989-sc992-work-test';
+export const C80_R57_SOURCE=Object.freeze({
+ ...C80_R56_SOURCE,
+ glbSha256:'80a53ae690b50166587f7db9cc8926ba5382287c990236dc02e59e00655ea5d9',glbBytes:74784728,
+ zipDriveId:'1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8',
+ zipSha256:'5998ecb2566087e7247c217502295e3af7a748ba91f02b3ea24b00dbd64b5c36',
+ baseGlbSha256:C80_R56_SOURCE.glbSha256,
+ chainGlbSha256:Object.freeze({...C80_R56_SOURCE.chainGlbSha256,R56:C80_R56_SOURCE.glbSha256}),
+ sceneCount:993,nodeCount:15175,meshCount:5593,materialCount:867,accessorCount:12298,bufferViewCount:12305,
+ replacedHallRoots:Object.freeze([...C80_R56_SOURCE.replacedHallRoots]),
+ extraRootsBoth:Object.freeze([...C80_R56_SOURCE.extraRootsBoth,15174]),
+});
+export const C80_R57_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R57_D_NORMAL',sceneIndex:989,rootCount:524,rootFnv32:'eea3e4f8',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R57_LUMIESTEET_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene989'}),
+ dService:Object.freeze({role:'R57_D_SERVICE',sceneIndex:990,rootCount:523,rootFnv32:'6a3b2c51',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R57_LUMIESTEET_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene990'}),
+ upperNormal:Object.freeze({role:'R57_2F_NORMAL',sceneIndex:991,rootCount:207,rootFnv32:'b39baeca',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R57_LUMIESTEET_2F_NORMAL_WORK_TEST_HOST_HOLD__scene991'}),
+ upperService:Object.freeze({role:'R57_2F_SERVICE',sceneIndex:992,rootCount:206,rootFnv32:'26e597e5',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R57_LUMIESTEET_2F_SERVICE_WORK_TEST_HOST_HOLD__scene992'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -597,6 +624,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R52_SOURCE,views:C80_R52_VIEWS}),
  Object.freeze({source:C80_R55_SOURCE,views:C80_R55_VIEWS}),
  Object.freeze({source:C80_R56_SOURCE,views:C80_R56_VIEWS}),
+ Object.freeze({source:C80_R57_SOURCE,views:C80_R57_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -744,6 +772,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R55_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R55 D'},
   [C80_R56_WORK_TEST_ID]:{source:C80_R56_SOURCE,views:C80_R56_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R56_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R56 D'},
+  [C80_R57_WORK_TEST_ID]:{source:C80_R57_SOURCE,views:C80_R57_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R57_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R57 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -803,6 +833,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R52_VIEWS).map(v=>[v.role,r32hView(v,C80_R52_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R55_VIEWS).map(v=>[v.role,r32hView(v,C80_R55_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R56_VIEWS).map(v=>[v.role,r32hView(v,C80_R56_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R57_VIEWS).map(v=>[v.role,r32hView(v,C80_R57_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
