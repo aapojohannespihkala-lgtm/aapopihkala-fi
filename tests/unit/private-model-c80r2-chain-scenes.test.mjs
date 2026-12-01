@@ -79,6 +79,11 @@ test('R49 scene957-960 fails closed on inherited historical floor scenes', () =>
       `Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_${role}_WORK_TEST_HOST_HOLD__scene${i}`;
   }
   assert.equal(resolveC80R2ChainFloorScenes(json), null);
+  // An incomplete R49 mode-name update must not re-enable the historical
+  // 350/351/352 floor selectors. Only one recognized R49 view is necessary.
+  json.scenes[957].name = 'HISTORICAL_957';
+  assert.equal(resolveC80R2ChainFloorScenes(json), null,
+    'partial R49 rename must fail closed instead of selecting historical floors');
   // Dropping the stale declaration must not silently pick old C80R2 scenes.
   delete json.asset.extras.viewerFloorScenes;
   assert.equal(resolveC80R2ChainFloorScenes(json), null);
