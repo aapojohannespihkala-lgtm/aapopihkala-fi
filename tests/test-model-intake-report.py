@@ -49,7 +49,10 @@ def strict_test_fixture(fixture, gltf):
     """Synthetic unit test only. Never infer real receipt child IDs from childCount."""
     pinned = copy.deepcopy(fixture)
     for key, entry in pinned["nodes"].items():
-        entry["children"] = list(gltf["nodes"][int(key)].get("children") or [])
+        index = int(key)
+        # A future fixture has nodes beyond the synthetic candidate; it is never eligible.
+        entry["children"] = (list(gltf["nodes"][index].get("children") or [])
+                             if index < len(gltf["nodes"]) else [])
     return pinned
 
 
@@ -148,10 +151,10 @@ class BaselineSelection(unittest.TestCase):
     def test_same_generation_ambiguous_parent_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            self.fixtures(folder)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            self.fixtures(folder, gltf)
             (folder / "private-model-r55-scene-roots.json").write_text(
                 json.dumps(strict_test_fixture(R56, gltf)), encoding="utf-8")
-            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
             with self.assertRaises(intake.IntakeError):
                 intake.select_base_fixture(gltf, folder)
 
