@@ -24,7 +24,8 @@ import { C80_620R20_GLB_SHA256, C80_620R20_SCENES, isC80620R20SourceScene } from
 import { C80_620R21_GLB_SHA256, C80_620R21_SCENES, isC80620R21SourceScene } from './privateModelC80620R21SourceProfile.mjs';
 import { C80_620R22_GLB_SHA256, C80_620R22_SCENES, isC80620R22SourceScene } from './privateModelC80620R22SourceProfile.mjs';
 import { resolveC80R2ChainFloorScenes } from './privateModelC80R2ChainScenes.mjs';
-import { c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R58_H17_H18_SOURCE, c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
+import { isH17H18SourceLeaf, resolveH17H18SourceLeaf } from './privateModelH17H18SourceReceipt.mjs';
 import { withSelectedGltfScenes } from './privateModelGpuLifetime.mjs';
 
 type RecordData = Record<string, any>;
@@ -365,7 +366,8 @@ export const createSourceCardResolver = (
     const result = (state: SelectionSourceEvidence['state'], reason?: string, cards: SelectionSourceCard[] = [], scene?: number): SelectionSourceEvidence => ({
       state, version: `${version}${scene === undefined ? '' : ` / scene ${scene}`}`, reason, cards,
     });
-    if (sha256 !== C80_437_GLB_SHA256 && sha256 !== TATE4_SOURCE_SHA256 && sha256 !== TATE4_MJ6263_SOURCE_SHA256 && (!bundle || failure)) return result('unavailable', failure ?? 'Lähdekorttiaineistoa ei voitu ladata.');
+    const h17h18 = sha256 === C80_R58_H17_H18_SOURCE.glbSha256;
+    if (!h17h18 && sha256 !== C80_437_GLB_SHA256 && sha256 !== TATE4_SOURCE_SHA256 && sha256 !== TATE4_MJ6263_SOURCE_SHA256 && (!bundle || failure)) return result('unavailable', failure ?? 'Lähdekorttiaineistoa ei voitu ladata.');
     if (!sha256 || !json || !associations || !Array.isArray(gltf.scenes)) return result('mismatch', 'Mallin tavutunniste tai alkuperäinen valintakohdistus puuttuu.');
     let current: SourceNode | null | undefined = object;
     let selected: SourceNode | undefined;
@@ -385,6 +387,24 @@ export const createSourceCardResolver = (
       current = current.parent;
     }
     const node = nodeIndex === undefined ? undefined : json.nodes?.[nodeIndex];
+    if (nodeIndex !== undefined && isH17H18SourceLeaf(sha256, nodeIndex)) {
+      const exact = resolveH17H18SourceLeaf(json, sha256, sceneIndex, nodeIndex, runtimePath.reverse());
+      if (!exact || selected?.name !== exact.name || !sameValues(selected?.userData?.sourceLinks, exact.records))
+        return result('mismatch', 'Valitun solmun lähde tai parent-polku ei täsmää.', [], sceneIndex);
+      return result('matched', undefined, [{
+        id: `H17H18:${sceneIndex}:${nodeIndex}`,
+        title: exact.name,
+        status: 'WORK_TEST / HOST_HOLD',
+        facts: [{ label: 'Versiosidonta', value: 'GLB, scene, solmu, mesh ja parent-polku täsmäävät.',
+          kind: 'derived', evidence: 'EXACT_SOURCE_RECEIPT' }],
+        sources: exact.sources,
+        conflicts: [],
+        notes: [],
+      }], sceneIndex);
+    }
+    if (h17h18 && (!bundle || failure))
+      return result('unavailable', failure ?? 'Lähdekorttiaineistoa ei voitu ladata.');
+
     // The new SHA has an independently audited source/node/mesh/parent receipt.
     // Reuse the selection card UI, preserving older sidecar contracts unchanged.
     if ((sha256===C80_437_GLB_SHA256 || sha256 === TATE4_MJ6263_SOURCE_SHA256) && nodeIndex !== undefined) {
@@ -560,7 +580,7 @@ export const loadModelWithSourceCards = async <T extends GltfSource & object>(
   } catch { /* Keep the loader graph; exact presentations fail closed. */ }
   // Default scene, plus the three C80R2 successor floor scenes when present.
   const json = gltf.parser?.json;
-  const chain = resolveC80R2ChainFloorScenes(json);
+  const chain = review?.source === C80_R58_H17_H18_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
   const rehydrate = new Set<number>([json?.scene ?? 0, ...(chain ? [chain['1F'], chain['2F'], chain.BOTH] : [])]);
   if (digest === TATE4_MJ6263_SOURCE_SHA256) {
     const indexes=Object.keys(TATE4_MJ6263_SCENES).map(Number);
