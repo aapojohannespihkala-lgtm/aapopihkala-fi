@@ -2,8 +2,9 @@
  * Ylisrinne private viewer: preset/view transition QA (CLAUDE-C2-TARKISTUSAJO-20261130).
  * Paste into the browser console (or a browser-automation JS call) on /private-model/ after the
  * model has loaded. Read-only: it only clicks the desk buttons and reads the on-request probe
- * (`ylis-qa-visibility` -> canvas.dataset.qaVisibility, PR #2403). Runs in the background;
- * poll `window.__ylisTransitionQa` until `done` is true, then read `report`.
+ * (`ylis-qa-visibility` -> canvas.dataset.qaVisibility, PR #2403). Runs asynchronously;
+ * keep the tab visible for reliable camera checks (hidden tabs throttle animation frames).
+ * Poll `window.__ylisTransitionQa` until `done` is true, then read `report`.
  *
  * Rules checked (owner decisions):
  *  P  path independence: a preset (with Talotekniikka off/on) draws the same objects whatever preset came before.
@@ -42,7 +43,25 @@
     const t = document.querySelector('.viewer-info')?.innerText ?? '';
     const cam = /CAM\s*\n([^\n]+)/.exec(t)?.[1] ?? '';
     const target = /TARGET\s*\n([^\n]+)/.exec(t)?.[1] ?? '';
+    if (!cam || !target) throw new Error('camera readout unavailable (CAM/TARGET)');
     return `${cam} | ${target}`;
+  };
+  // OrbitControls uses damping. Elapsed wall-clock wait does not prove the camera
+  // has settled, especially when rAF frames are throttled. Require four equal
+  // consecutive readouts spaced 250 ms apart, with a bounded 8 s timeout.
+  const settledCamera = async () => {
+    const deadline = performance.now() + 8000;
+    let previous = null;
+    let unchanged = 0;
+    while (performance.now() < deadline) {
+      if (document.hidden) throw new Error('camera QA requires a visible tab (rAF throttled when hidden)');
+      const current = camera();
+      unchanged = current === previous ? unchanged + 1 : 1;
+      if (unchanged >= 4) return current;
+      previous = current;
+      await wait(250);
+    }
+    throw new Error('camera readout did not settle within 8 seconds');
   };
   const technical = async (on) => {
     if ((canvas.dataset.technicalReview === 'on') !== on) { click('preset', 'technical'); await wait(3500); }
@@ -62,18 +81,20 @@
         for (const p of PRESETS) {
           for (const q of PRESETS) {
             await technical(t); click('preset', q); await wait(3000);
-            const cam0 = camera();
+            const cam0 = await settledCamera();
             click('preset', p); await wait(3500);
+            const camAfter = await settledCamera();
             const s = probe(); state.steps += 1;
             const k = `${p}|${t ? 'T' : '-'}`;
-            if (camera() !== cam0) state.failures.push({ rule: 'C', from: q, to: k, before: cam0, after: camera() });
+            if (camAfter !== cam0) state.failures.push({ rule: 'C', from: q, to: k, before: cam0, after: camAfter });
             if (!base[k]) base[k] = s;
             else if (base[k].key !== s.key) state.failures.push({ rule: 'P', from: q, to: k, ...diff(base[k], s) });
           }
           const k = `${p}|${t ? 'T' : '-'}`;
-          const cam0 = camera();
+          const cam0 = await settledCamera();
           await technical(!t); await technical(t);
-          if (camera() !== cam0) state.failures.push({ rule: 'C', to: k, toggle: 'Talotekniikka', before: cam0, after: camera() });
+          const camAfterToggle = await settledCamera();
+          if (camAfterToggle !== cam0) state.failures.push({ rule: 'C', to: k, toggle: 'Talotekniikka', before: cam0, after: camAfterToggle });
           if (probe().key !== base[k].key) state.failures.push({ rule: 'P', to: k, toggle: 'Talotekniikka', ...diff(base[k], probe()) });
           for (const a of ANGLES) {
             click('angle', a); await wait(2500); state.steps += 1;
@@ -89,12 +110,27 @@
       }
       state.report = {
         sha: canvas.dataset.mainViewSourceSha256, scene: canvas.dataset.mainViewSourceSceneIndex,
-        steps: state.steps, failures: state.failures.length,
+        steps: state.steps, failures: state.failures.length, cameraSampling: '4 stable readouts / 250 ms / 8 s deadline / visible tab',
         states: Object.fromEntries(Object.entries(base).map(([k, s]) => [k, { meshes: s.meshes, faint: s.faint, systems: s.systems, groups: s.groups }])),
       };
     } catch (error) {
       state.failures.push({ rule: 'ERROR', message: String(error) });
     } finally {
+      // A failed/aborted run must still publish a machine-readable final report.
+      // Without this, callers polling `report` cannot distinguish a failed run
+      // from an unfinished run even when `done` is true.
+      if (!state.report) {
+        state.report = {
+          sha: canvas?.dataset?.mainViewSourceSha256 ?? null,
+          scene: canvas?.dataset?.mainViewSourceSceneIndex ?? null,
+          steps: state.steps,
+          failures: state.failures.length,
+          cameraSampling: '4 stable readouts / 250 ms / 8 s deadline / visible tab',
+          aborted: true,
+          errors: state.failures.filter((f) => f.rule === 'ERROR').map((f) => f.message),
+          states: Object.fromEntries(Object.entries(base).map(([k, s]) => [k, { meshes: s.meshes, faint: s.faint, systems: s.systems, groups: s.groups }])),
+        };
+      }
       state.done = true;
     }
   })();
