@@ -44,8 +44,10 @@
  * production check (981, sockets 21, concealed 2, matrix 159/1: one camera reading taken mid-animation, recheck 4/4 stable).
  * 1.12.2026 00.40: R56 2ef12195 (High H78 north storage tops, visual-only) after its production check
  * (985, sockets 21, concealed 2, matrix 160/0).
+ * 1.12.2026 02.30: R57 80a53ae6 (north slope snow guards, best estimate from the 2026 oblique photo) after its
+ * production check (989, sockets 21, concealed 2, matrix 160/0).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r56-2ef12195-d-2f-sc985-sc988-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r57-80a53ae6-d-2f-sc989-sc992-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
