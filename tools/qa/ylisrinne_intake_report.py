@@ -59,6 +59,45 @@ def read_gltf_json(path):
     return gltf
 
 
+def choose_compatible_base(path, gltf):
+    """Avoid comparing an older GLB against a newer receipt fixture.
+
+    Keep an explicitly selected compatible fixture (e.g. R56 -> R57 replay).
+    If it is newer than the model, select the closest non-future fixture instead.
+    Fail closed if no compatible receipt exists; negative counts are never evidence.
+    """
+    if path is None:
+        return None, None
+    actual = {key: len(gltf.get(key, []) or []) for key in COUNT_KEYS}
+
+    def load(candidate):
+        obj = json.loads(candidate.read_text(encoding="utf-8"))
+        counts = obj.get("counts") or {}
+        valid = all(isinstance(counts.get(k), int) and
+                    0 <= counts[k] <= actual[k] for k in COUNT_KEYS)
+        return obj if valid else None
+
+    requested = load(path)
+    if requested is not None:
+        return path, requested
+
+    candidates = []
+    for candidate in path.parent.glob("private-model-r*-scene-roots.json"):
+        try:
+            obj = load(candidate)
+        except (OSError, ValueError, TypeError):
+            continue
+        if obj is None:
+            continue
+        counts = obj["counts"]
+        candidates.append(((counts["scenes"], counts["nodes"],
+                            counts["meshes"], counts["accessors"]), candidate, obj))
+    if not candidates:
+        raise IntakeError("no compatible non-future receipt fixture")
+    _, selected_path, selected = max(candidates, key=lambda x: x[0])
+    return selected_path, selected
+
+
 def bounded(text, limit):
     text = str(text)
     return text if len(text) <= limit else text[: limit - 3] + "..."
@@ -275,10 +314,14 @@ def main(argv=None):
     except (IntakeError, OSError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
         return 1
-    base = json.loads(args.base_fixture.read_text(encoding="utf-8")) if args.base_fixture else None
+    try:
+        base_path, base = choose_compatible_base(args.base_fixture, gltf)
+    except (IntakeError, OSError, ValueError, TypeError) as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
     report, fixture = build(gltf, base)
     meta = {"driveId": args.drive_id, "name": bounded(args.name, MAX_NAME_CHARS), "size": args.glb.stat().st_size,
-            "sha256": args.sha256, "baseFixture": args.base_fixture.name if args.base_fixture else None,
+            "sha256": args.sha256, "baseFixture": base_path.name if base_path else None,
             "stage": "WORK_TEST", "current": False, "asBuilt": False, "HUMAN_REVIEW": "NOT_RUN"}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.json").write_text(json.dumps({"intake": meta, **report}, ensure_ascii=False, indent=1) + "\n",
