@@ -18,6 +18,7 @@ spec.loader.exec_module(intake)
 
 R56 = json.loads((ROOT / "tests/fixtures/private-model-r56-scene-roots.json").read_text(encoding="utf-8"))
 R57 = json.loads((ROOT / "tests/fixtures/private-model-r57-scene-roots.json").read_text(encoding="utf-8"))
+R58 = json.loads((ROOT / "tests/fixtures/private-model-r58-scene-roots.json").read_text(encoding="utf-8"))
 
 
 def gltf_from_fixture(fx, extra_scenes=None):
@@ -90,6 +91,55 @@ class ReplayR57(unittest.TestCase):
         self.assertEqual([s["index"] for s in report["newScenes"]], [989, 990, 991, 992])
         self.assertEqual(report["newNodes"], [])
         self.assertTrue(report["warnings"])
+
+
+
+class BaselineSelection(unittest.TestCase):
+    def fixtures(self, folder):
+        for version, fx in ((56, R56), (57, R57), (58, R58)):
+            (folder / f"private-model-r{version}-scene-roots.json").write_text(
+                json.dumps(fx), encoding="utf-8")
+
+    def test_r57_selects_r56_even_when_r58_fixture_exists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.fixtures(folder)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            path, fixture = intake.select_base_fixture(gltf, folder)
+            self.assertEqual(path.name, "private-model-r56-scene-roots.json")
+            self.assertEqual(fixture["counts"]["scenes"], 989)
+            report, _ = intake.build(gltf, fixture)
+            self.assertEqual([s["index"] for s in report["newScenes"]], [989, 990, 991, 992])
+            self.assertEqual(report["countDelta"]["scenes"], 4)
+
+    def test_r58_selects_r57_by_pinned_scene_and_node_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.fixtures(folder)
+            gltf = gltf_from_fixture(R58, extra_scenes={**R56["scenes"], **R57["scenes"]})
+            path, fixture = intake.select_base_fixture(gltf, folder)
+            self.assertEqual(path.name, "private-model-r57-scene-roots.json")
+            report, _ = intake.build(gltf, fixture)
+            self.assertEqual([s["index"] for s in report["newScenes"]], [993, 994, 995, 996])
+
+    def test_changed_parent_scene_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.fixtures(folder)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            gltf["scenes"][988]["name"] = "tampered parent"
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
+
+    def test_same_generation_ambiguous_parent_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.fixtures(folder)
+            (folder / "private-model-r55-scene-roots.json").write_text(
+                json.dumps(R56), encoding="utf-8")
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
 
 
 class CommandLine(unittest.TestCase):
