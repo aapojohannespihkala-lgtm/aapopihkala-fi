@@ -46,9 +46,10 @@ test('an aborted transition run reports failures even when it cannot start', () 
 
 // Drive the actual pasteable QA script in a deterministic browser-like VM.
 // Advance simulated clock time in MessageChannel callbacks rather than sleeping.
-async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false } = {}) {
+async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false, unstableCamera = false } = {}) {
   let now = 0;
   let preset = 'whole-building';
+  let cameraReadouts = 0;
   const canvas = {
     dataset: {
       technicalReview: 'off',
@@ -69,7 +70,7 @@ async function simulateTransitionQa({ hidden = false, missingCamera = false, mov
         return {
           get innerText() {
             if (missingCamera) return '';
-            const position = movingCamera ? preset : 'fixed-camera';
+            const position = unstableCamera ? `moving-${++cameraReadouts}` : movingCamera ? preset : 'fixed-camera';
             return 'CAM\n' + position + '\nTARGET\nfixed-target';
           },
         };
@@ -129,6 +130,7 @@ test('moving the camera on a preset change is reported as a C regression', async
 for (const [label, mode, pattern] of [
   ['hidden document', { hidden: true }, /visible tab/],
   ['missing camera readout', { missingCamera: true }, /CAM\/TARGET/],
+  ['camera never settles', { unstableCamera: true }, /did not settle within 8 seconds/],
 ]) {
   test(label + ' aborts with a final fail-closed report', async () => {
     const state = await simulateTransitionQa(mode);
