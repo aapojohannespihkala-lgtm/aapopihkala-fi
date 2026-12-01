@@ -277,3 +277,38 @@ test('R56 scene985-988 fail closed on inherited historical floor map, preserving
   assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69],
     'scene count alone must not disable unrelated legacy floor contracts');
 });
+
+test('R57 and later R56+ append-only models reject stale C80R2 floor map', () => {
+  // R57 original has 993 scenes, with R56 original modes still at 985-988.
+  // R58's 997-scene form is a successor shape, not an as-built approval.
+  for (const count of [993, 997]) {
+    const json = chainJson({ viewerFloorScenes: { '1F': 350, '2F': 351, BOTH: 352 } });
+    for (let i = json.scenes.length; i < count; i++) {
+      json.scenes.push({ name: `HISTORICAL_${i}`, nodes: [i] });
+    }
+    for (const [index, mode] of [[985, 'BOTH_NORMAL'], [986, 'BOTH_SERVICE'],
+      [987, '2F_NORMAL'], [988, '2F_SERVICE']]) {
+      json.scenes[index].name =
+        `Ylisrinne_R56_ABC_STORAGE_TOP_VISUAL_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+    }
+    for (const [index, mode] of [[989, 'BOTH_NORMAL'], [990, 'BOTH_SERVICE'],
+      [991, '2F_NORMAL'], [992, '2F_SERVICE']]) {
+      json.scenes[index].name =
+        `Ylisrinne_R57_LUMIESTEET_${mode}_WORK_TEST_HOST_HOLD__scene${index}`;
+    }
+    assert.equal(resolveC80R2ChainFloorScenes(json), null,
+      `R56+ ${count}-scene model must reject old 350/351/352 selectors`);
+    delete json.asset.extras.viewerFloorScenes;
+    assert.equal(resolveC80R2ChainFloorScenes(json), null,
+      'inherited C80R2 scene names must not become a substitute');
+    json.asset.extras.viewerFloorScenes = { '1F': 350, '2F': 351, BOTH: 352 };
+    json.scenes[985].name = 'HISTORICAL_985';
+    assert.equal(resolveC80R2ChainFloorScenes(json), null,
+      'a single remaining R56 original mode must fail closed');
+    for (const index of [986, 987, 988]) json.scenes[index].name = `HISTORICAL_${index}`;
+    json.asset.extras.viewerFloorScenes = { '1F': 68, '2F': 104, BOTH: 69 };
+    const legacy = resolveC80R2ChainFloorScenes(json);
+    assert.deepEqual([legacy['1F'], legacy['2F'], legacy.BOTH], [68, 104, 69],
+      'scene count alone must not reject an unrelated legacy C80R2 contract');
+  }
+});
