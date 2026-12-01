@@ -31,8 +31,10 @@ export function resolveC80R2ChainFloorScenes(json) {
   // viewerFloorScenes (350/351/352) belongs to historical C80R2 scenes.
   // Fail closed rather than falsely presenting those as R49; the separate
   // SHA-pinned R49 receiver owns the new scene and mode selection.
+  // One recognized R49 mode is enough to reject stale historical floor selectors.
+  // The other modes may be missing or renamed in a partially changed source.
   if (scenes.length === 961 &&
-      [957, 958, 959, 960].every((index) =>
+      [957, 958, 959, 960].some((index) =>
         String(scenes[index]?.name ?? '').startsWith('Ylisrinne_R49_ABC_NORTH_KP011_JAMB_COW_'))) {
     return null;
   }
