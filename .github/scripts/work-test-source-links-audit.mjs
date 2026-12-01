@@ -50,10 +50,12 @@ export function auditWorkTestSourceLinks(gltf, { nodeIndices, requiredDonorDrive
         issues.push({ node: index, link: linkIndex, code: 'STRING_LINK_HAS_NO_ROLE' });
         continue;
       }
+      const hasDriveId = link && Object.hasOwn(link, 'driveId');
+      const hasDocId = link && Object.hasOwn(link, 'docId');
       if (!link || typeof link !== 'object' || Array.isArray(link) ||
-          ((typeof link.driveId === 'string') === (typeof link.docId === 'string')) ||
-          (typeof link.driveId === 'string' && !link.driveId.trim()) ||
-          (typeof link.docId === 'string' && !link.docId.trim())) {
+          hasDriveId === hasDocId ||
+          (hasDriveId && (typeof link.driveId !== 'string' || !link.driveId.trim())) ||
+          (hasDocId && (typeof link.docId !== 'string' || !link.docId.trim()))) {
         issues.push({ node: index, link: linkIndex, code: 'LINK_ID_TYPE_INVALID' });
         continue;
       }
