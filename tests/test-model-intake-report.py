@@ -4,6 +4,7 @@ The real receipts R56 -> R57 are replayed: a synthetic GLB is built from the R57
 (same counts, scenes 989-992, pinned nodes) and the report is run with the R56 fixture as base.
 The fixture candidate must reproduce the hand-made R57 receipt fixture.
 """
+import copy
 import importlib.util
 import hashlib
 import json
@@ -44,6 +45,14 @@ def gltf_from_fixture(fx, extra_scenes=None):
     return gltf
 
 
+def strict_test_fixture(fixture, gltf):
+    """Synthetic unit test only. Never infer real receipt child IDs from childCount."""
+    pinned = copy.deepcopy(fixture)
+    for key, entry in pinned["nodes"].items():
+        entry["children"] = list(gltf["nodes"][int(key)].get("children") or [])
+    return pinned
+
+
 def write_glb(path, gltf):
     data = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     data += b" " * ((4 - len(data) % 4) % 4)
@@ -63,7 +72,10 @@ class ReplayR57(unittest.TestCase):
         self.assertEqual(self.fixture["scenes"], R57["scenes"])
         self.assertEqual(set(self.fixture["nodes"]), set(R57["nodes"]))
         for key, entry in R57["nodes"].items():
-            self.assertEqual(self.fixture["nodes"][key], entry, key)
+            for field, value in entry.items():
+                self.assertEqual(self.fixture["nodes"][key][field], value, (key, field))
+            self.assertEqual(self.fixture["nodes"][key]["children"],
+                             self.gltf["nodes"][int(key)].get("children") or [])
 
     def test_report_names_the_new_scenes_roles_and_root_delta(self):
         self.assertEqual([s["index"] for s in self.report["newScenes"]], [989, 990, 991, 992])
@@ -96,16 +108,17 @@ class ReplayR57(unittest.TestCase):
 
 
 class BaselineSelection(unittest.TestCase):
-    def fixtures(self, folder):
+    def fixtures(self, folder, gltf=None):
         for version, fx in ((56, R56), (57, R57), (58, R58)):
+            pinned = strict_test_fixture(fx, gltf) if gltf is not None else fx
             (folder / f"private-model-r{version}-scene-roots.json").write_text(
-                json.dumps(fx), encoding="utf-8")
+                json.dumps(pinned), encoding="utf-8")
 
     def test_r57_selects_r56_even_when_r58_fixture_exists(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            self.fixtures(folder)
             gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            self.fixtures(folder, gltf)
             path, fixture = intake.select_base_fixture(gltf, folder)
             self.assertEqual(path.name, "private-model-r56-scene-roots.json")
             self.assertEqual(fixture["counts"]["scenes"], 989)
@@ -116,8 +129,8 @@ class BaselineSelection(unittest.TestCase):
     def test_r58_selects_r57_by_pinned_scene_and_node_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            self.fixtures(folder)
             gltf = gltf_from_fixture(R58, extra_scenes={**R56["scenes"], **R57["scenes"]})
+            self.fixtures(folder, gltf)
             path, fixture = intake.select_base_fixture(gltf, folder)
             self.assertEqual(path.name, "private-model-r57-scene-roots.json")
             report, _ = intake.build(gltf, fixture)
@@ -126,8 +139,8 @@ class BaselineSelection(unittest.TestCase):
     def test_changed_parent_scene_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            self.fixtures(folder)
             gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            self.fixtures(folder, gltf)
             gltf["scenes"][988]["name"] = "tampered parent"
             with self.assertRaises(intake.IntakeError):
                 intake.select_base_fixture(gltf, folder)
@@ -137,8 +150,39 @@ class BaselineSelection(unittest.TestCase):
             folder = Path(tmp)
             self.fixtures(folder)
             (folder / "private-model-r55-scene-roots.json").write_text(
-                json.dumps(R56), encoding="utf-8")
+                json.dumps(strict_test_fixture(R56, gltf)), encoding="utf-8")
             gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
+
+
+    def test_legacy_child_count_only_fixture_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.fixtures(folder)  # Actual historical receipts have no child-ID pins.
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
+
+    def test_same_child_count_but_swapped_ids_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            gltf["nodes"][15170]["children"] = [1, 2, 3]  # Synthetic, not source evidence
+            self.fixtures(folder, gltf)
+            self.assertEqual(intake.select_base_fixture(gltf, folder)[0].name,
+                             "private-model-r56-scene-roots.json")
+            gltf["nodes"][15170]["children"] = [2, 1, 3]
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
+
+    def test_leaf_to_parent_change_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            self.fixtures(folder, gltf)
+            leaf = next(int(i) for i, e in R56["nodes"].items() if not e.get("childCount"))
+            gltf["nodes"][leaf]["children"] = [0]
             with self.assertRaises(intake.IntakeError):
                 intake.select_base_fixture(gltf, folder)
 
@@ -147,11 +191,14 @@ class CommandLine(unittest.TestCase):
     def test_writes_report_fixture_and_readme(self):
         with tempfile.TemporaryDirectory() as tmp:
             glb = Path(tmp) / "m.glb"
-            write_glb(glb, gltf_from_fixture(R57, extra_scenes=R56["scenes"]))
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            write_glb(glb, gltf)
+            strict_base = Path(tmp) / "strict-r56.json"
+            strict_base.write_text(json.dumps(strict_test_fixture(R56, gltf)), encoding="utf-8")
             out = Path(tmp) / "out"
             rc = intake.main([str(glb), str(out), "--sha256", hashlib.sha256(glb.read_bytes()).hexdigest(), "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
                               "--name", "Ylisrinne_R57.zip", "--base-fixture",
-                              str(ROOT / "tests/fixtures/private-model-r56-scene-roots.json")])
+                              str(strict_base)])
             self.assertEqual(rc, 0)
             report = json.loads((out / "report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["intake"]["size"], glb.stat().st_size)
@@ -159,6 +206,18 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(json.loads((out / "fixture-candidate.json").read_text(encoding="utf-8"))["scenes"],
                              R57["scenes"])
             self.assertIn("989 BOTH_NORMAL", (out / "README.md").read_text(encoding="utf-8"))
+
+    def test_direct_legacy_base_is_rejected_before_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "m.glb"
+            out = Path(tmp) / "out"
+            write_glb(glb, gltf_from_fixture(R57, extra_scenes=R56["scenes"]))
+            rc = intake.main([str(glb), str(out), "--sha256", hashlib.sha256(glb.read_bytes()).hexdigest(),
+                              "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
+                              "--name", "R57.glb", "--base-fixture",
+                              str(ROOT / "tests/fixtures/private-model-r56-scene-roots.json")])
+            self.assertEqual(rc, 1)
+            self.assertFalse(out.exists())
 
     def test_rejects_wrong_glb_sha_before_creating_receipt(self):
         with tempfile.TemporaryDirectory() as tmp:
