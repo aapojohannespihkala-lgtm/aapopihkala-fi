@@ -55,6 +55,23 @@ test('empty or whitespace-only driveId/docId cannot pass LINKS_OK_ONLY', () => {
   assert.equal(report.issues.filter((issue) => issue.code === 'LINK_ID_TYPE_INVALID').length, 4);
 });
 
+test('mixed ID keys with invalid secondary types fail closed', () => {
+  const data = work([
+    leaf([{ driveId: H70, docId: 123, role: 'source' }]),
+    leaf([{ driveId: H70, docId: null, role: 'source' }]),
+    leaf([{ driveId: H70, docId: false, role: 'source' }]),
+    leaf([{ docId: 'original-doc', driveId: 7, role: 'source' }]),
+    leaf([{ driveId: H70, role: 'direct donor' }]),
+  ]);
+  const report = auditWorkTestSourceLinks(data, { nodeIndices: [0,1,2,3,4] });
+  assert.equal(report.status, 'HOLD');
+  assert.equal(report.r2Verified, false);
+  assert.deepEqual(report.issues.map((issue) => issue.code), Array(4).fill('LINK_ID_TYPE_INVALID'));
+  assert.deepEqual(auditWorkTestSourceLinks(data, { nodeIndices: [4], requiredDonorDriveIds: [H70] }), {
+    status: 'LINKS_OK_ONLY', checkedNodes: 1, r2Verified: false, issues: [],
+  });
+});
+
 test('GLB parser checks original header, JSON chunk and declared length', () => {
   const json = Buffer.from(JSON.stringify(work([])));
   const padded = Buffer.concat([json, Buffer.alloc((4-json.length%4)%4, 0x20)]);
