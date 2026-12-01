@@ -63,7 +63,10 @@ class ReplayR57(unittest.TestCase):
         self.assertEqual(self.fixture["scenes"], R57["scenes"])
         self.assertEqual(set(self.fixture["nodes"]), set(R57["nodes"]))
         for key, entry in R57["nodes"].items():
-            self.assertEqual(self.fixture["nodes"][key], entry, key)
+            current = self.fixture["nodes"][key]
+            # Hand-made historical receipts had childCount but no child IDs.
+            self.assertEqual({field: current.get(field) for field in entry}, entry, key)
+            self.assertEqual(current["children"], [0] * entry.get("childCount", 0), key)
 
     def test_report_names_the_new_scenes_roles_and_root_delta(self):
         self.assertEqual([s["index"] for s in self.report["newScenes"]], [989, 990, 991, 992])
@@ -122,6 +125,31 @@ class BaselineSelection(unittest.TestCase):
             self.assertEqual(path.name, "private-model-r57-scene-roots.json")
             report, _ = intake.build(gltf, fixture)
             self.assertEqual([s["index"] for s in report["newScenes"]], [993, 994, 995, 996])
+
+    def test_exact_child_id_pin_rejects_same_count_rewire(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            fx = json.loads(json.dumps(R56))
+            parent = 15170
+            self.assertEqual(fx["nodes"][str(parent)]["childCount"], 3)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            gltf["nodes"][parent]["children"] = [1, 2, 3]
+            fx["nodes"][str(parent)]["children"] = [1, 2, 3]
+            (folder / "private-model-r56-scene-roots.json").write_text(
+                json.dumps(fx), encoding="utf-8")
+            self.assertEqual(intake.node_entry(gltf["nodes"], parent)["children"], [1, 2, 3])
+            path, _ = intake.select_base_fixture(gltf, folder)
+            self.assertEqual(path.name, "private-model-r56-scene-roots.json")
+            # Same number of descendants, different ordered node IDs: reject.
+            gltf["nodes"][parent]["children"] = [4, 5, 6]
+            with self.assertRaisesRegex(intake.IntakeError, "no compatible previous"):
+                intake.select_base_fixture(gltf, folder)
+
+    def test_invalid_child_id_is_rejected(self):
+        gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+        gltf["nodes"][15170]["children"] = ["0", 1, 2]
+        with self.assertRaisesRegex(intake.IntakeError, "invalid pinned node children"):
+            intake.node_entry(gltf["nodes"], 15170)
 
     def test_changed_parent_scene_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
