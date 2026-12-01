@@ -320,7 +320,8 @@ jobs:
             tests/unit/private-model-c80-storey-host-evidence.test.mjs \
             tests/unit/private-model-c80-505-h24-source-profile.test.mjs \
             tests/unit/private-model-c80-505-h24-floor-runtime.test.mjs \
-            tests/unit/private-model-c80-410-source-profile.test.mjs
+            tests/unit/private-model-c80-410-source-profile.test.mjs \
+            tests/unit/work-test-source-links-audit.test.mjs
 
       # Four self-contained K16-b/c scene33 builder guards run on every
       # executable PR. The optional original-Drive-source replay remains
