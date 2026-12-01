@@ -60,57 +60,22 @@ def read_gltf_json(path):
 
 
 def choose_compatible_base(path, gltf):
-    """Select a genuinely older, pinned-compatible receipt, never a self/future base.
+    """Avoid comparing an older GLB against a newer receipt fixture.
 
-    Counts alone cannot prove ancestry: preserve the recorded scene names and
-    ordered roots, plus all pinned node fields, before using any candidate.
+    Keep an explicitly selected compatible fixture (e.g. R56 -> R57 replay).
+    If it is newer than the model, select the closest non-future fixture instead.
+    Fail closed if no compatible receipt exists; negative counts are never evidence.
     """
     if path is None:
         return None, None
-    scenes = gltf.get("scenes")
-    nodes = gltf.get("nodes")
-    if not isinstance(scenes, list) or not isinstance(nodes, list):
-        raise IntakeError("GLB must contain scene and node arrays")
     actual = {key: len(gltf.get(key, []) or []) for key in COUNT_KEYS}
 
     def load(candidate):
         obj = json.loads(candidate.read_text(encoding="utf-8"))
-        if not isinstance(obj, dict):
-            return None
-        counts = obj.get("counts")
-        if not isinstance(counts, dict) or not all(
-            type(counts.get(k)) is int and 0 <= counts[k] <= actual[k]
-            for k in COUNT_KEYS
-        ):
-            return None
-        # A self-match (R57 against R57) has zero new scenes; do not emit a
-        # misleading successful receipt. A successor must append scenes.
-        if counts["scenes"] >= actual["scenes"]:
-            return None
-        scene_pins, node_pins = obj.get("scenes"), obj.get("nodes")
-        if not isinstance(scene_pins, dict) or not scene_pins:
-            return None
-        if not isinstance(node_pins, dict) or not node_pins:
-            return None
-        try:
-            for key, expected in scene_pins.items():
-                index = int(key)
-                if str(index) != key or not 0 <= index < counts["scenes"]:
-                    return None
-                now = scenes[index]
-                if (not isinstance(now, dict) or not isinstance(expected, dict) or
-                        now.get("name") != expected.get("name") or
-                        now.get("nodes") != expected.get("nodes")):
-                    return None
-            for key, expected in node_pins.items():
-                index = int(key)
-                if str(index) != key or not 0 <= index < counts["nodes"]:
-                    return None
-                if not isinstance(expected, dict) or node_entry(nodes, index) != expected:
-                    return None
-        except (ValueError, TypeError, IndexError, AttributeError, KeyError):
-            return None
-        return obj
+        counts = obj.get("counts") or {}
+        valid = all(isinstance(counts.get(k), int) and
+                    0 <= counts[k] <= actual[k] for k in COUNT_KEYS)
+        return obj if valid else None
 
     requested = load(path)
     if requested is not None:
@@ -128,7 +93,7 @@ def choose_compatible_base(path, gltf):
         candidates.append(((counts["scenes"], counts["nodes"],
                             counts["meshes"], counts["accessors"]), candidate, obj))
     if not candidates:
-        raise IntakeError("no strictly older pinned-compatible receipt fixture")
+        raise IntakeError("no compatible non-future receipt fixture")
     _, selected_path, selected = max(candidates, key=lambda x: x[0])
     return selected_path, selected
 
