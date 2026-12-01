@@ -200,7 +200,7 @@ jobs:
             git -C "$wt" commit --quiet -m "Intake report $file_id ($status), run $GITHUB_RUN_ID"
             git worktree remove --force "$wt"
             # Pushed from the main checkout, which holds the persisted checkout credentials.
-            git push --quiet --force origin "refs/heads/$branch:refs/heads/$branch"
+            # Report branches are evidence: never overwrite an existing report.\n            # A duplicate/racing intake fails closed; owner controls any re-report.\n            git push --quiet origin "refs/heads/$branch:refs/heads/$branch"
             git branch -D "$branch" >/dev/null
             echo "- \`$branch\`: $status" >> "$GITHUB_STEP_SUMMARY"
             rm -rf "$work"
