@@ -127,11 +127,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          base_fixture="$(ls tests/fixtures/private-model-r*-scene-roots.json | python3 -I -c '
-          import re, sys
-          paths = [p.strip() for p in sys.stdin if p.strip()]
-          print(max(paths, key=lambda p: int(re.search(r"-r(\d+)", p).group(1))))')"
-          echo "Base fixture: $base_fixture"
+          # Select the closest pinned compatible predecessor after reading each GLB.
           python3 -I -c 'import json,sys; [print(f["id"]) for f in json.load(open(sys.argv[1]))]' "$RUNNER_TEMP/todo.json" > "$RUNNER_TEMP/todo.txt"
           n=0
           while read -r file_id; do
@@ -153,13 +149,13 @@ jobs:
             fi
             status=ok
             # A rejected source gets a FAILED.md branch so it is not downloaded again every run.
-            if ! FILE_ID="$file_id" WORK="$work" OUT="$out" BASE="$base_fixture" VENV="$RUNNER_TEMP/venv" bash -euo pipefail -c '
+            if ! FILE_ID="$file_id" WORK="$work" OUT="$out" VENV="$RUNNER_TEMP/venv" bash -euo pipefail -c '
               python3 -I .github/scripts/work-test-extract-one-glb.py "$WORK/download.bin" "$WORK/model.glb"
               rm -f "$WORK/download.bin"
               sha="$(sha256sum "$WORK/model.glb" | awk "{print \$1}")"
               python3 -I tools/qa/ylisrinne_intake_report.py "$WORK/model.glb" "$OUT" \
                 --sha256 "$sha" --drive-id "$FILE_ID" --name "$(cat "$WORK/name.txt")" \
-                --base-fixture "$BASE" > "$WORK/summary.json"
+                --fixture-dir tests/fixtures > "$WORK/summary.json"
               scene="$(python3 -I -c "import json,sys; print(int(json.load(open(sys.argv[1]))[\"qaScene\"]))" "$WORK/summary.json")"
               if ! timeout 1500 "$VENV/bin/python" -I tools/qa/ylisrinne_model_qa.py "$WORK/model.glb" "$scene" "$OUT/qa-scene$scene.json" > "$WORK/qa.log" 2>&1; then
                 echo "::warning::Model QA did not finish for $FILE_ID scene $scene; report pushed without it."
