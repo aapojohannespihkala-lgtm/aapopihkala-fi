@@ -92,11 +92,25 @@ jobs:
               if not id_re.fullmatch(forced):
                   raise SystemExit("invalid drive_file_id input")
               url = ("https://www.googleapis.com/drive/v3/files/" + forced + "?"
-                     + urllib.parse.urlencode({"fields": "id,name,createdTime", "supportsAllDrives": "true"}))
+                     + urllib.parse.urlencode({"fields": "id,name,mimeType,parents,trashed,createdTime", "supportsAllDrives": "true"}))
               req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["GDRIVE_ACCESS_TOKEN"]})
               with urllib.request.urlopen(req, timeout=30) as resp:
                   meta = json.load(resp)
-              todo = [{"id": meta["id"], "name": meta.get("name", ""), "createdTime": meta.get("createdTime", "")}]
+              # A forced ID must be an eligible direct child of the configured queue.
+              # The WIF account may read other Drive files; never publish their metadata.
+              if meta.get("id") != forced or meta.get("trashed") is not False:
+                  raise SystemExit("manual intake rejected: invalid or trashed Drive file")
+              if os.environ["QUEUE_FOLDER_ID"] not in (meta.get("parents") or []):
+                  raise SystemExit("manual intake rejected: file is outside the intake queue")
+              name = (meta.get("name") or "").lower()
+              mime = meta.get("mimeType") or ""
+              allowed = (
+                  (name.endswith(".glb") and mime in ("model/gltf-binary", "application/octet-stream"))
+                  or (name.endswith(".zip") and mime in ("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+              )
+              if not allowed:
+                  raise SystemExit("manual intake rejected: only queue GLB/ZIP files are eligible")
+              todo = [{"id": meta["id"], "name": meta["name"], "createdTime": meta.get("createdTime", "")}]
           else:
               since = os.environ["INTAKE_SINCE"]
               todo = [f for f in json.load(open(queue_path, encoding="utf-8"))
