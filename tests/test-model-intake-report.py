@@ -92,6 +92,38 @@ class ReplayR57(unittest.TestCase):
         self.assertTrue(report["warnings"])
 
 
+class FixtureAncestry(unittest.TestCase):
+    def test_r57_with_newer_r58_requested_selects_proven_r56(self):
+        gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+        base, path = intake.choose_compatible_base(
+            gltf, ROOT / "tests/fixtures/private-model-r58-scene-roots.json")
+        self.assertEqual(path.name, "private-model-r56-scene-roots.json")
+        report, fixture = intake.build(gltf, base)
+        self.assertEqual([s["index"] for s in report["newScenes"]], [989, 990, 991, 992])
+        self.assertEqual(report["countDelta"]["scenes"], 4)
+        self.assertEqual(fixture["scenes"], R57["scenes"])
+
+    def test_r58_chooses_r57_instead_of_same_size_r58(self):
+        r58 = json.loads((ROOT / "tests/fixtures/private-model-r58-scene-roots.json").read_text(encoding="utf-8"))
+        gltf = gltf_from_fixture(r58, extra_scenes=R57["scenes"])
+        base, path = intake.choose_compatible_base(
+            gltf, ROOT / "tests/fixtures/private-model-r58-scene-roots.json")
+        self.assertEqual(path.name, "private-model-r57-scene-roots.json")
+        report, _ = intake.build(gltf, base)
+        self.assertEqual([s["index"] for s in report["newScenes"]], [993, 994, 995, 996])
+        self.assertEqual(report["countDelta"]["scenes"], 4)
+
+    def test_rejects_unproven_lineage_instead_of_reporting_negative_delta(self):
+        gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp) / "private-model-r58-scene-roots.json"
+            candidate.write_text(
+                (ROOT / "tests/fixtures/private-model-r58-scene-roots.json").read_text(encoding="utf-8"),
+                encoding="utf-8")
+            with self.assertRaises(intake.IntakeError):
+                intake.choose_compatible_base(gltf, candidate)
+
+
 class CommandLine(unittest.TestCase):
     def test_writes_report_fixture_and_readme(self):
         with tempfile.TemporaryDirectory() as tmp:
