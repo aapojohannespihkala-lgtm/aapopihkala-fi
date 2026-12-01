@@ -604,6 +604,33 @@ export const C80_R57_VIEWS=Object.freeze({
  upperService:Object.freeze({role:'R57_2F_SERVICE',sceneIndex:992,rootCount:206,rootFnv32:'26e597e5',
   floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R57_LUMIESTEET_2F_SERVICE_WORK_TEST_HOST_HOLD__scene992'}),
 });
+/**
+ * R58 13d6c9c8 (CLAUDE-C11-R58-PARVEKEKOKOAMINEN-20261201): R57 + High kits H74 (H62 balcony tops at floor -50 mm, H66
+ * front continuation to floor +1.0 m, H69 open side screens) and H76 dark 2F balcony door leaves (root 15188). Visual only,
+ * not walkable, not safety guards. Views 993-996. WORK_TEST/HOST_HOLD.
+ */
+export const C80_R58_WORK_TEST_ID='c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test';
+export const C80_R58_SOURCE=Object.freeze({
+ ...C80_R57_SOURCE,
+ glbSha256:'13d6c9c8e4ab777eaa0c099d5aad0fd3546d2a824650147cf8be993898300f68',glbBytes:74848912,
+ zipDriveId:'1J1qbLr42g5Jpu0ryCaQHePjiqpD8IHJT',
+ zipSha256:'1fe4f8651aae31f3dc32a0af652f792a3366c10d047ede0de0ecba17dd0ecbad',
+ baseGlbSha256:C80_R57_SOURCE.glbSha256,
+ chainGlbSha256:Object.freeze({...C80_R57_SOURCE.chainGlbSha256,R57:C80_R57_SOURCE.glbSha256}),
+ sceneCount:997,nodeCount:15189,meshCount:5606,materialCount:867,accessorCount:12324,bufferViewCount:12331,
+ replacedHallRoots:Object.freeze([...C80_R57_SOURCE.replacedHallRoots]),
+ extraRootsBoth:Object.freeze([...C80_R57_SOURCE.extraRootsBoth,15188]),
+});
+export const C80_R58_VIEWS=Object.freeze({
+ dNormal:Object.freeze({role:'R58_D_NORMAL',sceneIndex:993,rootCount:525,rootFnv32:'57f91bc4',
+  floor:'BOTH',plexi:true,label:'D normaali',name:'Ylisrinne_R58_PARVEKKEET_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene993'}),
+ dService:Object.freeze({role:'R58_D_SERVICE',sceneIndex:994,rootCount:524,rootFnv32:'40053cdf',
+  floor:'BOTH',plexi:false,label:'D huolto',name:'Ylisrinne_R58_PARVEKKEET_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene994'}),
+ upperNormal:Object.freeze({role:'R58_2F_NORMAL',sceneIndex:995,rootCount:207,rootFnv32:'b39baeca',
+  floor:'2F',plexi:true,label:'Yläkerta normaali',name:'Ylisrinne_R58_PARVEKKEET_2F_NORMAL_WORK_TEST_HOST_HOLD__scene995'}),
+ upperService:Object.freeze({role:'R58_2F_SERVICE',sceneIndex:996,rootCount:206,rootFnv32:'26e597e5',
+  floor:'2F',plexi:false,label:'Yläkerta huolto',name:'Ylisrinne_R58_PARVEKKEET_2F_SERVICE_WORK_TEST_HOST_HOLD__scene996'}),
+});
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -625,6 +652,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R55_SOURCE,views:C80_R55_VIEWS}),
  Object.freeze({source:C80_R56_SOURCE,views:C80_R56_VIEWS}),
  Object.freeze({source:C80_R57_SOURCE,views:C80_R57_VIEWS}),
+ Object.freeze({source:C80_R58_SOURCE,views:C80_R58_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -774,6 +802,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R56_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R56 D'},
   [C80_R57_WORK_TEST_ID]:{source:C80_R57_SOURCE,views:C80_R57_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R57_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R57 D'},
+  [C80_R58_WORK_TEST_ID]:{source:C80_R58_SOURCE,views:C80_R58_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R58_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R58 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -834,6 +864,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R55_VIEWS).map(v=>[v.role,r32hView(v,C80_R55_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R56_VIEWS).map(v=>[v.role,r32hView(v,C80_R56_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R57_VIEWS).map(v=>[v.role,r32hView(v,C80_R57_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R58_VIEWS).map(v=>[v.role,r32hView(v,C80_R58_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
