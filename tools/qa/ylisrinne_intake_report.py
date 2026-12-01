@@ -17,6 +17,7 @@ The GLB is untrusted data: nothing from it reaches a shell, and text taken from 
 This is a report only. It publishes nothing and makes no CURRENT, as-built or HUMAN_REVIEW claim.
 """
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -36,6 +37,15 @@ SHA_RE = re.compile(r"[0-9a-f]{64}")
 
 class IntakeError(ValueError):
     pass
+
+
+def sha256_file(path):
+    """Rehash the actual GLB bytes, rather than trusting a supplied receipt identity."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def read_gltf_json(path):
@@ -327,6 +337,14 @@ def main(argv=None):
         gltf = read_gltf_json(args.glb)
     except (IntakeError, OSError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
+    try:
+        actual_sha256 = sha256_file(args.glb)
+    except OSError as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
+    if actual_sha256 != args.sha256:
+        print("intake rejected: GLB SHA-256 mismatch", file=sys.stderr)
         return 1
     if args.base_fixture and args.fixture_dir:
         parser.error("--base-fixture and --fixture-dir are mutually exclusive")
