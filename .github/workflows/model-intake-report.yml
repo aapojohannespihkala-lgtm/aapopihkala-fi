@@ -4,7 +4,7 @@ name: Model intake report (Drive queue -> intake branch)
 # folder (G2b-JULKAISUJONO) gets an intake report on its own orphan branch
 # intake/<DriveFileId>: exact GLB size and SHA-256, new scenes and roots, new nodes,
 # root delta against the newest receipt fixture, a receipt fixture candidate and the
-# offline model QA. Any session that can read this public repository can then make
+# offline model QA. Only authorized readers of a PRIVATE repository may use the report branch to make
 # the viewer receipt with `git fetch origin intake/<id>`, without the owner
 # downloading the ZIP.
 #
@@ -47,6 +47,13 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]
           [[ "$GITHUB_REF" == "refs/heads/main" ]]
           [[ "$GITHUB_REPOSITORY" == "aapojohannespihkala-lgtm/aapopihkala-fi" ]]
+
+          # Private Drive GLB names/extras/sourceLinks are not a public release artifact.
+          # Fail before WIF authentication and before any Git branch containing GLB-derived data.
+          if [[ "${GITHUB_REPOSITORY_VISIBILITY:-}" != "private" ]]; then
+            echo "::error::Model intake contains private Drive GLB-derived metadata. Public/internal repositories must not publish intake branches."
+            exit 1
+          fi
 
       - name: Checkout main
         uses: actions/checkout@v7
@@ -92,11 +99,25 @@ jobs:
               if not id_re.fullmatch(forced):
                   raise SystemExit("invalid drive_file_id input")
               url = ("https://www.googleapis.com/drive/v3/files/" + forced + "?"
-                     + urllib.parse.urlencode({"fields": "id,name,createdTime", "supportsAllDrives": "true"}))
+                     + urllib.parse.urlencode({"fields": "id,name,mimeType,parents,trashed,createdTime", "supportsAllDrives": "true"}))
               req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["GDRIVE_ACCESS_TOKEN"]})
               with urllib.request.urlopen(req, timeout=30) as resp:
                   meta = json.load(resp)
-              todo = [{"id": meta["id"], "name": meta.get("name", ""), "createdTime": meta.get("createdTime", "")}]
+              # A forced ID must be an eligible direct child of the configured queue.
+              # The WIF account may read other Drive files; never publish their metadata.
+              if meta.get("id") != forced or meta.get("trashed") is not False:
+                  raise SystemExit("manual intake rejected: invalid or trashed Drive file")
+              if os.environ["QUEUE_FOLDER_ID"] not in (meta.get("parents") or []):
+                  raise SystemExit("manual intake rejected: file is outside the intake queue")
+              name = (meta.get("name") or "").lower()
+              mime = meta.get("mimeType") or ""
+              allowed = (
+                  (name.endswith(".glb") and mime in ("model/gltf-binary", "application/octet-stream"))
+                  or (name.endswith(".zip") and mime in ("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+              )
+              if not allowed:
+                  raise SystemExit("manual intake rejected: only queue GLB/ZIP files are eligible")
+              todo = [{"id": meta["id"], "name": meta["name"], "createdTime": meta.get("createdTime", "")}]
           else:
               since = os.environ["INTAKE_SINCE"]
               todo = [f for f in json.load(open(queue_path, encoding="utf-8"))
@@ -176,7 +197,7 @@ jobs:
             git -C "$wt" commit --quiet -m "Intake report $file_id ($status), run $GITHUB_RUN_ID"
             git worktree remove --force "$wt"
             # Pushed from the main checkout, which holds the persisted checkout credentials.
-            git push --quiet --force origin "refs/heads/$branch:refs/heads/$branch"
+            git push --quiet origin "refs/heads/$branch:refs/heads/$branch"
             git branch -D "$branch" >/dev/null
             echo "- \`$branch\`: $status" >> "$GITHUB_STEP_SUMMARY"
             rm -rf "$work"
