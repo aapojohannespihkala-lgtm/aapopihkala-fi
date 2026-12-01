@@ -19,3 +19,10 @@ test('a layout resize keeps the elevation and top/bottom pose instead of refitti
   assert.match(body.slice(keep, elevationFit + 60), /\} else if \(activeElevationDirection\) fitElevationCamera\(activeElevationDirection\)/);
   assert.match(body.slice(keep, elevationFit), /updateHeightScale\(\)/);
 });
+
+test('an isometric/elevation pose restores its exact camera distance', () => {
+  const apply = source.slice(source.indexOf('const deskApplyPose ='), source.indexOf('const deskCurrentAngle ='));
+  const capture = source.slice(source.indexOf('const deskCapturePose ='), source.indexOf('const deskApplyPose ='));
+  assert.match(capture, /kind: 'iso', target: isoControls\.target\.clone\(\), distance: offset\.length\(\)/);
+  assert.match(apply, /pose\.kind === 'iso' && \(pose\.distance \?\? 0\) > 1e-6\s*\? pose\.distance! : Math\.max\(halfHeight \* 6, 50\)/);
+});
