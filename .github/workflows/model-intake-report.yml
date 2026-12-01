@@ -1,0 +1,191 @@
+name: Model intake report (Drive queue -> intake branch)
+
+# CLAUDE-MALLIVASTAANOTTO-AUTO-20261201. A new model ZIP/GLB in the Drive queue
+# folder (G2b-JULKAISUJONO) gets an intake report on its own orphan branch
+# intake/<DriveFileId>: exact GLB size and SHA-256, new scenes and roots, new nodes,
+# root delta against the newest receipt fixture, a receipt fixture candidate and the
+# offline model QA. Any session that can read this public repository can then make
+# the viewer receipt with `git fetch origin intake/<id>`, without the owner
+# downloading the ZIP.
+#
+# Report only: it never touches main, the registry, the Worker, the catalog or the
+# publish workflows, and makes no CURRENT, as-built or HUMAN_REVIEW claim.
+
+on:
+  schedule:
+    - cron: "22,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      drive_file_id:
+        description: "Optional Drive file id (GLB or ZIP with one GLB) to (re)report now"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: model-intake-report
+  cancel-in-progress: false
+
+env:
+  QUEUE_FOLDER_ID: 1UHnIidvGoXWurYWleyQRgD9_bJ0Ery8_
+  # Only queue files created after this are reported automatically (older ones were received by hand).
+  INTAKE_SINCE: "2026-12-01T00:00:00Z"
+  MAX_PER_RUN: "2"
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Require trusted main run
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]
+          [[ "$GITHUB_REF" == "refs/heads/main" ]]
+          [[ "$GITHUB_REPOSITORY" == "aapojohannespihkala-lgtm/aapopihkala-fi" ]]
+
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Report regression tests
+        run: python3 tests/test-model-intake-report.py -q
+
+      - name: Authenticate to Google Drive (read-only)
+        id: google-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GDRIVE_WIF_PROVIDER }}
+          service_account: ${{ vars.GDRIVE_PUBLISHER_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Select queue files without an intake branch
+        id: select
+        shell: bash
+        env:
+          GDRIVE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+          INPUT_FILE_ID: ${{ github.event.inputs.drive_file_id || '' }}
+        run: |
+          set -euo pipefail
+          git ls-remote --heads origin 'refs/heads/intake/*' | awk '{print $2}' | sed 's#^refs/heads/intake/##' > "$RUNNER_TEMP/done.txt"
+          if [[ -z "$INPUT_FILE_ID" ]]; then
+            python3 -I .github/scripts/work-test-auto-queue.py list-queue --folder "$QUEUE_FOLDER_ID" --out "$RUNNER_TEMP/queue.json"
+          else
+            echo '[]' > "$RUNNER_TEMP/queue.json"
+          fi
+          # Ids are validated before they reach the shell; names stay in JSON.
+          python3 -I - "$RUNNER_TEMP/queue.json" "$RUNNER_TEMP/done.txt" "$RUNNER_TEMP/todo.json" <<'PY'
+          import json, os, re, sys, urllib.parse, urllib.request
+          queue_path, done_path, out_path = sys.argv[1:]
+          id_re = re.compile(r"[A-Za-z0-9_-]{10,128}")
+          done = set(open(done_path, encoding="utf-8").read().split())
+          forced = os.environ.get("INPUT_FILE_ID", "").strip()
+          if forced:
+              if not id_re.fullmatch(forced):
+                  raise SystemExit("invalid drive_file_id input")
+              url = ("https://www.googleapis.com/drive/v3/files/" + forced + "?"
+                     + urllib.parse.urlencode({"fields": "id,name,createdTime,parents,trashed", "supportsAllDrives": "true"}))
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["GDRIVE_ACCESS_TOKEN"]})
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  meta = json.load(resp)
+              if (meta.get("trashed") or os.environ["QUEUE_FOLDER_ID"] not in meta.get("parents", [])):
+                  raise SystemExit("manual intake requires a non-trashed file in the exact queue folder")
+              if not meta.get("name", "").lower().endswith((".glb", ".zip")):
+                  raise SystemExit("manual intake requires a GLB/ZIP queue file")
+              todo = [{"id": meta["id"], "name": meta.get("name", ""), "createdTime": meta.get("createdTime", "")}]
+          else:
+              since = os.environ["INTAKE_SINCE"]
+              todo = [f for f in json.load(open(queue_path, encoding="utf-8"))
+                      if f.get("createdTime", "") >= since and f["id"] not in done]
+              todo = todo[: int(os.environ["MAX_PER_RUN"])]
+          for f in todo:
+              if not id_re.fullmatch(f["id"]):
+                  raise SystemExit("invalid Drive file id")
+          json.dump(todo, open(out_path, "w", encoding="utf-8"), ensure_ascii=False)
+          print(f"{len(todo)} file(s) to report")
+          PY
+          echo "count=$(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/todo.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Python environment for the model QA
+        if: steps.select.outputs.count != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "numpy>=1.26,<3"
+
+      - name: Download, report and push intake branches
+        if: steps.select.outputs.count != '0'
+        shell: bash
+        env:
+          GDRIVE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base_fixture="$(ls tests/fixtures/private-model-r*-scene-roots.json | python3 -I -c '
+          import re, sys
+          paths = [p.strip() for p in sys.stdin if p.strip()]
+          print(max(paths, key=lambda p: int(re.search(r"-r(\d+)", p).group(1))))')"
+          echo "Base fixture: $base_fixture"
+          python3 -I -c 'import json,sys; [print(f["id"]) for f in json.load(open(sys.argv[1]))]' "$RUNNER_TEMP/todo.json" > "$RUNNER_TEMP/todo.txt"
+          n=0
+          while read -r file_id; do
+            n=$((n + 1))
+            work="$RUNNER_TEMP/item-$n"
+            out="$work/out"
+            mkdir -p "$out"
+            python3 -I -c 'import json,sys; f=[x for x in json.load(open(sys.argv[1])) if x["id"]==sys.argv[2]][0]; open(sys.argv[3],"w").write(f["name"])' \
+              "$RUNNER_TEMP/todo.json" "$file_id" "$work/name.txt"
+            # A failed download (Drive or network) leaves no branch, so the next run retries it.
+            if ! curl --silent --show-error --fail --location --retry 2 \
+                --header "Authorization: Bearer $GDRIVE_ACCESS_TOKEN" \
+                --output "$work/download.bin" \
+                "https://www.googleapis.com/drive/v3/files/$file_id?alt=media&supportsAllDrives=true"; then
+              echo "::warning::Download of $file_id failed; retried next run."
+              echo "- \`intake/$file_id\`: download failed, retried next run" >> "$GITHUB_STEP_SUMMARY"
+              rm -rf "$work"
+              continue
+            fi
+            status=ok
+            # A rejected source gets a FAILED.md branch so it is not downloaded again every run.
+            if ! FILE_ID="$file_id" WORK="$work" OUT="$out" BASE="$base_fixture" VENV="$RUNNER_TEMP/venv" bash -euo pipefail -c '
+              python3 -I .github/scripts/work-test-extract-one-glb.py "$WORK/download.bin" "$WORK/model.glb"
+              rm -f "$WORK/download.bin"
+              sha="$(sha256sum "$WORK/model.glb" | awk "{print \$1}")"
+              python3 -I tools/qa/ylisrinne_intake_report.py "$WORK/model.glb" "$OUT" \
+                --sha256 "$sha" --drive-id "$FILE_ID" --name "$(cat "$WORK/name.txt")" \
+                --base-fixture "$BASE" > "$WORK/summary.json"
+              scene="$(python3 -I -c "import json,sys; print(int(json.load(open(sys.argv[1]))[\"qaScene\"]))" "$WORK/summary.json")"
+              if ! timeout 1500 "$VENV/bin/python" -I tools/qa/ylisrinne_model_qa.py "$WORK/model.glb" "$scene" "$OUT/qa-scene$scene.json" > "$WORK/qa.log" 2>&1; then
+                echo "::warning::Model QA did not finish for $FILE_ID scene $scene; report pushed without it."
+                tail -c 4000 "$WORK/qa.log" > "$OUT/qa-error.txt" || true
+              fi
+            '; then
+              status=failed
+              rm -rf "$out"; mkdir -p "$out"
+              printf '# Vastaanottoraportti epäonnistui\n\nDrive `%s`: lataus, GLB-poiminta (yksi GLB, enintään 90 MiB) tai raportti epäonnistui ajossa %s.\nAja työnkulku uudelleen drive_file_id-syötteellä, kun lähde on korjattu.\n' \
+                "$file_id" "$GITHUB_RUN_ID" > "$out/FAILED.md"
+            fi
+            branch="intake/$file_id"
+            wt="$work/wt"
+            git worktree add --quiet --orphan -b "$branch" "$wt"
+            mkdir -p "$wt/intake"
+            cp -R "$out/." "$wt/intake/"
+            git -C "$wt" add intake
+            git -C "$wt" commit --quiet -m "Intake report $file_id ($status), run $GITHUB_RUN_ID"
+            git worktree remove --force "$wt"
+            # Pushed from the main checkout, which holds the persisted checkout credentials.
+            git push --quiet --force origin "refs/heads/$branch:refs/heads/$branch"
+            git branch -D "$branch" >/dev/null
+            echo "- \`$branch\`: $status" >> "$GITHUB_STEP_SUMMARY"
+            rm -rf "$work"
+          done < "$RUNNER_TEMP/todo.txt"
