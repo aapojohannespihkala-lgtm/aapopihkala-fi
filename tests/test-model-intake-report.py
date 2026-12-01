@@ -109,6 +109,32 @@ class CommandLine(unittest.TestCase):
                              R57["scenes"])
             self.assertIn("989 BOTH_NORMAL", (out / "README.md").read_text(encoding="utf-8"))
 
+    def test_out_of_order_r57_uses_non_future_fixture(self):
+        # The scheduled run saw R58 as the newest receipt while fetching R57.
+        # It must not report negative counts or claim vanished R57 scenes.
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "r57.glb"
+            write_glb(glb, gltf_from_fixture(R57, extra_scenes=R56["scenes"]))
+            out = Path(tmp) / "out"
+            rc = intake.main([str(glb), str(out), "--sha256", "a" * 64,
+                              "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
+                              "--name", "R57.zip",
+                              "--base-fixture", str(ROOT / "tests/fixtures/private-model-r58-scene-roots.json")])
+            self.assertEqual(rc, 0)
+            report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["intake"]["baseFixture"], "private-model-r57-scene-roots.json")
+            self.assertEqual(report["countDelta"]["scenes"], 0)
+            self.assertEqual(report["countDelta"]["nodes"], 0)
+            self.assertEqual(report["newScenes"], [])
+            self.assertEqual(report["baseNodeChanges"], [])
+
+    def test_public_repo_is_blocked_before_drive_authentication(self):
+        workflow = (ROOT / ".github/workflows/model-intake-report.yml").read_text(encoding="utf-8")
+        guard = 'GITHUB_REPOSITORY_VISIBILITY:-'
+        self.assertIn(guard, workflow)
+        self.assertIn('!= "private"', workflow)
+        self.assertLess(workflow.index(guard), workflow.index("Authenticate to Google Drive"))
+
     def test_rejects_bad_glb_and_bad_identifiers(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / "bad.glb"
