@@ -63,7 +63,10 @@ class ReplayR57(unittest.TestCase):
         self.assertEqual(self.fixture["scenes"], R57["scenes"])
         self.assertEqual(set(self.fixture["nodes"]), set(R57["nodes"]))
         for key, entry in R57["nodes"].items():
-            self.assertEqual(self.fixture["nodes"][key], entry, key)
+            generated = dict(self.fixture["nodes"][key])
+            child_pin = generated.pop("childIdsSha256")
+            self.assertEqual(generated, entry, key)  # legacy fixture stays source-exact
+            self.assertRegex(child_pin, r"^[0-9a-f]{64}$")
 
     def test_report_names_the_new_scenes_roles_and_root_delta(self):
         self.assertEqual([s["index"] for s in self.report["newScenes"]], [989, 990, 991, 992])
@@ -122,6 +125,35 @@ class BaselineSelection(unittest.TestCase):
             self.assertEqual(path.name, "private-model-r57-scene-roots.json")
             report, _ = intake.build(gltf, fixture)
             self.assertEqual([s["index"] for s in report["newScenes"]], [993, 994, 995, 996])
+
+    def test_new_fixture_rejects_replaced_child_ids_with_same_child_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            pinned = json.loads(json.dumps(R56))
+            for key, entry in pinned["nodes"].items():
+                entry["childIdsSha256"] = intake.node_entry(gltf["nodes"], int(key))["childIdsSha256"]
+            (folder / "private-model-r56-scene-roots.json").write_text(json.dumps(pinned), encoding="utf-8")
+            self.assertEqual(intake.select_base_fixture(gltf, folder)[0].name,
+                             "private-model-r56-scene-roots.json")
+
+            gltf["nodes"][15170]["children"][0] = 1  # 3 children still, changed exact ID
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
+
+    def test_new_fixture_rejects_children_added_to_pinned_leaf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            gltf = gltf_from_fixture(R57, extra_scenes=R56["scenes"])
+            pinned = json.loads(json.dumps(R56))
+            for key, entry in pinned["nodes"].items():
+                entry["childIdsSha256"] = intake.node_entry(gltf["nodes"], int(key))["childIdsSha256"]
+            (folder / "private-model-r56-scene-roots.json").write_text(json.dumps(pinned), encoding="utf-8")
+            leaf = next(int(key) for key, entry in pinned["nodes"].items()
+                        if not entry.get("childCount"))
+            gltf["nodes"][leaf]["children"] = [0]
+            with self.assertRaises(intake.IntakeError):
+                intake.select_base_fixture(gltf, folder)
 
     def test_changed_parent_scene_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
