@@ -15699,7 +15699,7 @@ const title = 'Private 3D viewer';
       // Owner 22.11.2026: the camera is the user's. A preset change keeps the
       // exact pose (target, direction, zoom); 3D <-> isometric keeps target,
       // direction and visible size, only the projection changes.
-      type DeskPose = { kind: 'persp' | 'iso'; target: THREE.Vector3; offset: THREE.Vector3; halfHeight: number };
+      type DeskPose = { kind: 'persp' | 'iso'; target: THREE.Vector3; offset: THREE.Vector3; halfHeight: number; distance?: number };
       const deskCapturePose = (): DeskPose | null => {
         if (activeCamera === camera) {
           const offset = camera.position.clone().sub(controls.target);
@@ -15711,7 +15711,7 @@ const title = 'Private 3D viewer';
         if (activeCamera === isoCamera) {
           const offset = isoCamera.position.clone().sub(isoControls.target);
           if (!(offset.lengthSq() > 1e-18)) return null;
-          return { kind: 'iso', target: isoControls.target.clone(), offset: offset.normalize(),
+          return { kind: 'iso', target: isoControls.target.clone(), distance: offset.length(), offset: offset.normalize(),
             halfHeight: Math.abs(isoCamera.top - isoCamera.bottom) / 2 / Math.max(isoCamera.zoom, 1e-6) };
         }
         return null;
@@ -15730,7 +15730,10 @@ const title = 'Private 3D viewer';
         }
         if (activeCamera === isoCamera) {
           const aspect = Math.max(canvas.clientWidth / Math.max(canvas.clientHeight, 1), 0.01);
-          const distance = Math.max(halfHeight * 6, 50);
+          // An isometric/elevation pose keeps its exact camera distance (1.12.2026:
+          // the Talotekniikka toggle moved the elevation camera X-114.68 -> X-31.42).
+          const distance = pose.kind === 'iso' && (pose.distance ?? 0) > 1e-6
+            ? pose.distance! : Math.max(halfHeight * 6, 50);
           isoControls.target.copy(pose.target);
           isoCamera.position.copy(pose.target).addScaledVector(pose.offset, distance);
           isoCamera.left = -halfHeight * aspect;
