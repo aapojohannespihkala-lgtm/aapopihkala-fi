@@ -274,6 +274,7 @@ jobs:
             tests/unit/private-model-k3-combined-scene789790-source-receipt.test.mjs \
             tests/unit/private-model-c80-r31-review-runtime.test.mjs \
             tests/unit/private-model-desktop-toolbar.test.mjs \
+            tests/unit/private-model-resize-keeps-ortho-pose.test.mjs \
             tests/unit/private-model-navigation-cube.test.mjs \
             tests/unit/private-model-r31-inspection.test.mjs \
             tests/unit/private-model-r31-site-layer-controls.test.mjs \
@@ -294,6 +295,14 @@ jobs:
             tests/unit/private-model-r44-receipt.test.mjs \
             tests/unit/private-model-r45-receipt.test.mjs \
             tests/unit/private-model-r47-receipt.test.mjs \
+            tests/unit/private-model-r48-receipt.test.mjs \
+            tests/unit/private-model-r49-receipt.test.mjs \
+            tests/unit/private-model-r50-receipt.test.mjs \
+            tests/unit/private-model-r52-receipt.test.mjs \
+            tests/unit/private-model-r55-receipt.test.mjs \
+            tests/unit/private-model-r56-receipt.test.mjs \
+            tests/unit/private-model-r57-receipt.test.mjs \
+            tests/unit/private-model-r58-receipt.test.mjs \
             tests/unit/private-model-d-focus-ghost.test.mjs \
             tests/unit/private-model-preset-visibility-probe.test.mjs \
             tests/unit/private-model-technical-review-hot-water.test.mjs \
