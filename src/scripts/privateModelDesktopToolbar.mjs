@@ -50,8 +50,10 @@
  * production check (993, sockets 21, concealed 2, matrix 159/1: camera reading mid-animation, recheck 6/6 stable).
  * 2.12.2026 00.30: R59 8bd26e0b (SOL1 R58 + H17 A/B/C 2F coplanar fix + H18 darker 1F glass, PR #2448) after its
  * production check (1001, sockets 21, concealed 2).
+ * 2.12.2026 01.30: R60 511d65c5 (SOL: six visible technical/ceiling fixes from HIGH-QA-R59, PR #2450) after its
+ * production check (1005, sockets 21, concealed 2).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r58-h17-h18-8bd26e0b-d-2f-sc1001-sc1004-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r60-511d65c5-d-2f-sc1005-sc1008-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
