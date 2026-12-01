@@ -34,8 +34,22 @@
  * after its production check (921, d-1f: duct grey, IV colour in Talotekniikka, sockets 21).
  * 29.11.2026 23.10: R43 8ff802b8 (R41 ladder+T2, R42 duct, owner review: brown gutters, gables, roof vent,
  * storages) after its production check (933, sockets 21, concealed 2, SADEVESI 31).
+ * 30.11.2026 20.55: R48 2b86d311 (A/B/C 1F apertures, dark depth boxes, north seam bands) after its production
+ * check (953, sockets 21, concealed 2, transition matrix 160/0).
+ * 30.11.2026 22.10: R50 2eb2a518 (R49 KP011 jambs out of the new apertures + white 1F seam fills) after its
+ * production check (961, sockets 21, concealed 2; matrix 160/0 for R49 and R50).
+ * 30.11.2026 22.45: R52 11702872 (High R51 C/B/A 2F balconies + R52 balcony door frames) after its production
+ * check (969, sockets 21, concealed 2, matrix 160/0).
+ * 30.11.2026 23.59: R55 597607e6 (High R53 2F door trims, R54/R55 north and south waterboards) after its
+ * production check (981, sockets 21, concealed 2, matrix 159/1: one camera reading taken mid-animation, recheck 4/4 stable).
+ * 1.12.2026 00.40: R56 2ef12195 (High H78 north storage tops, visual-only) after its production check
+ * (985, sockets 21, concealed 2, matrix 160/0).
+ * 1.12.2026 02.30: R57 80a53ae6 (north slope snow guards, best estimate from the 2026 oblique photo) after its
+ * production check (989, sockets 21, concealed 2, matrix 160/0).
+ * 1.12.2026 03.10: R58 13d6c9c8 (A/B/C balcony tops, fronts, sides, door leaves; High kits H74/H76) after its
+ * production check (993, sockets 21, concealed 2, matrix 159/1: camera reading mid-animation, recheck 6/6 stable).
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r44-621790ad-d-2f-sc937-sc940-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.

@@ -4763,6 +4763,110 @@ const C80_R43_8FF8_WORK_TEST_CANDIDATE = {
 
 // R44 621790ad (CLAUDE-R44-QA-ZFIGHT-20261129): R43 8ff802b8 + coplanar surface separation from the model QA
 // (owner 29.11.2026 23.38/23.43). WORK_TEST/HOST_HOLD.
+// R45 af93f17e (CLAUDE-C3-R45-TUPLAT-20261130): R44 without the raster Savo keypad decal (owner 30.11.2026 18.37:
+// the clean vector panel is wanted). WORK_TEST/HOST_HOLD.
+// R47 0d43c39c (CLAUDE-C4-R47-JULKISIVUT-1F-20261130): R45 + C/B/A facades duplicated from D (R46 2F by GPT6,
+// R47 1F), owner 30.11.2026 18.45. WORK_TEST/HOST_HOLD.
+// R58 13d6c9c8 (CLAUDE-C11-R58-PARVEKEKOKOAMINEN-20261201): R57 + balcony tops, fronts, sides and door leaves (H74/H76). WORK_TEST/HOST_HOLD.
+const C80_R58_13D6_WORK_TEST_CANDIDATE = {
+  id: 'c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test',
+  label: 'C80 R58 - A/B/C-parvekkeiden yläpinta, etuotsa, sivut ja ovilehdet + R57 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test.glb`,
+  objectKey: 'work-test/c80-r58-13d6c9c8-d-2f-sc993-sc996-work-test.glb',
+  expectedSize: 74_848_912,
+  expectedSha256: '13d6c9c8e4ab777eaa0c099d5aad0fd3546d2a824650147cf8be993898300f68',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R57 80a53ae6 (CLAUDE-C10-R57-LUMIESTEET-20261201): R56 + north slope snow guards (best estimate). WORK_TEST/HOST_HOLD.
+const C80_R57_80A5_WORK_TEST_CANDIDATE = {
+  id: 'c80-r57-80a53ae6-d-2f-sc989-sc992-work-test',
+  label: 'C80 R57 - pohjoislappeiden lumiesteet + R56 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r57-80a53ae6-d-2f-sc989-sc992-work-test.glb`,
+  objectKey: 'work-test/c80-r57-80a53ae6-d-2f-sc989-sc992-work-test.glb',
+  expectedSize: 74_784_728,
+  expectedSha256: '80a53ae690b50166587f7db9cc8926ba5382287c990236dc02e59e00655ea5d9',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R56 2ef12195 (High H78): R55 + visual-only tops over the C/B/A north storages. WORK_TEST/HOST_HOLD.
+const C80_R56_2EF1_WORK_TEST_CANDIDATE = {
+  id: 'c80-r56-2ef12195-d-2f-sc985-sc988-work-test',
+  label: 'C80 R56 - A/B/C-pohjoisvarastojen yläpinnat + R55 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r56-2ef12195-d-2f-sc985-sc988-work-test.glb`,
+  objectKey: 'work-test/c80-r56-2ef12195-d-2f-sc985-sc988-work-test.glb',
+  expectedSize: 74_711_124,
+  expectedSha256: '2ef12195a7357ac99c1dfadb29599abd5cab98de6abae1b77c5dfdb649bc3893',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R55 597607e6 (High R53 H68 + R54 H72 + R55 H77): R52 + 2F door trims + north and south white waterboards. WORK_TEST/HOST_HOLD.
+const C80_R55_5976_WORK_TEST_CANDIDATE = {
+  id: 'c80-r55-597607e6-d-2f-sc981-sc984-work-test',
+  label: 'C80 R55 - 2F-ovilistat ja pohjois/etelävesilaudat + R52 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r55-597607e6-d-2f-sc981-sc984-work-test.glb`,
+  objectKey: 'work-test/c80-r55-597607e6-d-2f-sc981-sc984-work-test.glb',
+  expectedSize: 74_667_480,
+  expectedSha256: '597607e69420960e9ab64c1225606e5df8447fc297365c9f70fcb502d68dc525',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R52 11702872 (High R51 H44 + R52 H64): R50 + C/B/A 2F balconies from D (no glazing) + 2F balcony door frames. WORK_TEST/HOST_HOLD.
+const C80_R52_1170_WORK_TEST_CANDIDATE = {
+  id: 'c80-r52-11702872-d-2f-sc969-sc972-work-test',
+  label: 'C80 R52 - A/B/C 2F-parvekkeet ja parvekeovien karmit + R50 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r52-11702872-d-2f-sc969-sc972-work-test.glb`,
+  objectKey: 'work-test/c80-r52-11702872-d-2f-sc969-sc972-work-test.glb',
+  expectedSize: 74_533_476,
+  expectedSha256: '117028721f6d5b89ace5b158c154d2fd4f7ee10477da2f8a5ca0e9e02c078e55',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R50 2eb2a518 (CLAUDE-C6-R50-1F-SAUMAT-20261130): R49 + white 1F seam board fills (High H29/H31/H36). WORK_TEST/HOST_HOLD.
+const C80_R50_2EB2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r50-2eb2a518-d-2f-sc961-sc964-work-test',
+  label: 'C80 R50 - 1F-saumojen valkoinen laudoitus + R49 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r50-2eb2a518-d-2f-sc961-sc964-work-test.glb`,
+  objectKey: 'work-test/c80-r50-2eb2a518-d-2f-sc961-sc964-work-test.glb',
+  expectedSize: 74_372_736,
+  expectedSha256: '2eb2a5181f0c906aa2954603f7083e8a0c2ed95e8ebc9543d436fd4f9f7d6acd',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R49 a3e3c8f1 (GPT6-R49-JAMB-MODEL-COW-20261130-A1): R48 without the old KP011 north jamb faces inside the new
+// C/B/A 1F apertures (High H38). WORK_TEST/HOST_HOLD.
+const C80_R49_A3E3_WORK_TEST_CANDIDATE = {
+  id: 'c80-r49-a3e3c8f1-d-2f-sc957-sc960-work-test',
+  label: 'C80 R49 - vanhat KP011-pielet pois uusista 1F-aukoista + R48 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r49-a3e3c8f1-d-2f-sc957-sc960-work-test.glb`,
+  objectKey: 'work-test/c80-r49-a3e3c8f1-d-2f-sc957-sc960-work-test.glb',
+  expectedSize: 74_339_212,
+  expectedSha256: 'a3e3c8f18e9eedd2931a42c13201370c4ed18700e6189ce22f50e79ba5a63b38',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R48 2b86d311 (CLAUDE-C5-R48-AUKOT-SAUMAT-20261130): R47 + High H27/H28/H30 apertures through the C/B/A 1F
+// massing, dark visual-only depth boxes (H18) and D's brown bands on the north 2F seams (P1). WORK_TEST/HOST_HOLD.
+const C80_R48_2B86_WORK_TEST_CANDIDATE = {
+  id: 'c80-r48-2b86d311-d-2f-sc953-sc956-work-test',
+  label: 'C80 R48 - A/B/C 1F-aukot massaan, tumma syvyys, pohjoissaumojen ruskeat vyöt + R47 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r48-2b86d311-d-2f-sc953-sc956-work-test.glb`,
+  objectKey: 'work-test/c80-r48-2b86d311-d-2f-sc953-sc956-work-test.glb',
+  expectedSize: 74_268_544,
+  expectedSha256: '2b86d3114359ae4d91fb2437ed2cccbd58f782f4a10fc3988fa6d2f6e35690ba',
+} as const satisfies PrivateWorkTestCandidate;
+
+const C80_R47_0D43_WORK_TEST_CANDIDATE = {
+  id: 'c80-r47-0d43c39c-d-2f-sc949-sc952-work-test',
+  label: 'C80 R47 - A/B/C-julkisivut D:n mallista (1F ja 2F) + R45 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r47-0d43c39c-d-2f-sc949-sc952-work-test.glb`,
+  objectKey: 'work-test/c80-r47-0d43c39c-d-2f-sc949-sc952-work-test.glb',
+  expectedSize: 74_181_052,
+  expectedSha256: '0d43c39c4623f6fc6f5abee7ba5dd496c28d7f478d02bd064ca6c523e6cf37e5',
+} as const satisfies PrivateWorkTestCandidate;
+
+const C80_R45_AF93_WORK_TEST_CANDIDATE = {
+  id: 'c80-r45-af93f17e-d-2f-sc941-sc944-work-test',
+  label: 'C80 R45 - liesikuvun siisti vektoripaneeli (rasteritarran tupla pois) + R44 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r45-af93f17e-d-2f-sc941-sc944-work-test.glb`,
+  objectKey: 'work-test/c80-r45-af93f17e-d-2f-sc941-sc944-work-test.glb',
+  expectedSize: 73_315_632,
+  expectedSha256: 'af93f17ed0dc5ba87b7ecc3fb1a893a71693cbde0cc7e4af08b659d1a31b1002',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R44_6217_WORK_TEST_CANDIDATE = {
   id: 'c80-r44-621790ad-d-2f-sc937-sc940-work-test',
   label: 'C80 R44 - välkkyvät samantasoiset pinnat erotettu (mallitarkistus) + R43 - WORK_TEST/HOST_HOLD',
@@ -4883,6 +4987,16 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R40_FCD1_WORK_TEST_CANDIDATE,
   C80_R43_8FF8_WORK_TEST_CANDIDATE,
   C80_R44_6217_WORK_TEST_CANDIDATE,
+  C80_R45_AF93_WORK_TEST_CANDIDATE,
+  C80_R47_0D43_WORK_TEST_CANDIDATE,
+  C80_R48_2B86_WORK_TEST_CANDIDATE,
+  C80_R49_A3E3_WORK_TEST_CANDIDATE,
+  C80_R50_2EB2_WORK_TEST_CANDIDATE,
+  C80_R52_1170_WORK_TEST_CANDIDATE,
+  C80_R55_5976_WORK_TEST_CANDIDATE,
+  C80_R56_2EF1_WORK_TEST_CANDIDATE,
+  C80_R57_80A5_WORK_TEST_CANDIDATE,
+  C80_R58_13D6_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
