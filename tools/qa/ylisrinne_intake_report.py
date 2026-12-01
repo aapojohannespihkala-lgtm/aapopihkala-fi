@@ -101,6 +101,58 @@ def node_entry(nodes, index):
     return entry
 
 
+def select_base_fixture(gltf, fixture_dir):
+    """Choose the closest pinned compatible predecessor, not the largest R-number.
+
+    These sparse scene/node pins establish structural compatibility, not a
+    cryptographic ancestor-SHA proof. No unique match means SOURCE_HOLD.
+    """
+    if not fixture_dir.is_dir():
+        raise IntakeError("fixture directory missing")
+    scenes = gltf.get("scenes", []) or []
+    nodes = gltf.get("nodes", []) or []
+    counts = {key: len(gltf.get(key, []) or []) for key in COUNT_KEYS}
+    matches = []
+    for path in sorted(fixture_dir.glob("private-model-r*-scene-roots.json")):
+        try:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            base_counts = fixture.get("counts") or {}
+            pinned_scenes = fixture.get("scenes") or {}
+            pinned_nodes = fixture.get("nodes") or {}
+            base_scene_count = base_counts.get("scenes")
+            if not isinstance(base_scene_count, int) or base_scene_count >= counts["scenes"]:
+                continue
+            if any(not isinstance(base_counts.get(k), int) or base_counts[k] > counts[k]
+                   for k in COUNT_KEYS):
+                continue
+            if not pinned_scenes or max(map(int, pinned_scenes)) != base_scene_count - 1:
+                continue
+            if any(not 0 <= int(k) < len(scenes)
+                   or scenes[int(k)].get("name") != entry.get("name")
+                   or list(scenes[int(k)].get("nodes") or []) != entry.get("nodes")
+                   for k, entry in pinned_scenes.items()):
+                continue
+            if any(not 0 <= int(k) < len(nodes)
+                   or any(node_entry(nodes, int(k)).get(field) != value
+                          for field, value in entry.items())
+                   for k, entry in pinned_nodes.items()):
+                continue
+            extras = gltf.get("asset", {}).get("extras") or {}
+            if any(extras.get(k) != v for k, v in (fixture.get("asset") or {}).items()):
+                continue
+            matches.append((base_scene_count, path, fixture))
+        except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+            raise IntakeError(f"unreadable receipt fixture: {path.name}") from exc
+    if not matches:
+        raise IntakeError("no compatible previous receipt fixture (SOURCE_HOLD)")
+    highest = max(x[0] for x in matches)
+    nearest = [x for x in matches if x[0] == highest]
+    if len(nearest) != 1:
+        raise IntakeError("ambiguous same-generation receipt fixtures (SOURCE_HOLD)")
+    _, path, fixture = nearest[0]
+    return path, fixture
+
+
 def build(gltf, base=None):
     nodes = gltf.get("nodes", []) or []
     scenes = gltf.get("scenes", []) or []
@@ -265,6 +317,7 @@ def main(argv=None):
     parser.add_argument("--drive-id", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--base-fixture", type=Path)
+    parser.add_argument("--fixture-dir", type=Path, help="select compatible predecessor fixture")
     args = parser.parse_args(argv)
     if not SHA_RE.fullmatch(args.sha256):
         raise SystemExit("invalid sha256")
@@ -275,10 +328,20 @@ def main(argv=None):
     except (IntakeError, OSError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
         return 1
-    base = json.loads(args.base_fixture.read_text(encoding="utf-8")) if args.base_fixture else None
+    if args.base_fixture and args.fixture_dir:
+        parser.error("--base-fixture and --fixture-dir are mutually exclusive")
+    try:
+        if args.fixture_dir:
+            base_path, base = select_base_fixture(gltf, args.fixture_dir)
+        else:
+            base_path = args.base_fixture
+            base = json.loads(base_path.read_text(encoding="utf-8")) if base_path else None
+    except (IntakeError, OSError, ValueError) as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
     report, fixture = build(gltf, base)
     meta = {"driveId": args.drive_id, "name": bounded(args.name, MAX_NAME_CHARS), "size": args.glb.stat().st_size,
-            "sha256": args.sha256, "baseFixture": args.base_fixture.name if args.base_fixture else None,
+            "sha256": args.sha256, "baseFixture": base_path.name if base_path else None,
             "stage": "WORK_TEST", "current": False, "asBuilt": False, "HUMAN_REVIEW": "NOT_RUN"}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.json").write_text(json.dumps({"intake": meta, **report}, ensure_ascii=False, indent=1) + "\n",
