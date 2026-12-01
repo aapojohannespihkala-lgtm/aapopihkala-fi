@@ -147,6 +147,10 @@ jobs:
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
 
+      - name: Verify model intake GLB SHA and receipt
+        if: steps.changes.outputs.docs_only != 'true'
+        run: python3 tests/test-model-intake-report.py -q
+
       - name: Verify source156 WORK_TEST staging bindings
         if: steps.changes.outputs.docs_only != 'true'
         shell: bash
