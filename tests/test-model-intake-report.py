@@ -5,6 +5,7 @@ The real receipts R56 -> R57 are replayed: a synthetic GLB is built from the R57
 The fixture candidate must reproduce the hand-made R57 receipt fixture.
 """
 import importlib.util
+import hashlib
 import json
 import struct
 import tempfile
@@ -98,16 +99,29 @@ class CommandLine(unittest.TestCase):
             glb = Path(tmp) / "m.glb"
             write_glb(glb, gltf_from_fixture(R57, extra_scenes=R56["scenes"]))
             out = Path(tmp) / "out"
-            rc = intake.main([str(glb), str(out), "--sha256", "a" * 64, "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
+            rc = intake.main([str(glb), str(out), "--sha256", hashlib.sha256(glb.read_bytes()).hexdigest(), "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8",
                               "--name", "Ylisrinne_R57.zip", "--base-fixture",
                               str(ROOT / "tests/fixtures/private-model-r56-scene-roots.json")])
             self.assertEqual(rc, 0)
             report = json.loads((out / "report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["intake"]["size"], glb.stat().st_size)
+            self.assertEqual(report["intake"]["sha256"], hashlib.sha256(glb.read_bytes()).hexdigest())
             self.assertIs(report["intake"]["current"], False)
             self.assertEqual(json.loads((out / "fixture-candidate.json").read_text(encoding="utf-8"))["scenes"],
                              R57["scenes"])
             self.assertIn("989 BOTH_NORMAL", (out / "README.md").read_text(encoding="utf-8"))
+
+    def test_rejects_wrong_glb_sha_before_creating_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "m.glb"
+            out = Path(tmp) / "out"
+            write_glb(glb, gltf_from_fixture(R57, extra_scenes=R56["scenes"]))
+            good = hashlib.sha256(glb.read_bytes()).hexdigest()
+            wrong = "0" * 64 if good != "0" * 64 else "f" * 64
+            rc = intake.main([str(glb), str(out), "--sha256", wrong,
+                              "--drive-id", "1KX3Pi4XAG9q4CcX0hJKUytYvKkGtlno8", "--name", "R57.glb"])
+            self.assertEqual(rc, 1)
+            self.assertFalse(out.exists(), "invalid SHA must not create even a draft receipt")
 
     def test_rejects_bad_glb_and_bad_identifiers(self):
         with tempfile.TemporaryDirectory() as tmp:
