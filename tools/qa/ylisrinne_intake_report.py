@@ -101,6 +101,66 @@ def node_entry(nodes, index):
     return entry
 
 
+def choose_compatible_base(gltf, requested_path):
+    """Choose the newest structurally proven ancestor, never a newer/equal receipt.
+
+    The workflow's highest-numbered fixture can be newer than a manually re-reported
+    GLB. An exact older-scene/root and pinned-node comparison avoids negative deltas
+    without treating receipt sequence numbers as proof of model ancestry.
+    """
+    if requested_path is None:
+        return None, None
+    scenes = gltf.get("scenes") or []
+    nodes = gltf.get("nodes") or []
+    if not isinstance(scenes, list) or not isinstance(nodes, list):
+        raise IntakeError("GLB scenes/nodes must be lists")
+    current = {key: len(gltf.get(key, []) or []) for key in COUNT_KEYS}
+    # Require the caller-named fixture itself to exist even if a fallback is found.
+    try:
+        json.loads(requested_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise IntakeError("requested base fixture is unreadable") from exc
+    paths = list(requested_path.parent.glob("private-model-r*-scene-roots.json"))
+    if requested_path not in paths:
+        paths.append(requested_path)
+    compatible = []
+    for path in paths:
+        try:
+            fx = json.loads(path.read_text(encoding="utf-8"))
+            counts = fx["counts"]
+            if not isinstance(counts, dict) or not all(
+                isinstance(counts.get(k), int) and 0 <= counts[k] <= current[k]
+                for k in COUNT_KEYS
+            ):
+                continue
+            # A same-size receipt is not a predecessor. In particular R58 must
+            # never be the baseline when reporting the older R57 model.
+            if counts["scenes"] >= current["scenes"]:
+                continue
+            if any(
+                not 0 <= int(k) < len(scenes)
+                or scenes[int(k)].get("name") != v.get("name")
+                or list(scenes[int(k)].get("nodes") or []) != v.get("nodes")
+                for k, v in (fx.get("scenes") or {}).items()
+            ):
+                continue
+            if any(
+                not 0 <= int(k) < len(nodes) or node_entry(nodes, int(k)) != v
+                for k, v in (fx.get("nodes") or {}).items()
+            ):
+                continue
+            # Empty pin sets cannot prove lineage.
+            if not fx.get("scenes") or not fx.get("nodes"):
+                continue
+            compatible.append((counts["scenes"], counts["nodes"], path.name, path, fx))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            continue
+    if not compatible:
+        raise IntakeError("no exact structurally compatible older fixture; report withheld")
+    _, _, _, selected, base = max(compatible)
+    return base, selected
+
+
 def build(gltf, base=None):
     nodes = gltf.get("nodes", []) or []
     scenes = gltf.get("scenes", []) or []
@@ -275,10 +335,19 @@ def main(argv=None):
     except (IntakeError, OSError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
         return 1
-    base = json.loads(args.base_fixture.read_text(encoding="utf-8")) if args.base_fixture else None
+    try:
+        base, selected_base = choose_compatible_base(gltf, args.base_fixture)
+    except IntakeError as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
     report, fixture = build(gltf, base)
+    if args.base_fixture and selected_base != args.base_fixture:
+        report["warnings"].append(
+            f"requested fixture {args.base_fixture.name} not a proven predecessor; "
+            f"using {selected_base.name}"
+        )
     meta = {"driveId": args.drive_id, "name": bounded(args.name, MAX_NAME_CHARS), "size": args.glb.stat().st_size,
-            "sha256": args.sha256, "baseFixture": args.base_fixture.name if args.base_fixture else None,
+            "sha256": args.sha256, "baseFixture": selected_base.name if selected_base else None,
             "stage": "WORK_TEST", "current": False, "asBuilt": False, "HUMAN_REVIEW": "NOT_RUN"}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.json").write_text(json.dumps({"intake": meta, **report}, ensure_ascii=False, indent=1) + "\n",
