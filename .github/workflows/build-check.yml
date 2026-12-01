@@ -141,6 +141,10 @@ jobs:
       - name: Verify bot-refresh replay policy
         run: python3 .github/scripts/test-build-check-bot-refresh.py
 
+      - name: Verify model intake ancestor selection
+        if: steps.changes.outputs.docs_only != 'true'
+        run: python3 tests/test-model-intake-report.py -q
+
       - name: Verify WORK_TEST publisher contract
         run: python3 .github/scripts/test-publish-work-test-workflow.py
 
