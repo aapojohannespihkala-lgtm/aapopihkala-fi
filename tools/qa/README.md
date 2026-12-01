@@ -32,3 +32,21 @@ Poll `window.__ylisTransitionQa` until `done`. It uses the on-request probe
 - **E** edge modes change only the derived edge overlay.
 
 Record the result (SHA, scene, steps, failures) in High.
+
+## 3. Intake report (Drive queue -> `intake/<DriveFileId>` branch)
+
+`.github/workflows/model-intake-report.yml` (every 30 min at :22/:52, or by hand with `drive_file_id`)
+downloads each new GLB/ZIP from the Drive queue folder (created after `INTAKE_SINCE`), runs
+`tools/qa/ylisrinne_intake_report.py` against the newest receipt fixture and the model QA (section 1) on
+the first new BOTH_NORMAL scene, and pushes the result to its own orphan branch:
+
+    git fetch origin intake/<DriveFileId> && git show FETCH_HEAD:intake/README.md
+
+- `report.json`: exact GLB size and SHA-256, counts and deltas, new scenes (role, roots, roots added/removed
+  against the base fixture's scene of the same role), new nodes with extras, `__sceneN` token check, base node check;
+- `fixture-candidate.json`: same shape as `tests/fixtures/private-model-rNN-scene-roots.json`
+  (all new scenes; base pinned nodes + new roots — add any extra nodes the receipt test pins by hand);
+- `qa-sceneN.json`: model QA, or `qa-error.txt` if it did not finish; `FAILED.md` if the source was rejected.
+
+Report only: main, registry, Worker, catalog and the publish workflows are untouched. WORK_TEST, no CURRENT,
+as-built or HUMAN_REVIEW claim.
