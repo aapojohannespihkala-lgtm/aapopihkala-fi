@@ -4787,6 +4787,16 @@ const C80_R61_7623_WORK_TEST_CANDIDATE = {
   expectedSha256: '7623243b0f1c3deb347cc2b2245e23f72df74035423258edf183bd8f2060ad27',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R101: one private WORK_TEST candidate. Only the R101 view receipt exposes scenes.
+const C80_R101_7B53_WORK_TEST_CANDIDATE = {
+  id: 'c80-r101-7b5370f0-d-2f-sc4201-sc4204-work-test',
+  label: 'C80 R101 - D:n keittiö, sauna ja ovet - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r101-7b5370f0-d-2f-sc4201-sc4204-work-test.glb`,
+  objectKey: 'work-test/c80-r101-7b5370f0-d-2f-sc4201-sc4204-work-test.glb',
+  expectedSize: 81_322_484,
+  expectedSha256: '7b5370f0c10b2883df5690464e5b6dc628c9115d8d3633180d38d2914b7a8740',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R58_H17_H18_WORK_TEST_CANDIDATE = {
   id: 'c80-r58-h17-h18-8bd26e0b-d-2f-sc1001-sc1004-work-test',
   label: 'C80 R58 H17/H18 - A/B/C-julkisivut ja lasit - WORK_TEST/HOST_HOLD',
@@ -5029,6 +5039,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R58_H17_H18_WORK_TEST_CANDIDATE,
   C80_R60_511D_WORK_TEST_CANDIDATE,
   C80_R61_7623_WORK_TEST_CANDIDATE,
+  C80_R101_7B53_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
