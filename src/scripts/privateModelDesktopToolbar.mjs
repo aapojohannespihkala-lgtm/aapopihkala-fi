@@ -52,8 +52,10 @@
  * production check (1001, sockets 21, concealed 2).
  * 2.12.2026 01.30: R60 511d65c5 (SOL: six visible technical/ceiling fixes from HIGH-QA-R59, PR #2450) after its
  * production check (1005, sockets 21, concealed 2).
+ * 2.12.2026 09.25: R61 7623243b (IV2 ceiling penetration and 2F cable routing, PR #2452) after
+ * the owner opened it in the production viewer.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r60-511d65c5-d-2f-sc1005-sc1008-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r61-7623243b-d-2f-sc1009-sc1012-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
