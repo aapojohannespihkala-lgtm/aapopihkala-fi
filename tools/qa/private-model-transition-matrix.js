@@ -64,7 +64,16 @@
     throw new Error('camera readout did not settle within 8 seconds');
   };
   const technical = async (on) => {
-    if ((canvas.dataset.technicalReview === 'on') !== on) { click('preset', 'technical'); await wait(3500); }
+    const readState = () => {
+      const actual = canvas.dataset.technicalReview;
+      // Do not mistake a missing/malformed viewer state for Talotekniikka=off.
+      if (actual !== 'on' && actual !== 'off') throw new Error(`Talotekniikka state unavailable: ${String(actual)}`);
+      return actual === 'on';
+    };
+    if (readState() !== on) { click('preset', 'technical'); await wait(3500); }
+    // A click can be ignored (e.g. during an unfinished model transition).
+    // If that happens, the T/- matrix would otherwise silently test off twice.
+    if (readState() !== on) throw new Error(`Talotekniikka toggle failed to reach ${on ? 'on' : 'off'}`);
   };
   const diff = (a, b) => {
     const A = new Set(a.key.split('\n')), B = new Set(b.key.split('\n'));
