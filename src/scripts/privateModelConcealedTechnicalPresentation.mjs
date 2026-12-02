@@ -241,6 +241,13 @@ export const R60_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.node, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
 
+// R61 replaces only the 2F network root. The R60 1F entry still applies.
+const R61_2F_ELECTRICAL_NETWORK_ROOT = Object.freeze({
+  node: 15256, name: 'R39T2_D_SAHKOVERKKO_2F_LAITTEET_YLAPOHJA_WORK_TEST',
+  group: true, path: Object.freeze([15256]), floors: Object.freeze(['2F', 'BOTH']),
+  semantic: Object.freeze([15256, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']),
+});
+
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
 // The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
@@ -265,7 +272,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const guides = isR36
       ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
       : R31_FAMILY_SCHEMATIC_GUIDES;
-    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS]
+    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS, R61_2F_ELECTRICAL_NETWORK_ROOT]
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }

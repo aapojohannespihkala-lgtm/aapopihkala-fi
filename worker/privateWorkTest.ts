@@ -4777,6 +4777,16 @@ const C80_R60_511D_WORK_TEST_CANDIDATE = {
   expectedSha256: '511d65c531a633554080613eea775c2d910641e759e30b7b72b151469b1c121c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R61 7623243b: R60 with the IV2 ceiling penetration and 2F cable clearances. WORK_TEST/HOST_HOLD.
+const C80_R61_7623_WORK_TEST_CANDIDATE = {
+  id: 'c80-r61-7623243b-d-2f-sc1009-sc1012-work-test',
+  label: 'C80 R61 - IV2-kattoläpivienti ja 2F-kaapelireitit - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r61-7623243b-d-2f-sc1009-sc1012-work-test.glb`,
+  objectKey: 'work-test/c80-r61-7623243b-d-2f-sc1009-sc1012-work-test.glb',
+  expectedSize: 75_676_016,
+  expectedSha256: '7623243b0f1c3deb347cc2b2245e23f72df74035423258edf183bd8f2060ad27',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R58_H17_H18_WORK_TEST_CANDIDATE = {
   id: 'c80-r58-h17-h18-8bd26e0b-d-2f-sc1001-sc1004-work-test',
   label: 'C80 R58 H17/H18 - A/B/C-julkisivut ja lasit - WORK_TEST/HOST_HOLD',
@@ -5018,6 +5028,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R58_13D6_WORK_TEST_CANDIDATE,
   C80_R58_H17_H18_WORK_TEST_CANDIDATE,
   C80_R60_511D_WORK_TEST_CANDIDATE,
+  C80_R61_7623_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
