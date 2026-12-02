@@ -16055,6 +16055,12 @@ const title = 'Private 3D viewer';
         const deskToolbar = mountDesktopToolbar(document, {
           preset(id: string) {
             if (id === 'technical') {
+              // An active isolate/hide filter owns visibility. A rejected toggle must
+              // not recapture the camera or re-enter D focus (H78 regression).
+              if (canvas.dataset.objectVisibilityFilter === 'active') {
+                deskSync();
+                return;
+              }
               // Capture before the change event: its synchronous layer/focus refresh
               // must not become the camera pose we restore (H78 owner camera rule).
               const pose = deskCapturePose();
