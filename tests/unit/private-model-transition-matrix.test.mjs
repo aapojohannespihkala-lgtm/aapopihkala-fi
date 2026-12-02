@@ -46,7 +46,7 @@ test('an aborted transition run reports failures even when it cannot start', () 
 
 // Drive the actual pasteable QA script in a deterministic browser-like VM.
 // Advance simulated clock time in MessageChannel callbacks rather than sleeping.
-async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false, unstableCamera = false, inertTechnical = false, missingTechnicalState = false } = {}) {
+async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false, unstableCamera = false, inertTechnical = false, missingTechnicalState = false, technicalMovesCamera = false } = {}) {
   let now = 0;
   let preset = 'whole-building';
   let cameraReadouts = 0;
@@ -70,7 +70,10 @@ async function simulateTransitionQa({ hidden = false, missingCamera = false, mov
         return {
           get innerText() {
             if (missingCamera) return '';
-            const position = unstableCamera ? `moving-${++cameraReadouts}` : movingCamera ? preset : 'fixed-camera';
+            let position = 'fixed-camera';
+            if (technicalMovesCamera && canvas.dataset.technicalReview === 'on') position = 'shifted-camera';
+            if (movingCamera) position = preset;
+            if (unstableCamera) position = `moving-${++cameraReadouts}`;
             return 'CAM\n' + position + '\nTARGET\nfixed-target';
           },
         };
@@ -125,6 +128,15 @@ test('moving the camera on a preset change is reported as a C regression', async
   assert.equal(state.report?.aborted, undefined);
   assert.ok(state.failures.some((failure) => failure.rule === 'C'));
   assert.equal(state.failures.some((failure) => failure.rule === 'ERROR'), false);
+});
+
+test('both Talotekniikka clicks report camera movement even if the second restores the original pose', async () => {
+  const state = await simulateTransitionQa({ technicalMovesCamera: true });
+  assert.equal(state.report?.aborted, undefined);
+  const failures = state.failures.filter(({ rule, toggle }) => rule === 'C' && toggle === 'Talotekniikka');
+  assert.equal(failures.length, 20);
+  assert.equal(failures.filter(({ technicalState }) => technicalState === 'on').length, 10);
+  assert.equal(failures.filter(({ technicalState }) => technicalState === 'off').length, 10);
 });
 
 for (const [label, mode, pattern] of [

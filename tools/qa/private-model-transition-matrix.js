@@ -100,10 +100,18 @@
             else if (base[k].key !== s.key) state.failures.push({ rule: 'P', from: q, to: k, ...diff(base[k], s) });
           }
           const k = `${p}|${t ? 'T' : '-'}`;
-          const cam0 = await settledCamera();
-          await technical(!t); await technical(t);
-          const camAfterToggle = await settledCamera();
-          if (camAfterToggle !== cam0) state.failures.push({ rule: 'C', to: k, toggle: 'Talotekniikka', before: cam0, after: camAfterToggle });
+          let camBeforeToggle = await settledCamera();
+          for (const target of [!t, t]) {
+            await technical(target);
+            const camAfterToggle = await settledCamera();
+            if (camAfterToggle !== camBeforeToggle) {
+              state.failures.push({
+                rule: 'C', to: k, toggle: 'Talotekniikka', technicalState: target ? 'on' : 'off',
+                before: camBeforeToggle, after: camAfterToggle,
+              });
+            }
+            camBeforeToggle = camAfterToggle;
+          }
           if (probe().key !== base[k].key) state.failures.push({ rule: 'P', to: k, toggle: 'Talotekniikka', ...diff(base[k], probe()) });
           for (const a of ANGLES) {
             click('angle', a); await wait(2500); state.steps += 1;
