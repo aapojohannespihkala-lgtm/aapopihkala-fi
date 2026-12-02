@@ -46,13 +46,13 @@ test('an aborted transition run reports failures even when it cannot start', () 
 
 // Drive the actual pasteable QA script in a deterministic browser-like VM.
 // Advance simulated clock time in MessageChannel callbacks rather than sleeping.
-async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false, unstableCamera = false } = {}) {
+async function simulateTransitionQa({ hidden = false, missingCamera = false, movingCamera = false, unstableCamera = false, inertTechnical = false, missingTechnicalState = false } = {}) {
   let now = 0;
   let preset = 'whole-building';
   let cameraReadouts = 0;
   const canvas = {
     dataset: {
-      technicalReview: 'off',
+      technicalReview: missingTechnicalState ? undefined : 'off',
       mainViewSourceSha256: 'test-source',
       mainViewSourceSceneIndex: '985',
     },
@@ -81,7 +81,7 @@ async function simulateTransitionQa({ hidden = false, missingCamera = false, mov
       return {
         click() {
           if (kind === 'preset' && id === 'technical') {
-            canvas.dataset.technicalReview = canvas.dataset.technicalReview === 'on' ? 'off' : 'on';
+            if (!inertTechnical) canvas.dataset.technicalReview = canvas.dataset.technicalReview === 'on' ? 'off' : 'on';
           } else if (kind === 'preset') preset = id;
         },
       };
@@ -143,3 +143,21 @@ for (const [label, mode, pattern] of [
     assert.equal(state.report?.scene, '985');
   });
 }
+
+
+test('ignored Talotekniikka click aborts rather than silently testing off twice', async () => {
+  const state = await simulateTransitionQa({ inertTechnical: true });
+  assert.equal(state.done, true);
+  assert.equal(state.report?.aborted, true);
+  assert.equal(state.failures.at(-1)?.rule, 'ERROR');
+  assert.match(state.report.errors.at(-1), /Talotekniikka toggle failed to reach on/);
+  assert.ok(state.steps > 0, 'off matrix ran before on toggle was rejected');
+});
+
+test('missing Talotekniikka state fails closed before matrix acceptance', async () => {
+  const state = await simulateTransitionQa({ missingTechnicalState: true });
+  assert.equal(state.done, true);
+  assert.equal(state.report?.aborted, true);
+  assert.equal(state.report?.steps, 0);
+  assert.match(state.report.errors.at(-1), /Talotekniikka state unavailable/);
+});
