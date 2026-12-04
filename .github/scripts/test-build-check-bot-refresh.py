@@ -41,6 +41,18 @@ class BotRefreshPolicy(unittest.TestCase):
         self.assertIn("inputs.replay_pr == ''", BODY)
         self.assertIn('github.event_name != \'pull_request\'', BODY)
 
+    def test_stacked_pr_build_without_automatic_merge(self):
+        # Build PRs targeting an integration branch, but never auto-merge them.
+        triggers = BODY.split("\npermissions:\n", 1)[0]
+        pr_trigger = triggers.split("  pull_request:\n", 1)[1].split(
+            "  workflow_dispatch:\n", 1
+        )[0]
+        self.assertIn("types:", pr_trigger)
+        self.assertNotIn("branches:", pr_trigger)
+        merge_job = BODY.split("\n  merge:\n", 1)[1].split("\n    runs-on:", 1)[0]
+        self.assertIn("github.event.pull_request.base.ref == 'main'", merge_job)
+        self.assertIn("github.event.pull_request.draft == false", merge_job)
+
     def test_sha_locked_merge(self):
         self.assertIn('--raw-field sha="$HEAD_SHA"', BODY)
         self.assertIn('github.event.pull_request.number || inputs.replay_pr', BODY)
