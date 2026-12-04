@@ -2798,6 +2798,8 @@ const title = 'Private 3D viewer';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint } from '../../scripts/privateModelDFocusGhost';
 
+      import { createR101R71ReferenceMask, resolveR101R71ReferenceRoots } from '../../scripts/privateModelR101R71ReferenceVisibility.mjs';
+
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
       // Dashed lines and review aids (owner 22.11.2026 15.14: hidden by default in
@@ -14962,6 +14964,7 @@ const title = 'Private 3D viewer';
       // scene change. Legacy camera/view actions keep their existing behavior.
       const v26LayersSourceSha = 'cff2dbead53b7836747e10ef359637114ff723690ec380e313cec817e4f71d31';
       let layersGltf: any = null;
+      const r101R71ReferenceMask = createR101R71ReferenceMask();
       let v69C035LobbyPresentation: ReturnType<typeof createV69C035WhiteLobbyPresentation> | null = null;
       let v69C020UpperGlassPresentation: ReturnType<typeof createV69C020UpperGlassPresentation> | null = null;
       let layersExpectedSha: string | null = null;
@@ -14993,6 +14996,25 @@ const title = 'Private 3D viewer';
       successorCutawayInput.setAttribute('aria-label','PK1-huoltoleikkaus');
       successorCutawayRow.append(successorCutawayInput);
       m6263GlazingRow.after(successorCutawayRow);
+      // H11: the three R101 R71 roof-fit walls are reference geometry, not
+      // facade cladding. Opt in only when inspecting G2 construction sections.
+      // This row is owned by the existing Layerit panel, not a second registry.
+      const r101ReferenceRow = document.createElement('label');
+      r101ReferenceRow.className = 'layers-control';
+      r101ReferenceRow.hidden = true;
+      r101ReferenceRow.dataset.h11R71Reference = 'work-test-only';
+      const r101ReferenceInput = document.createElement('input');
+      r101ReferenceInput.type = 'checkbox';
+      r101ReferenceInput.checked = false;
+      r101ReferenceInput.setAttribute('aria-label', 'Näytä R71-viiteseinät G2-viitetarkastelussa');
+      r101ReferenceRow.append(r101ReferenceInput,
+        document.createTextNode(' R71-viiteseinät (G2-viitetarkastelu, WORK_TEST)'));
+      successorCutawayRow.after(r101ReferenceRow);
+      r101ReferenceInput.addEventListener('change', () => {
+        if (r101ReferenceInput.disabled) return;
+        clearSelection();
+        refreshLayers();
+      });
       // R31 site networks are source-bound auxiliary donors, not native C80
       // layer nodes. Keep independent 3-state controls in the existing Layerit
       // panel without adding a second layer registry or changing the GLB.
@@ -15166,6 +15188,10 @@ const title = 'Private 3D viewer';
       });
 
       const disposeLayersPresentation = () => {
+        // Undo the view-only source mask before Layerit snapshots/rebinds.
+        r101R71ReferenceMask.restore();
+        r101ReferenceRow.hidden = true;
+        delete canvas.dataset.h11R71ReferenceWalls;
         // Other preset/model paths also dispose Layerit directly. Always undo
         // #2177's temporary ghost copies before restoring the layer baseline.
         if (deskDFocus.active) {
@@ -15227,6 +15253,7 @@ const title = 'Private 3D viewer';
           refreshLayers();
         },
         onReset: () => {
+          r101ReferenceInput.checked = false;
           // Reset only layer modes. Reapplying the same view preset remounts
           // the scene and triggers mobile safe-fit, which moves the camera.
           // The current verified source/scope/floor remain authoritative.
@@ -15255,6 +15282,9 @@ const title = 'Private 3D viewer';
           if (filterActive) {
             technicalReviewInput.disabled = true;
             layersContextInput.disabled = true;
+            // Keep G2 reference controls consistent with the isolated-object
+            // filter, which owns visibility until this early return is lifted.
+            r101ReferenceInput.disabled = true;
             layersPanelControls.update(layersState, layersAvailable, { boundNodeIds: layersBoundIds, disabled: true });
             return;
           }
@@ -15431,12 +15461,31 @@ const title = 'Private 3D viewer';
               const counts = deskDFocus.apply(root, focusFootprint);
             canvas.dataset.dFocusGhost = `${dFocusLabel}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}`;
           }
+          // Apply after all scoped Layerit, D-focus and technical presentation
+          // gates. Three SHA+scene+node-matched R101 roots only, no GLB edit.
+          // Source-contract verification is separate from Layerit availability:
+          // R101 can load while the generic layer adapter is still disabled.
+          // Its exact-source G2-reference checkbox remains an independent opt-in.
+          const h11References = verified && root
+            ? resolveR101R71ReferenceRoots(layersGltf, root, layersLoadedSha) : [];
+          const h11Available = h11References.length === 3;
+          r101ReferenceRow.hidden = !h11Available;
+          r101ReferenceInput.disabled = !h11Available || filterActive;
+          if (h11Available) {
+            r101R71ReferenceMask.apply({
+              gltf: layersGltf, sceneRoot: root, loadedSha: layersLoadedSha,
+              showReferences: r101ReferenceInput.checked,
+            });
+            canvas.dataset.h11R71ReferenceWalls = r101ReferenceInput.checked
+              ? 'G2_REFERENCE_ON' : 'FACADE_OFF';
+          }
           refreshEdgeRendering(root);
           if (selectedObject && !isEffectivelyVisible(selectedObject, modelRoot)) clearSelection();
         });
       };
       onLayersModelLoaded = (gltf, session) => {
         disposeLayersPresentation();
+        r101ReferenceInput.checked = false;
         v69C035LobbyPresentation?.dispose();
         v69C035LobbyPresentation = null;
         delete canvas.dataset.v69C035LobbySourceReady;
@@ -15569,6 +15618,7 @@ const title = 'Private 3D viewer';
         refreshLayers();
       });
       resetViewDefaultsButton.addEventListener('click', () => {
+        r101ReferenceInput.checked = false;
         if (layersEnabled) layersState = resetViewerLayerPresetToDefaults(layersState);
         layersContextVisible = true;
         refreshLayers();
