@@ -65,26 +65,29 @@ test('standard facade hides exactly 3 nodes; explicit reference restores existin
   assert.equal(others.visible, true);
 });
 
-test('R101 facade guard stays active when the generic Layerit adapter is disabled', () => {
-  // Integration contract: an exact, verified R101 still needs default OFF even
-  // if the generic Layerit adapter has no R101 bindings yet.
+test('R101 facade guard stays active without generic Layerit and keeps G2 opt-in', () => {
+  // Integration contract: exact verified R101 roots are masked by default even
+  // if the generic Layerit adapter is not enabled for this source family.
   const viewer = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   const start = viewer.indexOf('const h11References =');
   assert.ok(start >= 0, 'R101 reference visibility integration exists');
   const scope = viewer.slice(start, start + 1100);
   assert.match(scope, /const h11References = verified && root\s*\?/);
-  assert.match(scope, /r101ReferenceRow\.hidden = !h11Available \|\| !layersEnabled;/);
-  assert.match(scope, /showReferences: r101ReferenceInput\.checked && layersEnabled,/);
-  assert.match(scope, /canvas\.dataset\.h11R71ReferenceWalls = r101ReferenceInput\.checked && layersEnabled/);
+  assert.match(scope, /r101ReferenceRow\.hidden = !h11Available;/);
+  assert.match(scope, /showReferences: r101ReferenceInput\.checked,/);
+  assert.match(scope, /canvas\.dataset\.h11R71ReferenceWalls = r101ReferenceInput\.checked/);
+  assert.doesNotMatch(scope, /h11References = verified && layersEnabled/);
 
   const { gltf, root } = makeSource();
   const mask = createR101R71ReferenceMask();
-  const layersEnabled = false;
-  const verified = true;
-  const roots = verified ? resolveR101R71ReferenceRoots(gltf, root, R101_R71_REFERENCE_SHA) : [];
+  const roots = resolveR101R71ReferenceRoots(gltf, root, R101_R71_REFERENCE_SHA);
   assert.equal(roots.length, 3);
   assert.equal(mask.apply({ gltf, sceneRoot: root, loadedSha: R101_R71_REFERENCE_SHA,
-    showReferences: false && layersEnabled }), 3);
+    showReferences: false }), 3);
   assert.deepEqual(roots.map(x => x.visible), [false, false, false]);
+  // Explicit G2-reference ON remains available without generic Layerit.
+  assert.equal(mask.apply({ gltf, sceneRoot: root, loadedSha: R101_R71_REFERENCE_SHA,
+    showReferences: true }), 3);
+  assert.deepEqual(roots.map(x => x.visible), [true, false, true]);
   mask.restore();
 });
