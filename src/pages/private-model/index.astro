@@ -15462,17 +15462,18 @@ const title = 'Private 3D viewer';
           // gates. Three SHA+scene+node-matched R101 roots only, no GLB edit.
           // Source-contract verification is separate from Layerit availability:
           // R101 can load while the generic layer adapter is still disabled.
+          // Its exact-source G2-reference checkbox remains an independent opt-in.
           const h11References = verified && root
             ? resolveR101R71ReferenceRoots(layersGltf, root, layersLoadedSha) : [];
           const h11Available = h11References.length === 3;
-          r101ReferenceRow.hidden = !h11Available || !layersEnabled;
-          r101ReferenceInput.disabled = !h11Available || !layersEnabled || filterActive;
+          r101ReferenceRow.hidden = !h11Available;
+          r101ReferenceInput.disabled = !h11Available || filterActive;
           if (h11Available) {
             r101R71ReferenceMask.apply({
               gltf: layersGltf, sceneRoot: root, loadedSha: layersLoadedSha,
-              showReferences: r101ReferenceInput.checked && layersEnabled,
+              showReferences: r101ReferenceInput.checked,
             });
-            canvas.dataset.h11R71ReferenceWalls = r101ReferenceInput.checked && layersEnabled
+            canvas.dataset.h11R71ReferenceWalls = r101ReferenceInput.checked
               ? 'G2_REFERENCE_ON' : 'FACADE_OFF';
           }
           refreshEdgeRendering(root);
