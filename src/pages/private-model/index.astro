@@ -15282,6 +15282,9 @@ const title = 'Private 3D viewer';
           if (filterActive) {
             technicalReviewInput.disabled = true;
             layersContextInput.disabled = true;
+            // Keep G2 reference controls consistent with the isolated-object
+            // filter, which owns visibility until this early return is lifted.
+            r101ReferenceInput.disabled = true;
             layersPanelControls.update(layersState, layersAvailable, { boundNodeIds: layersBoundIds, disabled: true });
             return;
           }
