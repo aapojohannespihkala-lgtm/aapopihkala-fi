@@ -91,3 +91,13 @@ test('R101 facade guard stays active without generic Layerit and keeps G2 opt-in
   assert.deepEqual(roots.map(x => x.visible), [true, false, true]);
   mask.restore();
 });
+
+test('object isolation locks the G2 reference toggle and restores its normal guard after filtering', () => {
+  const viewer = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const begin = viewer.indexOf("const filterActive = canvas.dataset.objectVisibilityFilter === 'active';");
+  assert.ok(begin >= 0, 'isolation state is read in the Layerit refresh');
+  const gate = viewer.slice(begin, begin + 750);
+  assert.match(gate, /if \(filterActive\) \{[\s\S]*?r101ReferenceInput\.disabled = true;[\s\S]*?return;/);
+  assert.match(viewer, /r101ReferenceInput\.disabled = !h11Available \|\| filterActive;/);
+  assert.match(viewer, /window\.addEventListener\('ylis-object-visibility-filter', \(\) => refreshLayers\(\)\);/);
+});
