@@ -119,3 +119,30 @@ test('loader name and scene-root rendering helpers', async () => {
   assert.equal(isSourceSceneRoot({ isScene: true }), true);
   assert.equal(isSourceSceneRoot({ isMesh: true }), false);
 });
+
+// Source-card evidence must not turn a same-numbered node in another GLB into
+// a clickable source citation. The actual SHA/scene/node check lives upstream;
+// this presentation guard must suppress every explicitly mismatched result.
+import { sourceLinksForSelectionEvidence } from '../../src/scripts/privateModelSourceCardLinkGuard.mjs';
+
+test('cross-SHA, cross-scene and parent-path source-card mismatches suppress links', () => {
+  const sourceLinks = [
+    { link: 'https://docs.google.com/document/d/verified-source/edit', label: 'WORK_TEST source' },
+    { link: 'https://drive.google.com/file/d/photo-source/view', label: 'Original photo' },
+  ];
+  const unchanged = structuredClone(sourceLinks);
+  for (const reason of ['SOURCE_SHA_MISMATCH', 'SOURCE_SCENE_MISMATCH', 'SOURCE_NODE_OR_PARENT_MISMATCH']) {
+    assert.deepEqual(sourceLinksForSelectionEvidence({ state: 'mismatch', reason }, sourceLinks), []);
+  }
+  assert.deepEqual(sourceLinks, unchanged, 'rejection does not mutate original source metadata');
+});
+
+test('source-card link guard preserves only the intended matched/unbound/unavailable fallback contract', () => {
+  const links = [{ link: 'https://docs.google.com/document/d/verified-source/edit', label: 'Original document' }];
+  for (const state of ['matched', 'unbound', 'unavailable']) {
+    assert.strictEqual(sourceLinksForSelectionEvidence({ state }, links), links);
+  }
+  assert.strictEqual(sourceLinksForSelectionEvidence(null, links), links);
+  assert.deepEqual(sourceLinksForSelectionEvidence({ state: 'mismatch' }, null), []);
+  assert.deepEqual(sourceLinksForSelectionEvidence({ state: 'matched' }, 'not-an-array'), []);
+});
