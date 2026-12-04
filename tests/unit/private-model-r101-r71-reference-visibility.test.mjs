@@ -72,10 +72,10 @@ test('R101 facade guard stays active when the generic Layerit adapter is disable
   const start = viewer.indexOf('const h11References =');
   assert.ok(start >= 0, 'R101 reference visibility integration exists');
   const scope = viewer.slice(start, start + 1100);
-  assert.match(scope, /const h11References = verified && root\\s*\\?/);
-  assert.match(scope, /r101ReferenceRow\\.hidden = !h11Available \\|\\| !layersEnabled;/);
-  assert.match(scope, /showReferences: r101ReferenceInput\\.checked && layersEnabled,/);
-  assert.match(scope, /canvas\\.dataset\\.h11R71ReferenceWalls = r101ReferenceInput\\.checked && layersEnabled/);
+  assert.match(scope, /const h11References = verified && root\s*\?/);
+  assert.match(scope, /r101ReferenceRow\.hidden = !h11Available \|\| !layersEnabled;/);
+  assert.match(scope, /showReferences: r101ReferenceInput\.checked && layersEnabled,/);
+  assert.match(scope, /canvas\.dataset\.h11R71ReferenceWalls = r101ReferenceInput\.checked && layersEnabled/);
 
   const { gltf, root } = makeSource();
   const mask = createR101R71ReferenceMask();
