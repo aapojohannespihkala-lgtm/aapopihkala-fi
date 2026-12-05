@@ -54,8 +54,10 @@
  * production check (1005, sockets 21, concealed 2).
  * 2.12.2026 09.25: R61 7623243b (IV2 ceiling penetration and 2F cable routing, PR #2452) after
  * the owner opened it in the production viewer.
+ * 5.12.2026: R101 7b5370f0 (R61 + R62-R100 owner-approved work incl. LOW3/sauna, C2, H74 A, sink socket;
+ * PR #2457) after Claude's production check, owner decision 5.12.2026 23.46.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r61-7623243b-d-2f-sc1009-sc1012-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r101-7b5370f0-d-2f-sc4201-sc4204-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
