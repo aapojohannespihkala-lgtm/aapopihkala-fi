@@ -142,7 +142,12 @@ jobs:
         run: python3 .github/scripts/test-build-check-bot-refresh.py
 
       - name: Verify WORK_TEST publisher contract
-        run: python3 .github/scripts/test-publish-work-test-workflow.py
+        run: |
+          python3 .github/scripts/test-publish-work-test-workflow.py
+          python3 tests/test-work-test-resolve-scene.py -q
+
+      - name: Verify WORK_TEST scene extraction with embedded textures
+        run: python3 tests/test-work-test-extract-scene.py -q
 
       - name: Verify CURRENT publisher contract
         run: python3 .github/scripts/test-publish-current-model-workflow.py
@@ -200,6 +205,7 @@ jobs:
             tests/unit/private-model-scene-selection-invalidation.test.mjs \
             tests/unit/private-model-building-part-layer-bindings.test.mjs \
             tests/unit/private-model-technical-review-presentation.test.mjs \
+            tests/unit/private-model-transition-matrix.test.mjs \
             tests/unit/private-model-technical-review-role-tint.test.mjs \
             tests/unit/private-model-electrical-checklist.test.mjs \
             tests/unit/private-model-content-visibility-panel-guard.test.mjs \
@@ -326,7 +332,8 @@ jobs:
             tests/unit/private-model-c80-storey-host-evidence.test.mjs \
             tests/unit/private-model-c80-505-h24-source-profile.test.mjs \
             tests/unit/private-model-c80-505-h24-floor-runtime.test.mjs \
-            tests/unit/private-model-c80-410-source-profile.test.mjs
+            tests/unit/private-model-c80-410-source-profile.test.mjs \
+            tests/unit/work-test-source-links-audit.test.mjs
 
       # Four self-contained K16-b/c scene33 builder guards run on every
       # executable PR. The optional original-Drive-source replay remains

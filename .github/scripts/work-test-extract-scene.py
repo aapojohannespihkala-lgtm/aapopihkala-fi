@@ -2,8 +2,10 @@
 
 Keeps every node reachable from the chosen scene, and the meshes, materials,
 cameras, accessors and bufferViews they use. Geometry bytes are copied verbatim;
-only indices are remapped. Supports the feature set present in the Ylisrinne
-models (no textures/images/skins/animations/sparse) and refuses anything else.
+only indices are remapped. Embedded PNG/JPEG/WebP texture bytes are preserved
+verbatim, and all material texture indices stay stable. Unsupported feature
+sets (skins, animations, sparse accessors, unknown extensions or external image
+URIs) are refused, never silently dropped.
 
 usage: python3 -I work-test-extract-scene.py IN.glb SCENE_INDEX OUT.glb
 
@@ -14,7 +16,9 @@ import json
 import struct
 import sys
 
-UNSUPPORTED = ("textures", "images", "samplers", "skins", "animations")
+UNSUPPORTED = ("skins", "animations")
+SUPPORTED_EXTENSIONS = {"KHR_materials_unlit"}
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
 
 
 def read_glb(path):
@@ -47,6 +51,29 @@ def main(src, scene_index, dst):
         assert not g.get(key), f"unsupported glTF feature present: {key}"
     assert len(g["buffers"]) == 1 and "uri" not in g["buffers"][0]
     assert not any("sparse" in a for a in g.get("accessors", []))
+    extensions = set(g.get("extensionsUsed", [])) | set(g.get("extensionsRequired", []))
+    assert extensions <= SUPPORTED_EXTENSIONS, f"unsupported glTF extension(s): {extensions - SUPPORTED_EXTENSIONS}"
+    assert not g.get("extensions"), "root glTF extensions are not supported"
+    images = g.get("images", [])
+    textures = g.get("textures", [])
+    samplers = g.get("samplers", [])
+    for image in images:
+        assert "uri" not in image, "external/data-URI images are not supported"
+        assert image.get("mimeType") in IMAGE_TYPES, "unsupported embedded image MIME type"
+        assert isinstance(image.get("bufferView"), int), "image bufferView is required"
+        assert 0 <= image["bufferView"] < len(g["bufferViews"])
+    for texture in textures:
+        assert "extensions" not in texture, "texture extensions are not supported"
+        assert isinstance(texture.get("source"), int) and 0 <= texture["source"] < len(images)
+        if "sampler" in texture:
+            assert isinstance(texture["sampler"], int) and 0 <= texture["sampler"] < len(samplers)
+    for material in g.get("materials", []):
+        assert set(material.get("extensions", {})) <= SUPPORTED_EXTENSIONS
+        infos = [material.get(k) for k in ("normalTexture", "occlusionTexture", "emissiveTexture")]
+        pbr = material.get("pbrMetallicRoughness", {})
+        infos += [pbr.get(k) for k in ("baseColorTexture", "metallicRoughnessTexture")]
+        for info in filter(None, infos):
+            assert isinstance(info.get("index"), int) and 0 <= info["index"] < len(textures)
 
     scene = g["scenes"][scene_index]
 
@@ -77,7 +104,12 @@ def main(src, scene_index, dst):
         "accessors",
         (a for p in prims for a in [*p["attributes"].values(), p.get("indices"), *[v for t in p.get("targets", []) for v in t.values()]]),
     )
-    views = collect("bufferViews", (g["accessors"][a].get("bufferView") for a in accessors))
+    # Preserve all embedded image buffers, including those referenced indirectly
+    # by retained materials. Keep texture/sampler indices unchanged.
+    views = collect("bufferViews", (
+        *(g["accessors"][a].get("bufferView") for a in accessors),
+        *(image["bufferView"] for image in images),
+    ))
 
     remap = {
         "nodes": {o: i for i, o in enumerate(node_order)},
@@ -94,6 +126,8 @@ def main(src, scene_index, dst):
     for v in views:
         bv = dict(g["bufferViews"][v])
         start = bv.get("byteOffset", 0)
+        assert isinstance(start, int) and isinstance(bv["byteLength"], int)
+        assert 0 <= start and 0 <= bv["byteLength"] and start + bv["byteLength"] <= len(binary), "bufferView outside BIN"
         chunk = binary[start : start + bv["byteLength"]]
         while len(new_bin) % 4:
             new_bin += b"\0"
@@ -142,8 +176,23 @@ def main(src, scene_index, dst):
     out["materials"] = [g["materials"][m] for m in materials]
     out["accessors"] = [remap_accessor(a) for a in accessors]
     out["bufferViews"] = new_views
+    if images:
+        out["images"] = [
+            {**image, "bufferView": remap["bufferViews"][image["bufferView"]]}
+            for image in images
+        ]
     out["buffers"] = [{"byteLength": len(new_bin)}]
     asset = dict(out["asset"])
+    # The output has exactly one scene (index 0). Top-level source-GLB scene
+    # selector maps are no longer valid: never advertise old 290/350/... IDs
+    # as renderable floor views in the extracted artifact. Preserve the source
+    # GLB unchanged and keep all other asset/extras provenance and HOLD flags.
+    if isinstance(asset.get("extras"), dict):
+        extras = dict(asset["extras"])
+        for selector in ("viewerFloorScenes", "latestWorkTestScenes",
+                         "previousViewerFloorScenes", "p02ParentOriginalFloorScenes"):
+            extras.pop(selector, None)
+        asset["extras"] = extras
     asset["generator"] = f"work-test-extract-scene.py: scene {scene_index} of {len(g['scenes'])} extracted verbatim (geometry bytes unchanged)"
     out["asset"] = asset
 
