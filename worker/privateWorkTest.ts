@@ -4797,6 +4797,16 @@ const C80_R101_7B53_WORK_TEST_CANDIDATE = {
   expectedSha256: '7b5370f0c10b2883df5690464e5b6dc628c9115d8d3633180d38d2914b7a8740',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R102: R101 + owner photo approvals K2-K8 (camera-free model changes). WORK_TEST/HOST_HOLD.
+const C80_R102_F7EA_WORK_TEST_CANDIDATE = {
+  id: 'c80-r102-f7ea8d32-d-2f-sc10201-sc10204-work-test',
+  label: 'C80 R102 - omistajan kuvahyväksynnät K2-K8 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r102-f7ea8d32-d-2f-sc10201-sc10204-work-test.glb`,
+  objectKey: 'work-test/c80-r102-f7ea8d32-d-2f-sc10201-sc10204-work-test.glb',
+  expectedSize: 84_015_256,
+  expectedSha256: 'f7ea8d3248cbe17c438310829bbfd445b1b12b54e31de33d3445daf5575b0e44',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R58_H17_H18_WORK_TEST_CANDIDATE = {
   id: 'c80-r58-h17-h18-8bd26e0b-d-2f-sc1001-sc1004-work-test',
   label: 'C80 R58 H17/H18 - A/B/C-julkisivut ja lasit - WORK_TEST/HOST_HOLD',
@@ -5040,6 +5050,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R60_511D_WORK_TEST_CANDIDATE,
   C80_R61_7623_WORK_TEST_CANDIDATE,
   C80_R101_7B53_WORK_TEST_CANDIDATE,
+  C80_R102_F7EA_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
