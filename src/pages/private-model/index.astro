@@ -16055,15 +16055,18 @@ const title = 'Private 3D viewer';
         const deskToolbar = mountDesktopToolbar(document, {
           preset(id: string) {
             if (id === 'technical') {
+              // Capture before the change event: its synchronous layer/focus refresh
+              // must not become the camera pose we restore (H78 owner camera rule).
+              const pose = deskCapturePose();
+              const focusKey = canvas.dataset.dFocusGhost?.split('|')[0];
               technicalReviewInput.checked = !technicalReviewInput.checked;
               technicalReviewInput.dispatchEvent(new Event('change', { bubbles: true }));
               // Review aids follow Talotekniikka: re-run the D focus in place.
-              const focusKey = canvas.dataset.dFocusGhost?.split('|')[0];
               if (focusKey) {
-                const pose = deskCapturePose();
                 deskEnterDFocus(focusKey === 'd-roof', focusKey === 'd-1f' ? '1F' : focusKey === 'd-2f' ? '2F' : null);
-                if (pose) deskApplyPose(pose);
               }
+              // Preserve the camera in whole-building as well as in D-focused views.
+              if (pose) deskApplyPose(pose);
               deskQueueDownspoutZones();
               deskSync();
               return;

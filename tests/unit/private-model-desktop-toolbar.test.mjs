@@ -92,3 +92,45 @@ test('an interrupted startup skips the same candidate once, then permits a retry
   assert.equal(data.size, 0);
   assert.equal(await runDesktopStartupAttempt('r34', () => true, () => { throw Error('storage disabled'); }), 'loaded');
 });
+
+test('Talotekniikka preserves the pre-toggle camera pose in whole-building and D focus', async () => {
+  const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const toolbar = source.indexOf('const deskToolbar = mountDesktopToolbar(document, {');
+  const handlerStart = source.indexOf('preset(id: string) {', toolbar);
+  const handlerEnd = source.indexOf('const angleBefore = deskCameraToRestore();', handlerStart);
+  assert.ok(toolbar >= 0 && handlerStart > toolbar && handlerEnd > handlerStart, 'desktop preset handler present');
+  const body = source.slice(handlerStart + 'preset(id: string) {'.length, handlerEnd);
+  // Execute the actual inline handler with camera and event doubles. The change
+  // intentionally moves the camera to catch snapshots taken after dispatch.
+  const build = new Function('technicalReviewInput', 'deskCapturePose', 'deskApplyPose',
+    'canvas', 'deskEnterDFocus', 'deskQueueDownspoutZones', 'deskSync', 'Event',
+    `return function handle(id) { ${body} }`);
+  for (const focus of [null, 'd-2f']) {
+    let camera = 3.14;
+    const calls = [];
+    const input = {
+      checked: false,
+      dispatchEvent() { calls.push('change'); camera = 77; return true; },
+    };
+    const handler = build(
+      input,
+      () => { calls.push('capture'); return { camera }; },
+      pose => { calls.push('restore'); camera = pose.camera; },
+      { dataset: focus ? { dFocusGhost: `${focus}|in:20` } : {} },
+      (roof, storey) => {
+        calls.push('focus');
+        camera = 33;
+        if (focus === 'd-2f') assert.equal(storey, '2F');
+      },
+      () => calls.push('downspout'),
+      () => calls.push('sync'),
+      class TestEvent { constructor(type) { this.type = type; } },
+    );
+    handler('technical');
+    assert.equal(camera, 3.14, `camera moved in ${focus || 'whole-building'}`);
+    assert.equal(input.checked, true);
+    assert.deepEqual(calls, focus
+      ? ['capture', 'change', 'focus', 'restore', 'downspout', 'sync']
+      : ['capture', 'change', 'restore', 'downspout', 'sync']);
+  }
+});
