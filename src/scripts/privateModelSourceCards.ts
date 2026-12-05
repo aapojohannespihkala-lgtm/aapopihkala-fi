@@ -24,7 +24,7 @@ import { C80_620R20_GLB_SHA256, C80_620R20_SCENES, isC80620R20SourceScene } from
 import { C80_620R21_GLB_SHA256, C80_620R21_SCENES, isC80620R21SourceScene } from './privateModelC80620R21SourceProfile.mjs';
 import { C80_620R22_GLB_SHA256, C80_620R22_SCENES, isC80620R22SourceScene } from './privateModelC80620R22SourceProfile.mjs';
 import { resolveC80R2ChainFloorScenes } from './privateModelC80R2ChainScenes.mjs';
-import { C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
 import { isH17H18SourceLeaf, resolveH17H18SourceLeaf } from './privateModelH17H18SourceReceipt.mjs';
 import { withSelectedGltfScenes } from './privateModelGpuLifetime.mjs';
 
@@ -580,7 +580,7 @@ export const loadModelWithSourceCards = async <T extends GltfSource & object>(
   } catch { /* Keep the loader graph; exact presentations fail closed. */ }
   // Default scene, plus the three C80R2 successor floor scenes when present.
   const json = gltf.parser?.json;
-  const chain = review?.source === C80_R58_H17_H18_SOURCE || review?.source === C80_R60_SOURCE || review?.source === C80_R61_SOURCE || review?.source === C80_R101_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
+  const chain = review?.source === C80_R58_H17_H18_SOURCE || review?.source === C80_R60_SOURCE || review?.source === C80_R61_SOURCE || review?.source === C80_R101_SOURCE || review?.source === C80_R102_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
   const rehydrate = new Set<number>([json?.scene ?? 0, ...(chain ? [chain['1F'], chain['2F'], chain.BOTH] : [])]);
   if (digest === TATE4_MJ6263_SOURCE_SHA256) {
     const indexes=Object.keys(TATE4_MJ6263_SCENES).map(Number);
