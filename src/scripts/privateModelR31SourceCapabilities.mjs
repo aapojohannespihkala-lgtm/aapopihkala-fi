@@ -93,9 +93,9 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   get [C80_R108_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R108 d2b2d5c1 (scene10801)' });
   },
-  // R109 d1135c36: plinth rectangle, feedback re-check (7.12.2026).
+  // R109 51e08956: plinth rectangle, feedback re-check (7.12.2026).
   get [C80_R109_SOURCE.glbSha256]() {
-    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R109 d1135c36 (scene10901)' });
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R109 51e08956 (scene10901)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });
