@@ -23,6 +23,10 @@ const nonArchitectureEdgeTokens = [
   'ROUTE',
   'TERRAIN',
   'UTILITY',
+  // Owner 7.12.2026: the SCALGO site surface (R67 DEM COW, two primitives -> child meshes carry only the mesh name)
+  // drew its triangle edges as a square grid over the contours. Its meshes are terrain, not architecture.
+  'SITE_ORIGINAL_DEM',
+  'UNDERDECK_SOIL',
 ];
 
 export const isSemanticViewerLine = (object: any) => {
