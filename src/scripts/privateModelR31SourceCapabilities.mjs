@@ -12,7 +12,7 @@
 //
 // A new model (e.g. R32) is added only after its RELEASED receipt: exact SHA,
 // scene/node checks and an explicit runtimeExterior list. Never by pattern.
-import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 export const R31_RUNTIME_EXTERIOR_KEYS = Object.freeze([
   'eastGable', 'gableBoarding', 'rainwater', 'carport', 'fiberBox',
@@ -76,6 +76,10 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   // R104 1cb5e6ab: owner observations on R103 and Sol photo cards V1-V5 (6.12.2026).
   get [C80_R104_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R104 1cb5e6ab (scene10401)' });
+  },
+  // R105 b30d0890: owner observations on R104 and Sol V6 (6.12.2026).
+  get [C80_R105_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R105 b30d0890 (scene10501)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });

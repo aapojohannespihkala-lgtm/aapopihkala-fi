@@ -247,3 +247,23 @@ test('restore -> other presentation swaps -> reapply keeps stack order (Talotekn
   ghost.restore();
   assert.deepEqual([outside, across].map((m) => m.material), source);
 });
+
+test('storey views: the west gable ladder is faint context; the whole-D view keeps it (owner 6.12.2026 15.27)', () => {
+  const root = new Group();
+  const ladder = meshAt(0.2, -6, 1.4, 1.4); ladder.name = 'KP011_R40_R39_WEST_LADDER_V3_2F_UP_WORK_TEST';
+  ladder.scale.set(1, 4, 1); ladder.position.y = 4;
+  const wall = meshAt(3, 0); wall.position.y = 3.5;
+  root.add(ladder, wall);
+  const original = ladder.material;
+  const faint = (o) => /^KP011_|_WEST_LADDER_/.test(o.name);
+  const ghost = createDFocusGhost(0.1, { storeyFaint: faint });
+  ghost.apply(root, dStoreyFootprint(F, '2F'));
+  assert.notEqual(ladder.material, original);
+  assert.ok(ladder.material.transparent && ladder.material.opacity <= 0.1);
+  assert.equal(wall.material.transparent, false);
+  ghost.restore();
+  assert.equal(ladder.material, original);
+  ghost.apply(root, F);
+  assert.notEqual(ladder.material.opacity, 0.1);
+  ghost.restore();
+});
