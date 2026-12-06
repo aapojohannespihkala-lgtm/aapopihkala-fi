@@ -850,6 +850,40 @@ export const C80_R103_VIEWS = Object.freeze({
     name: 'Ylisrinne_R103_OMISTAJAN_HAVAINNOT_6_12_2F_SERVICE_WORK_TEST_HOST_HOLD__scene10304' }),
 });
 
+/**
+ * R104 1cb5e6ab (Claude 6.12.2026): owner observations on R103 (H-R103-1..7) and Sol photo cards V1-V5 (owner approved 14.40).
+ * Terrain smooth normals; D west gable brown again; D plinth straight; downpipes end in gutter wells (R31 roof-water profile) and the
+ * SW temporary gutter; south fronts/frieze/glazing continuous to party lines; dark soffits, white fascia, rafter tails; north upper
+ * board-and-batten; kitchen worktop to the tall unit; V1 fence, V2 roof boxes, V3 water post, V4 window sill, V5 ceiling joints.
+ */
+export const C80_R104_WORK_TEST_ID = 'c80-r104-1cb5e6ab-d-2f-sc10401-sc10404-work-test';
+const R104_REPLACED = Object.freeze({"15584": 15914, "9003": 15815, "15606": 15915, "14480": 15909, "10564": 15817, "10565": 15818, "14424": 15908, "10567": 15820, "10568": 15821, "10569": 15822, "10570": 15823, "10571": 15824, "10572": 15825, "10573": 15826, "10574": 15827, "10575": 15828, "10576": 15829, "10577": 15830, "10578": 15831, "10579": 15832, "10580": 15833, "10581": 15834, "10582": 15835, "10583": 15836, "10584": 15837, "10585": 15838, "10586": 15839, "10587": 15840, "10588": 15841, "10589": 15842, "10590": 15843, "10591": 15844, "10592": 15845, "10593": 15846, "10594": 15847, "10595": 15848, "10596": 15849, "10597": 15850, "10598": 15851, "10599": 15852, "10600": 15853, "10601": 15854, "10602": 15855, "10603": 15856, "10604": 15857, "10605": 15858, "10606": 15859, "10607": 15860, "10608": 15861, "10609": 15862, "10610": 15863, "10611": 15864, "10612": 15865, "10613": 15866, "10614": 15867, "10615": 15868, "10616": 15869, "10617": 15870, "10618": 15871, "10619": 15872, "10620": 15873, "10621": 15874, "10622": 15875, "10623": 15876, "10624": 15877, "10625": 15878, "10626": 15879, "10627": 15880, "10628": 15881, "10629": 15882, "10630": 15883, "10631": 15884, "10632": 15885, "10633": 15886, "10634": 15887, "10635": 15888, "10636": 15889, "10637": 15890, "10638": 15891, "10639": 15892, "10640": 15893, "10641": 15894, "10642": 15895, "10643": 15896, "10644": 15897, "10645": 15898, "10646": 15899, "10647": 15900, "10648": 15901, "10649": 15902, "10650": 15903, "10651": 15904, "10652": 15905, "10653": 15906, "10654": 15907, "15314": 15916, "15695": 15917, "15699": 15919, "15618": 15792, "15608": 15786, "15609": 15787, "15610": 15788, "15574": 15795, "15575": 15796, "15576": 15797, "15579": 15798, "15580": 15799, "15581": 15800, "15620": 15711, "15621": 15712, "15622": 15713, "15623": 15714, "15624": 15715, "15625": 15716, "15626": 15717, "15627": 15718, "15628": 15719, "15629": 15720, "15630": 15721, "15631": 15722, "15632": 15723, "15633": 15724, "15634": 15725, "15635": 15726, "15636": 15727, "15637": 15728, "15638": 15729, "15639": 15730, "15640": 15731, "15641": 15732, "15642": 15733, "15643": 15734, "15644": 15735, "15645": 15736, "15646": 15737, "15647": 15738, "15648": 15739, "15649": 15740, "15650": 15741, "15651": 15742, "15652": 15743, "15653": 15744, "15654": 15745, "15655": 15746, "15656": 15747, "15657": 15748, "15658": 15749, "15659": 15750, "15660": 15751, "15661": 15752, "15662": 15753, "15663": 15754, "15664": 15755, "15665": 15756, "15666": 15757, "15667": 15758, "15668": 15759, "15669": 15760, "15670": 15761, "15671": 15762, "15672": 15763, "15673": 15764, "15674": 15765, "15675": 15766, "15676": 15767, "15677": 15768, "15678": 15769, "15679": 15770, "15680": 15771, "15681": 15772, "15682": 15773, "15683": 15774, "15684": 15775, "15685": 15776, "15686": 15777, "15687": 15778, "15688": 15779, "15689": 15780, "15690": 15781, "15691": 15782, "15692": 15783, "15693": 15784, "15694": 15785});
+export const C80_R104_SOURCE = Object.freeze({
+  ...C80_R103_SOURCE,
+  glbSha256: '1cb5e6ab6f3849062ab1ae26eb68b242222beff149f8d7e299885c96615cec25',
+  glbBytes: 87_867_472,
+  baseGlbSha256: C80_R103_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R103_SOURCE.chainGlbSha256, R103: C80_R103_SOURCE.glbSha256 }),
+  sceneCount: 1207, nodeCount: 15920, meshCount: 6054, materialCount: 898, accessorCount: 13147, bufferViewCount: 13154,
+  envelopeRoot: 15919,
+  replacedHallRoots: Object.freeze([...C80_R103_SOURCE.replacedHallRoots, ...Object.keys(R104_REPLACED).map(Number), 14426, 15598, 15599, 15600, 15601]),
+  extraRoots: Object.freeze(C80_R103_SOURCE.extraRoots.map(id => R104_REPLACED[id] ?? id)),
+  extraRootsBoth: Object.freeze([
+    ...C80_R103_SOURCE.extraRootsBoth.filter(id => ![15598, 15599, 15600, 15601].includes(id)).map(id => R104_REPLACED[id] ?? id),
+    15704, 15705, 15706, 15707, 15708, 15709, 15710, 15791, 15793, 15814, 15910, 15911,
+  ]),
+});
+export const C80_R104_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R103_VIEWS.dNormal, role: 'R104_D_NORMAL', sceneIndex: 1203, rootCount: 645, rootFnv32: '8ae7f539',
+    name: 'Ylisrinne_R104_HAVAINNOT_JA_KORTIT_V1_V5_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene10401' }),
+  dService: Object.freeze({ ...C80_R103_VIEWS.dService, role: 'R104_D_SERVICE', sceneIndex: 1204, rootCount: 644, rootFnv32: '44315dfa',
+    name: 'Ylisrinne_R104_HAVAINNOT_JA_KORTIT_V1_V5_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene10402' }),
+  upperNormal: Object.freeze({ ...C80_R103_VIEWS.upperNormal, role: 'R104_2F_NORMAL', sceneIndex: 1205, rootCount: 214, rootFnv32: '5c28d62d',
+    name: 'Ylisrinne_R104_HAVAINNOT_JA_KORTIT_V1_V5_2F_NORMAL_WORK_TEST_HOST_HOLD__scene10403' }),
+  upperService: Object.freeze({ ...C80_R103_VIEWS.upperService, role: 'R104_2F_SERVICE', sceneIndex: 1206, rootCount: 213, rootFnv32: '7661c81a',
+    name: 'Ylisrinne_R104_HAVAINNOT_JA_KORTIT_V1_V5_2F_SERVICE_WORK_TEST_HOST_HOLD__scene10404' }),
+});
+
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -878,6 +912,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R101_SOURCE,views:C80_R101_VIEWS}),
  Object.freeze({source:C80_R102_SOURCE,views:C80_R102_VIEWS}),
  Object.freeze({source:C80_R103_SOURCE,views:C80_R103_VIEWS}),
+ Object.freeze({source:C80_R104_SOURCE,views:C80_R104_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -889,7 +924,7 @@ export function c80R32HViewerSceneIndices(json, sha) {
  if (!family || !views.every(view => isC80R32HSceneSource(json, sha, view.sceneIndex, view.role, view.floor)))
   throw new Error('C80_R31_REVIEW_SOURCE_MISMATCH');
  // This receipt owns its four views. Inherited 350-352 are historical.
- const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
+ const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE || family.source === C80_R104_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
  return new Set([family.source.defaultScene, ...views.map(view => view.sceneIndex),
   ...(floorScenes ? [floorScenes['1F'], floorScenes['2F'], floorScenes.BOTH] : [])]);
 }
@@ -1042,6 +1077,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R102_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R102 D'},
   [C80_R103_WORK_TEST_ID]:{source:C80_R103_SOURCE,views:C80_R103_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R103_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R103 D'},
+  [C80_R104_WORK_TEST_ID]:{source:C80_R104_SOURCE,views:C80_R104_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R104_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R104 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -1109,6 +1146,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R101_VIEWS).map(v=>[v.role,r32hView(v,C80_R101_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R102_VIEWS).map(v=>[v.role,r32hView(v,C80_R102_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R103_VIEWS).map(v=>[v.role,r32hView(v,C80_R103_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R104_VIEWS).map(v=>[v.role,r32hView(v,C80_R104_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{

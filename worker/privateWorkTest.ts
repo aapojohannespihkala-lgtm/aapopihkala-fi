@@ -4797,6 +4797,16 @@ const C80_R101_7B53_WORK_TEST_CANDIDATE = {
   expectedSha256: '7b5370f0c10b2883df5690464e5b6dc628c9115d8d3633180d38d2914b7a8740',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R104: R103 + owner observations 6.12.2026 14.34 and Sol photo cards V1-V5. WORK_TEST/HOST_HOLD.
+const C80_R104_1CB5_WORK_TEST_CANDIDATE = {
+  id: 'c80-r104-1cb5e6ab-d-2f-sc10401-sc10404-work-test',
+  label: 'C80 R104 - havainnot 6.12 + kortit V1-V5 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r104-1cb5e6ab-d-2f-sc10401-sc10404-work-test.glb`,
+  objectKey: 'work-test/c80-r104-1cb5e6ab-d-2f-sc10401-sc10404-work-test.glb',
+  expectedSize: 87_867_472,
+  expectedSha256: '1cb5e6ab6f3849062ab1ae26eb68b242222beff149f8d7e299885c96615cec25',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R103: R102 + owner production observations 6.12.2026 (downpipes, balconies A-C like D, colours, plinth). WORK_TEST/HOST_HOLD.
 const C80_R103_ADC6_WORK_TEST_CANDIDATE = {
   id: 'c80-r103-adc66020-d-2f-sc10301-sc10304-work-test',
@@ -5062,6 +5072,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R101_7B53_WORK_TEST_CANDIDATE,
   C80_R102_F7EA_WORK_TEST_CANDIDATE,
   C80_R103_ADC6_WORK_TEST_CANDIDATE,
+  C80_R104_1CB5_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
