@@ -4797,6 +4797,16 @@ const C80_R101_7B53_WORK_TEST_CANDIDATE = {
   expectedSha256: '7b5370f0c10b2883df5690464e5b6dc628c9115d8d3633180d38d2914b7a8740',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R103: R102 + owner production observations 6.12.2026 (downpipes, balconies A-C like D, colours, plinth). WORK_TEST/HOST_HOLD.
+const C80_R103_ADC6_WORK_TEST_CANDIDATE = {
+  id: 'c80-r103-adc66020-d-2f-sc10301-sc10304-work-test',
+  label: 'C80 R103 - omistajan havainnot 6.12 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r103-adc66020-d-2f-sc10301-sc10304-work-test.glb`,
+  objectKey: 'work-test/c80-r103-adc66020-d-2f-sc10301-sc10304-work-test.glb',
+  expectedSize: 86_059_472,
+  expectedSha256: 'adc660200e8af75f895b733dc64ae3e4f2e4499cc438811d1c49d9b12dbafdf9',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R102: R101 + owner photo approvals K2-K8 (camera-free model changes). WORK_TEST/HOST_HOLD.
 const C80_R102_F7EA_WORK_TEST_CANDIDATE = {
   id: 'c80-r102-f7ea8d32-d-2f-sc10201-sc10204-work-test',
@@ -5051,6 +5061,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R61_7623_WORK_TEST_CANDIDATE,
   C80_R101_7B53_WORK_TEST_CANDIDATE,
   C80_R102_F7EA_WORK_TEST_CANDIDATE,
+  C80_R103_ADC6_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

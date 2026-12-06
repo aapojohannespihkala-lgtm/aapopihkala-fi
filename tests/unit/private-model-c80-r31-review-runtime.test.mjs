@@ -16,7 +16,7 @@ import {
  C80_R31_9E0B_VIEWS,
  C80_R32H_VIEWS,
  C80_R33_VIEWS,
- C80_R34_VIEWS, C80_R35_VIEWS, C80_R36_VIEWS, C80_R38_VIEWS, C80_R39_VIEWS, C80_R40_VIEWS, C80_R43_VIEWS, C80_R44_VIEWS, C80_R45_VIEWS, C80_R47_VIEWS, C80_R48_VIEWS, C80_R49_VIEWS, C80_R50_VIEWS, C80_R52_VIEWS, C80_R55_VIEWS, C80_R56_VIEWS, C80_R57_VIEWS, C80_R58_VIEWS, C80_R58_H17_H18_VIEWS, C80_R60_VIEWS, C80_R61_VIEWS, C80_R101_VIEWS, C80_R102_VIEWS,
+ C80_R34_VIEWS, C80_R35_VIEWS, C80_R36_VIEWS, C80_R38_VIEWS, C80_R39_VIEWS, C80_R40_VIEWS, C80_R43_VIEWS, C80_R44_VIEWS, C80_R45_VIEWS, C80_R47_VIEWS, C80_R48_VIEWS, C80_R49_VIEWS, C80_R50_VIEWS, C80_R52_VIEWS, C80_R55_VIEWS, C80_R56_VIEWS, C80_R57_VIEWS, C80_R58_VIEWS, C80_R58_H17_H18_VIEWS, C80_R60_VIEWS, C80_R61_VIEWS, C80_R101_VIEWS, C80_R102_VIEWS, C80_R103_VIEWS,
  isC80R31Scene769770Source,
  r31WorkTestReview,
  r31ViewerLayerSceneReceipt,
@@ -57,6 +57,7 @@ test('R31 opt-in runtime binds the R31 roles plus the R32H family views',()=>{
   ...Object.values(C80_R61_VIEWS).map(v=>v.role),
   ...Object.values(C80_R101_VIEWS).map(v=>v.role),
   ...Object.values(C80_R102_VIEWS).map(v=>v.role),
+  ...Object.values(C80_R103_VIEWS).map(v=>v.role),
  ]);
  assert.equal(ROLES.K5_PINK_OFF.spec.sceneIndex,752);
  assert.equal(ROLES.RAIN5.spec.sceneIndex,752);
@@ -67,7 +68,7 @@ test('R31 opt-in runtime binds the R31 roles plus the R32H family views',()=>{
  assert.notEqual(ROLES.L16_CURVE_KIV_CASE_COMBINED.spec.curveDonorGlbSha256,
   ROLES.L16_CURVE_KIV_CASE_COMBINED.spec.caseDonorGlbSha256);
  const hashes=Object.values(ROLES).map(r=>r.spec.glbSha256);
- assert.equal(new Set(hashes).size,32);
+ assert.equal(new Set(hashes).size,33);
  assert.equal(ROLES[NORMAL_R300].spec.glbSha256,ROLES[SERVICE_R300].spec.glbSha256);
  assert.equal(ROLES[NORMAL_R300].spec.sceneIndex,759);
  assert.equal(ROLES[SERVICE_R300].spec.sceneIndex,760);
