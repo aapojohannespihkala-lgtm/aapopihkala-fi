@@ -4798,13 +4798,13 @@ const C80_R101_7B53_WORK_TEST_CANDIDATE = {
 } as const satisfies PrivateWorkTestCandidate;
 
 // R106: R105 + Sol photo cards V11-V15 (6.12.2026). WORK_TEST/HOST_HOLD.
-const C80_R106_737F_WORK_TEST_CANDIDATE = {
-  id: 'c80-r106-737f949d-d-2f-sc10601-sc10604-work-test',
+const C80_R106_F800_WORK_TEST_CANDIDATE = {
+  id: 'c80-r106-f800f402-d-2f-sc10601-sc10604-work-test',
   label: 'C80 R106 - kortit V11-V15 - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r106-737f949d-d-2f-sc10601-sc10604-work-test.glb`,
-  objectKey: 'work-test/c80-r106-737f949d-d-2f-sc10601-sc10604-work-test.glb',
-  expectedSize: 90_124_732,
-  expectedSha256: '737f949da3c7c15310f54a4a6d30645fb5a2ed28d8d2e6cce71507ccc9da1707',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r106-f800f402-d-2f-sc10601-sc10604-work-test.glb`,
+  objectKey: 'work-test/c80-r106-f800f402-d-2f-sc10601-sc10604-work-test.glb',
+  expectedSize: 90_185_492,
+  expectedSha256: 'f800f40269feb4c04a8aca31cd1a93796a86228d97f872db30ea5c8564775c0d',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R105: R104 + owner observations 6.12.2026 15.27 and Sol V6. WORK_TEST/HOST_HOLD.
@@ -5094,7 +5094,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R103_ADC6_WORK_TEST_CANDIDATE,
   C80_R104_1CB5_WORK_TEST_CANDIDATE,
   C80_R105_B30D_WORK_TEST_CANDIDATE,
-  C80_R106_737F_WORK_TEST_CANDIDATE,
+  C80_R106_F800_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

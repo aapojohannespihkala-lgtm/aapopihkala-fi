@@ -81,9 +81,9 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   get [C80_R105_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R105 b30d0890 (scene10501)' });
   },
-  // R106 737f949d: Sol photo cards V11-V15 (6.12.2026).
+  // R106 f800f402: Sol photo cards V11-V15 (6.12.2026).
   get [C80_R106_SOURCE.glbSha256]() {
-    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R106 737f949d (scene10601)' });
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R106 f800f402 (scene10601)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });

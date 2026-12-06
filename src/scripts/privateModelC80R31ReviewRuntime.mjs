@@ -920,28 +920,28 @@ export const C80_R105_VIEWS = Object.freeze({
 });
 
 /**
- * R106 737f949d (Claude 6.12.2026): Sol photo cards V11-V15 "muuta malliin" items (summary 17iU1xJnK7cLLte6B9nsH_U1ph3zbAX3-WnlQZl4FcFA).
+ * R106 f800f402 (Claude 6.12.2026): Sol photo cards V11-V15 "muuta malliin" items (summary 17iU1xJnK7cLLte6B9nsH_U1ph3zbAX3-WnlQZl4FcFA).
  * North band 550 mm with six boards and the D plate; NW gutter-well outlet along the wall; south lower balcony face
- * ~11 boards; low pyramid caps on the D/C main fence posts.
+ * ~11 boards; low pyramid caps on the D/C main fence posts; C/B and B/A yard divisions follow the ground (owner 16.55).
  */
-export const C80_R106_WORK_TEST_ID = 'c80-r106-737f949d-d-2f-sc10601-sc10604-work-test';
-const R106_REPLACED = Object.freeze({"15939": 16007});
+export const C80_R106_WORK_TEST_ID = 'c80-r106-f800f402-d-2f-sc10601-sc10604-work-test';
+const R106_REPLACED = Object.freeze({"15939": 16007, "16000": 16010});
 export const C80_R106_SOURCE = Object.freeze({
   ...C80_R105_SOURCE,
-  glbSha256: '737f949da3c7c15310f54a4a6d30645fb5a2ed28d8d2e6cce71507ccc9da1707',
-  glbBytes: 90_124_732,
+  glbSha256: 'f800f40269feb4c04a8aca31cd1a93796a86228d97f872db30ea5c8564775c0d',
+  glbBytes: 90_185_492,
   baseGlbSha256: C80_R105_SOURCE.glbSha256,
   chainGlbSha256: Object.freeze({ ...C80_R105_SOURCE.chainGlbSha256, R105: C80_R105_SOURCE.glbSha256 }),
-  sceneCount: 1215, nodeCount: 16010, meshCount: 6139, materialCount: 901, accessorCount: 13471, bufferViewCount: 13478,
+  sceneCount: 1215, nodeCount: 16011, meshCount: 6140, materialCount: 901, accessorCount: 13477, bufferViewCount: 13484,
   replacedHallRoots: Object.freeze([...C80_R105_SOURCE.replacedHallRoots, ...Object.keys(R106_REPLACED).map(Number)]),
   extraRoots: Object.freeze(C80_R105_SOURCE.extraRoots.map(id => R106_REPLACED[id] ?? id)),
   extraRootsBoth: Object.freeze([...C80_R105_SOURCE.extraRootsBoth.map(id => R106_REPLACED[id] ?? id), 16006, 16008, 16009]),
   extraRootsUpper: Object.freeze((C80_R105_SOURCE.extraRootsUpper ?? []).map(id => R106_REPLACED[id] ?? id)),
 });
 export const C80_R106_VIEWS = Object.freeze({
-  dNormal: Object.freeze({ ...C80_R105_VIEWS.dNormal, role: 'R106_D_NORMAL', sceneIndex: 1211, rootCount: 652, rootFnv32: '62e1dead',
+  dNormal: Object.freeze({ ...C80_R105_VIEWS.dNormal, role: 'R106_D_NORMAL', sceneIndex: 1211, rootCount: 652, rootFnv32: 'df871523',
     name: 'Ylisrinne_R106_SOL_V11_V15_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene10601' }),
-  dService: Object.freeze({ ...C80_R105_VIEWS.dService, role: 'R106_D_SERVICE', sceneIndex: 1212, rootCount: 651, rootFnv32: 'bfa41e5e',
+  dService: Object.freeze({ ...C80_R105_VIEWS.dService, role: 'R106_D_SERVICE', sceneIndex: 1212, rootCount: 651, rootFnv32: '33152d28',
     name: 'Ylisrinne_R106_SOL_V11_V15_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene10602' }),
   upperNormal: Object.freeze({ ...C80_R105_VIEWS.upperNormal, role: 'R106_2F_NORMAL', sceneIndex: 1213, rootCount: 214, rootFnv32: '2e2fece5',
     name: 'Ylisrinne_R106_SOL_V11_V15_2F_NORMAL_WORK_TEST_HOST_HOLD__scene10603' }),
