@@ -182,7 +182,15 @@ const noRaycast: Mesh['raycast'] = () => {};
  * in the D views. `hideObject` names those source roots (schematic, assumed
  * routes, review guides); their meshes are left out and restored on exit.
  */
-export type DFocusGhostOptions = { hideObject?: (object: Object3D) => boolean };
+export type DFocusGhostOptions = {
+  hideObject?: (object: Object3D) => boolean;
+  /**
+   * Owner 6.12.2026 15.27 ("tikkaiden osat voisi himmentää tässä näkymässä"): exterior parts that
+   * are not part of the storey (the west gable ladder and its wall brackets) are faint context in
+   * the storey views (footprint with a height band), whatever their position in plan.
+   */
+  storeyFaint?: (object: Object3D) => boolean;
+};
 
 export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {}) => {
   const snapshots = new Map<Mesh, Snapshot>();
@@ -335,6 +343,16 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       aidMemo.set(object, value);
       return value;
     };
+    const storeyView = Number.isFinite(footprint.y0) || Number.isFinite(footprint.y1);
+    const faintMemo = new Map<Object3D, boolean>();
+    const isStoreyFaint = (object: Object3D | null): boolean => {
+      if (!storeyView || !options.storeyFaint || !object || object === root) return false;
+      const known = faintMemo.get(object);
+      if (known !== undefined) return known;
+      const value = options.storeyFaint(object) || isStoreyFaint(object.parent);
+      faintMemo.set(object, value);
+      return value;
+    };
     const keptBySource = new Map<Material, Material>();
     const capBySource = new Map<Material, MeshBasicMaterial>();
     for (const mesh of meshes) {
@@ -354,7 +372,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       }
       const overlap = footprintOverlap(box, footprint);
       const large = Math.max(...box.getSize(size).toArray()) >= D_FOCUS_SPLIT_MIN_SIZE;
-      const mode = architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
+      const mode = isStoreyFaint(mesh) ? 'outside' : architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
         : overlap <= 0.02 ? 'outside'
           : large ? 'split'
             : insideCenter(box, footprint) ? 'inside' : 'outside');

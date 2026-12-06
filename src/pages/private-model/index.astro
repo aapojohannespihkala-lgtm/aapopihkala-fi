@@ -2854,7 +2854,10 @@ const title = 'Private 3D viewer';
           /LOGICAL_DIAGRAM|_SCHEMATIC_|ELECTRICAL_ROUTE_OPTIN|REVIEW_BENT_GUIDES|RAIN_ZONES_PRESENTATION_ONLY|_ARROW_VISUAL/.test(object?.name ?? '')) return true;
         return isUndergroundTechnical(object);
       };
-      const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid });
+      // Owner 6.12.2026 15.27: the west gable ladder (KP011) and its brackets are faint in the D storey views.
+      const isDeskStoreyFaint = (object: THREE.Object3D) =>
+        typeof object.name === 'string' && /^KP011_|_WEST_LADDER_/.test(object.name);
+      const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint });
       const status = document.querySelector<HTMLElement>('#viewer-status');
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);
