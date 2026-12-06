@@ -4797,6 +4797,16 @@ const C80_R101_7B53_WORK_TEST_CANDIDATE = {
   expectedSha256: '7b5370f0c10b2883df5690464e5b6dc628c9115d8d3633180d38d2914b7a8740',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R108: R107 + owner eave photo 6.12.2026 22.17 and Sol V16-V20. WORK_TEST/HOST_HOLD.
+const C80_R108_D2B2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r108-d2b2d5c1-d-2f-sc10801-sc10804-work-test',
+  label: 'C80 R108 - räystäs, maasto, V16-V20 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r108-d2b2d5c1-d-2f-sc10801-sc10804-work-test.glb`,
+  objectKey: 'work-test/c80-r108-d2b2d5c1-d-2f-sc10801-sc10804-work-test.glb',
+  expectedSize: 93_001_464,
+  expectedSha256: 'd2b2d5c13e1c1f2eb346d94db0b550562243d68890e5ac076ab1df3a154966c7',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5106,6 +5116,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R105_B30D_WORK_TEST_CANDIDATE,
   C80_R106_F800_WORK_TEST_CANDIDATE,
   C80_R107_4CDF_WORK_TEST_CANDIDATE,
+  C80_R108_D2B2_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
