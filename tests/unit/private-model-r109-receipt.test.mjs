@@ -72,7 +72,7 @@ test('R109 keeps concealed networks and sockets; one flush D west plinth, no dup
     assert.equal(sockets.length, floor === 'BOTH' ? 22 : 8, role);
   }
   assert.deepEqual(r31ViewerSourceCapabilities(sha),
-    {...r31ViewerSourceCapabilities(C80_R108_SOURCE.glbSha256), label: 'R109 d1135c36 (scene10901)'});
+    {...r31ViewerSourceCapabilities(C80_R108_SOURCE.glbSha256), label: 'R109 51e08956 (scene10901)'});
 });
 
 test('R109 identity is the same in viewer and Worker and is separate from R108', () => {
@@ -81,10 +81,10 @@ test('R109 identity is the same in viewer and Worker and is separate from R108',
   assert.equal(r31WorkTestReview({id, path}).source, C80_R109_SOURCE);
   assert.notEqual(id, C80_R108_WORK_TEST_ID);
   const worker = readFileSync(new URL('../../worker/privateWorkTest.ts', import.meta.url), 'utf8');
-  const declaration = worker.split('const C80_R109_D113_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
+  const declaration = worker.split('const C80_R109_51E0_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
   assert.ok(declaration.includes(`id: '${id}'`));
   assert.ok(declaration.includes(`objectKey: 'work-test/${id}.glb'`));
   assert.ok(declaration.includes(`expectedSha256: '${sha}'`));
-  assert.match(declaration, /expectedSize: 94_666_872/);
-  assert.match(worker, /\n  C80_R109_D113_WORK_TEST_CANDIDATE,\n/);
+  assert.match(declaration, /expectedSize: 93_028_792/);
+  assert.match(worker, /\n  C80_R109_51E0_WORK_TEST_CANDIDATE,\n/);
 });

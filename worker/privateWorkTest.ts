@@ -4808,13 +4808,13 @@ const C80_R108_D2B2_WORK_TEST_CANDIDATE = {
 } as const satisfies PrivateWorkTestCandidate;
 
 // R109: R108 + owner 7.12.2026 00.24 (plinth is a rectangle) and feedback re-check. WORK_TEST/HOST_HOLD.
-const C80_R109_D113_WORK_TEST_CANDIDATE = {
-  id: 'c80-r109-d1135c36-d-2f-sc10901-sc10904-work-test',
+const C80_R109_51E0_WORK_TEST_CANDIDATE = {
+  id: 'c80-r109-51e08956-d-2f-sc10901-sc10904-work-test',
   label: 'C80 R109 - sokkeli suorakaide, palautteet - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r109-d1135c36-d-2f-sc10901-sc10904-work-test.glb`,
-  objectKey: 'work-test/c80-r109-d1135c36-d-2f-sc10901-sc10904-work-test.glb',
-  expectedSize: 94_666_872,
-  expectedSha256: 'd1135c361e343e8e45a2e497e7de273553ee6b32d09e5e62943861233918c3de',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r109-51e08956-d-2f-sc10901-sc10904-work-test.glb`,
+  objectKey: 'work-test/c80-r109-51e08956-d-2f-sc10901-sc10904-work-test.glb',
+  expectedSize: 93_028_792,
+  expectedSha256: '51e089566f8ade83e2b388dfecea5e0d2d23d194c6a4db2f52ae86d51a614bf4',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
@@ -5127,7 +5127,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R106_F800_WORK_TEST_CANDIDATE,
   C80_R107_4CDF_WORK_TEST_CANDIDATE,
   C80_R108_D2B2_WORK_TEST_CANDIDATE,
-  C80_R109_D113_WORK_TEST_CANDIDATE,
+  C80_R109_51E0_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
