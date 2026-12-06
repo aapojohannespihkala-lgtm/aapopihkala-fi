@@ -57,8 +57,9 @@
  * 5.12.2026: R101 7b5370f0 (R61 + R62-R100 owner-approved work incl. LOW3/sauna, C2, H74 A, sink socket;
  * PR #2457) after Claude's production check, owner decision 5.12.2026 23.46.
  * 6.12.2026: R102 f7ea8d32 (R101 + owner photo approvals K2-K8; PR #2462) after Claude's production check.
+ * 6.12.2026: R103 adc66020 (R102 + owner production observations; PR #2464) after Claude's production check.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r102-f7ea8d32-d-2f-sc10201-sc10204-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r103-adc66020-d-2f-sc10301-sc10304-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
