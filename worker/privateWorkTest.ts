@@ -4847,6 +4847,16 @@ const C80_R112_D369_WORK_TEST_CANDIDATE = {
   expectedSha256: 'd369a2ea7e2bd45b43ecc044c7f3e33b3ba1d688cea775cbdfdc4563dfd8ddae',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R113: R112 + owner 7.12.2026 18.01 (thinned eave, soffit ~6.10 at the wall). WORK_TEST/HOST_HOLD.
+const C80_R113_8F67_WORK_TEST_CANDIDATE = {
+  id: 'c80-r113-8f67998d-d-2f-sc11301-sc11304-work-test',
+  label: 'C80 R113 - räystäs ohennettu - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r113-8f67998d-d-2f-sc11301-sc11304-work-test.glb`,
+  objectKey: 'work-test/c80-r113-8f67998d-d-2f-sc11301-sc11304-work-test.glb',
+  expectedSize: 94_043_004,
+  expectedSha256: '8f67998d17913f4646a8a837c6fd1e71d61cc4c70e47cd5141cc53ba0eb930a7',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5161,6 +5171,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R110_50CB_WORK_TEST_CANDIDATE,
   C80_R111_9FFE_WORK_TEST_CANDIDATE,
   C80_R112_D369_WORK_TEST_CANDIDATE,
+  C80_R113_8F67_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
