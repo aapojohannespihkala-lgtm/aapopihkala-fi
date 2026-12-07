@@ -316,6 +316,7 @@ jobs:
             tests/unit/private-model-r108-receipt.test.mjs \
             tests/unit/private-model-r109-receipt.test.mjs \
             tests/unit/private-model-r110-receipt.test.mjs \
+            tests/unit/private-model-r111-receipt.test.mjs \
             tests/unit/private-model-r110-roofwater-reconcile.test.mjs \
             tests/unit/private-model-r31-network-drape.test.mjs \
             tests/unit/private-model-edge-terrain.test.mjs \

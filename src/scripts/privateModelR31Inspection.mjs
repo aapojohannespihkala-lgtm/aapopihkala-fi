@@ -67,8 +67,10 @@ export const R31_LOWVOLT_DISPLAY_Y = R31_FIBER_DISPLAY_Y + 0.15;
  * floated above the ground where the site falls ~1 m to the east). Low voltage stays 0.15 m above fibre/storm as before.
  * Presentation only; the source has no Z.
  */
-export const R31_FIBER_DRAPE_DEPTH_M = 0.65;
-export const R31_LOWVOLT_DRAPE_DEPTH_M = R31_FIBER_DRAPE_DEPTH_M - 0.15;
+// Owner 7.12.2026 16.44 (common sense): a low-voltage cable lies about 0.7 m under the ground (usual LV burial depth) and
+// follows the ground all the way to the building; fibre/storm stay 0.15 m deeper so the two never coincide.
+export const R31_LOWVOLT_DRAPE_DEPTH_M = 0.7;
+export const R31_FIBER_DRAPE_DEPTH_M = R31_LOWVOLT_DRAPE_DEPTH_M + 0.15;
 
 /** 2D map points -> Y-up points: draped below groundAt (resampled every <= 1 m) or on the fixed display level. */
 function r31MapPoints(THREE, points, displayY, groundAt, depthM) {

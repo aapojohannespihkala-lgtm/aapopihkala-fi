@@ -4,13 +4,14 @@ import * as THREE from 'three';
 import { R31_ROOFWATER_PROFILE, R110_ROOFWATER_PROFILE } from '../../src/scripts/privateModelR31RoofWater.mjs';
 import { buildR31RoofWaterOverlay } from '../../src/scripts/privateModelR31Inspection.mjs';
 import { c80RoofWaterProfileFor, c80R31RoofWaterSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
-import { C80_R109_SOURCE, C80_R110_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
+import { C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 
 // Owner 7.12.2026 15.44: "rännikaivojen ja talotekniikan tuon talotekniikkanäkymän hommat pitäisi yhteensovittaa".
 const P = R110_ROOFWATER_PROFILE;
 
 test('R110 uses the reconciled roof-water profile, older models keep the 23.11 overlay', () => {
   assert.equal(c80RoofWaterProfileFor(C80_R110_SOURCE.glbSha256), P);
+  assert.equal(c80RoofWaterProfileFor(C80_R111_SOURCE.glbSha256), P);
   assert.equal(c80RoofWaterProfileFor(C80_R109_SOURCE.glbSha256), R31_ROOFWATER_PROFILE);
 });
 
@@ -48,7 +49,8 @@ test('model gutter wells and downpipes colour as SADEVESI in the technical view'
   for (const name of ['R110_GUTTER_WELL_NW_MERIKA_ELEGANCE_1790RS_OUTLET_ALONG_WALL_SOUTH_WORK_TEST',
     'R108_GUTTER_WELL_NE_MERIKA_ELEGANCE_1790RS_HOSE_ALONG_PLINTH_WORK_TEST',
     'R105_GUTTER_WELL_SE_MERIKA_ELEGANCE_1790RS_AGAINST_PLINTH_WORK_TEST',
-    'R104_SW_TEMPORARY_HALF_ROUND_GUTTER_150_ALONG_TERRACE_STEP_WORK_TEST']) {
+    'R104_SW_TEMPORARY_HALF_ROUND_GUTTER_150_ALONG_TERRACE_STEP_WORK_TEST',
+    'R105_AB_N_DOWNPIPE_OUTLET_INTO_ELEGANCE_BASKET_WORK_TEST__R111']) {
     const node = { name, parent: root, userData: {} };
     assert.equal(c80R31RoofWaterSystemOf({ name: 'part', parent: node, userData: {} }, root), 'SADEVESI', name);
   }

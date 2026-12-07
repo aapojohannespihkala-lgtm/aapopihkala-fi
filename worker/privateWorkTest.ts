@@ -4827,6 +4827,16 @@ const C80_R110_50CB_WORK_TEST_CANDIDATE = {
   expectedSha256: '50cbc49a4428e17a6ed9d5476e95ea051cc645f8e513b28e6c22bf3eccc129b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R111: R110 + owner 7.12.2026 16.44 (round downpipe bends, brown band to the D brick pier). WORK_TEST/HOST_HOLD.
+const C80_R111_9FFE_WORK_TEST_CANDIDATE = {
+  id: 'c80-r111-9ffeb5b1-d-2f-sc11101-sc11104-work-test',
+  label: 'C80 R111 - syöksyjen mutkat, ruskea nauha päätyyn - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r111-9ffeb5b1-d-2f-sc11101-sc11104-work-test.glb`,
+  objectKey: 'work-test/c80-r111-9ffeb5b1-d-2f-sc11101-sc11104-work-test.glb',
+  expectedSize: 93_668_860,
+  expectedSha256: '9ffeb5b11832aaec949d4d5ef7e12a90c1f59394ec569aa025c1d18867d1aa70',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5139,6 +5149,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R108_D2B2_WORK_TEST_CANDIDATE,
   C80_R109_51E0_WORK_TEST_CANDIDATE,
   C80_R110_50CB_WORK_TEST_CANDIDATE,
+  C80_R111_9FFE_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
