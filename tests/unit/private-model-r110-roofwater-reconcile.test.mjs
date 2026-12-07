@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { R31_ROOFWATER_PROFILE, R110_ROOFWATER_PROFILE } from '../../src/scripts/privateModelR31RoofWater.mjs';
 import { buildR31RoofWaterOverlay } from '../../src/scripts/privateModelR31Inspection.mjs';
 import { c80RoofWaterProfileFor, c80R31RoofWaterSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
-import { C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
+import { C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 
 // Owner 7.12.2026 15.44: "rännikaivojen ja talotekniikan tuon talotekniikkanäkymän hommat pitäisi yhteensovittaa".
 const P = R110_ROOFWATER_PROFILE;
@@ -12,6 +12,7 @@ const P = R110_ROOFWATER_PROFILE;
 test('R110 uses the reconciled roof-water profile, older models keep the 23.11 overlay', () => {
   assert.equal(c80RoofWaterProfileFor(C80_R110_SOURCE.glbSha256), P);
   assert.equal(c80RoofWaterProfileFor(C80_R111_SOURCE.glbSha256), P);
+  assert.equal(c80RoofWaterProfileFor(C80_R112_SOURCE.glbSha256), P);
   assert.equal(c80RoofWaterProfileFor(C80_R109_SOURCE.glbSha256), R31_ROOFWATER_PROFILE);
 });
 
