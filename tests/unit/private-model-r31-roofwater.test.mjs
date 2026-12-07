@@ -91,6 +91,6 @@ test('roof-water overlay: plain solids, card carries certainty and assumption', 
 test('viewer loads roof water as its own Layerit row behind the site-network gate', () => {
   const source = readFileSync(fileURLToPath(new URL('../../src/pages/private-model/index.astro', import.meta.url)), 'utf8');
   assert.match(source, /\['roofwater', 'Kattovedet: syöksyjen jatkot ja purut \(WORK_TEST\)'\]/);
-  assert.match(source, /r31SiteNetworks\.roofwater = buildR31RoofWaterOverlay\(THREE, c80RoofWaterProfileFor\(layersLoadedSha\)\)/);
+  assert.match(source, /r31SiteNetworks\.roofwater = buildR31RoofWaterOverlay\(THREE, c80RoofWaterProfileFor\(layersLoadedSha\) as any\)/);
   assert.match(source, /const siteOk = whole && Boolean\(r31Capabilities\(\)\?\.siteNetworks\)/);
 });
