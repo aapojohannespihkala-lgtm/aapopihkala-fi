@@ -4867,6 +4867,16 @@ const C80_R113L_C8CD_WORK_TEST_CANDIDATE = {
   expectedSha256: 'c8cdb8e43dbe712c679cda7e58fcfd2d9f4bd0a3ce4532c78ed77cb575fc0ae1',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R114: R113L + owner 7.12.2026 22.00 (north upper zone same rhythm as the lower row, brown band ~3 boards). WORK_TEST/HOST_HOLD.
+const C80_R114_88BF_WORK_TEST_CANDIDATE = {
+  id: 'c80-r114-88bf656a-d-2f-sc11401-sc11404-work-test',
+  label: 'C80 R114 - pohjoisen yläosa samaan pystylautarytmiin - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r114-88bf656a-d-2f-sc11401-sc11404-work-test.glb`,
+  objectKey: 'work-test/c80-r114-88bf656a-d-2f-sc11401-sc11404-work-test.glb',
+  expectedSize: 80_940_728,
+  expectedSha256: '88bf656af9848611a34eae8e3c1404ad43f869f1a90658d450a82e1aa8e6bcbd',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5183,6 +5193,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R112_D369_WORK_TEST_CANDIDATE,
   C80_R113_8F67_WORK_TEST_CANDIDATE,
   C80_R113L_C8CD_WORK_TEST_CANDIDATE,
+  C80_R114_88BF_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
