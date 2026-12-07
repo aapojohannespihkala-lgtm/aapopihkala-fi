@@ -4907,6 +4907,16 @@ const C80_R117_4CD1_WORK_TEST_CANDIDATE = {
   expectedSha256: '4cd15f212973b9354924f59d783d509dd707f17201d6ea8432344c49c7925611',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R118: R117 + H-R112-3 8.12.2026 (D2F balcony glazing junctions: lower rail, transparent band, posts, top track). WORK_TEST/HOST_HOLD.
+const C80_R118_6162_WORK_TEST_CANDIDATE = {
+  id: 'c80-r118-61628200-d-2f-sc11801-sc11804-work-test',
+  label: 'C80 R118 - D:n parvekelasituksen liitokset - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r118-61628200-d-2f-sc11801-sc11804-work-test.glb`,
+  objectKey: 'work-test/c80-r118-61628200-d-2f-sc11801-sc11804-work-test.glb',
+  expectedSize: 82_018_916,
+  expectedSha256: '616282004cf6c3d1a50877374fd224556e50c1bae00c79a93a9b3da395cc72cd',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5227,6 +5237,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R115_EEA3_WORK_TEST_CANDIDATE,
   C80_R116_0D7D_WORK_TEST_CANDIDATE,
   C80_R117_4CD1_WORK_TEST_CANDIDATE,
+  C80_R118_6162_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
