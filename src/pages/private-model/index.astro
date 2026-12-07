@@ -2579,12 +2579,13 @@ const title = 'Private 3D viewer';
       import { V90_H20_SOURCE_SHA256 } from '../../scripts/privateModelC80R2V90H20LayerSourceProfile.mjs';
       import { V90_IV_P04_SOURCE_SHA256 } from '../../scripts/privateModelC80R2V90IVP04LayerSourceProfile.mjs';
       // @ts-ignore - R31 review roots and inspection overlays have unit coverage.
-      import { resolveC80R31TechnicalReviewRoots, c80R31RoofWaterSystemOf, resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../scripts/privateModelC80R31TechnicalReview.mjs';
+      import { resolveC80R31TechnicalReviewRoots, c80R31RoofWaterSystemOf, c80RoofWaterProfileFor, resolveC80R36SocketRoots, c80R36SocketSystemOf } from '../../scripts/privateModelC80R31TechnicalReview.mjs';
       // @ts-ignore - pure overlay builders, THREE injected.
       import { R31_DRAINAGE_SOURCE, R31_EXTERIOR_DONORS, buildR31DrainageOverlay, buildR31RoofWaterOverlay, buildR31InfraOverlay, buildR31FiberOverlay, buildR31StormOverlay, buildR31LowVoltageOverlay, buildR31ExteriorDonorOverlay, buildR31WestGableInfill, buildR31GableBoarding, buildR31WestBrickCompletion, buildR31FiberEntryBox, buildR31FiberEntryLink, isR31WestGableBoardingSource, R31_GABLE_BOARDING_COLOR, isR31ReplacedWestDownpipe, loadR31EastGableOverlay, relocateR31Downpipes, syncR31ExteriorDonorMaterials, setR31SiteNetworkLayerMode } from '../../scripts/privateModelR31Inspection.mjs';
       import { R31_LOCUS_FIBER_LINES } from '../../scripts/privateModelR31LocusFiber.mjs';
       import { R31_LOCUS_STORM_LINES, R31_LOCUS_STORM_FLOW_MARKS } from '../../scripts/privateModelR31LocusStorm.mjs';
       import { R31_LOCUS_LOWVOLT_LINES, R31_LOCUS_LOWVOLT_SOURCE } from '../../scripts/privateModelR31LocusLowVoltage.mjs';
+      import { r31GroundAt } from '../../scripts/privateModelR31GroundGrid.mjs';
       import { r31SiteLayerKeyForNetwork } from '../../scripts/privateModelR31SiteLayerKey.mjs';
       import { r31ViewerSourceCapabilities, r31RuntimeExteriorAllowed } from '../../scripts/privateModelR31SourceCapabilities.mjs';
       import { presetVisibilitySignature } from '../../scripts/privateModelPresetVisibilityProbe.mjs';
@@ -15924,6 +15925,12 @@ const title = 'Private 3D viewer';
             `Locus sadevesiviemäri ${counts.STORM ?? 0} linjaa 2D, ei tonttiliittymää (lähin 42 m); ` +
             `Locus pienjännite ${counts.LOWVOLT ?? 0} linjaa 2D (NONCURRENT, syvyys ja liittymä avoimia)`;
         }
+        // Owner 7.12.2026 15.44: the roof-water overlay follows the loaded model (R110: model wells + surface pipes).
+        const rwProfile: any = c80RoofWaterProfileFor(layersLoadedSha);
+        if (r31SiteNetworks.roofwater && r31SiteNetworks.roofwater.userData?.profileId !== (rwProfile.id ?? 'R31_20261123')) {
+          r31SiteNetworks.roofwater.parent?.remove(r31SiteNetworks.roofwater);
+          r31SiteNetworks.roofwater = buildR31RoofWaterOverlay(THREE, rwProfile);
+        }
         const wantsSiteNetworks = siteOk && (technical || Object.values(r31SiteLayerOverrides).some(mode => mode !== 'hidden'));
         if (wantsSiteNetworks && !r31SiteLoading && !Object.keys(r31SiteNetworks).length) {
           r31SiteLoading = (async () => {
@@ -15935,14 +15942,15 @@ const title = 'Private 3D viewer';
               console.warn('R31 drainage source failed', error);
             }
             // Owner 23.11.2026 07.27: roof-water continuations from field observations.
-            r31SiteNetworks.roofwater = buildR31RoofWaterOverlay(THREE);
+            r31SiteNetworks.roofwater = buildR31RoofWaterOverlay(THREE, c80RoofWaterProfileFor(layersLoadedSha) as any);
             r31SiteNetworks.infra = buildR31InfraOverlay(THREE, p139adLocusWorkZRoutes as any, p139acVerticalReferenceM);
-            r31SiteNetworks.fiber = buildR31FiberOverlay(THREE, R31_LOCUS_FIBER_LINES as any);
-            r31SiteNetworks.fiberEntry = buildR31FiberEntryLink(THREE, R31_LOCUS_FIBER_LINES as any);
+            // Owner 7.12.2026 16.05: the 2D map networks drape below the site surface instead of floating on a fixed level.
+            r31SiteNetworks.fiber = buildR31FiberOverlay(THREE, R31_LOCUS_FIBER_LINES as any, undefined, r31GroundAt as any);
+            r31SiteNetworks.fiberEntry = buildR31FiberEntryLink(THREE, R31_LOCUS_FIBER_LINES as any, undefined, r31GroundAt as any);
             // Owner 23.11: Locus municipal stormwater sewer as its own 2D system (no Z, no plot link).
-            r31SiteNetworks.storm = buildR31StormOverlay(THREE, R31_LOCUS_STORM_LINES as any, R31_LOCUS_STORM_FLOW_MARKS as any);
+            r31SiteNetworks.storm = buildR31StormOverlay(THREE, R31_LOCUS_STORM_LINES as any, R31_LOCUS_STORM_FLOW_MARKS as any, undefined, r31GroundAt as any);
             // Owner 23.11 00.34: Locus low-voltage (32 selected G2b lines) as its own 2D system.
-            r31SiteNetworks.lowvolt = buildR31LowVoltageOverlay(THREE, R31_LOCUS_LOWVOLT_LINES as any, R31_LOCUS_LOWVOLT_SOURCE as any);
+            r31SiteNetworks.lowvolt = buildR31LowVoltageOverlay(THREE, R31_LOCUS_LOWVOLT_LINES as any, R31_LOCUS_LOWVOLT_SOURCE as any, undefined, r31GroundAt as any);
           })().finally(() => { r31SiteLoading = null; r31SyncExteriorDonors(); });
         }
         if (!r31 || r31ExteriorLoading || Object.keys(r31ExteriorDonors).length) return;

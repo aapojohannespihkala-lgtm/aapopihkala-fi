@@ -4817,6 +4817,16 @@ const C80_R109_51E0_WORK_TEST_CANDIDATE = {
   expectedSha256: '51e089566f8ade83e2b388dfecea5e0d2d23d194c6a4db2f52ae86d51a614bf4',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R110: R109 + owner 7.12.2026 15.44 (gutter wells reconciled with the technical view). WORK_TEST/HOST_HOLD.
+const C80_R110_50CB_WORK_TEST_CANDIDATE = {
+  id: 'c80-r110-50cbc49a-d-2f-sc11001-sc11004-work-test',
+  label: 'C80 R110 - rännikaivot ja talotekniikka - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r110-50cbc49a-d-2f-sc11001-sc11004-work-test.glb`,
+  objectKey: 'work-test/c80-r110-50cbc49a-d-2f-sc11001-sc11004-work-test.glb',
+  expectedSize: 93_321_408,
+  expectedSha256: '50cbc49a4428e17a6ed9d5476e95ea051cc645f8e513b28e6c22bf3eccc129b3',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5128,6 +5138,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R107_4CDF_WORK_TEST_CANDIDATE,
   C80_R108_D2B2_WORK_TEST_CANDIDATE,
   C80_R109_51E0_WORK_TEST_CANDIDATE,
+  C80_R110_50CB_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

@@ -63,11 +63,41 @@ export const R31_FIBER_DISPLAY_Y = -0.9;
 export const R31_LOWVOLT_DISPLAY_Y = R31_FIBER_DISPLAY_Y + 0.15;
 
 /**
+ * Display depths below the local ground for the draped 2D map networks (owner 7.12.2026 16.05: a fixed display level
+ * floated above the ground where the site falls ~1 m to the east). Low voltage stays 0.15 m above fibre/storm as before.
+ * Presentation only; the source has no Z.
+ */
+export const R31_FIBER_DRAPE_DEPTH_M = 0.65;
+export const R31_LOWVOLT_DRAPE_DEPTH_M = R31_FIBER_DRAPE_DEPTH_M - 0.15;
+
+/** 2D map points -> Y-up points: draped below groundAt (resampled every <= 1 m) or on the fixed display level. */
+function r31MapPoints(THREE, points, displayY, groundAt, depthM) {
+  const level = (x, y) => {
+    const g = groundAt ? groundAt(x, y) : null;
+    return g == null ? displayY : g - depthM;
+  };
+  if (!groundAt) return points.map(([x, y]) => new THREE.Vector3(x, displayY, -y));
+  const out = [];
+  points.forEach(([x, y], i) => {
+    if (i > 0) {
+      const [px, py] = points[i - 1];
+      const n = Math.floor(Math.hypot(x - px, y - py));
+      for (let k = 1; k < n; k += 1) {
+        const t = k / n, sx = px + (x - px) * t, sy = py + (y - py) * t;
+        out.push(new THREE.Vector3(sx, level(sx, sy), -sy));
+      }
+    }
+    out.push(new THREE.Vector3(x, level(x, y), -y));
+  });
+  return out;
+}
+
+/**
  * Locus low-voltage network (2D map, NONCURRENT) as thin tubes on its own
  * display level. Each line keeps its Shape record and G3 id; nothing is
  * joined to the house or to the building's own electrical system.
  */
-export function buildR31LowVoltageOverlay(THREE, lines, source = {}, displayY = R31_LOWVOLT_DISPLAY_Y) {
+export function buildR31LowVoltageOverlay(THREE, lines, source = {}, displayY = R31_LOWVOLT_DISPLAY_Y, groundAt = null) {
   const group = new THREE.Group();
   group.name = 'R31_INFRA_LOCUS_LOWVOLT_2D_MAP_WORK_TEST';
   const color = R31_INSPECTION_COLORS.LOWVOLT;
@@ -76,7 +106,7 @@ export function buildR31LowVoltageOverlay(THREE, lines, source = {}, displayY = 
   let segments = 0;
   for (const line of lines ?? []) {
     if (!Array.isArray(line.points) || line.points.length < 2) continue;
-    const pts = line.points.map(([x, y]) => new THREE.Vector3(x, displayY, -y));
+    const pts = r31MapPoints(THREE, line.points, displayY, groundAt, R31_LOWVOLT_DRAPE_DEPTH_M);
     const path = new THREE.CurvePath();
     for (let i = 1; i < pts.length; i += 1) {
       if (pts[i].distanceTo(pts[i - 1]) > 1e-4) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
@@ -95,7 +125,8 @@ export function buildR31LowVoltageOverlay(THREE, lines, source = {}, displayY = 
     group.add(mesh);
     count += 1;
   }
-  group.userData = { counts: { LOWVOLT: count, LOWVOLT_SEGMENTS: segments }, presentationOnly: true, displayY };
+  group.userData = { counts: { LOWVOLT: count, LOWVOLT_SEGMENTS: segments }, presentationOnly: true, displayY,
+    draped: Boolean(groundAt), drapeDepthM: groundAt ? R31_LOWVOLT_DRAPE_DEPTH_M : null };
   return group;
 }
 
@@ -104,7 +135,7 @@ export function buildR31LowVoltageOverlay(THREE, lines, source = {}, displayY = 
  * level, plus flow-direction cones from the source flow marks. No Z, no plot
  * connection: nothing is drawn towards the house.
  */
-export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R31_FIBER_DISPLAY_Y) {
+export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R31_FIBER_DISPLAY_Y, groundAt = null) {
   const group = new THREE.Group();
   group.name = 'R31_INFRA_LOCUS_STORM_SEWER_2D_MAP_WORK_TEST';
   const color = R31_INSPECTION_COLORS.STORM_MUNICIPAL;
@@ -114,7 +145,7 @@ export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R3
   let count = 0;
   for (const line of lines ?? []) {
     if (!Array.isArray(line.points) || line.points.length < 2) continue;
-    const pts = line.points.map(([x, y]) => new THREE.Vector3(x, displayY, -y));
+    const pts = r31MapPoints(THREE, line.points, displayY, groundAt, R31_FIBER_DRAPE_DEPTH_M);
     const path = new THREE.CurvePath();
     for (let i = 1; i < pts.length; i += 1) {
       if (pts[i].distanceTo(pts[i - 1]) > 1e-4) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
@@ -133,8 +164,9 @@ export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R3
   for (const mark of flowMarks ?? []) {
     const [a, b] = mark.points ?? [];
     if (!a || !b) continue;
-    const from = new THREE.Vector3(a[0], displayY, -a[1]);
-    const to = new THREE.Vector3(b[0], displayY, -b[1]);
+    const level = (x, y) => { const g = groundAt ? groundAt(x, y) : null; return g == null ? displayY : g - R31_FIBER_DRAPE_DEPTH_M; };
+    const from = new THREE.Vector3(a[0], level(a[0], a[1]), -a[1]);
+    const to = new THREE.Vector3(b[0], level(b[0], b[1]), -b[1]);
     const dir = to.clone().sub(from);
     const len = dir.length();
     if (len < 1e-4) continue;
@@ -148,7 +180,8 @@ export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R3
     group.add(cone);
     flows += 1;
   }
-  group.userData = { counts: { STORM: count, STORM_FLOW: flows }, presentationOnly: true, displayY };
+  group.userData = { counts: { STORM: count, STORM_FLOW: flows }, presentationOnly: true, displayY,
+    draped: Boolean(groundAt), drapeDepthM: groundAt ? R31_FIBER_DRAPE_DEPTH_M : null };
   return group;
 }
 
@@ -157,7 +190,7 @@ export function buildR31StormOverlay(THREE, lines, flowMarks = [], displayY = R3
  * Y-up frame (x, y, -Y). Z is unresolved in the source, so every line sits
  * on R31_FIBER_DISPLAY_Y and is marked physicalZClaim false.
  */
-export function buildR31FiberOverlay(THREE, lines, displayY = R31_FIBER_DISPLAY_Y) {
+export function buildR31FiberOverlay(THREE, lines, displayY = R31_FIBER_DISPLAY_Y, groundAt = null) {
   const group = new THREE.Group();
   group.name = 'R31_INFRA_LOCUS_FIBER_2D_MAP_WORK_TEST';
   const material = new THREE.MeshStandardMaterial({ color: R31_INSPECTION_COLORS.FIBER,
@@ -165,7 +198,7 @@ export function buildR31FiberOverlay(THREE, lines, displayY = R31_FIBER_DISPLAY_
   let count = 0;
   for (const line of lines ?? []) {
     if (!Array.isArray(line.points) || line.points.length < 2) continue;
-    const pts = line.points.map(([x, y]) => new THREE.Vector3(x, displayY, -y));
+    const pts = r31MapPoints(THREE, line.points, displayY, groundAt, R31_FIBER_DRAPE_DEPTH_M);
     const path = new THREE.CurvePath();
     for (let i = 1; i < pts.length; i += 1) {
       if (pts[i].distanceTo(pts[i - 1]) > 1e-4) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
@@ -180,7 +213,8 @@ export function buildR31FiberOverlay(THREE, lines, displayY = R31_FIBER_DISPLAY_
     group.add(mesh);
     count += 1;
   }
-  group.userData = { counts: { FIBER: count }, presentationOnly: true, displayY };
+  group.userData = { counts: { FIBER: count }, presentationOnly: true, displayY,
+    draped: Boolean(groundAt), drapeDepthM: groundAt ? R31_FIBER_DRAPE_DEPTH_M : null };
   return group;
 }
 
@@ -826,7 +860,7 @@ export function buildR31FiberEntryBox(THREE, material) {
  * nearest Locus fibre map point north of the facade. The link is a work
  * assumption (the map itself ends inside the house outline).
  */
-export function buildR31FiberEntryLink(THREE, lines, displayY = R31_FIBER_DISPLAY_Y) {
+export function buildR31FiberEntryLink(THREE, lines, displayY = R31_FIBER_DISPLAY_Y, groundAt = null) {
   const { box, conduitX, conduitZ, outsideMinG1Y } = R31_FIBER_ENTRY;
   let best = null;
   for (const line of lines ?? []) {
@@ -840,8 +874,10 @@ export function buildR31FiberEntryLink(THREE, lines, displayY = R31_FIBER_DISPLA
   group.name = 'R31_FIBER_ENTRY_LINK_WORK_ASSUMPTION';
   const material = new THREE.MeshStandardMaterial({ color: R31_INSPECTION_COLORS.FIBER, emissive: R31_INSPECTION_COLORS.FIBER,
     emissiveIntensity: 0.4, roughness: 0.6, metalness: 0, transparent: true, opacity: 0.55 });
-  const pts = [new THREE.Vector3(conduitX, box.y - box.h / 2, conduitZ), new THREE.Vector3(conduitX, displayY, conduitZ)];
-  if (best) pts.push(new THREE.Vector3(best.x, displayY, -best.y));
+  // Draped (owner 7.12.2026): the drop ends at the same level as the draped fibre map line.
+  const levelAt = (x, y) => { const g = groundAt ? groundAt(x, y) : null; return g == null ? displayY : g - R31_FIBER_DRAPE_DEPTH_M; };
+  const pts = [new THREE.Vector3(conduitX, box.y - box.h / 2, conduitZ), new THREE.Vector3(conduitX, levelAt(conduitX, -conduitZ), conduitZ)];
+  if (best) pts.push(new THREE.Vector3(best.x, levelAt(best.x, best.y), -best.y));
   const path = new THREE.CurvePath();
   for (let i = 1; i < pts.length; i += 1) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
   const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 24, 0.03, 6, false), material);
@@ -1104,8 +1140,18 @@ const ROOFWATER_ASSUMED_PIPE = 'Oletus: putken reitti, Ø110, yläpinta vähint�
 const ROOFWATER_ASSUMED_WELL = 'Oletus: mallin mitat (Ø315-runko noin 0,8 m maan alle, huppu Ø300 0,20 m maan yläpuolella, helma Ø460, 110 mm lähtö) yleisestä Merika 110/315 -rännikaivosta; omistajan "Melika" tulkittu Merikaksi, ei mitattu.';
 const rwFmt = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 
+const ROOFWATER_ASSUMED_SURFACE_PIPE = 'Oletus: putken/letkun linja maanpinnalla mallin rännikaivon sivulähdöstä purkupaikkaan; 2026 kuvissa pintaputket, reitti ja purun tarkka kohta arvioita, ei mitattu.';
 function roofwaterPipeCard(id, pipe) {
   const t = ROOFWATER_TEXT[id];
+  if (pipe.surface) {
+    const [lo, hi] = pipe.groundRangeM;
+    return {
+      roofwaterRoute: t.route, roofwaterCertainty: t.certainty, roofwaterUncertainty: ROOFWATER_ASSUMED_SURFACE_PIPE,
+      roofwaterCoverM: 'maanpinnalla (pintaputki/letku)',
+      roofwaterSlopePct: `maanpinnan mukaan, pudotus ${rwFmt(hi - lo)} m / ${rwFmt(pipe.lengthM)} m`,
+      roofwaterBasis: R31_ROOFWATER_SOURCE.basis, physicalZClaim: false,
+    };
+  }
   return {
     roofwaterRoute: t.route, roofwaterCertainty: t.certainty, roofwaterUncertainty: ROOFWATER_ASSUMED_PIPE,
     roofwaterCoverM: `${rwFmt(pipe.coverM[0])}–${rwFmt(pipe.coverM[1])} m maanpinnasta (putken yläpinta)`,
@@ -1202,6 +1248,9 @@ export function buildR31RoofWaterOverlay(THREE, profile = R31_ROOFWATER_PROFILE)
       roofwaterBasis: R31_ROOFWATER_SOURCE.basis, physicalZClaim: false };
     group.add(mesh); counts.ROOFWATER_GUTTER += 1;
   }
-  group.userData = { source: R31_ROOFWATER_SOURCE, counts, presentationOnly: true };
+  // R110: the wells and the SW gutter are the model's own (coloured SADEVESI in the technical view).
+  counts.ROOFWATER_WELL += Object.keys(profile.modelWells ?? {}).length;
+  counts.ROOFWATER_GUTTER += Object.keys(profile.modelGutters ?? {}).length;
+  group.userData = { source: R31_ROOFWATER_SOURCE, counts, presentationOnly: true, profileId: profile.id ?? 'R31_20261123' };
   return group;
 }
