@@ -315,6 +315,8 @@ jobs:
             tests/unit/private-model-r107-receipt.test.mjs \
             tests/unit/private-model-r108-receipt.test.mjs \
             tests/unit/private-model-r109-receipt.test.mjs \
+            tests/unit/private-model-r110-receipt.test.mjs \
+            tests/unit/private-model-r110-roofwater-reconcile.test.mjs \
             tests/unit/private-model-edge-terrain.test.mjs \
             tests/unit/private-model-d-focus-ghost.test.mjs \
             tests/unit/private-model-preset-visibility-probe.test.mjs \

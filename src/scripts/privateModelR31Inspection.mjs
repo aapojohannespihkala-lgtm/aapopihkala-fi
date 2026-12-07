@@ -1104,8 +1104,18 @@ const ROOFWATER_ASSUMED_PIPE = 'Oletus: putken reitti, Ø110, yläpinta vähint�
 const ROOFWATER_ASSUMED_WELL = 'Oletus: mallin mitat (Ø315-runko noin 0,8 m maan alle, huppu Ø300 0,20 m maan yläpuolella, helma Ø460, 110 mm lähtö) yleisestä Merika 110/315 -rännikaivosta; omistajan "Melika" tulkittu Merikaksi, ei mitattu.';
 const rwFmt = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 
+const ROOFWATER_ASSUMED_SURFACE_PIPE = 'Oletus: putken/letkun linja maanpinnalla mallin rännikaivon sivulähdöstä purkupaikkaan; 2026 kuvissa pintaputket, reitti ja purun tarkka kohta arvioita, ei mitattu.';
 function roofwaterPipeCard(id, pipe) {
   const t = ROOFWATER_TEXT[id];
+  if (pipe.surface) {
+    const [lo, hi] = pipe.groundRangeM;
+    return {
+      roofwaterRoute: t.route, roofwaterCertainty: t.certainty, roofwaterUncertainty: ROOFWATER_ASSUMED_SURFACE_PIPE,
+      roofwaterCoverM: 'maanpinnalla (pintaputki/letku)',
+      roofwaterSlopePct: `maanpinnan mukaan, pudotus ${rwFmt(hi - lo)} m / ${rwFmt(pipe.lengthM)} m`,
+      roofwaterBasis: R31_ROOFWATER_SOURCE.basis, physicalZClaim: false,
+    };
+  }
   return {
     roofwaterRoute: t.route, roofwaterCertainty: t.certainty, roofwaterUncertainty: ROOFWATER_ASSUMED_PIPE,
     roofwaterCoverM: `${rwFmt(pipe.coverM[0])}–${rwFmt(pipe.coverM[1])} m maanpinnasta (putken yläpinta)`,
@@ -1202,6 +1212,9 @@ export function buildR31RoofWaterOverlay(THREE, profile = R31_ROOFWATER_PROFILE)
       roofwaterBasis: R31_ROOFWATER_SOURCE.basis, physicalZClaim: false };
     group.add(mesh); counts.ROOFWATER_GUTTER += 1;
   }
-  group.userData = { source: R31_ROOFWATER_SOURCE, counts, presentationOnly: true };
+  // R110: the wells and the SW gutter are the model's own (coloured SADEVESI in the technical view).
+  counts.ROOFWATER_WELL += Object.keys(profile.modelWells ?? {}).length;
+  counts.ROOFWATER_GUTTER += Object.keys(profile.modelGutters ?? {}).length;
+  group.userData = { source: R31_ROOFWATER_SOURCE, counts, presentationOnly: true, profileId: profile.id ?? 'R31_20261123' };
   return group;
 }

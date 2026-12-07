@@ -11,7 +11,8 @@
  * WORK_TEST/HOST_HOLD only: no CURRENT, as-built or installation claim.
  */
 import { C80_620R22_REVIEW_MEP_NODES } from './privateModelC80620R22FloorRuntime.mjs';
-import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { R31_ROOFWATER_PROFILE, R110_ROOFWATER_PROFILE } from './privateModelR31RoofWater.mjs';
+import { isR31FamilyViewerSha, r31ViewerLayerSceneReceipt, isR32HFamilySha, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE, C80_R110_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 /** R31 COW successors of R22 review roots and R31-only technical roots. */
 export const C80_R31_TECHNICAL_REVIEW_ADDITIONS = Object.freeze([
@@ -122,7 +123,13 @@ const R108_WORK_TEST_RAIN_ROOTS = Object.freeze([
   ...R106_WORK_TEST_RAIN_ROOTS.filter(r => r.node !== 15940),
   Object.freeze({node: 16055, name: 'R108_GUTTER_WELL_NE_MERIKA_ELEGANCE_1790RS_HOSE_ALONG_PLINTH_WORK_TEST'}),
 ]);
-const roofWaterRootsFor = sha => sha === C80_R109_SOURCE.glbSha256 || sha === C80_R108_SOURCE.glbSha256 ? R108_WORK_TEST_RAIN_ROOTS
+// R110: the NW well outlet turns south along the wall (owner 7.12.2026 15.44, reconciled with the technical view).
+const R110_WORK_TEST_RAIN_ROOTS = Object.freeze([
+  ...R108_WORK_TEST_RAIN_ROOTS.filter(r => r.node !== 16007),
+  Object.freeze({node: 16064, name: 'R110_GUTTER_WELL_NW_MERIKA_ELEGANCE_1790RS_OUTLET_ALONG_WALL_SOUTH_WORK_TEST'}),
+]);
+const roofWaterRootsFor = sha => sha === C80_R110_SOURCE.glbSha256 ? R110_WORK_TEST_RAIN_ROOTS
+  : sha === C80_R109_SOURCE.glbSha256 || sha === C80_R108_SOURCE.glbSha256 ? R108_WORK_TEST_RAIN_ROOTS
   : sha === C80_R107_SOURCE.glbSha256 || sha === C80_R106_SOURCE.glbSha256 ? R106_WORK_TEST_RAIN_ROOTS
   : sha === C80_R105_SOURCE.glbSha256 ? R105_WORK_TEST_RAIN_ROOTS
   : sha === C80_R104_SOURCE.glbSha256 ? R104_WORK_TEST_RAIN_ROOTS
@@ -134,7 +141,14 @@ const roofWaterRootsFor = sha => sha === C80_R109_SOURCE.glbSha256 || sha === C8
 
 /** Review system key of the roof-water parts (gutters, downpipes). */
 export const C80_R31_ROOFWATER_SYSTEM = 'SADEVESI';
-const ROOFWATER_ROOT_NAMES = new Set([...C80_R32H_ROOFWATER_REVIEW_ROOTS, ...C80_R35_ROOFWATER_REVIEW_ROOTS, ...C80_R43_ROOFWATER_REVIEW_ROOTS].map(({ name }) => name));
+// Owner 7.12.2026 15.44: the model's own gutter wells, downpipes and the SW gutter (R101+) colour as SADEVESI too,
+// so the technical view shows them together with the roof-water continuations.
+const ROOFWATER_ROOT_NAMES = new Set([...C80_R32H_ROOFWATER_REVIEW_ROOTS, ...C80_R35_ROOFWATER_REVIEW_ROOTS, ...C80_R43_ROOFWATER_REVIEW_ROOTS,
+  ...R101_WORK_TEST_RAIN_ROOTS, ...R102_WORK_TEST_RAIN_ROOTS, ...R103_WORK_TEST_RAIN_ROOTS, ...R104_WORK_TEST_RAIN_ROOTS,
+  ...R105_WORK_TEST_RAIN_ROOTS, ...R106_WORK_TEST_RAIN_ROOTS, ...R108_WORK_TEST_RAIN_ROOTS, ...R110_WORK_TEST_RAIN_ROOTS].map(({ name }) => name));
+
+/** Roof-water overlay profile for the loaded model: R110 draws surface pipes from the model's Elegance well outlets. */
+export const c80RoofWaterProfileFor = sha => sha === C80_R110_SOURCE.glbSha256 ? R110_ROOFWATER_PROFILE : R31_ROOFWATER_PROFILE;
 
 /** SADEVESI for a mesh inside an exact roof-water review root, otherwise null. */
 export function c80R31RoofWaterSystemOf(object, root) {
@@ -175,10 +189,10 @@ export function c80R31TechnicalReviewNodeSet(json, loadedSha = null) {
   nodes.forEach((node, index) => {
     if (SYSTEMS.has(node?.extras?.m5System) && node?.extras?.presentationOnly !== true) keep.add(index);
   });
-  if (loadedSha === C80_R43_SOURCE.glbSha256 || loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256 || loadedSha === C80_R56_SOURCE.glbSha256 || loadedSha === C80_R57_SOURCE.glbSha256 || loadedSha === C80_R58_SOURCE.glbSha256 || loadedSha === C80_R58_H17_H18_SOURCE.glbSha256 || loadedSha === C80_R60_SOURCE.glbSha256 || loadedSha === C80_R61_SOURCE.glbSha256 || loadedSha === C80_R101_SOURCE.glbSha256 || loadedSha === C80_R102_SOURCE.glbSha256 || loadedSha === C80_R103_SOURCE.glbSha256 || loadedSha === C80_R104_SOURCE.glbSha256 || loadedSha === C80_R105_SOURCE.glbSha256 || loadedSha === C80_R106_SOURCE.glbSha256 || loadedSha === C80_R107_SOURCE.glbSha256 || loadedSha === C80_R108_SOURCE.glbSha256 || loadedSha === C80_R109_SOURCE.glbSha256) {
+  if (loadedSha === C80_R43_SOURCE.glbSha256 || loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256 || loadedSha === C80_R56_SOURCE.glbSha256 || loadedSha === C80_R57_SOURCE.glbSha256 || loadedSha === C80_R58_SOURCE.glbSha256 || loadedSha === C80_R58_H17_H18_SOURCE.glbSha256 || loadedSha === C80_R60_SOURCE.glbSha256 || loadedSha === C80_R61_SOURCE.glbSha256 || loadedSha === C80_R101_SOURCE.glbSha256 || loadedSha === C80_R102_SOURCE.glbSha256 || loadedSha === C80_R103_SOURCE.glbSha256 || loadedSha === C80_R104_SOURCE.glbSha256 || loadedSha === C80_R105_SOURCE.glbSha256 || loadedSha === C80_R106_SOURCE.glbSha256 || loadedSha === C80_R107_SOURCE.glbSha256 || loadedSha === C80_R108_SOURCE.glbSha256 || loadedSha === C80_R109_SOURCE.glbSha256 || loadedSha === C80_R110_SOURCE.glbSha256) {
     for (const { node, name } of C80_R43_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
   }
-  if (loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256 || loadedSha === C80_R56_SOURCE.glbSha256 || loadedSha === C80_R57_SOURCE.glbSha256 || loadedSha === C80_R58_SOURCE.glbSha256 || loadedSha === C80_R58_H17_H18_SOURCE.glbSha256 || loadedSha === C80_R60_SOURCE.glbSha256 || loadedSha === C80_R61_SOURCE.glbSha256 || loadedSha === C80_R101_SOURCE.glbSha256 || loadedSha === C80_R102_SOURCE.glbSha256 || loadedSha === C80_R103_SOURCE.glbSha256 || loadedSha === C80_R104_SOURCE.glbSha256 || loadedSha === C80_R105_SOURCE.glbSha256 || loadedSha === C80_R106_SOURCE.glbSha256 || loadedSha === C80_R107_SOURCE.glbSha256 || loadedSha === C80_R108_SOURCE.glbSha256 || loadedSha === C80_R109_SOURCE.glbSha256) {
+  if (loadedSha === C80_R44_SOURCE.glbSha256 || loadedSha === C80_R45_SOURCE.glbSha256 || loadedSha === C80_R47_SOURCE.glbSha256 || loadedSha === C80_R48_SOURCE.glbSha256 || loadedSha === C80_R49_SOURCE.glbSha256 || loadedSha === C80_R50_SOURCE.glbSha256 || loadedSha === C80_R52_SOURCE.glbSha256 || loadedSha === C80_R55_SOURCE.glbSha256 || loadedSha === C80_R56_SOURCE.glbSha256 || loadedSha === C80_R57_SOURCE.glbSha256 || loadedSha === C80_R58_SOURCE.glbSha256 || loadedSha === C80_R58_H17_H18_SOURCE.glbSha256 || loadedSha === C80_R60_SOURCE.glbSha256 || loadedSha === C80_R61_SOURCE.glbSha256 || loadedSha === C80_R101_SOURCE.glbSha256 || loadedSha === C80_R102_SOURCE.glbSha256 || loadedSha === C80_R103_SOURCE.glbSha256 || loadedSha === C80_R104_SOURCE.glbSha256 || loadedSha === C80_R105_SOURCE.glbSha256 || loadedSha === C80_R106_SOURCE.glbSha256 || loadedSha === C80_R107_SOURCE.glbSha256 || loadedSha === C80_R108_SOURCE.glbSha256 || loadedSha === C80_R109_SOURCE.glbSha256 || loadedSha === C80_R110_SOURCE.glbSha256) {
     for (const { node, name } of C80_R44_TECHNICAL_REVIEW_COW_ADDITIONS) if (nodes[node]?.name === name) keep.add(node);
   }
   if (isR32HFamilySha(loadedSha)) {
@@ -253,7 +267,7 @@ export const C80_R39_SOCKET_NODES = Object.freeze([
   [12394, 'R19_D2F_LEFT_87x87_ONE_DOUBLE_RIGHT_158x87_TWO_DOUBLES_EXXACT_WORK_TEST'],
 ].map(([node, name]) => Object.freeze({ node, name })));
 const R101_SINK_SOCKET = Object.freeze({node: 15351, name: 'R81_OPTIN_world'});
-const socketListFor = sha => (sha === C80_R101_SOURCE.glbSha256 || sha === C80_R102_SOURCE.glbSha256 || sha === C80_R103_SOURCE.glbSha256 || sha === C80_R104_SOURCE.glbSha256 || sha === C80_R105_SOURCE.glbSha256 || sha === C80_R106_SOURCE.glbSha256 || sha === C80_R107_SOURCE.glbSha256 || sha === C80_R108_SOURCE.glbSha256 || sha === C80_R109_SOURCE.glbSha256
+const socketListFor = sha => (sha === C80_R101_SOURCE.glbSha256 || sha === C80_R102_SOURCE.glbSha256 || sha === C80_R103_SOURCE.glbSha256 || sha === C80_R104_SOURCE.glbSha256 || sha === C80_R105_SOURCE.glbSha256 || sha === C80_R106_SOURCE.glbSha256 || sha === C80_R107_SOURCE.glbSha256 || sha === C80_R108_SOURCE.glbSha256 || sha === C80_R109_SOURCE.glbSha256 || sha === C80_R110_SOURCE.glbSha256
   ? [...C80_R36_SOCKET_ROOTS, ...C80_R39_SOCKET_NODES, R101_SINK_SOCKET]
   : sha === C80_R36_SOURCE.glbSha256 ? C80_R36_SOCKET_ROOTS
   : sha === C80_R38_SOURCE.glbSha256 ? [...C80_R36_SOCKET_ROOTS, ...C80_R38_NEW_SOCKET_NODES]
