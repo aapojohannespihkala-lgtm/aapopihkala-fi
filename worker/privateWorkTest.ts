@@ -4877,6 +4877,16 @@ const C80_R114_88BF_WORK_TEST_CANDIDATE = {
   expectedSha256: '88bf656af9848611a34eae8e3c1404ad43f869f1a90658d450a82e1aa8e6bcbd',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R115: R114 + owner 7.12.2026 22.07 (north inter-floor band 2.15-2.65, entry recess ceiling ~2.12). WORK_TEST/HOST_HOLD.
+const C80_R115_EEA3_WORK_TEST_CANDIDATE = {
+  id: 'c80-r115-eea32692-d-2f-sc11501-sc11504-work-test',
+  label: 'C80 R115 - pohjoisen välikaista ja sisäänkäyntisyvennys - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r115-eea32692-d-2f-sc11501-sc11504-work-test.glb`,
+  objectKey: 'work-test/c80-r115-eea32692-d-2f-sc11501-sc11504-work-test.glb',
+  expectedSize: 81_073_392,
+  expectedSha256: 'eea32692661543237237077008b9e069116bee1162841a0ec1768bafcd7fef4d',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5194,6 +5204,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R113_8F67_WORK_TEST_CANDIDATE,
   C80_R113L_C8CD_WORK_TEST_CANDIDATE,
   C80_R114_88BF_WORK_TEST_CANDIDATE,
+  C80_R115_EEA3_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

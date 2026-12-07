@@ -1226,6 +1226,37 @@ export const C80_R114_VIEWS = Object.freeze({
     name: 'Ylisrinne_R114_POHJOINEN_YLAVYOHYKE_SAMA_RYTMI_2F_SERVICE_WORK_TEST_HOST_HOLD__scene11404' }),
 });
 
+/**
+ * R115 eea32692 (Claude 7.12.2026): owner 7.12 22.07. North inter-floor band six boards 2.15-2.65, light row 2.65 -> window
+ * band, 1F boards/storage fronts to ~2.12, entry-recess ceiling 2.12 (D moved, C/B/A added), C/B/A drip boards and the D
+ * address plate follow (A/B -1 m). Photo 214897224 (calibrated camera) + ARK2 1985. 2F floor/interiors unchanged.
+ */
+export const C80_R115_WORK_TEST_ID = 'c80-r115-eea32692-d-2f-sc11501-sc11504-work-test';
+const R115_REPLACED = Object.freeze({"6632": 16102, "8890": 16112, "8891": 16111, "12487": 16109, "14350": 16110, "14365": 16094, "14366": 16087, "14423": 16098, "14513": 16119, "15159": 16125, "15202": 16122, "15204": 16123, "15206": 16124, "15277": 16121, "15280": 16120, "15406": 16092, "16006": 16086, "16065": 16093, "16084": 16091});
+const R115_REMOVED = Object.freeze([]);
+export const C80_R115_SOURCE = Object.freeze({
+  ...C80_R114_SOURCE,
+  glbSha256: 'eea32692661543237237077008b9e069116bee1162841a0ec1768bafcd7fef4d',
+  glbBytes: 81_073_392,
+  baseGlbSha256: C80_R114_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R114_SOURCE.chainGlbSha256, R114: C80_R114_SOURCE.glbSha256 }),
+  sceneCount: 1251, nodeCount: 16126, meshCount: 6241, materialCount: 908, accessorCount: 13861, bufferViewCount: 13868,
+  replacedHallRoots: Object.freeze([...C80_R114_SOURCE.replacedHallRoots, ...Object.keys(R115_REPLACED).map(Number), ...R115_REMOVED]),
+  extraRoots: Object.freeze(C80_R114_SOURCE.extraRoots.filter(id => !R115_REMOVED.includes(id)).map(id => R115_REPLACED[id] ?? id)),
+  extraRootsBoth: Object.freeze([...C80_R114_SOURCE.extraRootsBoth.filter(id => !R115_REMOVED.includes(id)).map(id => R115_REPLACED[id] ?? id), 16113, 16114, 16115, 16116, 16117, 16118]),
+  extraRootsUpper: Object.freeze((C80_R114_SOURCE.extraRootsUpper ?? []).filter(id => !R115_REMOVED.includes(id)).map(id => R115_REPLACED[id] ?? id)),
+});
+export const C80_R115_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R114_VIEWS.dNormal, role: 'R115_D_NORMAL', sceneIndex: 1247, rootCount: 663, rootFnv32: 'f3e70390',
+    name: 'Ylisrinne_R115_POHJOINEN_VALIKAISTA_JA_SYVENNYS_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene11501' }),
+  dService: Object.freeze({ ...C80_R114_VIEWS.dService, role: 'R115_D_SERVICE', sceneIndex: 1248, rootCount: 662, rootFnv32: 'c9d395a7',
+    name: 'Ylisrinne_R115_POHJOINEN_VALIKAISTA_JA_SYVENNYS_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene11502' }),
+  upperNormal: Object.freeze({ ...C80_R114_VIEWS.upperNormal, role: 'R115_2F_NORMAL', sceneIndex: 1249, rootCount: 214, rootFnv32: '9ab7bac9',
+    name: 'Ylisrinne_R115_POHJOINEN_VALIKAISTA_JA_SYVENNYS_2F_NORMAL_WORK_TEST_HOST_HOLD__scene11503' }),
+  upperService: Object.freeze({ ...C80_R114_VIEWS.upperService, role: 'R115_2F_SERVICE', sceneIndex: 1250, rootCount: 213, rootFnv32: '7c1df3b4',
+    name: 'Ylisrinne_R115_POHJOINEN_VALIKAISTA_JA_SYVENNYS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene11504' }),
+});
+
 /** R32H-family models (R32H and its append-only successors): exact source + views. */
 export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R32H_SOURCE,views:C80_R32H_VIEWS}),
@@ -1266,6 +1297,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R113_SOURCE,views:C80_R113_VIEWS}),
  Object.freeze({source:C80_R113L_SOURCE,views:C80_R113L_VIEWS}),
  Object.freeze({source:C80_R114_SOURCE,views:C80_R114_VIEWS}),
+ Object.freeze({source:C80_R115_SOURCE,views:C80_R115_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -1277,7 +1309,7 @@ export function c80R32HViewerSceneIndices(json, sha) {
  if (!family || !views.every(view => isC80R32HSceneSource(json, sha, view.sceneIndex, view.role, view.floor)))
   throw new Error('C80_R31_REVIEW_SOURCE_MISMATCH');
  // This receipt owns its four views. Inherited 350-352 are historical.
- const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE || family.source === C80_R104_SOURCE || family.source === C80_R105_SOURCE || family.source === C80_R106_SOURCE || family.source === C80_R107_SOURCE || family.source === C80_R108_SOURCE || family.source === C80_R109_SOURCE || family.source === C80_R110_SOURCE || family.source === C80_R111_SOURCE || family.source === C80_R112_SOURCE || family.source === C80_R113_SOURCE || family.source === C80_R113L_SOURCE || family.source === C80_R114_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
+ const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE || family.source === C80_R104_SOURCE || family.source === C80_R105_SOURCE || family.source === C80_R106_SOURCE || family.source === C80_R107_SOURCE || family.source === C80_R108_SOURCE || family.source === C80_R109_SOURCE || family.source === C80_R110_SOURCE || family.source === C80_R111_SOURCE || family.source === C80_R112_SOURCE || family.source === C80_R113_SOURCE || family.source === C80_R113L_SOURCE || family.source === C80_R114_SOURCE || family.source === C80_R115_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
  return new Set([family.source.defaultScene, ...views.map(view => view.sceneIndex),
   ...(floorScenes ? [floorScenes['1F'], floorScenes['2F'], floorScenes.BOTH] : [])]);
 }
@@ -1454,6 +1486,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R113L_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R113L D'},
   [C80_R114_WORK_TEST_ID]:{source:C80_R114_SOURCE,views:C80_R114_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R114_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R114 D'},
+  [C80_R115_WORK_TEST_ID]:{source:C80_R115_SOURCE,views:C80_R115_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R115_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R115 D'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -1533,6 +1567,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R113_VIEWS).map(v=>[v.role,r32hView(v,C80_R113_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R113L_VIEWS).map(v=>[v.role,r32hView(v,C80_R113L_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R114_VIEWS).map(v=>[v.role,r32hView(v,C80_R114_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R115_VIEWS).map(v=>[v.role,r32hView(v,C80_R115_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
