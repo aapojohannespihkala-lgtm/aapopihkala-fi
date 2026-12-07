@@ -25,7 +25,8 @@ test('ground grid covers the site and is null outside it', () => {
 test('draped 2D networks stay below the local ground everywhere, also at the building (no arch); without groundAt the fixed level is unchanged', () => {
   const below = (group, depth) => {
     let checked = 0;
-    for (const mesh of group.children) {
+    // Map lines only: the storm flow-direction cones are local geometry placed by their matrix.
+    for (const mesh of group.children.filter(m => !m.userData.flowMark)) {
       const pos = mesh.geometry.attributes.position;
       for (let i = 0; i < pos.count; i += 7) {
         const x = pos.getX(i), y = pos.getY(i), vy = -pos.getZ(i);
