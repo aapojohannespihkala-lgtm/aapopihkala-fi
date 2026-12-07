@@ -83,7 +83,7 @@ import {
   isC80620R21SourceScene,
 } from './privateModelC80620R21SourceProfile.mjs';
 import {C80_620R22_GLB_SHA256,C80_620R22_SCENES,C80_620R22_COW_ALIASES,isC80620R22SourceScene} from './privateModelC80620R22SourceProfile.mjs';
-import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,C80_R44_SOURCE,C80_R44_VIEWS,C80_R45_SOURCE,C80_R45_VIEWS,C80_R47_SOURCE,C80_R47_VIEWS,C80_R48_SOURCE,C80_R48_VIEWS,C80_R49_SOURCE,C80_R49_VIEWS,C80_R50_SOURCE,C80_R50_VIEWS,C80_R52_SOURCE,C80_R52_VIEWS,C80_R55_SOURCE,C80_R55_VIEWS,C80_R56_SOURCE,C80_R56_VIEWS,C80_R57_SOURCE,C80_R57_VIEWS,C80_R58_SOURCE,C80_R58_VIEWS,C80_R58_H17_H18_SOURCE,C80_R58_H17_H18_VIEWS,C80_R60_SOURCE,C80_R60_VIEWS,C80_R61_SOURCE,C80_R61_VIEWS,C80_R101_SOURCE,C80_R101_VIEWS,C80_R102_SOURCE,C80_R102_VIEWS,C80_R103_SOURCE,C80_R103_VIEWS,C80_R104_SOURCE,C80_R104_VIEWS,C80_R105_SOURCE,C80_R105_VIEWS,C80_R106_SOURCE,C80_R106_VIEWS,C80_R107_SOURCE,C80_R107_VIEWS,C80_R108_SOURCE,C80_R108_VIEWS,C80_R109_SOURCE,C80_R109_VIEWS,C80_R110_SOURCE,C80_R110_VIEWS,C80_R111_SOURCE,C80_R111_VIEWS,C80_R112_SOURCE,C80_R112_VIEWS,C80_R113_SOURCE,C80_R113_VIEWS,C80_R113L_SOURCE,C80_R113L_VIEWS,C80_R114_SOURCE,C80_R114_VIEWS,C80_R115_SOURCE,C80_R115_VIEWS,C80_R116_SOURCE,C80_R116_VIEWS,C80_R117_SOURCE,C80_R117_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
+import {C80_R31_9E0B_SOURCE,C80_R31_9E0B_VIEWS,C80_R32H_SOURCE,C80_R32H_VIEWS,C80_R33_SOURCE,C80_R33_VIEWS,C80_R34_SOURCE,C80_R34_VIEWS,C80_R35_SOURCE,C80_R35_VIEWS,C80_R36_SOURCE,C80_R36_VIEWS,C80_R38_SOURCE,C80_R38_VIEWS,C80_R39_SOURCE,C80_R39_VIEWS,C80_R40_SOURCE,C80_R40_VIEWS,C80_R43_SOURCE,C80_R43_VIEWS,C80_R44_SOURCE,C80_R44_VIEWS,C80_R45_SOURCE,C80_R45_VIEWS,C80_R47_SOURCE,C80_R47_VIEWS,C80_R48_SOURCE,C80_R48_VIEWS,C80_R49_SOURCE,C80_R49_VIEWS,C80_R50_SOURCE,C80_R50_VIEWS,C80_R52_SOURCE,C80_R52_VIEWS,C80_R55_SOURCE,C80_R55_VIEWS,C80_R56_SOURCE,C80_R56_VIEWS,C80_R57_SOURCE,C80_R57_VIEWS,C80_R58_SOURCE,C80_R58_VIEWS,C80_R58_H17_H18_SOURCE,C80_R58_H17_H18_VIEWS,C80_R60_SOURCE,C80_R60_VIEWS,C80_R61_SOURCE,C80_R61_VIEWS,C80_R101_SOURCE,C80_R101_VIEWS,C80_R102_SOURCE,C80_R102_VIEWS,C80_R103_SOURCE,C80_R103_VIEWS,C80_R104_SOURCE,C80_R104_VIEWS,C80_R105_SOURCE,C80_R105_VIEWS,C80_R106_SOURCE,C80_R106_VIEWS,C80_R107_SOURCE,C80_R107_VIEWS,C80_R108_SOURCE,C80_R108_VIEWS,C80_R109_SOURCE,C80_R109_VIEWS,C80_R110_SOURCE,C80_R110_VIEWS,C80_R111_SOURCE,C80_R111_VIEWS,C80_R112_SOURCE,C80_R112_VIEWS,C80_R113_SOURCE,C80_R113_VIEWS,C80_R113L_SOURCE,C80_R113L_VIEWS,C80_R114_SOURCE,C80_R114_VIEWS,C80_R115_SOURCE,C80_R115_VIEWS,C80_R116_SOURCE,C80_R116_VIEWS,C80_R117_SOURCE,C80_R117_VIEWS,C80_R118_SOURCE,C80_R118_VIEWS,r31ViewerLayerSceneReceipt} from './privateModelC80R31ReviewRuntime.mjs';
 import R101_LAYER_RECEIPT from './privateModelR101LayerFingerprints.json' with {type:'json'};
 import R102_LAYER_RECEIPT from './privateModelR102LayerFingerprints.json' with {type:'json'};
 import R103_LAYER_RECEIPT from './privateModelR103LayerFingerprints.json' with {type:'json'};
@@ -102,6 +102,7 @@ import R114_LAYER_RECEIPT from './privateModelR114LayerFingerprints.json' with {
 import R115_LAYER_RECEIPT from './privateModelR115LayerFingerprints.json' with {type:'json'};
 import R116_LAYER_RECEIPT from './privateModelR116LayerFingerprints.json' with {type:'json'};
 import R117_LAYER_RECEIPT from './privateModelR117LayerFingerprints.json' with {type:'json'};
+import R118_LAYER_RECEIPT from './privateModelR118LayerFingerprints.json' with {type:'json'};
 
 // Work-test identity only. The outer loader MUST authenticate the entire GLB
 // bytes before supplying sha. This never approves a new physical/as-built part.
@@ -405,7 +406,10 @@ const R116 = Object.freeze(Object.fromEntries(Object.values(C80_R116_VIEWS).map(
 const R117_SHA = C80_R117_SOURCE.glbSha256;
 const R117 = Object.freeze(Object.fromEntries(Object.values(C80_R117_VIEWS).map(view =>
   [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
-const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA || sha===R44_SHA || sha===R45_SHA || sha===R47_SHA || sha===R48_SHA || sha===R49_SHA || sha===R50_SHA || sha===R52_SHA || sha===R55_SHA || sha===R56_SHA || sha===R57_SHA || sha===R58_SHA || sha===R58_H17_H18_SHA || sha===R60_SHA || sha===R61_SHA || sha===R101_SHA || sha===R102_SHA || sha===R103_SHA || sha===R104_SHA || sha===R105_SHA || sha===R106_SHA || sha===R107_SHA || sha===R108_SHA || sha===R109_SHA || sha===R110_SHA || sha===R111_SHA || sha===R112_SHA || sha===R113_SHA || sha===R113L_SHA || sha===R114_SHA || sha===R115_SHA || sha===R116_SHA || sha===R117_SHA;
+const R118_SHA = C80_R118_SOURCE.glbSha256;
+const R118 = Object.freeze(Object.fromEntries(Object.values(C80_R118_VIEWS).map(view =>
+  [view.sceneIndex, {floor:view.floor,glazing:'CLOSED',cutaway:false}])));
+const R32H_FAMILY_SHA = sha => sha===R32H_SHA || sha===R33_SHA || sha===R34_SHA || sha===R35_SHA || sha===R36_SHA || sha===R38_SHA || sha===R39_SHA || sha===R40_SHA || sha===R43_SHA || sha===R44_SHA || sha===R45_SHA || sha===R47_SHA || sha===R48_SHA || sha===R49_SHA || sha===R50_SHA || sha===R52_SHA || sha===R55_SHA || sha===R56_SHA || sha===R57_SHA || sha===R58_SHA || sha===R58_H17_H18_SHA || sha===R60_SHA || sha===R61_SHA || sha===R101_SHA || sha===R102_SHA || sha===R103_SHA || sha===R104_SHA || sha===R105_SHA || sha===R106_SHA || sha===R107_SHA || sha===R108_SHA || sha===R109_SHA || sha===R110_SHA || sha===R111_SHA || sha===R112_SHA || sha===R113_SHA || sha===R113L_SHA || sha===R114_SHA || sha===R115_SHA || sha===R116_SHA || sha===R117_SHA || sha===R118_SHA;
 // FOURWAY COW roots keep the receipt identity of the R34 root they replace (exact own fingerprint);
 // building:true = same fixture with a FOURWAY-edited mesh (KATTO5/IV125 apertures, SA80 host).
 const R35_COW_ALIASES = Object.freeze({
@@ -625,6 +629,7 @@ const COW_ALIASES = Object.freeze({
   get [R115_SHA]() { return {...this[R61_SHA], ...R115_LAYER_RECEIPT.aliases}; },
   get [R116_SHA]() { return {...this[R61_SHA], ...R116_LAYER_RECEIPT.aliases}; },
   get [R117_SHA]() { return {...this[R61_SHA], ...R117_LAYER_RECEIPT.aliases}; },
+  get [R118_SHA]() { return {...this[R61_SHA], ...R118_LAYER_RECEIPT.aliases}; },
 });
 const aliasOf = (sha,node) => COW_ALIASES[sha]?.[node] ?? null;
 /** Read-only receipt alias of a COW node (used to derive successor alias tables in tests/tools). */
@@ -642,7 +647,7 @@ export const isC80LayerSuccessorSha = sha => [
   C80_620R15_GLB_SHA256, C80_620R16_GLB_SHA256, C80_620R17_GLB_SHA256,
   C80_620R18_GLB_SHA256, C80_620R19_GLB_SHA256,
   C80_620R20_GLB_SHA256, C80_620R21_GLB_SHA256, C80_620R22_GLB_SHA256,
-  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA, R44_SHA, R45_SHA, R47_SHA, R48_SHA, R49_SHA, R50_SHA, R52_SHA, R55_SHA, R56_SHA, R57_SHA, R58_SHA, R58_H17_H18_SHA, R60_SHA, R61_SHA, R101_SHA, R102_SHA, R103_SHA, R104_SHA, R105_SHA, R106_SHA, R107_SHA, R108_SHA, R109_SHA, R110_SHA, R111_SHA, R112_SHA, R113_SHA, R113L_SHA, R114_SHA, R115_SHA, R116_SHA, R117_SHA,
+  R31_SHA, R32H_SHA, R33_SHA, R34_SHA, R35_SHA, R36_SHA, R38_SHA, R39_SHA, R40_SHA, R43_SHA, R44_SHA, R45_SHA, R47_SHA, R48_SHA, R49_SHA, R50_SHA, R52_SHA, R55_SHA, R56_SHA, R57_SHA, R58_SHA, R58_H17_H18_SHA, R60_SHA, R61_SHA, R101_SHA, R102_SHA, R103_SHA, R104_SHA, R105_SHA, R106_SHA, R107_SHA, R108_SHA, R109_SHA, R110_SHA, R111_SHA, R112_SHA, R113_SHA, R113L_SHA, R114_SHA, R115_SHA, R116_SHA, R117_SHA, R118_SHA,
 ].includes(sha);
 const specFor = (sha,index) => {
   if (sha===C80_SUCC455_SAVO483_GLB_SHA256) return V483[index];
@@ -708,6 +713,7 @@ const specFor = (sha,index) => {
   if (sha===R115_SHA) return R115[index];
   if (sha===R116_SHA) return R116[index];
   if (sha===R117_SHA) return R117[index];
+  if (sha===R118_SHA) return R118[index];
   if (sha===C80_524_RAIN_GLB_SHA256) return V524[index];
   return null;
 };
@@ -831,6 +837,7 @@ function exactInheritedPath(json,sceneIndex,path,sha=null) {
       : sha === R115_SHA ? R115_LAYER_RECEIPT.fingerprints[n]
       : sha === R116_SHA ? R116_LAYER_RECEIPT.fingerprints[n]
       : sha === R117_SHA ? R117_LAYER_RECEIPT.fingerprints[n]
+      : sha === R118_SHA ? R118_LAYER_RECEIPT.fingerprints[n]
       : (alias ? alias.fnv : expected?.fnv);
     if (!Number.isInteger(n)||!expected||!actual||
         // Receipt stores a group node's mesh as null; glTF omits the key.
@@ -845,7 +852,7 @@ function exactInheritedPath(json,sceneIndex,path,sha=null) {
 export function resolveC80437SuccessorBuildingNode(json,sha,sceneIndex,node,path){
   const receiptScene=resolveC80437SuccessorReceiptScene(json,sha,sceneIndex);
   if (!receiptScene || !Number.isInteger(node)) return null;
-  const roof=sha===R101_SHA ? R101_LAYER_RECEIPT.roof : sha===R102_SHA ? R102_LAYER_RECEIPT.roof : sha===R103_SHA ? R103_LAYER_RECEIPT.roof : sha===R104_SHA ? R104_LAYER_RECEIPT.roof : sha===R105_SHA ? R105_LAYER_RECEIPT.roof : sha===R106_SHA ? R106_LAYER_RECEIPT.roof : sha===R107_SHA ? R107_LAYER_RECEIPT.roof : sha===R108_SHA ? R108_LAYER_RECEIPT.roof : sha===R109_SHA ? R109_LAYER_RECEIPT.roof : sha===R110_SHA ? R110_LAYER_RECEIPT.roof : sha===R111_SHA ? R111_LAYER_RECEIPT.roof : sha===R112_SHA ? R112_LAYER_RECEIPT.roof : sha===R113_SHA ? R113_LAYER_RECEIPT.roof : sha===R113L_SHA ? R113L_LAYER_RECEIPT.roof : sha===R114_SHA ? R114_LAYER_RECEIPT.roof : sha===R115_SHA ? R115_LAYER_RECEIPT.roof : sha===R116_SHA ? R116_LAYER_RECEIPT.roof : sha===R117_SHA ? R117_LAYER_RECEIPT.roof : (sha===R44_SHA||sha===R45_SHA||sha===R47_SHA||sha===R48_SHA||sha===R49_SHA||sha===R50_SHA||sha===R52_SHA||sha===R55_SHA||sha===R56_SHA||sha===R57_SHA||sha===R58_SHA||sha===R58_H17_H18_SHA||sha===R60_SHA||sha===R61_SHA)?R44_ROOF:(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
+  const roof=sha===R101_SHA ? R101_LAYER_RECEIPT.roof : sha===R102_SHA ? R102_LAYER_RECEIPT.roof : sha===R103_SHA ? R103_LAYER_RECEIPT.roof : sha===R104_SHA ? R104_LAYER_RECEIPT.roof : sha===R105_SHA ? R105_LAYER_RECEIPT.roof : sha===R106_SHA ? R106_LAYER_RECEIPT.roof : sha===R107_SHA ? R107_LAYER_RECEIPT.roof : sha===R108_SHA ? R108_LAYER_RECEIPT.roof : sha===R109_SHA ? R109_LAYER_RECEIPT.roof : sha===R110_SHA ? R110_LAYER_RECEIPT.roof : sha===R111_SHA ? R111_LAYER_RECEIPT.roof : sha===R112_SHA ? R112_LAYER_RECEIPT.roof : sha===R113_SHA ? R113_LAYER_RECEIPT.roof : sha===R113L_SHA ? R113L_LAYER_RECEIPT.roof : sha===R114_SHA ? R114_LAYER_RECEIPT.roof : sha===R115_SHA ? R115_LAYER_RECEIPT.roof : sha===R116_SHA ? R116_LAYER_RECEIPT.roof : sha===R117_SHA ? R117_LAYER_RECEIPT.roof : sha===R118_SHA ? R118_LAYER_RECEIPT.roof : (sha===R44_SHA||sha===R45_SHA||sha===R47_SHA||sha===R48_SHA||sha===R49_SHA||sha===R50_SHA||sha===R52_SHA||sha===R55_SHA||sha===R56_SHA||sha===R57_SHA||sha===R58_SHA||sha===R58_H17_H18_SHA||sha===R60_SHA||sha===R61_SHA)?R44_ROOF:(sha===R35_SHA||sha===R36_SHA||sha===R38_SHA||sha===R39_SHA||sha===R40_SHA||sha===R43_SHA)?R35_ROOF:(sha===R31_SHA || R32H_FAMILY_SHA(sha))?R31_ROOF:null;
   if (roof && Object.hasOwn(roof.parts,node)) {
     const root=json.nodes[roof.root], part=json.nodes[node];
     if (receiptScene.floor!=='BOTH' || !equalPath(path,[roof.root,node]) ||
