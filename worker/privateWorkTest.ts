@@ -4857,6 +4857,16 @@ const C80_R113_8F67_WORK_TEST_CANDIDATE = {
   expectedSha256: '8f67998d17913f4646a8a837c6fd1e71d61cc4c70e47cd5141cc53ba0eb930a7',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R113L: lossless repack of R113 8f67998d, owner 7.12.2026 18.31. WORK_TEST/HOST_HOLD.
+const C80_R113L_C8CD_WORK_TEST_CANDIDATE = {
+  id: 'c80-r113l-c8cdb8e4-d-2f-sc11301-sc11304-lossless-work-test',
+  label: 'C80 R113L - R113 häviötön uudelleenpakkaus - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r113l-c8cdb8e4-d-2f-sc11301-sc11304-lossless-work-test.glb`,
+  objectKey: 'work-test/c80-r113l-c8cdb8e4-d-2f-sc11301-sc11304-lossless-work-test.glb',
+  expectedSize: 80_816_756,
+  expectedSha256: 'c8cdb8e43dbe712c679cda7e58fcfd2d9f4bd0a3ce4532c78ed77cb575fc0ae1',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5172,6 +5182,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R111_9FFE_WORK_TEST_CANDIDATE,
   C80_R112_D369_WORK_TEST_CANDIDATE,
   C80_R113_8F67_WORK_TEST_CANDIDATE,
+  C80_R113L_C8CD_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
