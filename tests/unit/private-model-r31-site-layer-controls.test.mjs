@@ -16,7 +16,7 @@ test('R31 fibre entry uses the existing fibre visibility row, not a fourth layer
 test('R31 site visibility also syncs the late fibre entry donor with exact source guards', () => {
   const source = readFileSync(fileURLToPath(new URL('../../src/pages/private-model/index.astro', import.meta.url)), 'utf8');
   assert.match(source, /import \{ r31SiteLayerKeyForNetwork \} from '[^']+privateModelR31SiteLayerKey\.mjs'/);
-  assert.match(source, /r31SiteNetworks\.fiberEntry = buildR31FiberEntryLink\(THREE, R31_LOCUS_FIBER_LINES as any\)/);
+  assert.match(source, /r31SiteNetworks\.fiberEntry = buildR31FiberEntryLink\(THREE, R31_LOCUS_FIBER_LINES as any, undefined, r31GroundAt\)/);
   assert.match(source, /for \(const \[key, group\] of Object\.entries\(r31SiteNetworks\)\)/);
   assert.match(source, /const layerKey = r31SiteLayerKeyForNetwork\(key\)/);
   assert.match(source, /const mode = layerKey \? effectiveSiteModes\[layerKey\] \?\? 'hidden' : 'hidden'/);

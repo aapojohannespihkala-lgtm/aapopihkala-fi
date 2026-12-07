@@ -2585,6 +2585,7 @@ const title = 'Private 3D viewer';
       import { R31_LOCUS_FIBER_LINES } from '../../scripts/privateModelR31LocusFiber.mjs';
       import { R31_LOCUS_STORM_LINES, R31_LOCUS_STORM_FLOW_MARKS } from '../../scripts/privateModelR31LocusStorm.mjs';
       import { R31_LOCUS_LOWVOLT_LINES, R31_LOCUS_LOWVOLT_SOURCE } from '../../scripts/privateModelR31LocusLowVoltage.mjs';
+      import { r31GroundAt } from '../../scripts/privateModelR31GroundGrid.mjs';
       import { r31SiteLayerKeyForNetwork } from '../../scripts/privateModelR31SiteLayerKey.mjs';
       import { r31ViewerSourceCapabilities, r31RuntimeExteriorAllowed } from '../../scripts/privateModelR31SourceCapabilities.mjs';
       import { presetVisibilitySignature } from '../../scripts/privateModelPresetVisibilityProbe.mjs';
@@ -15943,12 +15944,13 @@ const title = 'Private 3D viewer';
             // Owner 23.11.2026 07.27: roof-water continuations from field observations.
             r31SiteNetworks.roofwater = buildR31RoofWaterOverlay(THREE, c80RoofWaterProfileFor(layersLoadedSha));
             r31SiteNetworks.infra = buildR31InfraOverlay(THREE, p139adLocusWorkZRoutes as any, p139acVerticalReferenceM);
-            r31SiteNetworks.fiber = buildR31FiberOverlay(THREE, R31_LOCUS_FIBER_LINES as any);
-            r31SiteNetworks.fiberEntry = buildR31FiberEntryLink(THREE, R31_LOCUS_FIBER_LINES as any);
+            // Owner 7.12.2026 16.05: the 2D map networks drape below the site surface instead of floating on a fixed level.
+            r31SiteNetworks.fiber = buildR31FiberOverlay(THREE, R31_LOCUS_FIBER_LINES as any, undefined, r31GroundAt);
+            r31SiteNetworks.fiberEntry = buildR31FiberEntryLink(THREE, R31_LOCUS_FIBER_LINES as any, undefined, r31GroundAt);
             // Owner 23.11: Locus municipal stormwater sewer as its own 2D system (no Z, no plot link).
-            r31SiteNetworks.storm = buildR31StormOverlay(THREE, R31_LOCUS_STORM_LINES as any, R31_LOCUS_STORM_FLOW_MARKS as any);
+            r31SiteNetworks.storm = buildR31StormOverlay(THREE, R31_LOCUS_STORM_LINES as any, R31_LOCUS_STORM_FLOW_MARKS as any, undefined, r31GroundAt);
             // Owner 23.11 00.34: Locus low-voltage (32 selected G2b lines) as its own 2D system.
-            r31SiteNetworks.lowvolt = buildR31LowVoltageOverlay(THREE, R31_LOCUS_LOWVOLT_LINES as any, R31_LOCUS_LOWVOLT_SOURCE as any);
+            r31SiteNetworks.lowvolt = buildR31LowVoltageOverlay(THREE, R31_LOCUS_LOWVOLT_LINES as any, R31_LOCUS_LOWVOLT_SOURCE as any, undefined, r31GroundAt);
           })().finally(() => { r31SiteLoading = null; r31SyncExteriorDonors(); });
         }
         if (!r31 || r31ExteriorLoading || Object.keys(r31ExteriorDonors).length) return;
