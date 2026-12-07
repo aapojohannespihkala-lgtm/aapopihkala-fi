@@ -4887,6 +4887,16 @@ const C80_R115_EEA3_WORK_TEST_CANDIDATE = {
   expectedSha256: 'eea32692661543237237077008b9e069116bee1162841a0ec1768bafcd7fef4d',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R116: R115 + owner 7.12.2026 22.57 (north continuity, recess ceiling, storage doors, gable brick returns). WORK_TEST/HOST_HOLD.
+const C80_R116_0D7D_WORK_TEST_CANDIDATE = {
+  id: 'c80-r116-0d7d6365-d-2f-sc11601-sc11604-work-test',
+  label: 'C80 R116 - pohjoisen jatkuvuus, syvennys ja päätytiili - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r116-0d7d6365-d-2f-sc11601-sc11604-work-test.glb`,
+  objectKey: 'work-test/c80-r116-0d7d6365-d-2f-sc11601-sc11604-work-test.glb',
+  expectedSize: 81_261_520,
+  expectedSha256: '0d7d63655b963a3c4a1b8a50c85a9d663a89319025870796becfa985961085de',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5205,6 +5215,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R113L_C8CD_WORK_TEST_CANDIDATE,
   C80_R114_88BF_WORK_TEST_CANDIDATE,
   C80_R115_EEA3_WORK_TEST_CANDIDATE,
+  C80_R116_0D7D_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
