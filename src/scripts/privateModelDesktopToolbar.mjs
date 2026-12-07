@@ -59,7 +59,7 @@
  * 6.12.2026: R102 f7ea8d32 (R101 + owner photo approvals K2-K8; PR #2462) after Claude's production check.
  * 6.12.2026: R103 adc66020 (R102 + owner production observations; PR #2464) after Claude's production check.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r109-51e08956-d-2f-sc10901-sc10904-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r110-50cbc49a-d-2f-sc11001-sc11004-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
