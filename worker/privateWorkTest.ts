@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R120: R119 + High T6-T8 8.12.2026 (D1F north recess, ladder hooks). WORK_TEST/HOST_HOLD.
+const C80_R120_0773_WORK_TEST_CANDIDATE = {
+  id: 'c80-r120-07732d71-d-2f-sc12001-sc12004-work-test',
+  label: 'C80 R120 - D:n pohjoissyvennys ja tikaskoukut - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r120-07732d71-d-2f-sc12001-sc12004-work-test.glb`,
+  objectKey: 'work-test/c80-r120-07732d71-d-2f-sc12001-sc12004-work-test.glb',
+  expectedSize: 82_213_520,
+  expectedSha256: '07732d714a795cea1f873b757744f194a039f92b12375e148a3912a3670da22f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R107: R106 + owner observations 6.12.2026 17.21. WORK_TEST/HOST_HOLD.
 const C80_R107_4CDF_WORK_TEST_CANDIDATE = {
   id: 'c80-r107-4cdf7579-d-2f-sc10701-sc10704-work-test',
@@ -5249,6 +5259,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R117_4CD1_WORK_TEST_CANDIDATE,
   C80_R118_6162_WORK_TEST_CANDIDATE,
   C80_R119_272E_WORK_TEST_CANDIDATE,
+  C80_R120_0773_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
