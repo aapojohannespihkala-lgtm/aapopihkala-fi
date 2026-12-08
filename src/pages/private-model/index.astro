@@ -2602,7 +2602,9 @@ const title = 'Private 3D viewer';
       import { viewerLayerNodeCapabilities, type ViewerLayerNodeId } from '../../scripts/privateModelLayerHierarchyState';
 
       import {
+        automaticEdgeModeFor,
         createViewerLayerStateForModelLoad,
+        isTouchOnlyViewer,
         mergeViewerLayerState,
         type EdgeMode,
         type ViewerLayerState,
@@ -3618,7 +3620,9 @@ const title = 'Private 3D viewer';
       const roofLayerMaterialBaseline = new Map<any, { opacity: number; transparent: boolean }>();
       let roofLayerVisible = true;
       let roofLayerOpacity = 1;
-      let edgeMode: EdgeMode = 'visible';
+      const touchOnlyViewer = isTouchOnlyViewer(window.matchMedia?.bind(window));
+      canvas.dataset.edgeAutoPolicy = touchOnlyViewer ? 'touch-none' : 'default';
+      let edgeMode: EdgeMode = touchOnlyViewer ? 'none' : 'visible';
       const edgeOverlayGroup = new THREE.Group();
       edgeOverlayGroup.name = 'P146A_VIEWER_DERIVED_EDGES';
       edgeOverlayGroup.renderOrder = 30;
@@ -5190,9 +5194,11 @@ const title = 'Private 3D viewer';
       };
 
       const applyViewerLayerState = (
-        next: Partial<ViewerLayerState>,
+        requestedNext: Partial<ViewerLayerState>,
         source: ViewerLayerStateSource = 'manual',
       ) => {
+        // Touch-only devices: automatic edge overlays off (memory), manual choice kept.
+        const next = automaticEdgeModeFor(requestedNext, source, touchOnlyViewer);
         const merged = mergeViewerLayerState(
           {
             roofVisible: roofLayerVisible,
