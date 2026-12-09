@@ -1,0 +1,77 @@
+{
+ "intake": {
+  "driveId": "1-iyut8Tp1PfkROhmTXptemcrItTlWOD9",
+  "name": "R119.zip",
+  "size": 82106464,
+  "sha256": "272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604",
+  "baseFixture": "private-model-r120-scene-roots.json",
+  "stage": "WORK_TEST",
+  "current": false,
+  "asBuilt": false,
+  "HUMAN_REVIEW": "NOT_RUN"
+ },
+ "counts": {
+  "scenes": 1267,
+  "nodes": 16364,
+  "meshes": 6452,
+  "materials": 910,
+  "accessors": 14009,
+  "bufferViews": 14016
+ },
+ "baseCounts": {
+  "scenes": 1271,
+  "nodes": 16373,
+  "meshes": 6458,
+  "materials": 912,
+  "accessors": 14030,
+  "bufferViews": 14037
+ },
+ "countDelta": {
+  "scenes": -4,
+  "nodes": -9,
+  "meshes": -6,
+  "materials": -2,
+  "accessors": -21,
+  "bufferViews": -21
+ },
+ "defaultScene": 292,
+ "defaultSceneIsNew": false,
+ "assetExtras": {
+  "_truncated": true,
+  "_json": "{\"C68UnifiedD1FK19D2FHistoryOptin\":{\"classification\":\"WORK_TEST/SOURCE_ONLY/HISTORICAL_2015_OPTIN/STAGING_HOLD\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"newSceneIndices\":[66,67],\"physicalHost\":\"HOLD_K14_K19\",\"publishReady\":false,\"sourceSHA256\":\"acae9854083692d9e759607a544587ef721e568d34b6c10e321064aa70619d40\",\"sourceZIP\":\"1LPeQOr_9A5lC6Gja1UnbXGBvP3N605T1\"},\"C75Repair\":{\"asBuilt\":false,\"canonical\":false,\"current\":false,\"geometryChanged\":false,\"operation\":\"SINGLE_PARENT_NODE_GRAPH_AND_SCALAR_BOUNDS_TYPE\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"scopePolicyChanged\":false,\"sourceGLBSHA256\":\"4f1debe4e497cc06407699a1687b97eeba68c092898b1efdc94f5d9567a72b2f\",\"stage\":\"WORK_TEST\"},\"C76Integration\":{\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"existingReplacements\":17,\"gpuWebGL\":\"NOT_RUN\",\"newMeshCount\":0,\"parentDriveId\":\"1wkd2hud73vdsGKPaxynWdaiLpLUYsFjT\",\"parentGLBSHA256\":\"e8ee76d6434f96bf5212ef7ba676220c65d14a693a1c03b1a22e4eea285d8a02\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"sourceScene\":62,\"stage\":\"WORK_TEST_SOURCE_ONLY_STAGING_HOLD\",\"targetScene\":76},\"C77Integration\":{\"addedSourceInstances\":59,\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"donorDriveId\":\"1vMTcqiA6LiwvcqAqKJKSJvjXdY2MHsal\",\"donorGLBSHA256\":\"fab8e66027b542152edc2fb59034087fd69cfb06a30eb4777e66f5c8ada68007\",\"humanReview\":\"NOT_RUN\",\"parentDriveId\":\"1lOat9F1aYnEYM6HrljRwHxCLcyZ4vtEC\",\"parentGLBSHA256\":\"6663cd578ce464139beb0fd7e7b8f237ed9a833fd57"
+ },
+ "newScenes": [],
+ "sceneTokenMismatch": [],
+ "newNodes": [],
+ "baseNodeChanges": [
+  {
+   "node": 16368,
+   "base": "R112_BALCONY_ESCAPE_LADDERS_DC_AND_AB_WORK_TEST__R117__R118__R119__R120",
+   "now": null
+  },
+  {
+   "node": 16364,
+   "base": "R120_D1F_NORTH_ENTRY_SOFFIT_PLANKS_PARALLEL_TO_FACADE_WORK_TEST",
+   "now": null
+  },
+  {
+   "node": 16365,
+   "base": "R120_D1F_NORTH_WINDOW_WEST_SECTION_LOUVRE_WORK_TEST",
+   "now": null
+  },
+  {
+   "node": 16369,
+   "base": "R120_LADDER_CURVED_TOP_HOOKS_DC_BA_WORK_TEST",
+   "now": null
+  },
+  {
+   "node": 16372,
+   "base": "L16_R22_KIV100_TWO_EXTERIOR_GRILLES_PHOTO_REHOST_COW__R117__R120",
+   "now": null
+  }
+ ],
+ "warnings": [
+  "no scenes beyond the base fixture scene count",
+  "nodes pinned by the base fixture changed name or disappeared"
+ ]
+}
