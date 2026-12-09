@@ -503,9 +503,28 @@ export function technicalReviewWaterLineOf(object, root) {
   return 'VESI';
 }
 
-/** Splits VESI into cold (VESI) and hot (VESI_LV); other systems pass through. */
+/**
+ * Presentation-only subtype for a deliberately tagged electrical source part.
+ * Never infer floor heating from node names, geometry, room or coordinates.
+ * The builder must mark the exact verified cable root with this subtype.
+ */
+export function technicalReviewElectricalSubtypeOf(object, root) {
+  for (let node = object; node && node !== root; node = node.parent) {
+    const extras = node.userData;
+    // Do not turn context/architecture into technical highlighting.
+    if (extras?.presentationOnly === true || extras?.m5PresentationRole === 'ARCHITECTURE') return null;
+    if (extras && Object.hasOwn(extras, 'm5ElectricalSubtype')) {
+      return extras.m5ElectricalSubtype === 'FLOOR_HEATING' ? 'SAHKO_LATTIALAMMITYS' : null;
+    }
+  }
+  return null;
+}
+
+/** Preserve the source electrical system; choose only an opt-in review color. */
 export function refineTechnicalReviewSystem(system, object, root) {
-  return system === 'VESI' ? technicalReviewWaterLineOf(object, root) : system;
+  if (system === 'VESI') return technicalReviewWaterLineOf(object, root);
+  if (system === 'SAHKO') return technicalReviewElectricalSubtypeOf(object, root) ?? 'SAHKO';
+  return system;
 }
 
 /** Sisältö (layer) ids that carry a technical review color. */
