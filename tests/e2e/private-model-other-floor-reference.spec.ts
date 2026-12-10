@@ -276,9 +276,21 @@ test('mobile overlay stays usable at narrow and landscape widths and restores de
       count: document.querySelectorAll('.viewer-shell > .toolbar > #mobile-interaction-tools').length,
       scrollFits: document.documentElement.scrollWidth <= innerWidth,
       canvasHeight: document.querySelector('#private-model-canvas')!.getBoundingClientRect().height,
+      toolbarHeight: document.querySelector('.viewer-shell > .toolbar')!.getBoundingClientRect().height,
+      visibleDesktopIcons: Array.from(document.querySelectorAll('.desk-group > .desk-icon'))
+        .filter(el => getComputedStyle(el).display !== 'none').length,
+      mobileToolsHit: (() => {
+        const toggle = document.querySelector<HTMLElement>('#mobile-interaction-tools-toggle')!;
+        const box = toggle.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit === toggle || toggle.contains(hit);
+      })(),
     }));
     expect(layout.wrap, `${viewport.width}px toolbar`).toBe('nowrap');
     expect(layout.count, 'single original tool DOM node').toBe(1);
+    expect(layout.visibleDesktopIcons, 'desktop shortcuts are in the mobile menus').toBe(0);
+    expect(layout.toolbarHeight, 'mobile controls stay on one row').toBeLessThan(80);
+    expect(layout.mobileToolsHit, 'Työkalut centre receives a real pointer hit').toBe(true);
     expect(layout.scrollFits, `${viewport.width}px horizontal overflow`).toBe(true);
     expect(layout.canvasHeight, `${viewport.width}x${viewport.height} canvas`).toBeGreaterThan(80);
 
