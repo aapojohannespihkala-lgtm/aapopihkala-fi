@@ -134,7 +134,7 @@ const title = 'Private 3D viewer';
       /* T20 mobile: one-row primary toolbar, with the original panel dock as an overlay. */
       .viewer-shell > .toolbar .mobile-tools-toggle { display: none; }
       @media (max-width: 760px) {
-        .viewer-shell > .toolbar { flex-wrap: nowrap; gap: 4px; padding: 5px 6px; }
+        .viewer-shell > .toolbar.mobile-tools-ready { flex-wrap: nowrap; gap: 4px; padding: 5px 6px; }
         .viewer-shell > .toolbar.mobile-tools-ready .mobile-tools-toggle {
           display: inline-flex; align-items: center; justify-content: center;
           flex: 0 0 auto; padding: 5px 8px; min-height: 34px;
