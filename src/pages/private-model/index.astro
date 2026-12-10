@@ -131,6 +131,40 @@ const title = 'Private 3D viewer';
         .viewer-shell > .toolbar .desk-group > .toolbar-menu > .toolbar-icon { width: 24px; min-width: 24px; }
         .desk-toolbar { gap: 5px; }
       }
+      /* T20 mobile: one-row primary toolbar, with the original panel dock as an overlay. */
+      .viewer-shell > .toolbar .mobile-tools-toggle { display: none; }
+      @media (max-width: 760px) {
+        .viewer-shell > .toolbar.mobile-tools-ready { flex-wrap: nowrap; gap: 4px; padding: 5px 6px; }
+        /* The desktop quick-action icon groups cannot fit alongside mobile Tools.
+           Keep the existing Presetit/Kamera details and Layerit button as the
+           compact primary row. All edge modes remain in the Layerit panel. */
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-toolbar {
+          flex: 0 1 auto; min-width: 0; gap: 4px; flex-wrap: nowrap;
+        }
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-group > .desk-icon,
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-group[aria-label="Reunaviivat"] {
+          display: none;
+        }
+        .viewer-shell > .toolbar.mobile-tools-ready .mobile-tools-toggle {
+          display: inline-flex; align-items: center; justify-content: center;
+          flex: 0 0 auto; padding: 5px 8px; min-height: 34px;
+          font-size: 12px; white-space: nowrap;
+          border: 1px solid var(--viewer-line-soft);
+        }
+        .viewer-shell > .toolbar.mobile-tools-ready > .interaction-tools {
+          display: none; position: absolute;
+          top: calc(100% + 6px); right: 0;
+          width: min(340px, calc(100vw - 12px)); max-height: min(55dvh, 360px);
+          overflow: auto; overscroll-behavior: contain;
+          padding: 8px; background: var(--viewer-bar);
+          border: 1px solid var(--viewer-line-soft); border-radius: 9px;
+          box-shadow: 0 10px 24px rgba(0, 0, 0, .2); z-index: 40;
+        }
+        .viewer-shell > .toolbar.mobile-tools-ready.mobile-tools-open { z-index: 30; }
+        .viewer-shell > .toolbar.mobile-tools-ready.mobile-tools-open > .interaction-tools {
+          display: flex; flex-wrap: wrap; gap: 4px;
+        }
+      }
       /* Navigation cube behind the gizmo axes (owner request 22.11.2026). */
       .orientation-gizmo .nav-cube-face { fill: #2f4456; stroke: #a9bcc8; stroke-width: .55; stroke-linejoin: round; }
       .orientation-gizmo .nav-cube-face-top { fill: #3c5367; }
@@ -1766,7 +1800,8 @@ const title = 'Private 3D viewer';
 
         <button id="layers-button" class="desk-icon toolbar-panel-button" type="button" title="Layerit" aria-label="Layerit" aria-expanded="false" aria-controls="layers-panel"><Fragment set:html={DESKTOP_LAYERS_ICON} /></button>
 
-        <div class="interaction-tools" role="group" aria-label="Vuorovaikutustila">
+        <button id="mobile-interaction-tools-toggle" class="mobile-tools-toggle" type="button" aria-controls="mobile-interaction-tools" aria-expanded="false">Työkalut</button>
+        <div id="mobile-interaction-tools" class="interaction-tools" role="group" aria-label="Vuorovaikutustila">
           <button id="navigate-tool-button" type="button" aria-pressed="true">Navigoi</button>
           <button id="selection-tool-button" type="button" aria-pressed="false">Valitse</button>
           <button id="point-pick-tool-button" type="button" aria-pressed="false" title="Klikkaa mallipintaa, näytä XYZ-koordinaatit ja merkki kuvakaappausta varten.">Piste mallissa</button>
@@ -2798,6 +2833,7 @@ const title = 'Private 3D viewer';
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
+      import { mountMobileViewerTools } from '../../scripts/privateModelMobileViewerTools.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint } from '../../scripts/privateModelDFocusGhost';
 
@@ -2864,6 +2900,13 @@ const title = 'Private 3D viewer';
       const status = document.querySelector<HTMLElement>('#viewer-status');
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);
+      mountMobileViewerTools({
+        toolbar: document.querySelector<HTMLElement>('.viewer-shell > .toolbar'),
+        toggle: document.querySelector<HTMLButtonElement>('#mobile-interaction-tools-toggle'),
+        tools: document.querySelector<HTMLElement>('.toolbar > .interaction-tools'),
+        mediaQuery: window.matchMedia('(max-width: 760px)'),
+        keyboardTarget: document,
+      });
       const fitButton = document.querySelector<HTMLButtonElement>('#fit-button');
       const resetViewDefaultsButton = document.querySelector<HTMLButtonElement>('#reset-view-defaults-button');
       const orbitButton = document.querySelector<HTMLButtonElement>('#orbit-button');
