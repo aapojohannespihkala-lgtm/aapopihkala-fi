@@ -135,6 +135,16 @@ const title = 'Private 3D viewer';
       .viewer-shell > .toolbar .mobile-tools-toggle { display: none; }
       @media (max-width: 760px) {
         .viewer-shell > .toolbar.mobile-tools-ready { flex-wrap: nowrap; gap: 4px; padding: 5px 6px; }
+        /* The desktop quick-action icon groups cannot fit alongside mobile Tools.
+           Keep the existing Presetit/Kamera details and Layerit button as the
+           compact primary row. All edge modes remain in the Layerit panel. */
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-toolbar {
+          flex: 0 1 auto; min-width: 0; gap: 4px; flex-wrap: nowrap;
+        }
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-group > .desk-icon,
+        .viewer-shell > .toolbar.mobile-tools-ready .desk-group[aria-label="Reunaviivat"] {
+          display: none;
+        }
         .viewer-shell > .toolbar.mobile-tools-ready .mobile-tools-toggle {
           display: inline-flex; align-items: center; justify-content: center;
           flex: 0 0 auto; padding: 5px 8px; min-height: 34px;
