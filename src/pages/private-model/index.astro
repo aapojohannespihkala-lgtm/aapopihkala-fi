@@ -15453,6 +15453,9 @@ const title = 'Private 3D viewer';
         v69C020UpperGlassPresentation?.dispose();
         v69C020UpperGlassPresentation = null;
         delete canvas.dataset.v69C020UpperGlassSourceReady;
+        // Release large cached edge-position arrays when replacing a GLTF.
+        // Floor and Layer toggles still reuse memo entries within the same model.
+        if (layersGltf && layersGltf !== gltf) unifiedEdgeMemo.clear();
         layersGltf = gltf;
         layersLoadedSha = loadedModelSha256(gltf);
         // Main-chain pins come from independently RAW-verified GLB bytes.
