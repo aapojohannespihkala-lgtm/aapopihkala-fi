@@ -227,7 +227,16 @@ test('reference pixels appear in two 3D directions and plan, then return exactly
 test('reference is non-selectable in the real page and works with the mobile menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 }); await open(page);
   await select(page, 'Muu kerros', 'REFERENCE');
+  // The actual 390px mobile UI keeps interaction modes inside the Tools overlay.
+  await page.keyboard.press('Escape');
+  const mobileTools = page.locator('#mobile-interaction-tools-toggle');
+  await expect(mobileTools).toBeVisible();
+  await mobileTools.click();
+  await expect(mobileTools).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#selection-tool-button')).toBeVisible();
   await page.locator('#selection-tool-button').click();
+  await page.keyboard.press('Escape');
+  await expect(mobileTools).toHaveAttribute('aria-expanded', 'false');
   const canvas = page.locator('#private-model-canvas'), rect = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: rect.width / 2, y: rect.height / 2 } });
   await expect(page.locator('#selection-panel')).toBeVisible();
