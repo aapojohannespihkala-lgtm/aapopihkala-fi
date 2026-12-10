@@ -411,14 +411,75 @@ test('widget v2 rejects incomplete live sections instead of caching a hollow HTT
   expect(partial.sections.map((section) => section.id)).toEqual(['weather', 'liiga']);
   expect(widgetV2HasRenderableSections(partial)).toBe(false);
 
-  // Four overall sections still cannot fill a compact layout without Rates.
+  // Rates can fail independently without blocking the other four real sections.
   const missingRates = buildWidgetV2Payload(
     { ...baseFixture, rates: undefined },
     liigaFixture,
     'prod',
   );
   expect(missingRates.sections).toHaveLength(4);
-  expect(widgetV2HasRenderableSections(missingRates)).toBe(false);
+  expect(missingRates.layouts.compact).toEqual(['weather', 'electricity', 'markets', 'liiga']);
+  expect(missingRates.layouts.medium).toEqual(['weather', 'electricity', 'markets', 'liiga']);
+  expect(widgetV2HasRenderableSections(missingRates)).toBe(true);
+
+  // When buses are available, the fallback prioritizes live HSL over Liiga.
+  const freshBusesWithoutRates = buildWidgetV2Payload(
+    { ...baseFixture, rates: undefined },
+    liigaFixture,
+    'prod',
+    '2026-09-13T13:05:00.000Z',
+    null,
+    hslFixture,
+  );
+  expect(freshBusesWithoutRates.sections.map((section) => section.id)).toEqual([
+    'weather', 'electricity', 'markets', 'hsl', 'liiga',
+  ]);
+  expect(freshBusesWithoutRates.layouts.compact).toEqual(['weather', 'electricity', 'markets', 'hsl']);
+  expect(freshBusesWithoutRates.layouts.medium).toEqual(['weather', 'electricity', 'markets', 'hsl']);
+  expect(freshBusesWithoutRates.layouts.large).toEqual([
+    'weather', 'electricity', 'markets', 'hsl', 'rates', 'liiga',
+  ]);
+  expect(widgetV2HasRenderableSections(freshBusesWithoutRates)).toBe(true);
+  expect(freshBusesWithoutRates.sections.find((section) => section.id === 'hsl')?.primary).toBe('5 MIN');
+  expect(freshBusesWithoutRates.sections.some((section) => section.id === 'rates')).toBe(false);
+
+  const noFourthSource = buildWidgetV2Payload(
+    { ...baseFixture, rates: undefined },
+    null,
+    'prod',
+  );
+  expect(widgetV2HasRenderableSections(noFourthSource)).toBe(false);
+});
+
+test('widget refresh recovers live buses after a rates-triggered 503 without losing four-section validation', async ({ page }) => {
+  const generatedAt = '2026-09-13T13:05:00.000Z';
+  await page.clock.setFixedTime(new Date(generatedAt));
+  const recoveredPayload = buildWidgetV2Payload(
+    { ...baseFixture, rates: undefined },
+    liigaFixture,
+    'prod',
+    generatedAt,
+    null,
+    hslFixture,
+  );
+  let unavailable = true;
+  await page.route('**/api/current/widget-v2?*', (route) =>
+    unavailable
+      ? route.fulfill({ status: 503, body: 'Service unavailable' })
+      : route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(recoveredPayload),
+        })
+  );
+  await page.goto('/current/widget/');
+  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'error');
+  unavailable = false;
+  await page.locator('[data-widget-refresh]').click();
+  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'ready');
+  await expect(page.locator('[data-section="hsl"]')).toBeVisible();
+  await expect(page.locator('[data-section="hsl"]')).toContainText('121');
+  await expect(page.locator('[data-section="rates"]')).toHaveCount(0);
 });
 
 test('widget endpoints never cache transient 5xx responses', () => {

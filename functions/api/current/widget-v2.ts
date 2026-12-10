@@ -670,6 +670,20 @@ export const buildWidgetV2Payload = (
     buildLiigaSection(liiga, hasHsl ? '06' : '05'),
   ].filter((section): section is WidgetSection => section !== null);
 
+  // The missing Euribor feed must not turn a valid live HSL snapshot into HTTP 503.
+  // Keep the four-real-section layout contract, substituting an existing section
+  // only when Rates is unavailable. Never invent a Rates value or a bus departure.
+  const configuredLayouts = channel === 'dev' ? DEV_LAYOUTS : PROD_LAYOUTS;
+  const hasRates = sections.some((section) => section.id === 'rates');
+  const replacementForRates = sections.find((section) => section.id === 'hsl' || section.id === 'liiga')?.id;
+  const layouts: WidgetLayouts = !hasRates && replacementForRates
+    ? {
+        ...configuredLayouts,
+        compact: configuredLayouts.compact.map((id) => id === 'rates' ? replacementForRates : id),
+        medium: configuredLayouts.medium.map((id) => id === 'rates' ? replacementForRates : id),
+      }
+    : configuredLayouts;
+
   return {
     schemaVersion: 2,
     minEngineVersion: 2,
@@ -678,7 +692,7 @@ export const buildWidgetV2Payload = (
     title: 'CURRENT / SNAPSHOT',
     pageUrl: 'https://aapopihkala.fi/current/snapshot/',
     theme: channel === 'dev' ? DEV_THEME : PROD_THEME,
-    layouts: channel === 'dev' ? DEV_LAYOUTS : PROD_LAYOUTS,
+    layouts,
     sections,
   };
 };
