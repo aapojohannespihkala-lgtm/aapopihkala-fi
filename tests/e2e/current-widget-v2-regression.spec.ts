@@ -462,19 +462,29 @@ test('widget refresh recovers live buses after a rates-triggered 503 without los
     null,
     hslFixture,
   );
-  let unavailable = true;
+  const initialPayload = buildWidgetV2Payload(
+    baseFixture,
+    liigaFixture,
+    'prod',
+    generatedAt,
+  );
+  let sourceState: 'initial' | 'unavailable' | 'recovered' = 'initial';
   await page.route('**/api/current/widget-v2?*', (route) =>
-    unavailable
+    sourceState === 'unavailable'
       ? route.fulfill({ status: 503, body: 'Service unavailable' })
       : route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify(recoveredPayload),
+          body: JSON.stringify(sourceState === 'initial' ? initialPayload : recoveredPayload),
         })
   );
   await page.goto('/current/widget/');
-  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'error');
-  unavailable = false;
+  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'ready');
+  await expect(page.locator('[data-section="hsl"]')).toHaveCount(0);
+  sourceState = 'unavailable';
+  await page.locator('[data-widget-refresh]').click();
+  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'stale');
+  sourceState = 'recovered';
   await page.locator('[data-widget-refresh]').click();
   await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'ready');
   await expect(page.locator('[data-section="hsl"]')).toBeVisible();
