@@ -98,7 +98,8 @@ test('mobile toolbar keeps one primary row and the original panel dock as an acc
   const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   assert.match(source, /id="mobile-interaction-tools-toggle"[^>]*aria-controls="mobile-interaction-tools"[^>]*aria-expanded="false"/);
   assert.match(source, /id="mobile-interaction-tools" class="interaction-tools" role="group"/);
-  assert.match(source, /@media \(max-width: 760px\) \{\s*\.viewer-shell > \.toolbar \{ flex-wrap: nowrap;/);
+  assert.match(source, /@media \(max-width: 760px\) \{\s*\.viewer-shell > \.toolbar\.mobile-tools-ready \{ flex-wrap: nowrap;/);
+  assert.doesNotMatch(source, /@media \(max-width: 760px\) \{\s*\.viewer-shell > \.toolbar \{ flex-wrap: nowrap;/);
   assert.match(source, /\.toolbar\.mobile-tools-ready > \.interaction-tools \{\s*display: none; position: absolute;/);
   assert.match(source, /\.toolbar\.mobile-tools-ready\.mobile-tools-open > \.interaction-tools \{\s*display: flex;/);
   assert.match(source, /mountPrivateModelViewportPanels\(viewportPanels, viewerTools, navigationCubeButton/);
