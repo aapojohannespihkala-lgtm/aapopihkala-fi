@@ -6,7 +6,7 @@ import {
   c80R32HViewerSceneIndices, isC80R32HSceneSource, r31WorkTestReview,
 } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import {resolveC80437SuccessorReceiptScene} from '../../src/scripts/privateModelC80437SuccessorLayerInheritance.mjs';
-import {c80R31TechnicalReviewNodeSet, resolveC80R36SocketRoots} from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
+import {c80R31TechnicalReviewNodeSet, resolveC80R31TechnicalReviewRoots, resolveC80R36SocketRoots} from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
 import {resolveConcealedTechnicalObjects} from '../../src/scripts/privateModelConcealedTechnicalPresentation.mjs';
 import {r31ViewerSourceCapabilities} from '../../src/scripts/privateModelR31SourceCapabilities.mjs';
 
@@ -87,4 +87,23 @@ test('R121 identity is the same in viewer and Worker and is separate from R120L'
   assert.ok(declaration.includes(`expectedSha256: '${sha}'`));
   assert.match(declaration, /expectedSize: 36_402_508/);
   assert.match(worker, /\n  C80_R121_73DB_WORK_TEST_CANDIDATE,\n/);
+});
+
+test('R121 source-locked scene receipt reaches the technical review roots in BOTH but not 2F', () => {
+  const json = sourceJson();
+  for (const {sceneIndex, floor, role} of views) {
+    const {gltf, scene} = mountedView(json, sceneIndex);
+    const roots = resolveC80R31TechnicalReviewRoots(gltf, scene, sceneIndex, sha, sha);
+    assert.ok(Array.isArray(roots) && roots.length > 0, role);
+    const names = roots.map(object => object.name);
+    for (const zone of ['A', 'B', 'C']) {
+      const prefix = 'R121_D1F_FLOOR_HEATING_ZONE_' + zone + '_';
+      assert.equal(names.some(name => name.startsWith(prefix)), floor === 'BOTH',
+        role + ' source-locked zone ' + zone);
+    }
+    assert.equal(resolveC80R31TechnicalReviewRoots(gltf, scene, sceneIndex, C80_R120L_SOURCE.glbSha256, sha), null,
+      role + ' rejects prior GLB SHA');
+    assert.equal(resolveC80R31TechnicalReviewRoots(gltf, scene, sceneIndex, sha, C80_R120L_SOURCE.glbSha256), null,
+      role + ' rejects mismatched expected SHA');
+  }
 });
