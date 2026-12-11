@@ -210,7 +210,7 @@ export const serveWidgetWithLastKnownGood = async (
     let coldTimeout: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race<Response>([
-        loadPromise.catch(() => widgetRefreshUnavailableResponse()),
+        loadPromise,
         new Promise<Response>((resolve) => {
           coldTimeout = setTimeout(() => resolve(widgetRefreshUnavailableResponse()), liveWaitMs);
         }),
@@ -224,9 +224,10 @@ export const serveWidgetWithLastKnownGood = async (
   // usable last-known-good payload is already available at the edge.
   void loadPromise.catch(() => undefined);
   let timeout: ReturnType<typeof setTimeout> | undefined;
+  let loadRejected = false;
   const response = await Promise.race<Response | null>([
-    // A rejected upstream request should still allow a cached fallback.
-    loadPromise.catch(() => null),
+    // Preserve the old error contract if the live request rejects and no cache exists.
+    loadPromise.catch(() => { loadRejected = true; return null; }),
     new Promise<null>((resolve) => {
       timeout = setTimeout(() => resolve(null), liveWaitMs);
     }),
@@ -266,8 +267,10 @@ export const serveWidgetWithLastKnownGood = async (
       waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
       return fallback;
     }
-    // Even without a saved payload, a stalled live response must not block
-    // refresh indefinitely. A late healthy response may prime the cache.
+    // Preserve a fast upstream rejection when there is no last-known-good.
+    if (loadRejected) return loadPromise;
+    // A genuinely stalled request must not block a cold-cache refresh.
+    // A late healthy response may still prime the cache.
     waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
     return widgetRefreshUnavailableResponse();
   }
