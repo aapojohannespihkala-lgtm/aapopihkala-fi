@@ -424,12 +424,35 @@ export const servePortfolioWithLastKnownGood = async (
   const partialKey = portfolioCacheKey(request, 'partial-last-known-good-v1');
   const isSmoke = new URL(request.url).searchParams.has('live_smoke');
   if (cache && preferRecentCache && !isSmoke) {
-    for (const candidate of [key, partialKey]) {
-      const recent = await recentCachedResponse(
-        cache, candidate, 'X-Portfolio-Cached-At',
-        PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
-      );
-      if (recent) return recent;
+    const recentComplete = await recentCachedResponse(
+      cache, key, 'X-Portfolio-Cached-At',
+      PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
+    );
+    if (recentComplete) return recentComplete;
+
+    const recentPartial = await recentCachedResponse(
+      cache, partialKey, 'X-Portfolio-Cached-At',
+      PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
+    );
+    if (recentPartial) {
+      // A newer incomplete snapshot must not replace a still-available
+      // complete last-known-good portfolio for ordinary visitors. Keep the
+      // source interruption explicit; live_smoke continues to see raw data.
+      try {
+        const completeCached = await cache.match(key);
+        const completeBody = completeCached
+          ? await parsePortfolioBody(completeCached) : null;
+        const partialBody = await parsePortfolioBody(recentPartial);
+        if (completeCached && completeBody && partialBody &&
+            isCompletePortfolioBody(completeBody)) {
+          return portfolioFallbackResponse(
+            mergePortfolioBodies(completeBody, partialBody), completeCached.headers,
+          );
+        }
+      } catch {
+        // If the full snapshot cannot be read, keep the partial response honest.
+      }
+      return recentPartial;
     }
   }
   const response = await load();
