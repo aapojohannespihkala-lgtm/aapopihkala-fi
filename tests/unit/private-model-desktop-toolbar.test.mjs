@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { mountMobileViewerTools } from '../../src/scripts/privateModelMobileViewerTools.mjs';
 import {
   DESKTOP_PRESETS, DESKTOP_ANGLES, DESKTOP_EDGES, DESKTOP_START_CANDIDATE_ID,
   activeDesktopPreset, activeDesktopAngle, runDesktopStartupAttempt,
@@ -91,4 +92,69 @@ test('an interrupted startup skips the same candidate once, then permits a retry
   await assert.rejects(runDesktopStartupAttempt('r34', () => { throw Error('load error'); }, getStorage), /load error/);
   assert.equal(data.size, 0);
   assert.equal(await runDesktopStartupAttempt('r34', () => true, () => { throw Error('storage disabled'); }), 'loaded');
+});
+
+test('mobile toolbar keeps one primary row and the original panel dock as an accessible overlay', async () => {
+  const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  assert.match(source, /id="mobile-interaction-tools-toggle"[^>]*aria-controls="mobile-interaction-tools"[^>]*aria-expanded="false"/);
+  assert.match(source, /id="mobile-interaction-tools" class="interaction-tools" role="group"/);
+  assert.match(source, /@media \(max-width: 760px\) \{\s*\.viewer-shell > \.toolbar\.mobile-tools-ready \{ flex-wrap: nowrap;/);
+  assert.doesNotMatch(source, /@media \(max-width: 760px\) \{\s*\.viewer-shell > \.toolbar \{ flex-wrap: nowrap;/);
+  assert.match(source, /\.toolbar\.mobile-tools-ready > \.interaction-tools \{\s*display: none; position: absolute;/);
+  assert.match(source, /\.toolbar\.mobile-tools-ready\.mobile-tools-open > \.interaction-tools \{\s*display: flex;/);
+  assert.match(source, /mountPrivateModelViewportPanels\(viewportPanels, viewerTools, navigationCubeButton/);
+  assert.equal((source.match(/id="mobile-interaction-tools" class="interaction-tools"/g) ?? []).length, 1);
+});
+
+test('mobile tool toggle handles expand, Escape focus restore, desktop resize and cleanup', () => {
+  const active = new Set();
+  const classList = {
+    contains: key => active.has(key),
+    add: (...keys) => keys.forEach(key => active.add(key)),
+    remove: (...keys) => keys.forEach(key => active.delete(key)),
+    toggle: (key, enabled) => { if (enabled) active.add(key); else active.delete(key); },
+  };
+  const handlers = {};
+  const toolbar = { classList };
+  const keyboardTarget = {
+    activeElement: null,
+    addEventListener: (key, callback) => { handlers[key] = callback; },
+    removeEventListener: key => { delete handlers[key]; },
+  };
+  const attributes = new Map();
+  const toggle = {
+    setAttribute: (key, value) => attributes.set(key, value),
+    addEventListener: (key, callback) => { handlers['toggle-' + key] = callback; },
+    removeEventListener: key => { delete handlers['toggle-' + key]; },
+    focus: () => { keyboardTarget.activeElement = toggle; },
+  };
+  const innerTool = {};
+  const tools = { contains: target => target === innerTool };
+  const mediaQuery = {
+    matches: true,
+    addEventListener: (key, callback) => { handlers['media-' + key] = callback; },
+    removeEventListener: key => { delete handlers['media-' + key]; },
+  };
+  const cleanup = mountMobileViewerTools({ toolbar, toggle, tools, mediaQuery, keyboardTarget });
+  assert.equal(classList.contains('mobile-tools-ready'), true);
+  assert.equal(attributes.get('aria-expanded'), 'false');
+  handlers['toggle-click']();
+  assert.equal(classList.contains('mobile-tools-open'), true);
+  assert.equal(attributes.get('aria-expanded'), 'true');
+  keyboardTarget.activeElement = innerTool;
+  let escapeStopped = false;
+  handlers.keydown({ key: 'Escape', stopPropagation: () => { escapeStopped = true; } });
+  assert.equal(escapeStopped, true);
+  assert.equal(classList.contains('mobile-tools-open'), false);
+  assert.equal(keyboardTarget.activeElement, toggle);
+  handlers['toggle-click']();
+  mediaQuery.matches = false;
+  handlers['media-change']();
+  assert.equal(classList.contains('mobile-tools-open'), false);
+  handlers['toggle-click']();
+  assert.equal(classList.contains('mobile-tools-open'), false);
+  cleanup();
+  assert.equal(classList.contains('mobile-tools-ready'), false);
+  assert.equal(handlers['toggle-click'], undefined);
+  assert.equal(handlers.keydown, undefined);
 });
