@@ -174,6 +174,19 @@ const widgetGeneratedAtMs = async (response: Response): Promise<number | null> =
   }
 };
 
+// A cold cache must not turn a stalled refresh into an unbounded client wait.
+const widgetRefreshUnavailableResponse = () => Response.json(
+  { error: 'widget_data_unavailable' },
+  {
+    status: 503,
+    headers: {
+      'Cache-Control': 'no-store',
+      'Retry-After': '5',
+      'X-Widget-Schema': '2',
+    },
+  },
+);
+
 export const serveWidgetWithLastKnownGood = async (
   request: Request,
   load: () => Promise<Response>,
@@ -192,7 +205,20 @@ export const serveWidgetWithLastKnownGood = async (
     }
   }
   const loadPromise = load();
-  if (!cache) return loadPromise;
+  if (!cache) {
+    // When edge cache storage is unavailable, the request still needs a bound.
+    let coldTimeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race<Response>([
+        loadPromise.catch(() => widgetRefreshUnavailableResponse()),
+        new Promise<Response>((resolve) => {
+          coldTimeout = setTimeout(() => resolve(widgetRefreshUnavailableResponse()), liveWaitMs);
+        }),
+      ]);
+    } finally {
+      if (coldTimeout !== undefined) clearTimeout(coldTimeout);
+    }
+  }
 
   // A slow live refresh must not make the widget wait indefinitely when a
   // usable last-known-good payload is already available at the edge.
@@ -240,9 +266,10 @@ export const serveWidgetWithLastKnownGood = async (
       waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
       return fallback;
     }
-    const lateResponse = await loadPromise;
-    await cacheHealthyResponse(lateResponse);
-    return lateResponse;
+    // Even without a saved payload, a stalled live response must not block
+    // refresh indefinitely. A late healthy response may prime the cache.
+    waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
+    return widgetRefreshUnavailableResponse();
   }
 
   if (response.ok) {
