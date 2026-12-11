@@ -185,6 +185,7 @@ jobs:
         run: |
           node --test \
             tests/unit/private-model-unified-edge-memo-eviction.test.mjs \
+            tests/unit/private-model-mobile-viewer-tools-lifecycle.test.mjs \
             tests/unit/private-model-c80-p02-water-source-profile.test.mjs \
             tests/unit/private-model-c80-p02-tate-source-profile.test.mjs \
             tests/unit/private-model-c80-tate-three-delta-source-profile.test.mjs tests/unit/private-model-c80-tate-interior-source-profile.test.mjs \
