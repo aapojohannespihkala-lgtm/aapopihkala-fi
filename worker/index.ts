@@ -174,6 +174,19 @@ const widgetGeneratedAtMs = async (response: Response): Promise<number | null> =
   }
 };
 
+// A cold cache must not turn a stalled refresh into an unbounded client wait.
+const widgetRefreshUnavailableResponse = () => Response.json(
+  { error: 'widget_data_unavailable' },
+  {
+    status: 503,
+    headers: {
+      'Cache-Control': 'no-store',
+      'Retry-After': '5',
+      'X-Widget-Schema': '2',
+    },
+  },
+);
+
 export const serveWidgetWithLastKnownGood = async (
   request: Request,
   load: () => Promise<Response>,
@@ -192,15 +205,29 @@ export const serveWidgetWithLastKnownGood = async (
     }
   }
   const loadPromise = load();
-  if (!cache) return loadPromise;
+  if (!cache) {
+    // When edge cache storage is unavailable, the request still needs a bound.
+    let coldTimeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race<Response>([
+        loadPromise,
+        new Promise<Response>((resolve) => {
+          coldTimeout = setTimeout(() => resolve(widgetRefreshUnavailableResponse()), liveWaitMs);
+        }),
+      ]);
+    } finally {
+      if (coldTimeout !== undefined) clearTimeout(coldTimeout);
+    }
+  }
 
   // A slow live refresh must not make the widget wait indefinitely when a
   // usable last-known-good payload is already available at the edge.
   void loadPromise.catch(() => undefined);
   let timeout: ReturnType<typeof setTimeout> | undefined;
+  let loadRejected = false;
   const response = await Promise.race<Response | null>([
-    // A rejected upstream request should still allow a cached fallback.
-    loadPromise.catch(() => null),
+    // Preserve the old error contract if the live request rejects and no cache exists.
+    loadPromise.catch(() => { loadRejected = true; return null; }),
     new Promise<null>((resolve) => {
       timeout = setTimeout(() => resolve(null), liveWaitMs);
     }),
@@ -240,9 +267,12 @@ export const serveWidgetWithLastKnownGood = async (
       waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
       return fallback;
     }
-    const lateResponse = await loadPromise;
-    await cacheHealthyResponse(lateResponse);
-    return lateResponse;
+    // Preserve a fast upstream rejection when there is no last-known-good.
+    if (loadRejected) return loadPromise;
+    // A genuinely stalled request must not block a cold-cache refresh.
+    // A late healthy response may still prime the cache.
+    waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
+    return widgetRefreshUnavailableResponse();
   }
 
   if (response.ok) {
@@ -394,12 +424,35 @@ export const servePortfolioWithLastKnownGood = async (
   const partialKey = portfolioCacheKey(request, 'partial-last-known-good-v1');
   const isSmoke = new URL(request.url).searchParams.has('live_smoke');
   if (cache && preferRecentCache && !isSmoke) {
-    for (const candidate of [key, partialKey]) {
-      const recent = await recentCachedResponse(
-        cache, candidate, 'X-Portfolio-Cached-At',
-        PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
-      );
-      if (recent) return recent;
+    const recentComplete = await recentCachedResponse(
+      cache, key, 'X-Portfolio-Cached-At',
+      PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
+    );
+    if (recentComplete) return recentComplete;
+
+    const recentPartial = await recentCachedResponse(
+      cache, partialKey, 'X-Portfolio-Cached-At',
+      PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
+    );
+    if (recentPartial) {
+      // A newer incomplete snapshot must not replace a still-available
+      // complete last-known-good portfolio for ordinary visitors. Keep the
+      // source interruption explicit; live_smoke continues to see raw data.
+      try {
+        const completeCached = await cache.match(key);
+        const completeBody = completeCached
+          ? await parsePortfolioBody(completeCached) : null;
+        const partialBody = await parsePortfolioBody(recentPartial);
+        if (completeCached && completeBody && partialBody &&
+            isCompletePortfolioBody(completeBody)) {
+          return portfolioFallbackResponse(
+            mergePortfolioBodies(completeBody, partialBody), completeCached.headers,
+          );
+        }
+      } catch {
+        // If the full snapshot cannot be read, keep the partial response honest.
+      }
+      return recentPartial;
     }
   }
   const response = await load();
