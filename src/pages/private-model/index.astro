@@ -2013,7 +2013,7 @@ const title = 'Private 3D viewer';
               <input id="layers-technical-review-on" type="checkbox" aria-describedby="layers-technical-review-note" />
               <span>Talotekniikka korostettuna, muut harmaana</span>
             </label>
-            <div id="layers-technical-review-note" class="layer-note">Sähkö, vesi, viemäri ja IV omilla väreillään; rakennus ja kalusteet läpikuultavan harmaina. WORK_TEST, ei toteumatieto.</div>
+            <div id="layers-technical-review-note" class="layer-note">Sähkö oranssina, 2015 DEVI-lattialämmityksen WORK_TEST-kaapelireitit keltaisina, vesi, viemäri ja IV omina väreinään; muut läpikuultavan harmaina. Ei toteumatieto.</div>
           </div>
           <div id="c80-shell-focus-layer" hidden>
             <label class="layer-row">
@@ -15168,7 +15168,7 @@ const title = 'Private 3D viewer';
         line: new THREE.LineBasicMaterial({ color: 0x9aa1a9, transparent: true, opacity: 0.14, depthWrite: false }),
         // Opaque-looking but in the transparent pass so they draw after the grey shell.
         // SADEVESI = roof water (gutters, downpipes), the cyan of the Kattovedet layer.
-        systems: Object.fromEntries(([['SAHKO', 0xff7a1a], ['VESI', 0x1e88e5], ['VESI_LV', 0xe53935], ['IV', 0x2fa84f], ['SADEVESI', 0x26c6da], ['VIEMARI', 0x8e44ad]] as const)
+        systems: Object.fromEntries(([['SAHKO', 0xff7a1a], ['SAHKO_LATTIALAMMITYS', 0xffd24a], ['VESI', 0x1e88e5], ['VESI_LV', 0xe53935], ['IV', 0x2fa84f], ['SADEVESI', 0x26c6da], ['VIEMARI', 0x8e44ad]] as const)
           // Self-lit share keeps large solids (NIBE heater, H20 manifold) in
           // their system color on faces turned away from the lights.
           .map(([key, color]) => [key, new THREE.MeshStandardMaterial({
