@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R164: R163 + D1F KPH photo materials (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R164_C885_WORK_TEST_CANDIDATE = {
+  id: 'c80-r164-c88581a7-kph-kuvamateriaalit-sc16401-sc16404-work-test',
+  label: 'C80 R164 - KPH kuvamateriaalit - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r164-c88581a7-kph-kuvamateriaalit-sc16401-sc16404-work-test.glb`,
+  objectKey: 'work-test/c80-r164-c88581a7-kph-kuvamateriaalit-sc16401-sc16404-work-test.glb',
+  expectedSize: 61_847_788,
+  expectedSha256: 'c88581a797ac286964b53bd5c804d8a1781745b7370f19175023a4f6aef50d6d',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R163: R162 + D2F upper light shafts + aerial roof penetrations (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R163_A6C7_WORK_TEST_CANDIDATE = {
   id: 'c80-r163-a6c753a6-d2f-valokuilut-sc16301-sc16304-work-test',
@@ -5315,6 +5325,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R161_E4C5_WORK_TEST_CANDIDATE,
   C80_R162_47BC_WORK_TEST_CANDIDATE,
   C80_R163_A6C7_WORK_TEST_CANDIDATE,
+  C80_R164_C885_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
