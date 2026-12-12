@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R161: R121 + D1F floor heating A/B/C (DEVI DTIP-10, 2015 design), owner 9.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R161_E4C5_WORK_TEST_CANDIDATE = {
+  id: 'c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test',
+  label: 'C80 R161 - D1F lattialämmitys A/B/C - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test.glb`,
+  objectKey: 'work-test/c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test.glb',
+  expectedSize: 61_091_480,
+  expectedSha256: 'e4c5f8cbe8cafa1aa7348c7f651c6aacb89313ec5bd7cb71785b890e5ed8c98f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R121: R120L + D1F floor heating A/B/C (DEVI DTIP-10, 2015 design), owner 9.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R121_73DB_WORK_TEST_CANDIDATE = {
   id: 'c80-r121-73db0911-d-2f-sc12101-sc12104-work-test',
@@ -5282,6 +5292,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R120_0773_WORK_TEST_CANDIDATE,
   C80_R120L_EEB6_WORK_TEST_CANDIDATE,
   C80_R121_73DB_WORK_TEST_CANDIDATE,
+  C80_R161_E4C5_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
