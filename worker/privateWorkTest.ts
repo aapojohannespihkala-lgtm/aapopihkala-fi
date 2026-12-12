@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R163: R162 + D2F upper light shafts + aerial roof penetrations (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R163_A6C7_WORK_TEST_CANDIDATE = {
+  id: 'c80-r163-a6c753a6-d2f-valokuilut-sc16301-sc16304-work-test',
+  label: 'C80 R163 - D2F valokuilut + kattoläpiviennit - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r163-a6c753a6-d2f-valokuilut-sc16301-sc16304-work-test.glb`,
+  objectKey: 'work-test/c80-r163-a6c753a6-d2f-valokuilut-sc16301-sc16304-work-test.glb',
+  expectedSize: 61_783_968,
+  expectedSha256: 'a6c753a6ead3e3c6f40c95801a12dd8365c5bd32bada2f9953420a270adeaf22',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R162: R161 + KIV005 inner parts + D1F floor heating B/C reroute (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R162_47BC_WORK_TEST_CANDIDATE = {
   id: 'c80-r162-47bc92f0-kiv005-ll-sc16201-sc16204-work-test',
@@ -5304,6 +5314,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R121_73DB_WORK_TEST_CANDIDATE,
   C80_R161_E4C5_WORK_TEST_CANDIDATE,
   C80_R162_47BC_WORK_TEST_CANDIDATE,
+  C80_R163_A6C7_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
