@@ -4927,10 +4927,20 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R161: R121 + D1F floor heating A/B/C (DEVI DTIP-10, 2015 design), owner 9.12.2026. WORK_TEST/HOST_HOLD.
+// R162: R161 + KIV005 inner parts + D1F floor heating B/C reroute (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R162_47BC_WORK_TEST_CANDIDATE = {
+  id: 'c80-r162-47bc92f0-kiv005-ll-sc16201-sc16204-work-test',
+  label: 'C80 R162 - KIV005 + lattialämmitys B/C - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r162-47bc92f0-kiv005-ll-sc16201-sc16204-work-test.glb`,
+  objectKey: 'work-test/c80-r162-47bc92f0-kiv005-ll-sc16201-sc16204-work-test.glb',
+  expectedSize: 61_754_988,
+  expectedSha256: '47bc92f059af27869f975e49d4238af4a0da659da6895fbb4040d63abc23c84c',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R161: R121 + ChatGPT R160 A-D MEP + metadata/four views (Claude 12.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R161_E4C5_WORK_TEST_CANDIDATE = {
   id: 'c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test',
-  label: 'C80 R161 - D1F lattialämmitys A/B/C - WORK_TEST/HOST_HOLD',
+  label: 'C80 R161 - A-D talotekniikka - WORK_TEST/HOST_HOLD',
   path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test.glb`,
   objectKey: 'work-test/c80-r161-e4c5f8cb-ad-tate-sc16101-sc16104-work-test.glb',
   expectedSize: 61_091_480,
@@ -5293,6 +5303,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R120L_EEB6_WORK_TEST_CANDIDATE,
   C80_R121_73DB_WORK_TEST_CANDIDATE,
   C80_R161_E4C5_WORK_TEST_CANDIDATE,
+  C80_R162_47BC_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
