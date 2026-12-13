@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R170: R169 + D1F terrace window photo comparison (vent hatch white, louvre grey, grilles taupe, named white parts) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R170_5481_WORK_TEST_CANDIDATE = {
+  id: 'c80-r170-54812220-v12a-terassi-ikkuna-kuva-sc17001-sc17004-work-test',
+  label: 'C80 R170 - V12A terassi-ikkuna kuva - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r170-54812220-v12a-terassi-ikkuna-kuva-sc17001-sc17004-work-test.glb`,
+  objectKey: 'work-test/c80-r170-54812220-v12a-terassi-ikkuna-kuva-sc17001-sc17004-work-test.glb',
+  expectedSize: 68_052_772,
+  expectedSha256: '54812220eafbdbfd4681cabc6a5bf2bd0400a34a935143efb6c39c107abdaf89',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R169: R167 + D2F kitchen photo comparison (island worktop, window sash room side, airflow arrows service-only) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R169_5D9E_WORK_TEST_CANDIDATE = {
   id: 'c80-r169-5d9ed235-v12a-d2f-keittio-kuva-sc16901-sc16904-work-test',
@@ -5359,6 +5369,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R165_3869_WORK_TEST_CANDIDATE,
   C80_R167_B6C7_WORK_TEST_CANDIDATE,
   C80_R169_5D9E_WORK_TEST_CANDIDATE,
+  C80_R170_5481_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
