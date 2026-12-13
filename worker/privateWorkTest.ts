@@ -4927,14 +4927,14 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R178: R176 + D1F KPH floor +80 / door 1935 (R177, not published separately) + D2F kitchen left socket 144 mm (photo 1.11.2026) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
-const C80_R178_335B_WORK_TEST_CANDIDATE = {
-  id: 'c80-r178-335b7d5b-v12a-d2f-keittio-pistorasia-kuva-sc17801-sc17804-work-test',
-  label: 'C80 R178 - V12A KPH-lattia 80 ovi 1935 + keittiön pistorasia - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r178-335b7d5b-v12a-d2f-keittio-pistorasia-kuva-sc17801-sc17804-work-test.glb`,
-  objectKey: 'work-test/c80-r178-335b7d5b-v12a-d2f-keittio-pistorasia-kuva-sc17801-sc17804-work-test.glb',
-  expectedSize: 68_775_176,
-  expectedSha256: '335b7d5b77649c424124785f4ea7058b70a0bc68909094e1be8398a59cae6215',
+// R179: R176 + KPH floor 80 / door 1935 (R177) + kitchen left socket (R178) + MJ79 angled Exxact PR03/PR05 (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R179_1CF4_WORK_TEST_CANDIDATE = {
+  id: 'c80-r179-1cf401ed-v12a-d1f-mj79-exxact-vino-sc17901-sc17904-work-test',
+  label: 'C80 R179 - V12A KPH 80/1935 + keittiön ja makuuhuoneen pistorasiat - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r179-1cf401ed-v12a-d1f-mj79-exxact-vino-sc17901-sc17904-work-test.glb`,
+  objectKey: 'work-test/c80-r179-1cf401ed-v12a-d1f-mj79-exxact-vino-sc17901-sc17904-work-test.glb',
+  expectedSize: 68_928_588,
+  expectedSha256: '1cf401edda96de1d231bb1ef64c273d773d520cf09d43fdf69aa828f0e6b6b46',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
@@ -5446,7 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
-  C80_R178_335B_WORK_TEST_CANDIDATE,
+  C80_R179_1CF4_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

@@ -75,18 +75,12 @@ test('R178 keeps floor heating, the copied electrical networks as concealed rout
     {...r31ViewerSourceCapabilities(C80_R177_SOURCE.glbSha256), label: 'R178 335b7d5b (scene17801)'});
 });
 
-test('R178 identity is the same in viewer and Worker and is separate from R177', () => {
+test('R178 is an unpublished chain step: viewer review only, no Worker candidate (published inside R179)', () => {
   const id = C80_R178_WORK_TEST_ID;
-  const path = `/private-model/work-test/${id}.glb`;
-  assert.equal(r31WorkTestReview({id, path}).source, C80_R178_SOURCE);
+  assert.equal(r31WorkTestReview({id, path: `/private-model/work-test/${id}.glb`}).source, C80_R178_SOURCE);
   assert.notEqual(id, C80_R177_WORK_TEST_ID);
   const worker = readFileSync(new URL('../../worker/privateWorkTest.ts', import.meta.url), 'utf8');
-  const declaration = worker.split('const C80_R178_335B_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
-  assert.ok(declaration.includes(`id: '${id}'`));
-  assert.ok(declaration.includes(`objectKey: 'work-test/${id}.glb'`));
-  assert.ok(declaration.includes(`expectedSha256: '${sha}'`));
-  assert.match(declaration, /expectedSize: 68_775_176/);
-  assert.match(worker, /\n  C80_R178_335B_WORK_TEST_CANDIDATE,\n/);
+  assert.equal(worker.includes(id), false);
 });
 
 test('R178 moves the left backsplash socket root and keeps 22/8 sockets', () => {
