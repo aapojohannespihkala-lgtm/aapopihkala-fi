@@ -64,8 +64,9 @@
  * 13.12.2026: R165 38692d37 (PR #2528, publish run 49112171210); rollback R164 c88581a7.
  * 13.12.2026: R167 b6c7cf3b (PR #2530, publish run 49115811942); rollback R165 38692d37.
  * 13.12.2026: R169 5d9ed235 (PR #2532, publish run 49117867618); rollback R167 b6c7cf3b.
+ * 13.12.2026: R170 54812220 (PR #2534, publish run 49131600197); rollback R169 5d9ed235.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r169-5d9ed235-v12a-d2f-keittio-kuva-sc16901-sc16904-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r170-54812220-v12a-terassi-ikkuna-kuva-sc17001-sc17004-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
