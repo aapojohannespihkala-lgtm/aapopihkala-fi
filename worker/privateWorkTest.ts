@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R173: R172 + D2F Savo IH7603W hood 600 mm above the induction glass, telescope 437.54 mm (SAVO600, donor MJ86 7400a70d) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R173_B125_WORK_TEST_CANDIDATE = {
+  id: 'c80-r173-b1253ca5-v12a-d2f-savo600-sc17301-sc17304-work-test',
+  label: 'C80 R173 - V12A D2F SAVO600 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r173-b1253ca5-v12a-d2f-savo600-sc17301-sc17304-work-test.glb`,
+  objectKey: 'work-test/c80-r173-b1253ca5-v12a-d2f-savo600-sc17301-sc17304-work-test.glb',
+  expectedSize: 68_191_848,
+  expectedSha256: 'b1253ca55042fa71ce1000b5d2db327d2852e3c588240b268560023c3c2edab6',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R172: R171 + D1F entry window frame widened west to X 3.70, door back at R170 position (owner interior photo 13.12.) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R172_665D_WORK_TEST_CANDIDATE = {
   id: 'c80-r172-665db1bd-v12a-d1f-eteisen-ikkuna-kuva-sc17201-sc17204-work-test',
@@ -5392,6 +5402,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R170_5481_WORK_TEST_CANDIDATE,
   C80_R171_64A3_WORK_TEST_CANDIDATE,
   C80_R172_665D_WORK_TEST_CANDIDATE,
+  C80_R173_B125_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
