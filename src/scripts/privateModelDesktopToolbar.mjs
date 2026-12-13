@@ -69,8 +69,9 @@
  * 13.12.2026: R172 665db1bd (PR #2539, publish run 49141557201); rollback R171 64a3d44a.
  * 13.12.2026: R173 b1253ca5 (PR #2541, publish run 49144922344); rollback R172 665db1bd.
  * 13.12.2026: R174 0418eee0 (PR #2543, publish run 49150910369); rollback R173 b1253ca5.
+ * 13.12.2026: R175 93b03aff (PR #2545, publish run 49153676216); rollback R174 0418eee0.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r174-0418eee0-v12a-d-ullakko-t110-iv160-sc17401-sc17404-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r175-93b03aff-v12a-maalaisjarki-sc17501-sc17504-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
