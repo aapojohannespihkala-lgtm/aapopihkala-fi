@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R177: R176 + D1F KPH floor +80 mm and KPH door clear top 1935 mm (owner field measure KPH07 18.10.2026) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R177_A0F1_WORK_TEST_CANDIDATE = {
+  id: 'c80-r177-a0f14613-v12a-d1f-kph-lattia80-ovi1935-sc17701-sc17704-work-test',
+  label: 'C80 R177 - V12A D1F KPH-lattia 80 ovi 1935 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r177-a0f14613-v12a-d1f-kph-lattia80-ovi1935-sc17701-sc17704-work-test.glb`,
+  objectKey: 'work-test/c80-r177-a0f14613-v12a-d1f-kph-lattia80-ovi1935-sc17701-sc17704-work-test.glb',
+  expectedSize: 68_735_080,
+  expectedSha256: 'a0f146130d5651b016540f850a94aac1666f6e037d7c5f04d1a1f77eaa210c9f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R176_1B94_WORK_TEST_CANDIDATE = {
   id: 'c80-r176-1b945eb1-v12a-d2f-keittio-rivi-kuva-sc17601-sc17604-work-test',
@@ -5436,6 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
+  C80_R177_A0F1_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
