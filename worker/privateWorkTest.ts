@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R174: R173 + D attic T110/IV160 2F route from the BOTH geometry (ChatGPT WORK-D-ROOF-TATE-1312-X1, GLB 971d2bed) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R174_0418_WORK_TEST_CANDIDATE = {
+  id: 'c80-r174-0418eee0-v12a-d-ullakko-t110-iv160-sc17401-sc17404-work-test',
+  label: 'C80 R174 - V12A D ullakko T110/IV160 - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r174-0418eee0-v12a-d-ullakko-t110-iv160-sc17401-sc17404-work-test.glb`,
+  objectKey: 'work-test/c80-r174-0418eee0-v12a-d-ullakko-t110-iv160-sc17401-sc17404-work-test.glb',
+  expectedSize: 68_283_912,
+  expectedSha256: '0418eee01383ba72c0395684a6b25164dcb7a20e422634ac1211f4165b24070a',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R173: R172 + D2F Savo IH7603W hood 600 mm above the induction glass, telescope 437.54 mm (SAVO600, donor MJ86 7400a70d) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R173_B125_WORK_TEST_CANDIDATE = {
   id: 'c80-r173-b1253ca5-v12a-d2f-savo600-sc17301-sc17304-work-test',
@@ -5403,6 +5413,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R171_64A3_WORK_TEST_CANDIDATE,
   C80_R172_665D_WORK_TEST_CANDIDATE,
   C80_R173_B125_WORK_TEST_CANDIDATE,
+  C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
