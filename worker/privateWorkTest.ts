@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R167: R165 + ChatGPT R166 roof technology in all four views, R156/R165 materials restored, building-services materials (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R167_B6C7_WORK_TEST_CANDIDATE = {
+  id: 'c80-r167-b6c7cf3b-v12a-r166-katto-sc16701-sc16704-work-test',
+  label: 'C80 R167 - V12A R166 katto - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r167-b6c7cf3b-v12a-r166-katto-sc16701-sc16704-work-test.glb`,
+  objectKey: 'work-test/c80-r167-b6c7cf3b-v12a-r166-katto-sc16701-sc16704-work-test.glb',
+  expectedSize: 67_448_960,
+  expectedSha256: 'b6c7cf3bd9f93b736320d0a5eba3266b3f05a8ec772e2f497a13df8199886e33',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R165: R164 + V11A materials in all views, 2F kitchen shaft, sauna windows (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R165_3869_WORK_TEST_CANDIDATE = {
   id: 'c80-r165-38692d37-v11a-materiaalit-sc16501-sc16504-work-test',
@@ -5337,6 +5347,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R163_A6C7_WORK_TEST_CANDIDATE,
   C80_R164_C885_WORK_TEST_CANDIDATE,
   C80_R165_3869_WORK_TEST_CANDIDATE,
+  C80_R167_B6C7_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
