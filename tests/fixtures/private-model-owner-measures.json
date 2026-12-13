@@ -1,266 +1,299 @@
 {
- "glbSha256": "93b03affdd68f950c817a907ad75d98450d446ccdbb513a884e3ea9c6ca6bd02",
- "register": [
-  {
-   "id": "SAVO600_LOWER_SHELL_TO_GLASS",
-   "floors": "2F",
-   "owner": 600,
-   "tolMm": 2,
-   "source": "MJ39 owner 11.11.2026 hood bottom -> induction glass 60 cm"
+  "glbSha256": "1b945eb1f964a7a73fc7848acc1f8917d0f38a5f2b3e5120e8907c1611a7292e",
+  "register": [
+    {
+      "id": "SAVO600_LOWER_SHELL_TO_GLASS",
+      "floors": "2F",
+      "owner": 600,
+      "tolMm": 2,
+      "source": "MJ39 owner 11.11.2026 hood bottom -> induction glass 60 cm"
+    },
+    {
+      "id": "SAVO_TOP_CEILING_JUNCTION",
+      "floors": "2F",
+      "owner": 5280,
+      "tolMm": 2,
+      "source": "MJ86 donor 7400a70d upperShellWorldMaxY 5.28 (keep roof junction)"
+    },
+    {
+      "id": "ISLAND_TOP_WIDTH",
+      "floors": "2F",
+      "owner": 960,
+      "tolMm": 2,
+      "source": "R61 register #07 owner 960 x 1855"
+    },
+    {
+      "id": "ISLAND_TOP_LENGTH",
+      "floors": "2F",
+      "owner": 1855,
+      "tolMm": 2,
+      "source": "R61 register #07"
+    },
+    {
+      "id": "ISLAND_TOP_HEIGHT",
+      "floors": "2F",
+      "owner": 915,
+      "tolMm": 3,
+      "source": "R61 register #07 owner 915 (model 913.3 accepted)"
+    },
+    {
+      "id": "PILLAR_TO_WALL_PROJECTION",
+      "floors": "2F",
+      "owner": 1300,
+      "tolMm": 2,
+      "source": "R61 register 4B M1 owner 8.11.2026"
+    },
+    {
+      "id": "PILLAR_TO_ISLAND_TOP",
+      "floors": "2F",
+      "owner": 445,
+      "tolMm": 2,
+      "source": "R61 register 4B M2 owner 8.11.2026"
+    },
+    {
+      "id": "WALL_PROJECTION_350",
+      "floors": "2F",
+      "owner": 350,
+      "tolMm": 2,
+      "source": "R61 register 4B M3"
+    },
+    {
+      "id": "WALL_PROJECTION_50",
+      "floors": "2F",
+      "owner": 50,
+      "tolMm": 2,
+      "source": "R61 register 4B M3"
+    },
+    {
+      "id": "TALL_CABINET_TOP",
+      "floors": "2F",
+      "owner": 2020,
+      "tolMm": 4,
+      "source": "R61 register #06 owner 2020 (model 2017 accepted)"
+    },
+    {
+      "id": "HIGH4_RUN",
+      "floors": "2F",
+      "owner": 2380,
+      "tolMm": 3,
+      "source": "R61 register #04/#05 4 x 595 (owner ~2400 group)"
+    },
+    {
+      "id": "LOW3_BAY1_595",
+      "floors": "2F",
+      "owner": 595,
+      "tolMm": 2,
+      "source": "R61 register #04"
+    },
+    {
+      "id": "LOW3_BAY3_795",
+      "floors": "2F",
+      "owner": 795,
+      "tolMm": 2,
+      "source": "R61 register #04"
+    },
+    {
+      "id": "LED_2F_SPACING",
+      "floors": "2F",
+      "owner": 1000,
+      "tolMm": 2,
+      "source": "SUCC455 plan 2015 owner confirmed 2F 1000"
+    },
+    {
+      "id": "D2F_STAIR_SHORT_CAP",
+      "floors": "2F",
+      "owner": 1125,
+      "tolMm": 5,
+      "source": "R61 register #12 owner 1125 (model 1122 accepted)"
+    },
+    {
+      "id": "KITCHEN_WORKTOP_RUN_2190",
+      "floors": "2F",
+      "owner": 2190,
+      "tolMm": 15,
+      "source": "owner decision 2.12.2026 + photo 20261101_160441 perspective fit (R176)"
+    },
+    {
+      "id": "KITCHEN_RIGHT_GAP_200",
+      "floors": "2F",
+      "owner": 200,
+      "tolMm": 20,
+      "source": "Mittauslista 14 owner ~200 + photo 20261101_160441 ~205 (R176)"
+    },
+    {
+      "id": "KITCHEN_LEFT_GAP_190",
+      "floors": "2F",
+      "owner": 190,
+      "tolMm": 30,
+      "source": "Mittauslista 14A owner 190 (3.11.2026); 25 mm residual open, left wall not in photos (R176)"
+    },
+    {
+      "id": "SAUNA_BENCH_730",
+      "floors": "BOTH",
+      "owner": 730,
+      "tolMm": 2,
+      "source": "R61 register #16 owner 730 (R75 fix)"
+    },
+    {
+      "id": "SAUNA_WINDOW_SILL_1410",
+      "floors": "BOTH",
+      "owner": 1410,
+      "tolMm": 3,
+      "source": "R61 register #18 derived 730+680"
+    },
+    {
+      "id": "SAUNA_DRAIN_EDGE_330",
+      "floors": "BOTH",
+      "owner": 330,
+      "tolMm": 2,
+      "source": "R61 Liite 9 owner 24.10.2026"
+    },
+    {
+      "id": "SAUNA_DRAIN_EDGE_685",
+      "floors": "BOTH",
+      "owner": 685,
+      "tolMm": 2,
+      "source": "R61 Liite 9 owner 24.10.2026"
+    },
+    {
+      "id": "LED_1F_SPACING",
+      "floors": "BOTH",
+      "owner": 1015,
+      "tolMm": 2,
+      "source": "SUCC455 plan 2015 owner confirmed 1F 1015"
+    },
+    {
+      "id": "NORTH_DOOR_LEAF_895",
+      "floors": "BOTH",
+      "owner": 895,
+      "tolMm": 2,
+      "source": "R61 register #23 owner 895"
+    },
+    {
+      "id": "TERRACE_DROP_165",
+      "floors": "BOTH",
+      "owner": 165,
+      "tolMm": 5,
+      "source": "R61 register #20 owner ~165 (168 accepted 2.12.2026)"
+    }
+  ],
+  "views": {
+    "1378": {
+      "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
+      "SAVO_TOP_CEILING_JUNCTION": 5280.0,
+      "ISLAND_TOP_WIDTH": 960.0,
+      "ISLAND_TOP_LENGTH": 1855.0,
+      "ISLAND_TOP_HEIGHT": 913.3,
+      "PILLAR_TO_WALL_PROJECTION": 1300.0,
+      "PILLAR_TO_ISLAND_TOP": 445.0,
+      "WALL_PROJECTION_350": 350.0,
+      "WALL_PROJECTION_50": 50.0,
+      "TALL_CABINET_TOP": 2017.0,
+      "HIGH4_RUN": 2380.0,
+      "LOW3_BAY1_595": 595.0,
+      "LOW3_BAY3_795": 795.0,
+      "LED_2F_SPACING": 1000.0,
+      "D2F_STAIR_SHORT_CAP": 1122.0,
+      "KITCHEN_WORKTOP_RUN_2190": 2188.0,
+      "KITCHEN_RIGHT_GAP_200": 205.0,
+      "KITCHEN_LEFT_GAP_190": 215.0,
+      "SAUNA_BENCH_730": 730.0,
+      "SAUNA_WINDOW_SILL_1410": 1411.3,
+      "SAUNA_DRAIN_EDGE_330": 330.0,
+      "SAUNA_DRAIN_EDGE_685": 685.0,
+      "LED_1F_SPACING": 1015.0,
+      "NORTH_DOOR_LEAF_895": 895.0,
+      "TERRACE_DROP_165": 168.0
+    },
+    "1379": {
+      "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
+      "SAVO_TOP_CEILING_JUNCTION": 5280.0,
+      "ISLAND_TOP_WIDTH": 960.0,
+      "ISLAND_TOP_LENGTH": 1855.0,
+      "ISLAND_TOP_HEIGHT": 913.3,
+      "PILLAR_TO_WALL_PROJECTION": 1300.0,
+      "PILLAR_TO_ISLAND_TOP": 445.0,
+      "WALL_PROJECTION_350": 350.0,
+      "WALL_PROJECTION_50": 50.0,
+      "TALL_CABINET_TOP": 2017.0,
+      "HIGH4_RUN": 2380.0,
+      "LOW3_BAY1_595": 595.0,
+      "LOW3_BAY3_795": 795.0,
+      "LED_2F_SPACING": 1000.0,
+      "D2F_STAIR_SHORT_CAP": 1122.0,
+      "KITCHEN_WORKTOP_RUN_2190": 2188.0,
+      "KITCHEN_RIGHT_GAP_200": 205.0,
+      "KITCHEN_LEFT_GAP_190": 215.0,
+      "SAUNA_BENCH_730": 728.7,
+      "SAUNA_WINDOW_SILL_1410": 1410.0,
+      "SAUNA_DRAIN_EDGE_330": 330.0,
+      "SAUNA_DRAIN_EDGE_685": 685.0,
+      "LED_1F_SPACING": 1015.0,
+      "NORTH_DOOR_LEAF_895": 895.0,
+      "TERRACE_DROP_165": 168.0
+    },
+    "1380": {
+      "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
+      "SAVO_TOP_CEILING_JUNCTION": 5280.0,
+      "ISLAND_TOP_WIDTH": 960.0,
+      "ISLAND_TOP_LENGTH": 1855.0,
+      "ISLAND_TOP_HEIGHT": 913.3,
+      "PILLAR_TO_WALL_PROJECTION": 1300.0,
+      "PILLAR_TO_ISLAND_TOP": 445.0,
+      "WALL_PROJECTION_350": 350.0,
+      "WALL_PROJECTION_50": 50.0,
+      "TALL_CABINET_TOP": 2017.0,
+      "HIGH4_RUN": 2380.0,
+      "LOW3_BAY1_595": 595.0,
+      "LOW3_BAY3_795": 795.0,
+      "LED_2F_SPACING": 1000.0,
+      "D2F_STAIR_SHORT_CAP": 1122.0,
+      "KITCHEN_WORKTOP_RUN_2190": 2188.0,
+      "KITCHEN_RIGHT_GAP_200": 205.0,
+      "KITCHEN_LEFT_GAP_190": 215.0,
+      "SAUNA_BENCH_730": null,
+      "SAUNA_WINDOW_SILL_1410": null,
+      "SAUNA_DRAIN_EDGE_330": null,
+      "SAUNA_DRAIN_EDGE_685": null,
+      "LED_1F_SPACING": null,
+      "NORTH_DOOR_LEAF_895": null,
+      "TERRACE_DROP_165": null
+    },
+    "1381": {
+      "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
+      "SAVO_TOP_CEILING_JUNCTION": 5280.0,
+      "ISLAND_TOP_WIDTH": 960.0,
+      "ISLAND_TOP_LENGTH": 1855.0,
+      "ISLAND_TOP_HEIGHT": 913.3,
+      "PILLAR_TO_WALL_PROJECTION": 1300.0,
+      "PILLAR_TO_ISLAND_TOP": 445.0,
+      "WALL_PROJECTION_350": 350.0,
+      "WALL_PROJECTION_50": 50.0,
+      "TALL_CABINET_TOP": 2017.0,
+      "HIGH4_RUN": 2380.0,
+      "LOW3_BAY1_595": 595.0,
+      "LOW3_BAY3_795": 795.0,
+      "LED_2F_SPACING": 1000.0,
+      "D2F_STAIR_SHORT_CAP": 1122.0,
+      "KITCHEN_WORKTOP_RUN_2190": 2188.0,
+      "KITCHEN_RIGHT_GAP_200": 205.0,
+      "KITCHEN_LEFT_GAP_190": 215.0,
+      "SAUNA_BENCH_730": null,
+      "SAUNA_WINDOW_SILL_1410": null,
+      "SAUNA_DRAIN_EDGE_330": null,
+      "SAUNA_DRAIN_EDGE_685": null,
+      "LED_1F_SPACING": null,
+      "NORTH_DOOR_LEAF_895": null,
+      "TERRACE_DROP_165": null
+    }
   },
-  {
-   "id": "SAVO_TOP_CEILING_JUNCTION",
-   "floors": "2F",
-   "owner": 5280,
-   "tolMm": 2,
-   "source": "MJ86 donor 7400a70d upperShellWorldMaxY 5.28 (keep roof junction)"
+  "version": "R176",
+  "candidateId": "c80-r176-1b945eb1-v12a-d2f-keittio-rivi-kuva-sc17601-sc17604-work-test",
+  "viewFloors": {
+    "1378": "BOTH",
+    "1379": "BOTH",
+    "1380": "2F",
+    "1381": "2F"
   },
-  {
-   "id": "ISLAND_TOP_WIDTH",
-   "floors": "2F",
-   "owner": 960,
-   "tolMm": 2,
-   "source": "R61 register #07 owner 960 x 1855"
-  },
-  {
-   "id": "ISLAND_TOP_LENGTH",
-   "floors": "2F",
-   "owner": 1855,
-   "tolMm": 2,
-   "source": "R61 register #07"
-  },
-  {
-   "id": "ISLAND_TOP_HEIGHT",
-   "floors": "2F",
-   "owner": 915,
-   "tolMm": 3,
-   "source": "R61 register #07 owner 915 (model 913.3 accepted)"
-  },
-  {
-   "id": "PILLAR_TO_WALL_PROJECTION",
-   "floors": "2F",
-   "owner": 1300,
-   "tolMm": 2,
-   "source": "R61 register 4B M1 owner 8.11.2026"
-  },
-  {
-   "id": "PILLAR_TO_ISLAND_TOP",
-   "floors": "2F",
-   "owner": 445,
-   "tolMm": 2,
-   "source": "R61 register 4B M2 owner 8.11.2026"
-  },
-  {
-   "id": "WALL_PROJECTION_350",
-   "floors": "2F",
-   "owner": 350,
-   "tolMm": 2,
-   "source": "R61 register 4B M3"
-  },
-  {
-   "id": "WALL_PROJECTION_50",
-   "floors": "2F",
-   "owner": 50,
-   "tolMm": 2,
-   "source": "R61 register 4B M3"
-  },
-  {
-   "id": "TALL_CABINET_TOP",
-   "floors": "2F",
-   "owner": 2020,
-   "tolMm": 4,
-   "source": "R61 register #06 owner 2020 (model 2017 accepted)"
-  },
-  {
-   "id": "HIGH4_RUN",
-   "floors": "2F",
-   "owner": 2380,
-   "tolMm": 3,
-   "source": "R61 register #04/#05 4 x 595 (owner ~2400 group)"
-  },
-  {
-   "id": "LOW3_BAY1_595",
-   "floors": "2F",
-   "owner": 595,
-   "tolMm": 2,
-   "source": "R61 register #04"
-  },
-  {
-   "id": "LOW3_BAY3_795",
-   "floors": "2F",
-   "owner": 795,
-   "tolMm": 2,
-   "source": "R61 register #04"
-  },
-  {
-   "id": "LED_2F_SPACING",
-   "floors": "2F",
-   "owner": 1000,
-   "tolMm": 2,
-   "source": "SUCC455 plan 2015 owner confirmed 2F 1000"
-  },
-  {
-   "id": "D2F_STAIR_SHORT_CAP",
-   "floors": "2F",
-   "owner": 1125,
-   "tolMm": 5,
-   "source": "R61 register #12 owner 1125 (model 1122 accepted)"
-  },
-  {
-   "id": "SAUNA_BENCH_730",
-   "floors": "BOTH",
-   "owner": 730,
-   "tolMm": 2,
-   "source": "R61 register #16 owner 730 (R75 fix)"
-  },
-  {
-   "id": "SAUNA_WINDOW_SILL_1410",
-   "floors": "BOTH",
-   "owner": 1410,
-   "tolMm": 3,
-   "source": "R61 register #18 derived 730+680"
-  },
-  {
-   "id": "SAUNA_DRAIN_EDGE_330",
-   "floors": "BOTH",
-   "owner": 330,
-   "tolMm": 2,
-   "source": "R61 Liite 9 owner 24.10.2026"
-  },
-  {
-   "id": "SAUNA_DRAIN_EDGE_685",
-   "floors": "BOTH",
-   "owner": 685,
-   "tolMm": 2,
-   "source": "R61 Liite 9 owner 24.10.2026"
-  },
-  {
-   "id": "LED_1F_SPACING",
-   "floors": "BOTH",
-   "owner": 1015,
-   "tolMm": 2,
-   "source": "SUCC455 plan 2015 owner confirmed 1F 1015"
-  },
-  {
-   "id": "NORTH_DOOR_LEAF_895",
-   "floors": "BOTH",
-   "owner": 895,
-   "tolMm": 2,
-   "source": "R61 register #23 owner 895"
-  },
-  {
-   "id": "TERRACE_DROP_165",
-   "floors": "BOTH",
-   "owner": 165,
-   "tolMm": 5,
-   "source": "R61 register #20 owner ~165 (168 accepted 2.12.2026)"
-  }
- ],
- "views": {
-  "1374": {
-   "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
-   "SAVO_TOP_CEILING_JUNCTION": 5280.0,
-   "ISLAND_TOP_WIDTH": 960.0,
-   "ISLAND_TOP_LENGTH": 1855.0,
-   "ISLAND_TOP_HEIGHT": 913.3,
-   "PILLAR_TO_WALL_PROJECTION": 1300.0,
-   "PILLAR_TO_ISLAND_TOP": 445.0,
-   "WALL_PROJECTION_350": 350.0,
-   "WALL_PROJECTION_50": 50.0,
-   "TALL_CABINET_TOP": 2017.0,
-   "HIGH4_RUN": 2380.0,
-   "LOW3_BAY1_595": 595.0,
-   "LOW3_BAY3_795": 795.0,
-   "LED_2F_SPACING": 1000.0,
-   "D2F_STAIR_SHORT_CAP": 1122.0,
-   "SAUNA_BENCH_730": 730.0,
-   "SAUNA_WINDOW_SILL_1410": 1411.3,
-   "SAUNA_DRAIN_EDGE_330": 330.0,
-   "SAUNA_DRAIN_EDGE_685": 685.0,
-   "LED_1F_SPACING": 1015.0,
-   "NORTH_DOOR_LEAF_895": 895.0,
-   "TERRACE_DROP_165": 168.0
-  },
-  "1375": {
-   "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
-   "SAVO_TOP_CEILING_JUNCTION": 5280.0,
-   "ISLAND_TOP_WIDTH": 960.0,
-   "ISLAND_TOP_LENGTH": 1855.0,
-   "ISLAND_TOP_HEIGHT": 913.3,
-   "PILLAR_TO_WALL_PROJECTION": 1300.0,
-   "PILLAR_TO_ISLAND_TOP": 445.0,
-   "WALL_PROJECTION_350": 350.0,
-   "WALL_PROJECTION_50": 50.0,
-   "TALL_CABINET_TOP": 2017.0,
-   "HIGH4_RUN": 2380.0,
-   "LOW3_BAY1_595": 595.0,
-   "LOW3_BAY3_795": 795.0,
-   "LED_2F_SPACING": 1000.0,
-   "D2F_STAIR_SHORT_CAP": 1122.0,
-   "SAUNA_BENCH_730": 728.7,
-   "SAUNA_WINDOW_SILL_1410": 1410.0,
-   "SAUNA_DRAIN_EDGE_330": 330.0,
-   "SAUNA_DRAIN_EDGE_685": 685.0,
-   "LED_1F_SPACING": 1015.0,
-   "NORTH_DOOR_LEAF_895": 895.0,
-   "TERRACE_DROP_165": 168.0
-  },
-  "1376": {
-   "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
-   "SAVO_TOP_CEILING_JUNCTION": 5280.0,
-   "ISLAND_TOP_WIDTH": 960.0,
-   "ISLAND_TOP_LENGTH": 1855.0,
-   "ISLAND_TOP_HEIGHT": 913.3,
-   "PILLAR_TO_WALL_PROJECTION": 1300.0,
-   "PILLAR_TO_ISLAND_TOP": 445.0,
-   "WALL_PROJECTION_350": 350.0,
-   "WALL_PROJECTION_50": 50.0,
-   "TALL_CABINET_TOP": 2017.0,
-   "HIGH4_RUN": 2380.0,
-   "LOW3_BAY1_595": 595.0,
-   "LOW3_BAY3_795": 795.0,
-   "LED_2F_SPACING": 1000.0,
-   "D2F_STAIR_SHORT_CAP": 1122.0,
-   "SAUNA_BENCH_730": null,
-   "SAUNA_WINDOW_SILL_1410": null,
-   "SAUNA_DRAIN_EDGE_330": null,
-   "SAUNA_DRAIN_EDGE_685": null,
-   "LED_1F_SPACING": null,
-   "NORTH_DOOR_LEAF_895": null,
-   "TERRACE_DROP_165": null
-  },
-  "1377": {
-   "SAVO600_LOWER_SHELL_TO_GLASS": 600.0,
-   "SAVO_TOP_CEILING_JUNCTION": 5280.0,
-   "ISLAND_TOP_WIDTH": 960.0,
-   "ISLAND_TOP_LENGTH": 1855.0,
-   "ISLAND_TOP_HEIGHT": 913.3,
-   "PILLAR_TO_WALL_PROJECTION": 1300.0,
-   "PILLAR_TO_ISLAND_TOP": 445.0,
-   "WALL_PROJECTION_350": 350.0,
-   "WALL_PROJECTION_50": 50.0,
-   "TALL_CABINET_TOP": 2017.0,
-   "HIGH4_RUN": 2380.0,
-   "LOW3_BAY1_595": 595.0,
-   "LOW3_BAY3_795": 795.0,
-   "LED_2F_SPACING": 1000.0,
-   "D2F_STAIR_SHORT_CAP": 1122.0,
-   "SAUNA_BENCH_730": null,
-   "SAUNA_WINDOW_SILL_1410": null,
-   "SAUNA_DRAIN_EDGE_330": null,
-   "SAUNA_DRAIN_EDGE_685": null,
-   "LED_1F_SPACING": null,
-   "NORTH_DOOR_LEAF_895": null,
-   "TERRACE_DROP_165": null
-  }
- },
- "version": "R175",
- "candidateId": "c80-r175-93b03aff-v12a-maalaisjarki-sc17501-sc17504-work-test",
- "viewFloors": {
-  "1374": "BOTH",
-  "1375": "BOTH",
-  "1376": "2F",
-  "1377": "2F"
- },
- "note": "Owner field measures vs active WORK_TEST geometry, generated by tools/owner-measures/owner_measures.py from the published GLB. Regenerate for every new default model."
+  "note": "Owner field measures vs active WORK_TEST geometry, generated by tools/owner-measures/owner_measures.py from the published GLB. Regenerate for every new default model."
 }
