@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R172: R171 + D1F entry window frame widened west to X 3.70, door back at R170 position (owner interior photo 13.12.) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R172_665D_WORK_TEST_CANDIDATE = {
+  id: 'c80-r172-665db1bd-v12a-d1f-eteisen-ikkuna-kuva-sc17201-sc17204-work-test',
+  label: 'C80 R172 - V12A D1F eteisen ikkuna - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r172-665db1bd-v12a-d1f-eteisen-ikkuna-kuva-sc17201-sc17204-work-test.glb`,
+  objectKey: 'work-test/c80-r172-665db1bd-v12a-d1f-eteisen-ikkuna-kuva-sc17201-sc17204-work-test.glb',
+  expectedSize: 68_149_044,
+  expectedSha256: '665db1bd6dd45ed5d87e28a34c41927c33acb4597976839e3694e86e2b57d17e',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R171: R170 + D1F north entry door 0.35 m east towards the window (1974 drawing + photo 11.11.) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R171_64A3_WORK_TEST_CANDIDATE = {
   id: 'c80-r171-64a3d44a-v12a-d1f-ulko-ovi-piirustus-kuva-sc17101-sc17104-work-test',
@@ -5381,6 +5391,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R169_5D9E_WORK_TEST_CANDIDATE,
   C80_R170_5481_WORK_TEST_CANDIDATE,
   C80_R171_64A3_WORK_TEST_CANDIDATE,
+  C80_R172_665D_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
