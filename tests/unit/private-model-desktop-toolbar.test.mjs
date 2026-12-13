@@ -16,7 +16,7 @@ test('desktop toolbar shows the agreed one-click presets and camera angles', () 
     assert.ok(item.label.length > 2);
   }
   // Owner 22.11.2026 04.11: roof in the model -> R31 9e0bf34f (R22 scene 688 + whole-building roof group).
-  assert.equal(DESKTOP_START_CANDIDATE_ID, 'c80-r172-665db1bd-v12a-d1f-eteisen-ikkuna-kuva-sc17201-sc17204-work-test');
+  assert.equal(DESKTOP_START_CANDIDATE_ID, 'c80-r173-b1253ca5-v12a-d2f-savo600-sc17301-sc17304-work-test');
 });
 
 test('edge presentation is a one-click icon group with the four existing modes', () => {
