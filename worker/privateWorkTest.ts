@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R165: R164 + V11A materials in all views, 2F kitchen shaft, sauna windows (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R165_3869_WORK_TEST_CANDIDATE = {
+  id: 'c80-r165-38692d37-v11a-materiaalit-sc16501-sc16504-work-test',
+  label: 'C80 R165 - V11A materiaalit - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r165-38692d37-v11a-materiaalit-sc16501-sc16504-work-test.glb`,
+  objectKey: 'work-test/c80-r165-38692d37-v11a-materiaalit-sc16501-sc16504-work-test.glb',
+  expectedSize: 62_493_932,
+  expectedSha256: '38692d3771092a07de463d084ad436fe183a7c8756c9b6e9f96419e6e1385595',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R164: R163 + D1F KPH photo materials (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R164_C885_WORK_TEST_CANDIDATE = {
   id: 'c80-r164-c88581a7-kph-kuvamateriaalit-sc16401-sc16404-work-test',
@@ -5326,6 +5336,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R162_47BC_WORK_TEST_CANDIDATE,
   C80_R163_A6C7_WORK_TEST_CANDIDATE,
   C80_R164_C885_WORK_TEST_CANDIDATE,
+  C80_R165_3869_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

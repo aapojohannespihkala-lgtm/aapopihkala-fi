@@ -333,6 +333,7 @@ jobs:
             tests/unit/private-model-r162-receipt.test.mjs \
             tests/unit/private-model-r163-receipt.test.mjs \
             tests/unit/private-model-r164-receipt.test.mjs \
+            tests/unit/private-model-r165-receipt.test.mjs \
             tests/unit/private-model-touch-edge-default.test.mjs \
             tests/unit/private-model-r110-roofwater-reconcile.test.mjs \
             tests/unit/private-model-r31-network-drape.test.mjs \
