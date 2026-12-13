@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R171: R170 + D1F north entry door 0.35 m east towards the window (1974 drawing + photo 11.11.) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R171_64A3_WORK_TEST_CANDIDATE = {
+  id: 'c80-r171-64a3d44a-v12a-d1f-ulko-ovi-piirustus-kuva-sc17101-sc17104-work-test',
+  label: 'C80 R171 - V12A D1F ulko-ovi - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r171-64a3d44a-v12a-d1f-ulko-ovi-piirustus-kuva-sc17101-sc17104-work-test.glb`,
+  objectKey: 'work-test/c80-r171-64a3d44a-v12a-d1f-ulko-ovi-piirustus-kuva-sc17101-sc17104-work-test.glb',
+  expectedSize: 68_097_060,
+  expectedSha256: '64a3d44a7acaa4ac79aef0db5a09f1772dc65b46139af9e72f441873640937ad',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R170: R169 + D1F terrace window photo comparison (vent hatch white, louvre grey, grilles taupe, named white parts) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R170_5481_WORK_TEST_CANDIDATE = {
   id: 'c80-r170-54812220-v12a-terassi-ikkuna-kuva-sc17001-sc17004-work-test',
@@ -5370,6 +5380,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R167_B6C7_WORK_TEST_CANDIDATE,
   C80_R169_5D9E_WORK_TEST_CANDIDATE,
   C80_R170_5481_WORK_TEST_CANDIDATE,
+  C80_R171_64A3_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
