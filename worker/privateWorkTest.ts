@@ -5272,6 +5272,17 @@ const C80_R33_3A22_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a226f987d5605eff523029d580b760167ae4a32f13ddd51248fe933d913c54c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// Auto-registered 2026-12-13 from Drive queue file 16iwUyskYjoOClORP3qxo7APus1XYHYJI
+// by auto-publish-work-test. WORK_TEST, never as-built.
+const AUTO_YLISRINNE_R171_D1F_OVI_WORK_TEST_HOST_HOLD_SCENE17101_16IWUYSK_CANDIDATE = {
+  id: 'auto-ylisrinne-r171-d1f-ovi-work-test-host-hold-scene17101-16iwuysk',
+  label: 'Auto: Ylisrinne R171 D1F OVI WORK TEST HOST HOLD scene17101 - WORK_TEST',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-r171-d1f-ovi-work-test-host-hold-scene17101-16iwuysk.glb`,
+  objectKey: 'work-test/auto-ylisrinne-r171-d1f-ovi-work-test-host-hold-scene17101-16iwuysk.glb',
+  expectedSize: 68097060,
+  expectedSha256: '64a3d44a7acaa4ac79aef0db5a09f1772dc65b46139af9e72f441873640937ad',
+} as const satisfies PrivateWorkTestCandidate;
+
 const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_M6263_MJ72_KIV005_PK1_SUCCESSOR_WORK_TEST_CANDIDATE,
   C80_TATE_MJ6263_WORK_TEST_CANDIDATE,
@@ -5711,6 +5722,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   AUTO_YLISRINNE_C80R2_V91_OWNER_REVIEW_FIX_ON_V71_WORK_TEST_HOST_HOLD_20261109_1J6KOJRH_CANDIDATE,
   AUTO_YLISRINNE_C80R2_V92_H30_SMOKE_ON_V71_WORK_TEST_HOST_HOLD_20261109_1MV7QBYQ_CANDIDATE,
   AUTO_YLISRINNE_C80_MJ79_D1F_PR0305_EXXACT_VINO_FULL_374_SCENES_WORK_TEST_HOST_HOLD_20261112_1K3IOOJG_CANDIDATE,
+  AUTO_YLISRINNE_R171_D1F_OVI_WORK_TEST_HOST_HOLD_SCENE17101_16IWUYSK_CANDIDATE,
 ] as const satisfies readonly PrivateWorkTestCandidate[];
 
 type PrivateWorkTestObjectMetadata = {
