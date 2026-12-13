@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R169: R167 + D2F kitchen photo comparison (island worktop, window sash room side, airflow arrows service-only) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R169_5D9E_WORK_TEST_CANDIDATE = {
+  id: 'c80-r169-5d9ed235-v12a-d2f-keittio-kuva-sc16901-sc16904-work-test',
+  label: 'C80 R169 - V12A D2F keittiö kuva - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r169-5d9ed235-v12a-d2f-keittio-kuva-sc16901-sc16904-work-test.glb`,
+  objectKey: 'work-test/c80-r169-5d9ed235-v12a-d2f-keittio-kuva-sc16901-sc16904-work-test.glb',
+  expectedSize: 67_487_276,
+  expectedSha256: '5d9ed235075b4d052dab970ad6f914f7a76cc80119cc2e174ec9868647c53d28',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R167: R165 + ChatGPT R166 roof technology in all four views, R156/R165 materials restored, building-services materials (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R167_B6C7_WORK_TEST_CANDIDATE = {
   id: 'c80-r167-b6c7cf3b-v12a-r166-katto-sc16701-sc16704-work-test',
@@ -5348,6 +5358,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R164_C885_WORK_TEST_CANDIDATE,
   C80_R165_3869_WORK_TEST_CANDIDATE,
   C80_R167_B6C7_WORK_TEST_CANDIDATE,
+  C80_R169_5D9E_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
