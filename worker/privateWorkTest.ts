@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R175: R174 + common-sense fixes: MJ63 arrows only in service, two QA markers out, K18 KPH shelf white (photo 17.10.2026) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R175_93B0_WORK_TEST_CANDIDATE = {
+  id: 'c80-r175-93b03aff-v12a-maalaisjarki-sc17501-sc17504-work-test',
+  label: 'C80 R175 - V12A maalaisjärkikorjaukset - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r175-93b03aff-v12a-maalaisjarki-sc17501-sc17504-work-test.glb`,
+  objectKey: 'work-test/c80-r175-93b03aff-v12a-maalaisjarki-sc17501-sc17504-work-test.glb',
+  expectedSize: 68_356_152,
+  expectedSha256: '93b03affdd68f950c817a907ad75d98450d446ccdbb513a884e3ea9c6ca6bd02',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R174: R173 + D attic T110/IV160 2F route from the BOTH geometry (ChatGPT WORK-D-ROOF-TATE-1312-X1, GLB 971d2bed) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R174_0418_WORK_TEST_CANDIDATE = {
   id: 'c80-r174-0418eee0-v12a-d-ullakko-t110-iv160-sc17401-sc17404-work-test',
@@ -5414,6 +5424,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R172_665D_WORK_TEST_CANDIDATE,
   C80_R173_B125_WORK_TEST_CANDIDATE,
   C80_R174_0418_WORK_TEST_CANDIDATE,
+  C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
