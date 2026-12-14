@@ -191,3 +191,61 @@ test('R187 swaps the KPH floor, shower, shelf, washer and both KPH door heads in
   }
   assert.ok(c80R31TechnicalReviewNodeSet(json, sha).has(18884));
 });
+
+
+// Native electrical mesh receipt: generated from the original R187 source GLB.
+// The separate tools/model-qa/verify-r187-electrical-native.py proves the JSON
+// against the full private source when it is available outside CI. This gate
+// intentionally does not claim that a static JSON fixture alone renders GLB.
+const electricalNative = JSON.parse(readFileSync(
+  new URL('../fixtures/private-model-r187-electrical-native.json', import.meta.url), 'utf8'));
+
+test('R187 electrical native receipt is bound to the exact default and all four scenes', () => {
+  assert.equal(electricalNative.glbSha256, sha);
+  assert.equal(electricalNative.candidateId, C80_R187_WORK_TEST_ID);
+  assert.equal(electricalNative.glbSizeBytes, 70451884);
+  assert.deepEqual(electricalNative.views.map(v => v.sceneIndex), [1422, 1423, 1424, 1425]);
+  assert.deepEqual(electricalNative.views.map(v => v.activeNodeCount), [3512, 3521, 989, 991]);
+  // Socket totals are already tested from viewer selectors above. They are
+  // repeated here only as the native source report's immutable receipt.
+  assert.deepEqual(electricalNative.views.map(v => v.publishedSocketRoots), [22, 22, 8, 8]);
+});
+
+test('R187 exact native electrical instancing protects generic proxies, angled pairs and rockers', () => {
+  const mesh = electricalNative.componentMeshIds;
+  assert.equal(mesh.angledDoubleSocket, 8121);
+  assert.equal(mesh.genericSocket, 8124);
+  assert.equal(mesh.singleRocker, 8129);
+  const expected = {
+    angledDoubleSocket: [5, 5, 3, 3],
+    twoCoax: [1, 1, 0, 0],
+    threeGangFrame: [1, 1, 0, 0],
+    genericSocket: [9, 9, 2, 2],
+    oneGangFrame: [1, 1, 1, 1],
+    twoGangFrame: [1, 1, 1, 1],
+    verticalDoorPair: [1, 1, 1, 1],
+    lobbyDouble: [1, 1, 0, 0],
+    singleRocker: [8, 8, 4, 4],
+  };
+  for (const [component, counts] of Object.entries(expected)) {
+    assert.deepEqual(electricalNative.views.map(v => v.componentNodes[component].length), counts,
+      component);
+  }
+  assert.deepEqual(electricalNative.views[0].componentNodes.genericSocket,
+    [19002, 19003, 19004, 19006, 19008, 19010, 19012, 19020, 19021]);
+  assert.deepEqual(electricalNative.views[2].componentNodes.genericSocket, [19020, 19021]);
+});
+
+test('R187 does not mark the old turquoise TV ring or old socket visuals as active', () => {
+  assert.equal(electricalNative.legacyTvMaterialId, 692);
+  assert.ok(electricalNative.legacyNodesMustBeInactive.includes(11756));
+  assert.ok(electricalNative.legacyNodesMustBeInactive.includes(12506));
+  assert.ok(electricalNative.legacyNodesMustBeInactive.includes(12504));
+  for (const view of electricalNative.views) {
+    const activeNew = new Set(view.newNodesMustBeActive);
+    for (const superseded of electricalNative.legacyNodesMustBeInactive) {
+      assert.equal(activeNew.has(superseded), false,
+        `${view.sceneSuffix} legacy node ${superseded} incorrectly active`);
+    }
+  }
+});
