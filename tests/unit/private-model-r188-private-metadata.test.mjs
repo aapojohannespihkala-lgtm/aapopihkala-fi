@@ -91,14 +91,14 @@ test('canonical sourceLinkGuards run before optional R188 metadata is added', ()
   assert.ok(overlay > 0 && overlay < binding && binding < guards &&
     guards < canonicalCard && canonicalCard < supplement);
   const beforeCanonicalChecks = code.slice(overlay, guards);
-  assert.doesNotMatch(beforeCanonicalChecks, /return result\\('matched', undefined, \\[overlay\\.card\\]/);
-  assert.match(code.slice(canonicalCard, supplement + 220), /supplement \\? \\[card, supplement\\] : \\[card\\]/);
+  assert.equal(beforeCanonicalChecks.includes("return result('matched', undefined, [overlay.card]"), false);
+  assert.ok(code.slice(canonicalCard, supplement + 220).includes('supplement ? [card, supplement] : [card]'));
 });
 
 test('metadata mismatch cannot hide a verified existing source card', () => {
   const bad = resolvePrivateR188Metadata(variant(x => { x.records[0].meshIndex = 99; }), context);
   assert.equal(bad.state, 'mismatch');
   const code = readFileSync(new URL('../../src/scripts/privateModelSourceCards.ts', import.meta.url), 'utf8');
-  assert.match(code, /r188Overlay\\?\\.state === 'matched' \\? r188Overlay\\.card : null/);
-  assert.match(code, /return result\\('matched', undefined, supplement \\? \\[card, supplement\\] : \\[card\\], sceneIndex\\)/);
+  assert.ok(code.includes("r188Overlay?.state === 'matched' ? r188Overlay.card : null"));
+  assert.ok(code.includes("return result('matched', undefined, supplement ? [card, supplement] : [card], sceneIndex)"));
 });
