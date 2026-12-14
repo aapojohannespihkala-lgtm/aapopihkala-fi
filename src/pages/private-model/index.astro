@@ -16804,18 +16804,26 @@ const title = 'Private 3D viewer';
                   } else {
                     // The URL may only select a role in the already-authenticated
                     // mounted R187 scene family; never load a source from the hash.
-                    if (requestedCameraLink.view) {
-                      const selected = r300ViewSwitch?.select(requestedCameraLink.view) === true;
+                    // Astro infers the legacy v1 shape from .mjs; v2 adds optional
+                    // verified scene fields. The mounted view switch is assigned
+                    // during asynchronous WORK_TEST load, not at its declaration.
+                    const bookmark = requestedCameraLink as typeof requestedCameraLink & {
+                      view?: string; sceneIndex?: number;
+                    };
+                    const mountedR187Views = r300ViewSwitch as
+                      Awaited<ReturnType<typeof createC80R31ViewSwitch>> | null;
+                    if (bookmark.view) {
+                      const selected = mountedR187Views?.select(bookmark.view) === true;
                       syncR300WorkTestViews();
-                      if (!selected || r300ViewSwitch?.activeView() !== requestedCameraLink.view ||
-                          cameraSceneIndexForView(requestedCameraLink.view) !== requestedCameraLink.sceneIndex ||
+                      if (!selected || mountedR187Views?.activeView() !== bookmark.view ||
+                          cameraSceneIndexForView(bookmark.view) !== bookmark.sceneIndex ||
                           !pinnedR187CameraSourceReady()) {
                         canvas.dataset.cameraLink = 'view-mismatch';
                         status.textContent = 'Kameralinkin varmennettua R187-näkymää ei voitu palauttaa.';
                         return;
                       }
                       refreshLayers();
-                    } else if (r300ViewSwitch?.activeView() !== 'dNormal') {
+                    } else if (mountedR187Views?.activeView() !== 'dNormal') {
                       // v1 has no scene identity: never infer a SERVICE/2F view.
                       canvas.dataset.cameraLink = 'legacy-view-hold';
                       status.textContent = 'Vanhan kameralinkin näkymää ei voitu varmentaa.';
