@@ -4927,14 +4927,14 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R181: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + kitchen photo fit (R180) + living room photo fit LED/CP/KIV (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
-const C80_R181_9266_WORK_TEST_CANDIDATE = {
-  id: 'c80-r181-9266b148-v12a-d2f-olohuone-kuvasovitus-sc18101-sc18104-work-test',
-  label: 'C80 R181 - V12A KPH 80/1935 + pistorasiat + keittiön ja olohuoneen kuvasovitus - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r181-9266b148-v12a-d2f-olohuone-kuvasovitus-sc18101-sc18104-work-test.glb`,
-  objectKey: 'work-test/c80-r181-9266b148-v12a-d2f-olohuone-kuvasovitus-sc18101-sc18104-work-test.glb',
-  expectedSize: 69_112_144,
-  expectedSha256: '9266b1481e64b7f638cdf35d8a501dda10e7d89796db787f179d507f80c24138',
+// R182: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + kitchen photo fit (R180) + living room photo fit (R181) + bedroom photo fit switch/KIV/LED/tiles (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R182_CEA2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r182-cea26cad-v12a-d1f-makuuhuone-kuvasovitus-sc18201-sc18204-work-test',
+  label: 'C80 R182 - V12A KPH 80/1935 + pistorasiat + keittiön, olohuoneen ja makuuhuoneen kuvasovitus - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r182-cea26cad-v12a-d1f-makuuhuone-kuvasovitus-sc18201-sc18204-work-test.glb`,
+  objectKey: 'work-test/c80-r182-cea26cad-v12a-d1f-makuuhuone-kuvasovitus-sc18201-sc18204-work-test.glb',
+  expectedSize: 69_241_232,
+  expectedSha256: 'cea26cad23d10669dd55bf41f28de635537833c52c8cb8db3f817c2eac5919bc',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
@@ -5446,7 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
-  C80_R181_9266_WORK_TEST_CANDIDATE,
+  C80_R182_CEA2_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

@@ -2013,6 +2013,36 @@ export const C80_R181_VIEWS = Object.freeze({
   upperService: Object.freeze({ ...C80_R180_VIEWS.upperService, role: 'R181_2F_SERVICE', sceneIndex: 1401, rootCount: 222, rootFnv32: '3bb55563',
     name: 'Ylisrinne_R181_AD_TATE_V12A_D2F_LIVING_ROOM_PHOTO_FIT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18104' }),
 });
+/**
+ * R182 cea26cad (Claude 14.12.2026, owner 09.47 "Vertaa lisää"): R181 + D1F bedroom photo fit (photos 12+13, 26.4.2025, two cameras):
+ * light switch SW01 Y+268/Z-212 mm, KIV100 anchor 002 Z-75 mm, LED24 1F P01-P03 X+75 mm, bedroom 450 tile grid X-225/Y+240 mm.
+ */
+const R182_ROOT_RECEIPT = Object.freeze({"13909": 18974, "18354": 18976, "13522": 18979, "12403": 18980});
+const r182Root = id => (id in R182_ROOT_RECEIPT ? R182_ROOT_RECEIPT[id] : id);
+export const C80_R182_WORK_TEST_ID = 'c80-r182-cea26cad-v12a-d1f-makuuhuone-kuvasovitus-sc18201-sc18204-work-test';
+export const C80_R182_SOURCE = Object.freeze({
+  ...C80_R181_SOURCE,
+  glbSha256: 'cea26cad23d10669dd55bf41f28de635537833c52c8cb8db3f817c2eac5919bc',
+  glbBytes: 69_241_232,
+  baseGlbSha256: C80_R181_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R181_SOURCE.chainGlbSha256, R181: C80_R181_SOURCE.glbSha256 }),
+  sceneCount: 1406, nodeCount: 18981, meshCount: 8120, materialCount: 1052, accessorCount: 15025, bufferViewCount: 15032,
+  defaultScene: 1402,
+  extraRoots: Object.freeze(C80_R181_SOURCE.extraRoots.map(r182Root)),
+  extraRootsBoth: Object.freeze(C80_R181_SOURCE.extraRootsBoth.map(r182Root)),
+  extraRootsUpper: Object.freeze((C80_R181_SOURCE.extraRootsUpper ?? []).map(r182Root)),
+});
+export const C80_R182_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R181_VIEWS.dNormal, role: 'R182_D_NORMAL', sceneIndex: 1402, rootCount: 764, rootFnv32: '33d69699',
+    name: 'Ylisrinne_R182_AD_TATE_V12A_D1F_BEDROOM_PHOTO_FIT_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18201' }),
+  dService: Object.freeze({ ...C80_R181_VIEWS.dService, role: 'R182_D_SERVICE', sceneIndex: 1403, rootCount: 772, rootFnv32: 'c2ef3d65',
+    name: 'Ylisrinne_R182_AD_TATE_V12A_D1F_BEDROOM_PHOTO_FIT_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18202' }),
+  upperNormal: Object.freeze({ ...C80_R181_VIEWS.upperNormal, role: 'R182_2F_NORMAL', sceneIndex: 1404, rootCount: 222, rootFnv32: '1bdbdf39',
+    name: 'Ylisrinne_R182_AD_TATE_V12A_D1F_BEDROOM_PHOTO_FIT_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18203' }),
+  upperService: Object.freeze({ ...C80_R181_VIEWS.upperService, role: 'R182_2F_SERVICE', sceneIndex: 1405, rootCount: 222, rootFnv32: '3bb55563',
+    name: 'Ylisrinne_R182_AD_TATE_V12A_D1F_BEDROOM_PHOTO_FIT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18204' }),
+});
+
 
 
 
@@ -2100,6 +2130,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R179_SOURCE,views:C80_R179_VIEWS}),
  Object.freeze({source:C80_R180_SOURCE,views:C80_R180_VIEWS}),
  Object.freeze({source:C80_R181_SOURCE,views:C80_R181_VIEWS}),
+ Object.freeze({source:C80_R182_SOURCE,views:C80_R182_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
@@ -2111,7 +2142,7 @@ export function c80R32HViewerSceneIndices(json, sha) {
  if (!family || !views.every(view => isC80R32HSceneSource(json, sha, view.sceneIndex, view.role, view.floor)))
   throw new Error('C80_R31_REVIEW_SOURCE_MISMATCH');
  // This receipt owns its four views. Inherited 350-352 are historical.
- const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE || family.source === C80_R104_SOURCE || family.source === C80_R105_SOURCE || family.source === C80_R106_SOURCE || family.source === C80_R107_SOURCE || family.source === C80_R108_SOURCE || family.source === C80_R109_SOURCE || family.source === C80_R110_SOURCE || family.source === C80_R111_SOURCE || family.source === C80_R112_SOURCE || family.source === C80_R113_SOURCE || family.source === C80_R113L_SOURCE || family.source === C80_R114_SOURCE || family.source === C80_R115_SOURCE || family.source === C80_R116_SOURCE || family.source === C80_R117_SOURCE || family.source === C80_R118_SOURCE || family.source === C80_R119_SOURCE || family.source === C80_R120_SOURCE || family.source === C80_R120L_SOURCE || family.source === C80_R121_SOURCE || family.source === C80_R161_SOURCE || family.source === C80_R162_SOURCE || family.source === C80_R163_SOURCE || family.source === C80_R164_SOURCE || family.source === C80_R165_SOURCE || family.source === C80_R167_SOURCE || family.source === C80_R169_SOURCE || family.source === C80_R170_SOURCE || family.source === C80_R171_SOURCE || family.source === C80_R172_SOURCE || family.source === C80_R173_SOURCE || family.source === C80_R174_SOURCE || family.source === C80_R175_SOURCE || family.source === C80_R176_SOURCE || family.source === C80_R177_SOURCE || family.source === C80_R178_SOURCE || family.source === C80_R179_SOURCE || family.source === C80_R180_SOURCE || family.source === C80_R181_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
+ const floorScenes = family.source === C80_R58_H17_H18_SOURCE || family.source === C80_R60_SOURCE || family.source === C80_R61_SOURCE || family.source === C80_R101_SOURCE || family.source === C80_R102_SOURCE || family.source === C80_R103_SOURCE || family.source === C80_R104_SOURCE || family.source === C80_R105_SOURCE || family.source === C80_R106_SOURCE || family.source === C80_R107_SOURCE || family.source === C80_R108_SOURCE || family.source === C80_R109_SOURCE || family.source === C80_R110_SOURCE || family.source === C80_R111_SOURCE || family.source === C80_R112_SOURCE || family.source === C80_R113_SOURCE || family.source === C80_R113L_SOURCE || family.source === C80_R114_SOURCE || family.source === C80_R115_SOURCE || family.source === C80_R116_SOURCE || family.source === C80_R117_SOURCE || family.source === C80_R118_SOURCE || family.source === C80_R119_SOURCE || family.source === C80_R120_SOURCE || family.source === C80_R120L_SOURCE || family.source === C80_R121_SOURCE || family.source === C80_R161_SOURCE || family.source === C80_R162_SOURCE || family.source === C80_R163_SOURCE || family.source === C80_R164_SOURCE || family.source === C80_R165_SOURCE || family.source === C80_R167_SOURCE || family.source === C80_R169_SOURCE || family.source === C80_R170_SOURCE || family.source === C80_R171_SOURCE || family.source === C80_R172_SOURCE || family.source === C80_R173_SOURCE || family.source === C80_R174_SOURCE || family.source === C80_R175_SOURCE || family.source === C80_R176_SOURCE || family.source === C80_R177_SOURCE || family.source === C80_R178_SOURCE || family.source === C80_R179_SOURCE || family.source === C80_R180_SOURCE || family.source === C80_R181_SOURCE || family.source === C80_R182_SOURCE ? null : resolveC80R2ChainFloorScenes(json);
  return new Set([family.source.defaultScene, ...views.map(view => view.sceneIndex),
   ...(floorScenes ? [floorScenes['1F'], floorScenes['2F'], floorScenes.BOTH] : [])]);
 }
@@ -2342,6 +2373,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R180_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R180 V12A D2F keittiön kuvasovitus'},
   [C80_R181_WORK_TEST_ID]:{source:C80_R181_SOURCE,views:C80_R181_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R181_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R181 V12A D2F olohuoneen kuvasovitus'},
+  [C80_R182_WORK_TEST_ID]:{source:C80_R182_SOURCE,views:C80_R182_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R182_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R182 V12A D1F makuuhuoneen kuvasovitus'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -2448,6 +2481,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R179_VIEWS).map(v=>[v.role,r32hView(v,C80_R179_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R180_VIEWS).map(v=>[v.role,r32hView(v,C80_R180_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R181_VIEWS).map(v=>[v.role,r32hView(v,C80_R181_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R182_VIEWS).map(v=>[v.role,r32hView(v,C80_R182_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{

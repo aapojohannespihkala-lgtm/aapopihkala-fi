@@ -348,6 +348,7 @@ jobs:
             tests/unit/private-model-r179-receipt.test.mjs \
             tests/unit/private-model-r180-receipt.test.mjs \
             tests/unit/private-model-r181-receipt.test.mjs \
+            tests/unit/private-model-r182-receipt.test.mjs \
             tests/unit/private-model-owner-measures.test.mjs \
             tests/unit/private-model-touch-edge-default.test.mjs \
             tests/unit/private-model-r110-roofwater-reconcile.test.mjs \
