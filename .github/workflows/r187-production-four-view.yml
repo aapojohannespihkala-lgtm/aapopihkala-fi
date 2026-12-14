@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/r187-production-four-view.yml
-      - tests/e2e/private-model-r187-production-four-view.spec.ts
+      - tests/production/private-model-r187-production-four-view.spec.ts
+      - playwright.production.config.ts
   workflow_dispatch:
 
 permissions:
@@ -29,7 +30,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           wf = Path(".github/workflows/r187-production-four-view.yml").read_text()
-          test = Path("tests/e2e/private-model-r187-production-four-view.spec.ts").read_text()
+          test = Path("tests/production/private-model-r187-production-four-view.spec.ts").read_text()
+          config = Path("playwright.production.config.ts").read_text()
+          if "webServer" in config or "tests/production" not in config:
+              raise SystemExit("Protected production test may not use local preview")
           for value in [
               "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",
               "CF_ACCESS_VIEWER_PROBE_CLIENT_ID",
@@ -76,7 +80,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Run real authenticated SHA-locked R187 four-view WebGL smoke
-        run: npx playwright test tests/e2e/private-model-r187-production-four-view.spec.ts --workers=1 --trace=off --reporter=line
+        run: npx playwright test --config playwright.production.config.ts tests/production/private-model-r187-production-four-view.spec.ts --workers=1 --trace=off --reporter=line
       - name: Remove any local browser outputs
         if: always()
         run: rm -rf test-results
