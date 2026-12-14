@@ -16740,13 +16740,13 @@ const title = 'Private 3D viewer';
               if (result === 'loaded') {
                 cameraLinkButton.disabled = false;
                 if (requestedCameraLink) {
-                  if (requestedCameraLink.sha256 !== layersLoadedSha?.toLowerCase()) {
+                  if (requestedCameraLink.sha256 !== String(layersLoadedSha ?? '').toLowerCase()) {
                     canvas.dataset.cameraLink = 'source-mismatch';
                     status.textContent = 'Kameralinkin lähdemalli ei vastaa nykyistä mallia. Kuvakulmaa ei palautettu.';
                   } else {
                     if (requestedCameraLink.kind === 'iso') activateIsometric(true);
                     const restored = deskApplyPose({
-                      kind: requestedCameraLink.kind,
+                      kind: requestedCameraLink.kind === 'iso' ? 'iso' : 'persp',
                       target: new THREE.Vector3(requestedCameraLink.target[0], requestedCameraLink.target[1], requestedCameraLink.target[2]),
                       offset: new THREE.Vector3(requestedCameraLink.offset[0], requestedCameraLink.offset[1], requestedCameraLink.offset[2]),
                       halfHeight: requestedCameraLink.halfHeight,
