@@ -16745,8 +16745,8 @@ const title = 'Private 3D viewer';
                     if (requestedCameraLink.kind === 'iso') activateIsometric(true);
                     const restored = deskApplyPose({
                       kind: requestedCameraLink.kind,
-                      target: new THREE.Vector3(...requestedCameraLink.target),
-                      offset: new THREE.Vector3(...requestedCameraLink.offset),
+                      target: new THREE.Vector3(requestedCameraLink.target[0], requestedCameraLink.target[1], requestedCameraLink.target[2]),
+                      offset: new THREE.Vector3(requestedCameraLink.offset[0], requestedCameraLink.offset[1], requestedCameraLink.offset[2]),
                       halfHeight: requestedCameraLink.halfHeight,
                       distance: requestedCameraLink.distance || undefined,
                     });
