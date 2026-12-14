@@ -59,3 +59,20 @@ export const makeCameraViewLink = (href, pose) => {
     return url.toString();
   } catch { return null; }
 };
+
+
+/**
+ * A camera bookmark is valid only for the already-authenticated pinned WORK_TEST
+ * source and a currently mounted member of its four-view family. The dropdown
+ * is not a source identity: it can still name R187 after CURRENT was loaded.
+ * No URL payload may select a model, scene or access scope.
+ */
+export const cameraLinkSourceMatches = ({
+  sourceKind, candidateId, selectedCandidateId, expectedCandidateId,
+  loadedSha256, expectedSha256, activeView,
+} = {}) => sourceKind === 'work-test' &&
+  typeof expectedCandidateId === 'string' && expectedCandidateId.length > 0 &&
+  candidateId === expectedCandidateId && selectedCandidateId === expectedCandidateId &&
+  typeof expectedSha256 === 'string' && SHA256.test(expectedSha256) &&
+  loadedSha256 === expectedSha256 &&
+  ['dNormal', 'dService', 'upperNormal', 'upperService'].includes(activeView);
