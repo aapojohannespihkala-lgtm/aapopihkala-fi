@@ -16678,7 +16678,9 @@ const title = 'Private 3D viewer';
       cameraLinkButton.addEventListener('click', async () => {
         const pose = deskCapturePose();
         if (window.location.search || workTestSelect.value !== DESKTOP_START_CANDIDATE_ID ||
-            !layersLoadedSha || !pose) {
+            !layersLoadedSha || !pose ||
+            !(activeCamera === camera ||
+              (activeCamera === isoCamera && canvas.dataset.viewPreset === 'isometric'))) {
           status.textContent = 'Kameralinkki on käytettävissä vain päämallin Vapaa 3D- tai Isometrinen-näkymässä.';
           return;
         }
