@@ -395,10 +395,13 @@ test('actual viewer load callsite uses verified scene for ' + id, async () => {
   class CheckedLoader extends GLTFLoader {
     async loadAsync(): Promise<any> { genericLoads++; throw new Error('unverified loader used'); }
   }
+  // Legacy VM executes the viewer loader without mounting the toolbar DOM.
+  // The R187 camera bookmark must be disabled before loading any legacy WORK_TEST.
+  const cameraLinkButton = { disabled: false };
   const selected = await vm.runInNewContext(
     prefix + 'return { gltf, combinedWallReview }; } catch (error) { throw error; } }; loadWorkTestCandidate(candidate);',
     {
-      candidate, canvas: { dataset: {} }, status: {}, p137ePlaceToolButton: {},
+      candidate, canvas: { dataset: {} }, status: {}, p137ePlaceToolButton: {}, cameraLinkButton,
       r31WorkTestReview,
       clearP137EPlaceDraft() {}, clearPointMeasure() {}, setViewerToolMode() {}, GLTFLoader: CheckedLoader,
       p137eScene67CandidateId: 'p137e-d1f-three-wall-mounted-themos',
@@ -430,6 +433,7 @@ test('actual viewer load callsite uses verified scene for ' + id, async () => {
       }),
     },
   );
+  expect(cameraLinkButton.disabled).toBe(true);
   expect(genericLoads).toBe(0);
   expect(selected.gltf.scene).toBe(selected.combinedWallReview.selected.scene);
   expect(selected.combinedWallReview.selected.corners).toHaveLength(3);
