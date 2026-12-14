@@ -140,6 +140,14 @@ const title = 'Private 3D viewer';
       .orientation-gizmo [data-navigation-north="map-tip"] { opacity: 0 !important; }
       /* Face letters are printed in face units (font-size from the SVG attribute). */
       .orientation-gizmo .nav-cube-label { font-family: ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; pointer-events: none; }
+      /* Room names are a DOM overlay, not geometry or an as-built claim. */
+      .room-label-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+      .room-label-overlay[hidden], .room-label-item[hidden] { display: none !important; }
+      .room-label-item { position: absolute; transform: translate(-50%, -50%);
+        max-width: 180px; padding: 3px 7px; border: 1px solid rgba(255,255,255,.55);
+        border-radius: 6px; background: rgba(32,42,52,.83); color: white;
+        font: 600 12px/1.35 ui-sans-serif, system-ui, sans-serif;
+        text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .desk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     </style>
     <style>
@@ -1779,6 +1787,7 @@ const title = 'Private 3D viewer';
 
       <section class="viewport" aria-label="Suojattu 3D-katseluportti">
         <canvas id="private-model-canvas" tabindex="0"></canvas>
+        <div id="room-label-overlay" class="room-label-overlay" hidden aria-hidden="true"></div>
         <div id="axis-measure-label" class="axis-measure-label" hidden aria-hidden="true"></div>
         <span id="point-measure-preview-angle" class="point-measure-preview-angle" hidden aria-hidden="true">∟</span>
         <aside id="m5a-source-context" class="m5a-source-context" aria-label="Salaojakatselmuksen lähdekonteksti" hidden>
@@ -1965,6 +1974,13 @@ const title = 'Private 3D viewer';
           <div class="layers-header">
             <h2>Layerit</h2>
             <button id="close-layers-button" type="button">Sulje</button>
+          </div>
+          <div id="room-label-layer" class="layer-section">
+            <label class="layer-row">
+              <input id="room-label-visible" type="checkbox" disabled aria-describedby="room-label-note" />
+              <span>Huonenimet (lähteistetyt)</span>
+            </label>
+            <div class="layer-note" id="room-label-note">Huoneankkurit eivät ole saatavilla tälle mallille ja kohtaukselle.</div>
           </div>
           <div id="layers-source-context" class="layer-section" hidden>
             <label class="layer-row">
@@ -2172,6 +2188,8 @@ const title = 'Private 3D viewer';
 
     <script>
       import { THREE, OrbitControls, GLTFLoader } from '../../scripts/threeRuntime';
+      // @ts-ignore - source-locked scene extras, no GLB modification.
+      import { createRoomLabelOverlay } from '../../scripts/privateModelRoomLabels.mjs';
       import { installMiddleMouseLookAround } from '../../scripts/privateModelMiddleMouseLookAround';
       // @ts-ignore - source-bound service model has focused browser coverage.
       import { loadD1FServiceModel, mountD1FServiceModel } from '../../scripts/privateModelD1FServiceRuntime.mjs';
@@ -14972,6 +14990,16 @@ const title = 'Private 3D viewer';
       // scene change. Legacy camera/view actions keep their existing behavior.
       const v26LayersSourceSha = 'cff2dbead53b7836747e10ef359637114ff723690ec380e313cec817e4f71d31';
       let layersGltf: any = null;
+      const roomLabels = createRoomLabelOverlay({
+        THREE, canvas,
+        overlay: document.querySelector<HTMLElement>('#room-label-overlay'),
+        toggle: document.querySelector<HTMLInputElement>('#room-label-visible'),
+        note: document.querySelector<HTMLElement>('#room-label-note'),
+        getContext: () => ({
+          gltf: layersGltf, sha256: layersLoadedSha,
+          sceneIndex: Number(canvas.dataset.layersSourceSceneIndex),
+        }),
+      });
       let v69C035LobbyPresentation: ReturnType<typeof createV69C035WhiteLobbyPresentation> | null = null;
       let v69C020UpperGlassPresentation: ReturnType<typeof createV69C020UpperGlassPresentation> | null = null;
       let layersExpectedSha: string | null = null;
@@ -16621,6 +16649,7 @@ const title = 'Private 3D viewer';
         updateD1KnownDoorReviewLabelPositions();
         updateHeightScale();
         updateDAxisMeasurementLabel();
+        roomLabels.update(activeCamera);
         frameProfiler?.mark('labels', performance.now());
         orientationGizmoController.render({
           quaternion: activeCamera.quaternion,
