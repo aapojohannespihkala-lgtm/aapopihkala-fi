@@ -4927,14 +4927,14 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R185: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + photo fits R180-R184 + bedroom socket row (R185) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
-const C80_R185_6FAC_WORK_TEST_CANDIDATE = {
-  id: 'c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test',
-  label: 'C80 R185 - V12A KPH 80/1935 + pistorasiat + kuvasovitukset (keittiö, olohuone, makuuhuone, sisävarasto, sähkökeskus, pistorasiarivi) - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test.glb`,
-  objectKey: 'work-test/c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test.glb',
-  expectedSize: 69_308_416,
-  expectedSha256: '6fac4388ed2a12454c6b9b0410954d2bc0580e3f15f09cd085ca6e1096661c4c',
+// R186: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + photo fits R180-R185 + east bedroom KIV004 (R186) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R186_063A_WORK_TEST_CANDIDATE = {
+  id: 'c80-r186-063af45b-v12a-d2f-itahuone-kiv004-sc18601-sc18604-work-test',
+  label: 'C80 R186 - V12A KPH 80/1935 + pistorasiat + kuvasovitukset (keittiö, olohuone, makuuhuoneet, sisävarasto, sähkökeskus, pistorasiarivi, KIV004) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r186-063af45b-v12a-d2f-itahuone-kiv004-sc18601-sc18604-work-test.glb`,
+  objectKey: 'work-test/c80-r186-063af45b-v12a-d2f-itahuone-kiv004-sc18601-sc18604-work-test.glb',
+  expectedSize: 69_326_180,
+  expectedSha256: '063af45b1777e805fa025c521fa1a2b8bd3369fd6689f002d4645169c22d3f2d',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
@@ -5446,7 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
-  C80_R185_6FAC_WORK_TEST_CANDIDATE,
+  C80_R186_063A_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

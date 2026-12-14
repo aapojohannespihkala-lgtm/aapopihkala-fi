@@ -75,18 +75,12 @@ test('R185 keeps floor heating, the copied electrical networks as concealed rout
     {...r31ViewerSourceCapabilities(C80_R184_SOURCE.glbSha256), label: 'R185 6fac4388 (scene18501)'});
 });
 
-test('R185 identity is the same in viewer and Worker and is separate from R184', () => {
+test('R185 is an unpublished chain step: viewer review only, no Worker candidate (published inside R186)', () => {
   const id = C80_R185_WORK_TEST_ID;
-  const path = `/private-model/work-test/${id}.glb`;
-  assert.equal(r31WorkTestReview({id, path}).source, C80_R185_SOURCE);
+  assert.equal(r31WorkTestReview({id, path: `/private-model/work-test/${id}.glb`}).source, C80_R185_SOURCE);
   assert.notEqual(id, C80_R184_WORK_TEST_ID);
   const worker = readFileSync(new URL('../../worker/privateWorkTest.ts', import.meta.url), 'utf8');
-  const declaration = worker.split('const C80_R185_6FAC_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
-  assert.ok(declaration.includes(`id: '${id}'`));
-  assert.ok(declaration.includes(`objectKey: 'work-test/${id}.glb'`));
-  assert.ok(declaration.includes(`expectedSha256: '${sha}'`));
-  assert.match(declaration, /expectedSize: 69_308_416/);
-  assert.match(worker, /\n  C80_R185_6FAC_WORK_TEST_CANDIDATE,\n/);
+  assert.equal(worker.includes(id), false);
 });
 
 test('R185 keeps the photo 20 panel board and replaces the D1F bedroom socket host only in the D views', () => {
