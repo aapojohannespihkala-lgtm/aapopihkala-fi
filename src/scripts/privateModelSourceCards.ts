@@ -24,9 +24,10 @@ import { C80_620R20_GLB_SHA256, C80_620R20_SCENES, isC80620R20SourceScene } from
 import { C80_620R21_GLB_SHA256, C80_620R21_SCENES, isC80620R21SourceScene } from './privateModelC80620R21SourceProfile.mjs';
 import { C80_620R22_GLB_SHA256, C80_620R22_SCENES, isC80620R22SourceScene } from './privateModelC80620R22SourceProfile.mjs';
 import { resolveC80R2ChainFloorScenes } from './privateModelC80R2ChainScenes.mjs';
-import { C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE, C80_R113_SOURCE, C80_R113L_SOURCE, C80_R114_SOURCE, C80_R115_SOURCE, C80_R116_SOURCE, C80_R117_SOURCE, C80_R118_SOURCE, C80_R119_SOURCE, C80_R120_SOURCE, C80_R120L_SOURCE, C80_R121_SOURCE, C80_R161_SOURCE, C80_R162_SOURCE, C80_R163_SOURCE, C80_R164_SOURCE, C80_R165_SOURCE, C80_R167_SOURCE, C80_R169_SOURCE, C80_R170_SOURCE, C80_R171_SOURCE, C80_R172_SOURCE, C80_R173_SOURCE, C80_R174_SOURCE, C80_R175_SOURCE, C80_R176_SOURCE, C80_R177_SOURCE, C80_R178_SOURCE, C80_R179_SOURCE, C80_R180_SOURCE, C80_R181_SOURCE, C80_R182_SOURCE, C80_R183_SOURCE, C80_R184_SOURCE, C80_R185_SOURCE, C80_R186_SOURCE, C80_R187_SOURCE, c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE, C80_R113_SOURCE, C80_R113L_SOURCE, C80_R114_SOURCE, C80_R115_SOURCE, C80_R116_SOURCE, C80_R117_SOURCE, C80_R118_SOURCE, C80_R119_SOURCE, C80_R120_SOURCE, C80_R120L_SOURCE, C80_R121_SOURCE, C80_R161_SOURCE, C80_R162_SOURCE, C80_R163_SOURCE, C80_R164_SOURCE, C80_R165_SOURCE, C80_R167_SOURCE, C80_R169_SOURCE, C80_R170_SOURCE, C80_R171_SOURCE, C80_R172_SOURCE, C80_R173_SOURCE, C80_R174_SOURCE, C80_R175_SOURCE, C80_R176_SOURCE, C80_R177_SOURCE, C80_R178_SOURCE, C80_R179_SOURCE, C80_R180_SOURCE, C80_R181_SOURCE, C80_R182_SOURCE, C80_R183_SOURCE, C80_R184_SOURCE, C80_R185_SOURCE, C80_R186_SOURCE, C80_R187_SOURCE, C80_R187_VIEWS, c80R32HViewerSceneIndices, prepareC80R31ReviewScenes, r32hFamilyOf } from './privateModelC80R31ReviewRuntime.mjs';
 import { isH17H18SourceLeaf, resolveH17H18SourceLeaf } from './privateModelH17H18SourceReceipt.mjs';
 import { withSelectedGltfScenes } from './privateModelGpuLifetime.mjs';
+import { resolvePrivateR188Metadata } from './privateModelR188PrivateMetadata.mjs';
 
 type RecordData = Record<string, any>;
 
@@ -35,6 +36,7 @@ export type SourceCardBundle = {
   manifest: RecordData;
   lookup: { cards: RecordData[]; bindings: RecordData[] };
   modules: Record<string, RecordData>;
+  r188Metadata?: unknown;
   versionBindings?: RecordData;
   kphVersionBindings?: RecordData;
 };
@@ -387,6 +389,23 @@ export const createSourceCardResolver = (
       current = current.parent;
     }
     const node = nodeIndex === undefined ? undefined : json.nodes?.[nodeIndex];
+    // Opt-in PRIVATE metadata travels inside the already authenticated source-card
+    // bundle. The public repository contains only this generic resolver, never
+    // home, service, wiring or responsibility records. All other SHA versions
+    // and existing source-card behavior remain unchanged without the payload.
+    if (sha256 === C80_R187_SOURCE.glbSha256 && nodeIndex !== undefined &&
+        bundle?.r188Metadata !== undefined) {
+      const overlay = resolvePrivateR188Metadata(bundle.r188Metadata, {
+        sha256, json, expectedSource: C80_R187_SOURCE,
+        trustedScenes: Object.values(C80_R187_VIEWS),
+        sceneIndex, nodeIndex, runtimePath: [...runtimePath].reverse(),
+        selectedNodeName: selected?.name,
+        selectedSourceLinks: selected?.userData?.sourceLinks ?? null,
+      });
+      if (overlay.state === 'matched' && overlay.card)
+        return result('matched', undefined, [overlay.card], sceneIndex);
+      if (overlay.state === 'mismatch') return result('mismatch', overlay.reason, [], sceneIndex);
+    }
     if (nodeIndex !== undefined && isH17H18SourceLeaf(sha256, nodeIndex)) {
       const exact = resolveH17H18SourceLeaf(json, sha256, sceneIndex, nodeIndex, runtimePath.reverse());
       if (!exact || selected?.name !== exact.name || !sameValues(selected?.userData?.sourceLinks, exact.records))
