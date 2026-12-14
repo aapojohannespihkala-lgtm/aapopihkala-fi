@@ -389,23 +389,18 @@ export const createSourceCardResolver = (
       current = current.parent;
     }
     const node = nodeIndex === undefined ? undefined : json.nodes?.[nodeIndex];
-    // Opt-in PRIVATE metadata travels inside the already authenticated source-card
-    // bundle. The public repository contains only this generic resolver, never
-    // home, service, wiring or responsibility records. All other SHA versions
-    // and existing source-card behavior remain unchanged without the payload.
-    if (sha256 === C80_R187_SOURCE.glbSha256 && nodeIndex !== undefined &&
-        bundle?.r188Metadata !== undefined) {
-      const overlay = resolvePrivateR188Metadata(bundle.r188Metadata, {
-        sha256, json, expectedSource: C80_R187_SOURCE,
-        trustedScenes: Object.values(C80_R187_VIEWS),
-        sceneIndex, nodeIndex, runtimePath: [...runtimePath].reverse(),
-        selectedNodeName: selected?.name,
-        selectedSourceLinks: selected?.userData?.sourceLinks ?? null,
-      });
-      if (overlay.state === 'matched' && overlay.card)
-        return result('matched', undefined, [overlay.card], sceneIndex);
-      if (overlay.state === 'mismatch') return result('mismatch', overlay.reason, [], sceneIndex);
-    }
+    // R187 private metadata is supplemental. Defer its presentation until
+    // canonical card sourceLinkGuards have passed; never mask their mismatch.
+    const r188Overlay = sha256 === C80_R187_SOURCE.glbSha256 &&
+        nodeIndex !== undefined && bundle?.r188Metadata !== undefined
+      ? resolvePrivateR188Metadata(bundle.r188Metadata, {
+          sha256, json, expectedSource: C80_R187_SOURCE,
+          trustedScenes: Object.values(C80_R187_VIEWS),
+          sceneIndex, nodeIndex, runtimePath: [...runtimePath].reverse(),
+          selectedNodeName: selected?.name,
+          selectedSourceLinks: selected?.userData?.sourceLinks ?? null,
+        })
+      : null;
     if (nodeIndex !== undefined && isH17H18SourceLeaf(sha256, nodeIndex)) {
       const exact = resolveH17H18SourceLeaf(json, sha256, sceneIndex, nodeIndex, runtimePath.reverse());
       if (!exact || selected?.name !== exact.name || !sameValues(selected?.userData?.sourceLinks, exact.records))
@@ -474,7 +469,10 @@ export const createSourceCardResolver = (
       item.module.model.sceneIndex === sceneIndex && item.binding.nodeIndex === nodeIndex);
     if (!entry) {
       const known = index.some(item => item.binding.nodeName === node?.name || item.binding.nodeName === object.name);
-      return result(known ? 'mismatch' : 'unbound', known ? 'Mallin SHA-256, sisäinen scene tai solmu ei vastaa lähdekortin versiota.' : undefined, [], sceneIndex >= 0 ? sceneIndex : undefined);
+      if (known) return result('mismatch', 'Mallin SHA-256, sisäinen scene tai solmu ei vastaa lähdekortin versiota.', [], sceneIndex >= 0 ? sceneIndex : undefined);
+      if (r188Overlay?.state === 'mismatch') return result('mismatch', r188Overlay.reason, [], sceneIndex >= 0 ? sceneIndex : undefined);
+      const card = r188Overlay?.state === 'matched' ? r188Overlay.card : null;
+      return result(card ? 'matched' : 'unbound', undefined, card ? [card] : [], sceneIndex >= 0 ? sceneIndex : undefined);
     }
     const { binding, moduleId, module, kphGroup } = entry;
     const paths = sourcePaths(json, sceneIndex, binding.nodeIndex);
@@ -520,7 +518,10 @@ export const createSourceCardResolver = (
            (node.extras?.sourceDonorNode !== binding.sourceDonorNode || selected?.userData?.sourceDonorNode !== binding.sourceDonorNode))) return result('mismatch', 'Peilikaapin root/donor-kohdistus ei täsmää.', [], sceneIndex);
     }
     const card = adaptVersionedCard(entry);
-    return result('matched', undefined, [card], sceneIndex);
+    // Keep the canonical source card first; reject optional bad metadata only,
+    // never suppress an independently verified existing source card.
+    const supplement = r188Overlay?.state === 'matched' ? r188Overlay.card : null;
+    return result('matched', undefined, supplement ? [card, supplement] : [card], sceneIndex);
   };
 };
 
