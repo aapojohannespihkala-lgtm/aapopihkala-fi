@@ -113,6 +113,11 @@ export function createRoomLabelOverlay({ THREE, canvas, overlay, toggle, note, g
         element.style.top = `${y}px`;
       }
     },
-    reset: clear,
+    reset() {
+      // Invalidate the cached GLB/scene identity as well as the visible nodes.
+      // Otherwise update() skips re-binding labels when the same model returns.
+      sourceKey = null;
+      clear();
+    },
   };
 }
