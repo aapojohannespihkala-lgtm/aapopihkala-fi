@@ -8062,9 +8062,9 @@ const title = 'Private 3D viewer';
         c70PreviewSession: any = null,
       ) => {
         const replacedGltf = layersGltf && layersGltf !== gltf ? layersGltf : null;
+        onLayersModelLoaded(gltf, c70PreviewSession);
         cameraLinkButton.disabled = true;
         delete canvas.dataset.cameraLink;
-        onLayersModelLoaded(gltf, c70PreviewSession);
         // The protected project model and exact R32H-family snapshots share the
         // Ylisrinne drawing reference. An arbitrary WORK_TEST can have a different origin.
         heightScaleController.setDatumAvailable(
