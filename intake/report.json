@@ -1,0 +1,117 @@
+{
+ "intake": {
+  "driveId": "16iwUyskYjoOClORP3qxo7APus1XYHYJI",
+  "name": "Ylisrinne_R171_D1F_OVI_WORK_TEST_HOST_HOLD__scene17101.zip",
+  "size": 68097060,
+  "sha256": "64a3d44a7acaa4ac79aef0db5a09f1772dc65b46139af9e72f441873640937ad",
+  "baseFixture": "private-model-r176-scene-roots.json",
+  "stage": "WORK_TEST",
+  "current": false,
+  "asBuilt": false,
+  "HUMAN_REVIEW": "NOT_RUN"
+ },
+ "counts": {
+  "scenes": 1362,
+  "nodes": 18681,
+  "meshes": 8080,
+  "materials": 1051,
+  "accessors": 14988,
+  "bufferViews": 14995
+ },
+ "baseCounts": {
+  "scenes": 1382,
+  "nodes": 18769,
+  "meshes": 8112,
+  "materials": 1052,
+  "accessors": 15007,
+  "bufferViews": 15014
+ },
+ "countDelta": {
+  "scenes": -20,
+  "nodes": -88,
+  "meshes": -32,
+  "materials": -1,
+  "accessors": -19,
+  "bufferViews": -19
+ },
+ "defaultScene": 1358,
+ "defaultSceneIsNew": false,
+ "assetExtras": {
+  "_truncated": true,
+  "_json": "{\"C68UnifiedD1FK19D2FHistoryOptin\":{\"classification\":\"WORK_TEST/SOURCE_ONLY/HISTORICAL_2015_OPTIN/STAGING_HOLD\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"newSceneIndices\":[66,67],\"physicalHost\":\"HOLD_K14_K19\",\"publishReady\":false,\"sourceSHA256\":\"acae9854083692d9e759607a544587ef721e568d34b6c10e321064aa70619d40\",\"sourceZIP\":\"1LPeQOr_9A5lC6Gja1UnbXGBvP3N605T1\"},\"C75Repair\":{\"asBuilt\":false,\"canonical\":false,\"current\":false,\"geometryChanged\":false,\"operation\":\"SINGLE_PARENT_NODE_GRAPH_AND_SCALAR_BOUNDS_TYPE\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"scopePolicyChanged\":false,\"sourceGLBSHA256\":\"4f1debe4e497cc06407699a1687b97eeba68c092898b1efdc94f5d9567a72b2f\",\"stage\":\"WORK_TEST\"},\"C76Integration\":{\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"existingReplacements\":17,\"gpuWebGL\":\"NOT_RUN\",\"newMeshCount\":0,\"parentDriveId\":\"1wkd2hud73vdsGKPaxynWdaiLpLUYsFjT\",\"parentGLBSHA256\":\"e8ee76d6434f96bf5212ef7ba676220c65d14a693a1c03b1a22e4eea285d8a02\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"sourceScene\":62,\"stage\":\"WORK_TEST_SOURCE_ONLY_STAGING_HOLD\",\"targetScene\":76},\"C77Integration\":{\"addedSourceInstances\":59,\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"donorDriveId\":\"1vMTcqiA6LiwvcqAqKJKSJvjXdY2MHsal\",\"donorGLBSHA256\":\"fab8e66027b542152edc2fb59034087fd69cfb06a30eb4777e66f5c8ada68007\",\"humanReview\":\"NOT_RUN\",\"parentDriveId\":\"1lOat9F1aYnEYM6HrljRwHxCLcyZ4vtEC\",\"parentGLBSHA256\":\"6663cd578ce464139beb0fd7e7b8f237ed9a833fd57"
+ },
+ "newScenes": [],
+ "sceneTokenMismatch": [],
+ "newNodes": [],
+ "baseNodeChanges": [
+  {
+   "node": 18697,
+   "base": "SAVO_I7603_ISASC505_INSTALLED_HOOD_ROOT_WORK_TEST__R165__R173_OWNER600",
+   "now": null
+  },
+  {
+   "node": 18698,
+   "base": "SAVO_I7603_WHITE_LOWER_SHELL_560MM_VISUAL_PROXY_WORK_TEST__R173_OWNER600",
+   "now": null
+  },
+  {
+   "node": 18699,
+   "base": "SAVO_I7603_VISIBLE_HORIZONTAL_BODY_JOIN_VISUAL_PROXY_WORK_TEST__R173_OWNER600",
+   "now": null
+  },
+  {
+   "node": 18701,
+   "base": "SAVO_I7603_WHITE_UPPER_TELESCOPE_437P54MM_OWNER600_WORK_TEST__R173",
+   "now": null
+  },
+  {
+   "node": 18702,
+   "base": "D17151_2F_18285_R123_T26_2F_V75_DRAIN_ROOT_SHORT_COW__R167",
+   "now": null
+  },
+  {
+   "node": 18735,
+   "base": "D17151_2F_18287_C80_512_T110_2F_ONLY_ROOT_SOURCE_AND_ROOFT",
+   "now": null
+  },
+  {
+   "node": 18755,
+   "base": "R132_COW_PARENT_OF_CABINET_ENTRY_HOST_HOLD__R165__R175",
+   "now": null
+  },
+  {
+   "node": 18758,
+   "base": "K15_COW_K14_COW_K13_SC29_MAIN_COPY_ON_WRITE_UNIFIED_GABLES_K16BC_COW_SC33_WITHOUT_LIGHT_SLATS_SC71_P1_DEDUP_C72_JUNCTION_COW_C73_SHELL_COW__HI17_C80_0_V33M__R44_COW__H11_FINE_COW_9301__R104__R105__R116__R175",
+   "now": null
+  },
+  {
+   "node": 18759,
+   "base": "K9_R21_20261119_HIGH4_4COL_X3_FACES_COW_ROOT_WORK_TEST_HOST_HOLD__R44_COW__R176_ROW_M132",
+   "now": null
+  },
+  {
+   "node": 18760,
+   "base": "ARKI01_D2F_KITCHEN_HOSE_PAIR_WORK_TEST_HOST_HOLD__KV_CLEARANCE_COW__R176_ROW_M132",
+   "now": null
+  },
+  {
+   "node": 18761,
+   "base": "D2F_KITCHEN_2026_PHOTO_WASTE_VISIBLE_TRAP_U_ELBOW_APPLIANCE_HOSE_ROOT_WORK_TEST_D2F_KITCHEN_WASTE_SEMANTIC_PARENT_COW__PHOTO_RIGHT_COW__APK_VISIBLE_LOOP__R176_ROW_M132",
+   "now": null
+  },
+  {
+   "node": 18762,
+   "base": "ARKI01_APK_PHOTO_INFERRED_BEIGE_CASE_FLEX_REFERENCE_ROOT_HOST_HOLD__R176_ROW_M132",
+   "now": null
+  },
+  {
+   "node": 18768,
+   "base": "R123_T26_SINK_CABINET_ROOT_COW__R176",
+   "now": null
+  }
+ ],
+ "warnings": [
+  "no scenes beyond the base fixture scene count",
+  "nodes pinned by the base fixture changed name or disappeared"
+ ]
+}
