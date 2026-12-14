@@ -4927,14 +4927,14 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
-// R184: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + photo fits R180-R183 + panel circuits (R184) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
-const C80_R184_1C2C_WORK_TEST_CANDIDATE = {
-  id: 'c80-r184-1c2c1283-v12a-d1f-sahkokeskus-ryhmat-sc18401-sc18404-work-test',
-  label: 'C80 R184 - V12A KPH 80/1935 + pistorasiat + kuvasovitukset (keittiö, olohuone, makuuhuone, sisävarasto, sähkökeskus) - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r184-1c2c1283-v12a-d1f-sahkokeskus-ryhmat-sc18401-sc18404-work-test.glb`,
-  objectKey: 'work-test/c80-r184-1c2c1283-v12a-d1f-sahkokeskus-ryhmat-sc18401-sc18404-work-test.glb',
-  expectedSize: 69_291_884,
-  expectedSha256: '1c2c1283b1685b5670378e58fbec791c3f1186f1dba209d022e38841b72918ef',
+// R185: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + photo fits R180-R184 + bedroom socket row (R185) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R185_6FAC_WORK_TEST_CANDIDATE = {
+  id: 'c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test',
+  label: 'C80 R185 - V12A KPH 80/1935 + pistorasiat + kuvasovitukset (keittiö, olohuone, makuuhuone, sisävarasto, sähkökeskus, pistorasiarivi) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test.glb`,
+  objectKey: 'work-test/c80-r185-6fac4388-v12a-d1f-makuuhuone-pistorasiarivi-sc18501-sc18504-work-test.glb',
+  expectedSize: 69_308_416,
+  expectedSha256: '6fac4388ed2a12454c6b9b0410954d2bc0580e3f15f09cd085ca6e1096661c4c',
 } as const satisfies PrivateWorkTestCandidate;
 
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
@@ -5446,7 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
-  C80_R184_1C2C_WORK_TEST_CANDIDATE,
+  C80_R185_6FAC_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
