@@ -1755,6 +1755,7 @@ const title = 'Private 3D viewer';
             <button id="axis-measure-tool-button" type="button" data-context-tool aria-pressed="false" disabled title="Mittaa D-asunnon pohjan kahden pisteen etäisyys mallista, ei tarkemittaus">Mittaa pohjaa</button>
             <button id="p137e-place-tool-button" type="button" data-context-tool aria-pressed="false" disabled title="Rastiluonnos: vain D1F P137E WORK_TEST; tallennus G2:een ei vielä kytketty">Sijoita kohde</button>
             <button id="fit-button" type="button">Sovita näkymään</button>
+            <button id="camera-link-button" type="button" disabled title="Kamerakoordinaatit sisältyvät linkkiin. Avaaminen vaatii saman mallin käyttöoikeuden.">Kopioi kameralinkki</button>
             <button id="reset-view-defaults-button" type="button">Palauta näkymän oletukset</button>
             <button id="show-all-objects-button" type="button" disabled>Näytä kaikki</button>
             <div class="clip-control" aria-label="Leikkaustaso">
@@ -2190,6 +2191,8 @@ const title = 'Private 3D viewer';
       import { THREE, OrbitControls, GLTFLoader } from '../../scripts/threeRuntime';
       // @ts-ignore - source-locked scene extras, no GLB modification.
       import { createRoomLabelOverlay } from '../../scripts/privateModelRoomLabels.mjs';
+      // @ts-ignore - Standalone pure JS camera permalink helper with Node unit tests.
+      import { decodeCameraViewFragment, makeCameraViewLink, cameraLinkSourceMatches } from '../../scripts/privateModelCameraPermalink.mjs';
       import { installMiddleMouseLookAround } from '../../scripts/privateModelMiddleMouseLookAround';
       // @ts-ignore - source-bound service model has focused browser coverage.
       import { loadD1FServiceModel, mountD1FServiceModel } from '../../scripts/privateModelD1FServiceRuntime.mjs';
@@ -2811,7 +2814,7 @@ const title = 'Private 3D viewer';
         type WorkTestLoadFailurePhase,
       } from '../../scripts/privateModelWorkTestLoadDiagnostics';
 
-      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, isR31FamilyViewerSha, r32hFamilyOf } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
+      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R187_SOURCE, isR31FamilyViewerSha, r32hFamilyOf } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
         runDesktopStartupAttempt,
@@ -2883,6 +2886,7 @@ const title = 'Private 3D viewer';
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);
       const fitButton = document.querySelector<HTMLButtonElement>('#fit-button');
+      const cameraLinkButton = document.querySelector<HTMLButtonElement>('#camera-link-button')!;
       const resetViewDefaultsButton = document.querySelector<HTMLButtonElement>('#reset-view-defaults-button');
       const orbitButton = document.querySelector<HTMLButtonElement>('#orbit-button');
       const topButton = document.querySelector<HTMLButtonElement>('#top-button');
@@ -3475,6 +3479,22 @@ const title = 'Private 3D viewer';
       });
       let fullModelScene: any = null;
       let r300ViewSwitch: Awaited<ReturnType<typeof createC80R31ViewSwitch>> | null = null;
+      // Do not infer the mounted source from a stale dropdown selection.
+      // All four R187 views were authenticated by createC80R31ViewSwitch.
+      const pinnedR187CameraSourceReady = () => cameraLinkSourceMatches({
+        sourceKind: canvas.dataset.modelSource,
+        candidateId: canvas.dataset.workTestReviewCandidate,
+        selectedCandidateId: workTestSelect.value,
+        expectedCandidateId: DESKTOP_START_CANDIDATE_ID,
+        loadedSha256: layersLoadedSha,
+        expectedSha256: C80_R187_SOURCE.glbSha256,
+        activeView: r300ViewSwitch?.activeView(),
+      });
+      const syncCameraLinkAvailability = () => {
+        cameraLinkButton.disabled = !pinnedR187CameraSourceReady() ||
+          Boolean(window.location.search) ||
+          Boolean(window.location.hash && !window.location.hash.startsWith('#cam='));
+      };
       const syncR300WorkTestViews = () => {
         const view = r300ViewSwitch?.activeView();
         r300WorkTestViews.hidden = !view;
@@ -3483,6 +3503,7 @@ const title = 'Private 3D viewer';
         }
         if (view) canvas.dataset.r300WorkTestView = view;
         else delete canvas.dataset.r300WorkTestView;
+        syncCameraLinkAvailability();
       };
       const bindR31ViewButton = (name: string, button: HTMLButtonElement) => {
         button.addEventListener('click', (event) => {
@@ -8060,6 +8081,8 @@ const title = 'Private 3D viewer';
       ) => {
         const replacedGltf = layersGltf && layersGltf !== gltf ? layersGltf : null;
         onLayersModelLoaded(gltf, c70PreviewSession);
+        cameraLinkButton.disabled = true;
+        delete canvas.dataset.cameraLink;
         // The protected project model and exact R32H-family snapshots share the
         // Ylisrinne drawing reference. An arbitrary WORK_TEST can have a different origin.
         heightScaleController.setDatumAvailable(
@@ -8503,6 +8526,7 @@ const title = 'Private 3D viewer';
       };
 
       const loadCurrentModel = async () => {
+        cameraLinkButton.disabled = true;
         delete canvas.dataset.p137eLoadedCandidateId;
         p137ePlaceToolButton.disabled = true;
         clearP137EPlaceDraft();
@@ -9269,6 +9293,7 @@ const title = 'Private 3D viewer';
 
         const nextId = keepId ?? firstShownId ?? ordered[0]?.id ?? '';
         workTestSelect.value = nextId;
+        syncCameraLinkAvailability();
         return workTestSelect.value;
       };
 
@@ -12431,6 +12456,8 @@ const title = 'Private 3D viewer';
       };
 
       const loadWorkTestCandidate = async (candidate: WorkTestCandidate) => {
+        // Fail closed until this candidate passes its own source and scene gates.
+        cameraLinkButton.disabled = true;
         delete canvas.dataset.p137eLoadedCandidateId;
         p137ePlaceToolButton.disabled = true;
         clearP137EPlaceDraft();
@@ -12462,6 +12489,7 @@ const title = 'Private 3D viewer';
             syncR300WorkTestViews();
             canvas.dataset.workTestReviewMode = candidate.id + '-review';
             canvas.dataset.workTestReviewCandidate = candidate.id;
+            syncCameraLinkAvailability();
             status.textContent = `${r31Review.title} - WORK_TEST / HOST_HOLD`;
             return true;
           }
@@ -15792,6 +15820,8 @@ const title = 'Private 3D viewer';
         elevationDirection: canvas.dataset.elevationDirection,
       });
       const deskCameraToRestore = () => canvas.dataset.viewPreset === 'bottom' ? 'bottom' : deskCurrentAngle();
+      // Read only a dedicated camera fragment. All existing signed WORK_TEST fragments remain untouched.
+      const requestedCameraLink = decodeCameraViewFragment(window.location.hash);
       // Start framing: the building (terrain and site context left out), seen
       // from the south-west so the D apartment at the west end is nearest.
       const deskStartFrame = () => {
@@ -16205,7 +16235,10 @@ const title = 'Private 3D viewer';
         }
         deskSync();
       }
-      workTestSelect.addEventListener('change', clearModelComparisonState);
+      workTestSelect.addEventListener('change', () => {
+        clearModelComparisonState();
+        syncCameraLinkAvailability();
+      });
       workTestFilter.addEventListener('input', () => {
         const before = workTestSelect.value;
         const current = workTestCandidates.get(before);
@@ -16698,6 +16731,31 @@ const title = 'Private 3D viewer';
         }
       });
 
+      cameraLinkButton.addEventListener('click', async () => {
+        const pose = deskCapturePose();
+        if (window.location.search || !pinnedR187CameraSourceReady() || !pose ||
+            !(activeCamera === camera ||
+              (activeCamera === isoCamera && canvas.dataset.viewPreset === 'isometric'))) {
+          status.textContent = 'Kameralinkki on käytettävissä vain päämallin Vapaa 3D- tai Isometrinen-näkymässä.';
+          return;
+        }
+        const link = makeCameraViewLink(window.location.href, {
+          sha256: layersLoadedSha, kind: pose.kind,
+          target: pose.target.toArray(), offset: pose.offset.toArray(),
+          halfHeight: pose.halfHeight, distance: pose.distance ?? 0,
+        });
+        if (!link) {
+          status.textContent = 'Kameralinkkiä ei voitu tehdä nykyisestä URL-reitistä.';
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(link);
+          status.textContent = 'Kameralinkki kopioitu. Linkki sisältää kamerasijainnin, ei mallin käyttöoikeutta.';
+        } catch {
+          status.textContent = 'Kameralinkin kopiointi ei onnistunut.';
+        }
+      });
+
       void (async () => {
         // Exact P137E, P186E and R1125 one-link reviews load separate WORK_TEST
         // GLBs; do not make their autoload depend on the unrelated CURRENT GLB.
@@ -16715,7 +16773,7 @@ const title = 'Private 3D viewer';
         // The plain viewer opens the pinned WORK_TEST source with the whole
         // building preset. Query/fragment review routes keep their own behavior.
         let deskStartCatalogLoaded = false;
-        if (!window.location.search && !window.location.hash) {
+        if (!window.location.search && (!window.location.hash || window.location.hash.startsWith('#cam='))) {
           try {
             await loadWorkTestCatalog();
             deskStartCatalogLoaded = true;
@@ -16734,7 +16792,33 @@ const title = 'Private 3D viewer';
                 deskSync();
                 return true;
               });
-              if (result === 'loaded') return;
+              if (result === 'loaded') {
+                syncCameraLinkAvailability();
+                if (requestedCameraLink) {
+                  if (!pinnedR187CameraSourceReady() ||
+                      requestedCameraLink.sha256 !== C80_R187_SOURCE.glbSha256) {
+                    canvas.dataset.cameraLink = 'source-mismatch';
+                    status.textContent = 'Kameralinkin lähdemalli ei vastaa nykyistä mallia. Kuvakulmaa ei palautettu.';
+                  } else {
+                    if (requestedCameraLink.kind === 'iso') activateIsometric(true);
+                    const restored = deskApplyPose({
+                      kind: requestedCameraLink.kind === 'iso' ? 'iso' : 'persp',
+                      target: new THREE.Vector3(requestedCameraLink.target[0], requestedCameraLink.target[1], requestedCameraLink.target[2]),
+                      offset: new THREE.Vector3(requestedCameraLink.offset[0], requestedCameraLink.offset[1], requestedCameraLink.offset[2]),
+                      halfHeight: requestedCameraLink.halfHeight,
+                      distance: requestedCameraLink.distance || undefined,
+                    });
+                    canvas.dataset.cameraLink = restored ? 'source-matched-restored' : 'pose-hold';
+                    status.textContent = restored
+                      ? 'Kameralinkin kuvakulma palautettu varmennettuun malliin (WORK_TEST).'
+                      : 'Kameralinkin kuvakulmaa ei voitu palauttaa.';
+                  }
+                } else if (window.location.hash.startsWith('#cam=')) {
+                  canvas.dataset.cameraLink = 'invalid';
+                  status.textContent = 'Kameralinkin tiedot ovat virheelliset. Näkymä jätettiin oletukseksi.';
+                }
+                return;
+              }
               if (result === 'interrupted') canvas.dataset.deskStartView = 'current-recovery';
             }
           } catch (error) {

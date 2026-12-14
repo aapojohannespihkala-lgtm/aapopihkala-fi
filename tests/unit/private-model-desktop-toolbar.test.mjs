@@ -68,7 +68,7 @@ test('plain startup uses the whole-building preset after the pinned source has l
   const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   const start = source.slice(source.indexOf('let deskStartCatalogLoaded = false;'),
     source.indexOf("canvas.dataset.deskStartView ??= 'current-fallback';"));
-  assert.match(start, /if \(!window\.location\.search && !window\.location\.hash\)/);
+  assert.match(start, /if \(!window\.location\.search && \(!window\.location\.hash \|\| window\.location\.hash\.startsWith\('#cam='\)\)\)/);
   assert.match(start, /runDesktopStartupAttempt\(start.id, async \(\) => \{\s*if \(!await loadWorkTestCandidate\(start\)\) return false;/);
   assert.match(start, /deskEnterWholeBuilding\(\);\s*deskStartFrame\(\);\s*canvas\.dataset\.deskStartView = 'start-work-test-whole-building';/);
   assert.doesNotMatch(start, /deskEnterDFocus\(/);
