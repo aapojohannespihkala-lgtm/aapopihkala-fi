@@ -4927,6 +4927,16 @@ const C80_R119_272E_WORK_TEST_CANDIDATE = {
   expectedSha256: '272eb14d29742765956919a00f73fefc838882ea1cbc3ea14310359eac75e604',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R187: R176 + KPH 80/1935 (R177) + kitchen socket (R178) + MJ79 Exxact (R179) + photo fits R180-R186 + D electrical fixture visuals (R187) (Claude 14.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R187_3A42_WORK_TEST_CANDIDATE = {
+  id: 'c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test',
+  label: 'C80 R187 - V12A KPH 80/1935 + pistorasiat + kuvasovitukset + sähkökalusteiden ulkoasu - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test.glb`,
+  objectKey: 'work-test/c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test.glb',
+  expectedSize: 70_451_884,
+  expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R176_1B94_WORK_TEST_CANDIDATE = {
   id: 'c80-r176-1b945eb1-v12a-d2f-keittio-rivi-kuva-sc17601-sc17604-work-test',
@@ -5436,6 +5446,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R174_0418_WORK_TEST_CANDIDATE,
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
+  C80_R187_3A42_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

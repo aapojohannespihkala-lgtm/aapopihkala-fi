@@ -47,6 +47,10 @@ REG=[
  ('NORTH_DOOR_LEAF_895','BOTH',895,2,'R61 register #23 owner 895',lambda g:g.size('D1F_N_DOOR_V2_BROWN_LOWER',0)),
  ('TERRACE_DROP_165','BOTH',165,5,'R61 register #20 owner ~165 (168 accepted 2.12.2026)',
    lambda g:g.hi('C80R2_V34_D1F_GREY_450_TILE_FLOOR',2)-g.hi('K9_SC22_K7B_TERRACE_DECK_BOARD01',2)),
+ ('KPH_FLOOR_STEP_80','BOTH',80,2,'G2 KPH07 owner 18.10.2026 bathroom floor +80 vs adjacent (R177)',
+   lambda g:g.hi('K12_KPH_FLOOR_100x100',2)-g.hi('C80R2_V34_D1F_GREY_450_TILE_FLOOR',2)),
+ ('KPH_DOOR_CLEAR_1935','BOTH',1935,2,'G2 KPH07 owner 18.10.2026 door clear top 1935 above bathroom floor (R177)',
+   lambda g:g.lo('HI09_R5_FRAME_HEAD_SCENE1_WHITE',2)-g.hi('K12_KPH_FLOOR_100x100',2)),
 ]
 class G:
     def __init__(s,R): s.R=R

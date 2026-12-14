@@ -12,7 +12,7 @@
 //
 // A new model (e.g. R32) is added only after its RELEASED receipt: exact SHA,
 // scene/node checks and an explicit runtimeExterior list. Never by pattern.
-import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE, C80_R113_SOURCE, C80_R113L_SOURCE, C80_R114_SOURCE, C80_R115_SOURCE, C80_R116_SOURCE, C80_R117_SOURCE, C80_R118_SOURCE, C80_R119_SOURCE, C80_R120_SOURCE, C80_R120L_SOURCE, C80_R121_SOURCE, C80_R161_SOURCE, C80_R162_SOURCE, C80_R163_SOURCE, C80_R164_SOURCE, C80_R165_SOURCE, C80_R167_SOURCE, C80_R169_SOURCE, C80_R170_SOURCE, C80_R171_SOURCE, C80_R172_SOURCE, C80_R173_SOURCE, C80_R174_SOURCE, C80_R175_SOURCE, C80_R176_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
+import { C80_R31_9E0B_SOURCE, C80_R32H_SOURCE, C80_R33_SOURCE, C80_R34_SOURCE, C80_R35_SOURCE, C80_R36_SOURCE, C80_R38_SOURCE, C80_R39_SOURCE, C80_R40_SOURCE, C80_R43_SOURCE, C80_R44_SOURCE, C80_R45_SOURCE, C80_R47_SOURCE, C80_R48_SOURCE, C80_R49_SOURCE, C80_R50_SOURCE, C80_R52_SOURCE, C80_R55_SOURCE, C80_R56_SOURCE, C80_R57_SOURCE, C80_R58_SOURCE, C80_R58_H17_H18_SOURCE, C80_R60_SOURCE, C80_R61_SOURCE, C80_R101_SOURCE, C80_R102_SOURCE, C80_R103_SOURCE, C80_R104_SOURCE, C80_R105_SOURCE, C80_R106_SOURCE, C80_R107_SOURCE, C80_R108_SOURCE, C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE, C80_R113_SOURCE, C80_R113L_SOURCE, C80_R114_SOURCE, C80_R115_SOURCE, C80_R116_SOURCE, C80_R117_SOURCE, C80_R118_SOURCE, C80_R119_SOURCE, C80_R120_SOURCE, C80_R120L_SOURCE, C80_R121_SOURCE, C80_R161_SOURCE, C80_R162_SOURCE, C80_R163_SOURCE, C80_R164_SOURCE, C80_R165_SOURCE, C80_R167_SOURCE, C80_R169_SOURCE, C80_R170_SOURCE, C80_R171_SOURCE, C80_R172_SOURCE, C80_R173_SOURCE, C80_R174_SOURCE, C80_R175_SOURCE, C80_R176_SOURCE, C80_R177_SOURCE, C80_R178_SOURCE, C80_R179_SOURCE, C80_R180_SOURCE, C80_R181_SOURCE, C80_R182_SOURCE, C80_R183_SOURCE, C80_R184_SOURCE, C80_R185_SOURCE, C80_R186_SOURCE, C80_R187_SOURCE } from './privateModelC80R31ReviewRuntime.mjs';
 
 export const R31_RUNTIME_EXTERIOR_KEYS = Object.freeze([
   'eastGable', 'gableBoarding', 'rainwater', 'carport', 'fiberBox',
@@ -208,6 +208,50 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   // R176 1b945eb1: R175 + D2F kitchen row 132 mm (photo 1.11.), Claude 13.12.2026.
   get [C80_R176_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R176 1b945eb1 (scene17601)' });
+  },
+  // R177 a0f14613: R176 + D1F KPH floor +80 / door clear 1935 (owner KPH07), Claude 13.12.2026.
+  get [C80_R177_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R177 a0f14613 (scene17701)' });
+  },
+  // R178 335b7d5b: R177 + D2F kitchen left socket (photo 1.11.), Claude 14.12.2026.
+  get [C80_R178_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R178 335b7d5b (scene17801)' });
+  },
+  // R179 1cf401ed: R178 + MJ79 angled Exxact PR03/PR05, Claude 14.12.2026.
+  get [C80_R179_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R179 1cf401ed (scene17901)' });
+  },
+  // R180 88d0be12: R179 + D2F kitchen photo fit (spots, KIV, lamp), Claude 14.12.2026.
+  get [C80_R180_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R180 88d0be12 (scene18001)' });
+  },
+  // R181 9266b148: R180 + D2F living room photo fit (LED grid, ceiling outlets, KIV), Claude 14.12.2026.
+  get [C80_R181_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R181 9266b148 (scene18101)' });
+  },
+  // R182 cea26cad: R181 + D1F bedroom photo fit (switch, KIV, LED row, tile grid), Claude 14.12.2026.
+  get [C80_R182_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R182 cea26cad (scene18201)' });
+  },
+  // R183 02d4e437: R182 + D1F inner store exhaust valve (photo 17), Claude 14.12.2026.
+  get [C80_R183_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R183 02d4e437 (scene18301)' });
+  },
+  // R184 1c2c1283: R183 + D1F panel circuit markers (photo 20), Claude 14.12.2026.
+  get [C80_R184_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R184 1c2c1283 (scene18401)' });
+  },
+  // R185 6fac4388: R184 + D1F bedroom socket row (owner photos), Claude 14.12.2026.
+  get [C80_R185_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R185 6fac4388 (scene18501)' });
+  },
+  // R186 063af45b: R185 + D2F east bedroom KIV004 (owner), Claude 14.12.2026.
+  get [C80_R186_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R186 063af45b (scene18601)' });
+  },
+  // R187 3a42d9e5: R186 + D wall electrical fixture visuals (owner 16.24), Claude 14.12.2026.
+  get [C80_R187_SOURCE.glbSha256]() {
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R187 3a42d9e5 (scene18701)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });
