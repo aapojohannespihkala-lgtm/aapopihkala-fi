@@ -1,0 +1,306 @@
+{
+  "version": "R187",
+  "sourceAuthority": "Exact original R187 GLB for native mesh-node counts; R187_TARKISTUSRAPORTTI.md for 22/8 socket root receipt",
+  "glbSha256": "3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c",
+  "glbSizeBytes": 70451884,
+  "candidateId": "c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test",
+  "componentMeshIds": {
+    "angledDoubleSocket": 8121,
+    "twoCoax": 8122,
+    "threeGangFrame": 8123,
+    "genericSocket": 8124,
+    "oneGangFrame": 8125,
+    "twoGangFrame": 8126,
+    "verticalDoorPair": 8127,
+    "lobbyDouble": 8128,
+    "singleRocker": 8129
+  },
+  "legacyTvMaterialId": 692,
+  "legacyNodesMustBeInactive": [
+    11756,
+    12506,
+    11749,
+    11752,
+    12507,
+    12508,
+    12509,
+    11757,
+    11760,
+    11763,
+    11744,
+    12504,
+    12497
+  ],
+  "views": [
+    {
+      "sceneIndex": 1422,
+      "scope": "BOTH",
+      "sceneSuffix": "__scene18701",
+      "activeNodeCount": 3512,
+      "publishedSocketRoots": 22,
+      "componentNodes": {
+        "angledDoubleSocket": [
+          18998,
+          18999,
+          19015,
+          19017,
+          19018
+        ],
+        "twoCoax": [
+          19000
+        ],
+        "threeGangFrame": [
+          19001
+        ],
+        "genericSocket": [
+          19002,
+          19003,
+          19004,
+          19006,
+          19008,
+          19010,
+          19012,
+          19020,
+          19021
+        ],
+        "oneGangFrame": [
+          19014
+        ],
+        "twoGangFrame": [
+          19016
+        ],
+        "verticalDoorPair": [
+          19023
+        ],
+        "lobbyDouble": [
+          19025
+        ],
+        "singleRocker": [
+          19027,
+          19029,
+          19031,
+          19033,
+          19035,
+          19037,
+          19039,
+          19041
+        ]
+      },
+      "newNodesMustBeActive": [
+        18998,
+        18999,
+        19000,
+        19001,
+        19002,
+        19003,
+        19004,
+        19006,
+        19008,
+        19010,
+        19012,
+        19014,
+        19015,
+        19016,
+        19017,
+        19018,
+        19020,
+        19021,
+        19023,
+        19025,
+        19027,
+        19029,
+        19031,
+        19033,
+        19035,
+        19037,
+        19039,
+        19041
+      ]
+    },
+    {
+      "sceneIndex": 1423,
+      "scope": "BOTH_SERVICE",
+      "sceneSuffix": "__scene18702",
+      "activeNodeCount": 3521,
+      "publishedSocketRoots": 22,
+      "componentNodes": {
+        "angledDoubleSocket": [
+          18998,
+          18999,
+          19015,
+          19017,
+          19018
+        ],
+        "twoCoax": [
+          19000
+        ],
+        "threeGangFrame": [
+          19001
+        ],
+        "genericSocket": [
+          19002,
+          19003,
+          19004,
+          19006,
+          19008,
+          19010,
+          19012,
+          19020,
+          19021
+        ],
+        "oneGangFrame": [
+          19014
+        ],
+        "twoGangFrame": [
+          19016
+        ],
+        "verticalDoorPair": [
+          19023
+        ],
+        "lobbyDouble": [
+          19025
+        ],
+        "singleRocker": [
+          19027,
+          19029,
+          19031,
+          19033,
+          19035,
+          19037,
+          19039,
+          19041
+        ]
+      },
+      "newNodesMustBeActive": [
+        18998,
+        18999,
+        19000,
+        19001,
+        19002,
+        19003,
+        19004,
+        19006,
+        19008,
+        19010,
+        19012,
+        19014,
+        19015,
+        19016,
+        19017,
+        19018,
+        19020,
+        19021,
+        19023,
+        19025,
+        19027,
+        19029,
+        19031,
+        19033,
+        19035,
+        19037,
+        19039,
+        19041
+      ]
+    },
+    {
+      "sceneIndex": 1424,
+      "scope": "2F",
+      "sceneSuffix": "__scene18703",
+      "activeNodeCount": 989,
+      "publishedSocketRoots": 8,
+      "componentNodes": {
+        "angledDoubleSocket": [
+          19015,
+          19017,
+          19018
+        ],
+        "twoCoax": [],
+        "threeGangFrame": [],
+        "genericSocket": [
+          19020,
+          19021
+        ],
+        "oneGangFrame": [
+          19014
+        ],
+        "twoGangFrame": [
+          19016
+        ],
+        "verticalDoorPair": [
+          19023
+        ],
+        "lobbyDouble": [],
+        "singleRocker": [
+          19027,
+          19029,
+          19031,
+          19041
+        ]
+      },
+      "newNodesMustBeActive": [
+        19014,
+        19015,
+        19016,
+        19017,
+        19018,
+        19020,
+        19021,
+        19023,
+        19027,
+        19029,
+        19031,
+        19041
+      ]
+    },
+    {
+      "sceneIndex": 1425,
+      "scope": "2F_SERVICE",
+      "sceneSuffix": "__scene18704",
+      "activeNodeCount": 991,
+      "publishedSocketRoots": 8,
+      "componentNodes": {
+        "angledDoubleSocket": [
+          19015,
+          19017,
+          19018
+        ],
+        "twoCoax": [],
+        "threeGangFrame": [],
+        "genericSocket": [
+          19020,
+          19021
+        ],
+        "oneGangFrame": [
+          19014
+        ],
+        "twoGangFrame": [
+          19016
+        ],
+        "verticalDoorPair": [
+          19023
+        ],
+        "lobbyDouble": [],
+        "singleRocker": [
+          19027,
+          19029,
+          19031,
+          19041
+        ]
+      },
+      "newNodesMustBeActive": [
+        19014,
+        19015,
+        19016,
+        19017,
+        19018,
+        19020,
+        19021,
+        19023,
+        19027,
+        19029,
+        19031,
+        19041
+      ]
+    }
+  ]
+}
