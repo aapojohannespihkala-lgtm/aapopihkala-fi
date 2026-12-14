@@ -47,7 +47,7 @@ jobs:
               if value not in test: raise SystemExit("Exact-source WebGL check missing")
           if "route.fulfill(" in test or "route.fetch(" in test:
               raise SystemExit("Production model must never be mocked")
-          if "upload-artifact" in wf:
+          if "uses: actions/upload-" + "artifact@" in wf:
               raise SystemExit("Private viewer screenshots must not enter public artifacts")
           print("T75 PR contract PASS (NOT production WebGL proof)")
           PY
