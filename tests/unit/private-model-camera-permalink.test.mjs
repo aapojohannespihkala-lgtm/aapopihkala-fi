@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   encodeCameraViewFragment, decodeCameraViewFragment, makeCameraViewLink,
+  cameraLinkSourceMatches,
 } from '../../src/scripts/privateModelCameraPermalink.mjs';
 
 const sha = 'a'.repeat(64);
@@ -57,4 +58,44 @@ test('T74: an existing camera bookmark can be deliberately refreshed', () => {
   const first=makeCameraViewLink('https://example.test/private-model/',persp);
   const second=makeCameraViewLink(first,{...persp,target:[3,2,1]});
   assert.deepEqual(decodeCameraViewFragment(new URL(second).hash).target,[3,2,1]);
+});
+
+
+const pinned = 'c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test';
+const sourceGate = {
+  sourceKind: 'work-test', candidateId: pinned, selectedCandidateId: pinned,
+  expectedCandidateId: pinned, loadedSha256: sha, expectedSha256: sha,
+  activeView: 'dNormal',
+};
+
+test('T74: source gate accepts all four mounted R187 views after authenticated load', () => {
+  for (const activeView of ['dNormal', 'dService', 'upperNormal', 'upperService'])
+    assert.equal(cameraLinkSourceMatches({...sourceGate, activeView}), true, activeView);
+});
+
+test('T74: CURRENT switch and stale dropdown never authorize a R187 bookmark', () => {
+  assert.equal(cameraLinkSourceMatches({...sourceGate, sourceKind: 'current'}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, sourceKind: 'current',
+    loadedSha256: 'b'.repeat(64)}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, loadedSha256: 'b'.repeat(64)}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, candidateId: 'other-work-test'}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, selectedCandidateId: 'other-work-test'}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, activeView: null}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, activeView: 'historical-scene'}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, expectedSha256: ''}), false);
+});
+
+test('T74: failed CURRENT fallback is denied, manual R187 reload restores eligibility', () => {
+  const duringFallback = {...sourceGate, sourceKind: 'current',
+    candidateId: undefined, activeView: null};
+  assert.equal(cameraLinkSourceMatches(duringFallback), false);
+  assert.equal(cameraLinkSourceMatches({...duringFallback, sourceKind: 'work-test',
+    candidateId: pinned, activeView: 'upperNormal'}), true);
+});
+
+test('T74: source gate rejects missing identity or forged candidate', () => {
+  assert.equal(cameraLinkSourceMatches(), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: ''}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: null}), false);
+  assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: 'other'}), false);
 });
