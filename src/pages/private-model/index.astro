@@ -1747,6 +1747,7 @@ const title = 'Private 3D viewer';
             <button id="axis-measure-tool-button" type="button" data-context-tool aria-pressed="false" disabled title="Mittaa D-asunnon pohjan kahden pisteen etäisyys mallista, ei tarkemittaus">Mittaa pohjaa</button>
             <button id="p137e-place-tool-button" type="button" data-context-tool aria-pressed="false" disabled title="Rastiluonnos: vain D1F P137E WORK_TEST; tallennus G2:een ei vielä kytketty">Sijoita kohde</button>
             <button id="fit-button" type="button">Sovita näkymään</button>
+            <button id="camera-link-button" type="button" disabled title="Kamerakoordinaatit sisältyvät linkkiin. Avaaminen vaatii saman mallin käyttöoikeuden.">Kopioi kameralinkki</button>
             <button id="reset-view-defaults-button" type="button">Palauta näkymän oletukset</button>
             <button id="show-all-objects-button" type="button" disabled>Näytä kaikki</button>
             <div class="clip-control" aria-label="Leikkaustaso">
@@ -2172,6 +2173,8 @@ const title = 'Private 3D viewer';
 
     <script>
       import { THREE, OrbitControls, GLTFLoader } from '../../scripts/threeRuntime';
+      // @ts-ignore - Standalone pure JS camera permalink helper with Node unit tests.
+      import { decodeCameraViewFragment, makeCameraViewLink } from '../../scripts/privateModelCameraPermalink.mjs';
       import { installMiddleMouseLookAround } from '../../scripts/privateModelMiddleMouseLookAround';
       // @ts-ignore - source-bound service model has focused browser coverage.
       import { loadD1FServiceModel, mountD1FServiceModel } from '../../scripts/privateModelD1FServiceRuntime.mjs';
@@ -2865,6 +2868,7 @@ const title = 'Private 3D viewer';
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);
       const fitButton = document.querySelector<HTMLButtonElement>('#fit-button');
+      const cameraLinkButton = document.querySelector<HTMLButtonElement>('#camera-link-button')!;
       const resetViewDefaultsButton = document.querySelector<HTMLButtonElement>('#reset-view-defaults-button');
       const orbitButton = document.querySelector<HTMLButtonElement>('#orbit-button');
       const topButton = document.querySelector<HTMLButtonElement>('#top-button');
@@ -15764,6 +15768,8 @@ const title = 'Private 3D viewer';
         elevationDirection: canvas.dataset.elevationDirection,
       });
       const deskCameraToRestore = () => canvas.dataset.viewPreset === 'bottom' ? 'bottom' : deskCurrentAngle();
+      // Read only a dedicated camera fragment. All existing signed WORK_TEST fragments remain untouched.
+      const requestedCameraLink = decodeCameraViewFragment(window.location.hash);
       // Start framing: the building (terrain and site context left out), seen
       // from the south-west so the D apartment at the west end is nearest.
       const deskStartFrame = () => {
@@ -16669,6 +16675,30 @@ const title = 'Private 3D viewer';
         }
       });
 
+      cameraLinkButton.addEventListener('click', async () => {
+        const pose = deskCapturePose();
+        if (window.location.search || workTestSelect.value !== DESKTOP_START_CANDIDATE_ID ||
+            !layersLoadedSha || !pose) {
+          status.textContent = 'Kameralinkki on käytettävissä vain päämallin Vapaa 3D- tai Isometrinen-näkymässä.';
+          return;
+        }
+        const link = makeCameraViewLink(window.location.href, {
+          sha256: layersLoadedSha, kind: pose.kind,
+          target: pose.target.toArray(), offset: pose.offset.toArray(),
+          halfHeight: pose.halfHeight, distance: pose.distance ?? 0,
+        });
+        if (!link) {
+          status.textContent = 'Kameralinkkiä ei voitu tehdä nykyisestä URL-reitistä.';
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(link);
+          status.textContent = 'Kameralinkki kopioitu. Linkki sisältää kamerasijainnin, ei mallin käyttöoikeutta.';
+        } catch {
+          status.textContent = 'Kameralinkin kopiointi ei onnistunut.';
+        }
+      });
+
       void (async () => {
         // Exact P137E, P186E and R1125 one-link reviews load separate WORK_TEST
         // GLBs; do not make their autoload depend on the unrelated CURRENT GLB.
@@ -16686,7 +16716,7 @@ const title = 'Private 3D viewer';
         // The plain viewer opens the pinned WORK_TEST source with the whole
         // building preset. Query/fragment review routes keep their own behavior.
         let deskStartCatalogLoaded = false;
-        if (!window.location.search && !window.location.hash) {
+        if (!window.location.search && (!window.location.hash || window.location.hash.startsWith('#cam='))) {
           try {
             await loadWorkTestCatalog();
             deskStartCatalogLoaded = true;
@@ -16705,7 +16735,32 @@ const title = 'Private 3D viewer';
                 deskSync();
                 return true;
               });
-              if (result === 'loaded') return;
+              if (result === 'loaded') {
+                cameraLinkButton.disabled = false;
+                if (requestedCameraLink) {
+                  if (requestedCameraLink.sha256 !== layersLoadedSha?.toLowerCase()) {
+                    canvas.dataset.cameraLink = 'source-mismatch';
+                    status.textContent = 'Kameralinkin lähdemalli ei vastaa nykyistä mallia. Kuvakulmaa ei palautettu.';
+                  } else {
+                    if (requestedCameraLink.kind === 'iso') activateIsometric(true);
+                    const restored = deskApplyPose({
+                      kind: requestedCameraLink.kind,
+                      target: new THREE.Vector3(...requestedCameraLink.target),
+                      offset: new THREE.Vector3(...requestedCameraLink.offset),
+                      halfHeight: requestedCameraLink.halfHeight,
+                      distance: requestedCameraLink.distance || undefined,
+                    });
+                    canvas.dataset.cameraLink = restored ? 'source-matched-restored' : 'pose-hold';
+                    status.textContent = restored
+                      ? 'Kameralinkin kuvakulma palautettu varmennettuun malliin (WORK_TEST).'
+                      : 'Kameralinkin kuvakulmaa ei voitu palauttaa.';
+                  }
+                } else if (window.location.hash.startsWith('#cam=')) {
+                  canvas.dataset.cameraLink = 'invalid';
+                  status.textContent = 'Kameralinkin tiedot ovat virheelliset. Näkymä jätettiin oletukseksi.';
+                }
+                return;
+              }
               if (result === 'interrupted') canvas.dataset.deskStartView = 'current-recovery';
             }
           } catch (error) {
