@@ -2305,6 +2305,7 @@ const title = 'Private 3D viewer';
         isEdgeMeshCandidate,
         isSemanticViewerLine,
         isTreeVisible,
+        VIEWER_EDGE_CREASE_DEGREES,
       } from '../../scripts/privateModelEdgeVisibility';
       import { computeVisibleBounds } from '../../scripts/privateModelVisibleBounds';
       import { installOrbitRecenterOnDrag } from '../../scripts/privateModelOrbitRecenter';
@@ -4846,7 +4847,7 @@ const title = 'Private 3D viewer';
         const edgeMap = new Map<string, UnifiedEdgeRecord>();
         addUnifiedMeshEdges(meshes, edgeMap);
 
-        const creaseCos = Math.cos(THREE.MathUtils.degToRad(8));
+        const creaseCos = Math.cos(THREE.MathUtils.degToRad(VIEWER_EDGE_CREASE_DEGREES));
         const normalsByRecord = new Map<UnifiedEdgeRecord, any[]>();
         for (const record of edgeMap.values()) normalsByRecord.set(record, effectiveEdgeNormals(record));
         const boundaries = [...edgeMap.values()].filter((record) => normalsByRecord.get(record)!.length === 1);
@@ -4939,7 +4940,7 @@ const title = 'Private 3D viewer';
         if (edgeMode === 'object') {
           const material = makeEdgeMaterial(false);
           for (const mesh of meshes) {
-            const geometry = new THREE.EdgesGeometry(mesh.geometry, 8);
+            const geometry = new THREE.EdgesGeometry(mesh.geometry, VIEWER_EDGE_CREASE_DEGREES);
             const positions = geometry.getAttribute('position');
             if (!positions || positions.count === 0) {
               geometry.dispose();
