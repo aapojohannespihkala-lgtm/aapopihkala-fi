@@ -1,3 +1,7 @@
+// HIGH-G Q3: exclude fan/cylinder tessellation, but not surrounding architectural mesh.
+export const VIEWER_EDGE_CREASE_DEGREES = 30;
+const curvedDetailEdgeTokens = /(?:^|[_\s./-])(?:SPOTS?|DOWNLIGHTS?|LUMINAIRES?|LAMP|LED|PIPES?|DOWNPIPE|DOWNSPOUT|RAINPIPE)(?=$|[_\s./-])/;
+
 const edgeSemanticTokens = [
   'ANNOTATION',
   'ANCHOR',
@@ -120,6 +124,11 @@ export const isEdgeMeshCandidate = (
     .join(' ');
 
   if (nonArchitectureEdgeTokens.some((token) => semantic.includes(token))) return false;
+
+  // Surface color remains visible. Only the derived outline of small faceted
+  // light fixtures and round service pipes is omitted. Do not blanket-hide
+  // a skylight, ceiling, wall, roof or other architectural host.
+  if (curvedDetailEdgeTokens.test(semantic)) return false;
 
   if (
     data.presentationOnly === true &&
