@@ -1,0 +1,50 @@
+{
+ "intake": {
+  "driveId": "19G7w2reuhEu4M8hxjZCx_bFG6T0PMwK6",
+  "name": "Ylisrinne_R187_SAHKOKALUSTEET_WORK_TEST_HOST_HOLD__scene18701.zip",
+  "size": 70451884,
+  "sha256": "3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c",
+  "baseFixture": "private-model-r187-scene-roots.json",
+  "stage": "WORK_TEST",
+  "current": false,
+  "asBuilt": false,
+  "HUMAN_REVIEW": "NOT_RUN"
+ },
+ "counts": {
+  "scenes": 1426,
+  "nodes": 19046,
+  "meshes": 8130,
+  "materials": 1057,
+  "accessors": 15101,
+  "bufferViews": 15108
+ },
+ "baseCounts": {
+  "scenes": 1426,
+  "nodes": 19046,
+  "meshes": 8130,
+  "materials": 1057,
+  "accessors": 15101,
+  "bufferViews": 15108
+ },
+ "countDelta": {
+  "scenes": 0,
+  "nodes": 0,
+  "meshes": 0,
+  "materials": 0,
+  "accessors": 0,
+  "bufferViews": 0
+ },
+ "defaultScene": 1422,
+ "defaultSceneIsNew": false,
+ "assetExtras": {
+  "_truncated": true,
+  "_json": "{\"C68UnifiedD1FK19D2FHistoryOptin\":{\"classification\":\"WORK_TEST/SOURCE_ONLY/HISTORICAL_2015_OPTIN/STAGING_HOLD\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"newSceneIndices\":[66,67],\"physicalHost\":\"HOLD_K14_K19\",\"publishReady\":false,\"sourceSHA256\":\"acae9854083692d9e759607a544587ef721e568d34b6c10e321064aa70619d40\",\"sourceZIP\":\"1LPeQOr_9A5lC6Gja1UnbXGBvP3N605T1\"},\"C75Repair\":{\"asBuilt\":false,\"canonical\":false,\"current\":false,\"geometryChanged\":false,\"operation\":\"SINGLE_PARENT_NODE_GRAPH_AND_SCALAR_BOUNDS_TYPE\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"scopePolicyChanged\":false,\"sourceGLBSHA256\":\"4f1debe4e497cc06407699a1687b97eeba68c092898b1efdc94f5d9567a72b2f\",\"stage\":\"WORK_TEST\"},\"C76Integration\":{\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"existingReplacements\":17,\"gpuWebGL\":\"NOT_RUN\",\"newMeshCount\":0,\"parentDriveId\":\"1wkd2hud73vdsGKPaxynWdaiLpLUYsFjT\",\"parentGLBSHA256\":\"e8ee76d6434f96bf5212ef7ba676220c65d14a693a1c03b1a22e4eea285d8a02\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"sourceScene\":62,\"stage\":\"WORK_TEST_SOURCE_ONLY_STAGING_HOLD\",\"targetScene\":76},\"C77Integration\":{\"addedSourceInstances\":59,\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"donorDriveId\":\"1vMTcqiA6LiwvcqAqKJKSJvjXdY2MHsal\",\"donorGLBSHA256\":\"fab8e66027b542152edc2fb59034087fd69cfb06a30eb4777e66f5c8ada68007\",\"humanReview\":\"NOT_RUN\",\"parentDriveId\":\"1lOat9F1aYnEYM6HrljRwHxCLcyZ4vtEC\",\"parentGLBSHA256\":\"6663cd578ce464139beb0fd7e7b8f237ed9a833fd57"
+ },
+ "newScenes": [],
+ "sceneTokenMismatch": [],
+ "newNodes": [],
+ "baseNodeChanges": [],
+ "warnings": [
+  "no scenes beyond the base fixture scene count"
+ ]
+}
