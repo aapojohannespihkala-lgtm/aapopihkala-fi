@@ -1,0 +1,612 @@
+{
+ "intake": {
+  "driveId": "1BRaC714QxiOvAUuAOjh8lV1iEUeU28Me",
+  "name": "Ylisrinne_R176_D2F_KEITTIO_RIVI_WORK_TEST_HOST_HOLD__scene17601.zip",
+  "size": 68386528,
+  "sha256": "1b945eb1f964a7a73fc7848acc1f8917d0f38a5f2b3e5120e8907c1611a7292e",
+  "baseFixture": "private-model-r187-scene-roots.json",
+  "stage": "WORK_TEST",
+  "current": false,
+  "asBuilt": false,
+  "HUMAN_REVIEW": "NOT_RUN"
+ },
+ "counts": {
+  "scenes": 1382,
+  "nodes": 18769,
+  "meshes": 8112,
+  "materials": 1052,
+  "accessors": 15007,
+  "bufferViews": 15014
+ },
+ "baseCounts": {
+  "scenes": 1426,
+  "nodes": 19046,
+  "meshes": 8130,
+  "materials": 1057,
+  "accessors": 15101,
+  "bufferViews": 15108
+ },
+ "countDelta": {
+  "scenes": -44,
+  "nodes": -277,
+  "meshes": -18,
+  "materials": -5,
+  "accessors": -94,
+  "bufferViews": -94
+ },
+ "defaultScene": 1378,
+ "defaultSceneIsNew": false,
+ "assetExtras": {
+  "_truncated": true,
+  "_json": "{\"C68UnifiedD1FK19D2FHistoryOptin\":{\"classification\":\"WORK_TEST/SOURCE_ONLY/HISTORICAL_2015_OPTIN/STAGING_HOLD\",\"current\":false,\"humanReview\":\"NOT_RUN\",\"newSceneIndices\":[66,67],\"physicalHost\":\"HOLD_K14_K19\",\"publishReady\":false,\"sourceSHA256\":\"acae9854083692d9e759607a544587ef721e568d34b6c10e321064aa70619d40\",\"sourceZIP\":\"1LPeQOr_9A5lC6Gja1UnbXGBvP3N605T1\"},\"C75Repair\":{\"asBuilt\":false,\"canonical\":false,\"current\":false,\"geometryChanged\":false,\"operation\":\"SINGLE_PARENT_NODE_GRAPH_AND_SCALAR_BOUNDS_TYPE\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"scopePolicyChanged\":false,\"sourceGLBSHA256\":\"4f1debe4e497cc06407699a1687b97eeba68c092898b1efdc94f5d9567a72b2f\",\"stage\":\"WORK_TEST\"},\"C76Integration\":{\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"existingReplacements\":17,\"gpuWebGL\":\"NOT_RUN\",\"newMeshCount\":0,\"parentDriveId\":\"1wkd2hud73vdsGKPaxynWdaiLpLUYsFjT\",\"parentGLBSHA256\":\"e8ee76d6434f96bf5212ef7ba676220c65d14a693a1c03b1a22e4eea285d8a02\",\"physicalHost\":\"HOLD\",\"productionBrowser\":\"NOT_RUN\",\"sourceScene\":62,\"stage\":\"WORK_TEST_SOURCE_ONLY_STAGING_HOLD\",\"targetScene\":76},\"C77Integration\":{\"addedSourceInstances\":59,\"asBuilt\":false,\"canPublish\":false,\"canonical\":false,\"current\":false,\"donorDriveId\":\"1vMTcqiA6LiwvcqAqKJKSJvjXdY2MHsal\",\"donorGLBSHA256\":\"fab8e66027b542152edc2fb59034087fd69cfb06a30eb4777e66f5c8ada68007\",\"humanReview\":\"NOT_RUN\",\"parentDriveId\":\"1lOat9F1aYnEYM6HrljRwHxCLcyZ4vtEC\",\"parentGLBSHA256\":\"6663cd578ce464139beb0fd7e7b8f237ed9a833fd57"
+ },
+ "newScenes": [],
+ "sceneTokenMismatch": [],
+ "newNodes": [],
+ "baseNodeChanges": [
+  {
+   "node": 18781,
+   "base": "R160_group_15327_R75_K11_730_D1F_SUPPORT_PARENT_COW_145__R164__R165__R170__R177",
+   "now": null
+  },
+  {
+   "node": 18870,
+   "base": "R132_COW_PARENT_OF_CABINET_ENTRY_HOST_HOLD__R165__R175__R177",
+   "now": null
+  },
+  {
+   "node": 18884,
+   "base": "MJ54_BOSCH_WNG254ABSN_CORRECT_PUMP_FRONT_RIGHT_WORK_TEST_HOST_HOLD_SAVO180_SG5_RIGHT_COFIT_BOSCH_FRONT_CONTROL_LEFT_RIGHT_OWNER_MANUFACTURER_CORRECT_20261111__R177_KPH80",
+   "now": null
+  },
+  {
+   "node": 18891,
+   "base": "R101_D2F_WALLLAMP_VISUAL_COW_ROOT__R169__R178",
+   "now": null
+  },
+  {
+   "node": 18890,
+   "base": "R101_D2F_2F_GROUP_LAMP_VISUAL_COW__R169__R178",
+   "now": null
+  },
+  {
+   "node": 18889,
+   "base": "R19_D2F_LEFT_87x87_ONE_DOUBLE_RIGHT_158x87_TWO_DOUBLES_EXXACT_WORK_TEST__R178",
+   "now": null
+  },
+  {
+   "node": 18893,
+   "base": "R166_group_16540__R178",
+   "now": null
+  },
+  {
+   "node": 18928,
+   "base": "D1F_PRV4_PR0607_FACE_HOST_SC334_335_ROOT__R179",
+   "now": null
+  },
+  {
+   "node": 18910,
+   "base": "D1F_PR03_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO",
+   "now": null
+  },
+  {
+   "node": 18927,
+   "base": "D1F_PR05_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO",
+   "now": null
+  },
+  {
+   "node": 18936,
+   "base": "C80R2_V29_KIV_WALLFIT_2F_OWNER2026_KIV005_POINT_COW_GROUP_WORK_TEST_HOST_HOLD__R117__R180",
+   "now": null
+  },
+  {
+   "node": 18942,
+   "base": "R101_D2F_WALLLAMP_VISUAL_COW_ROOT__R169__R178__R180",
+   "now": null
+  },
+  {
+   "node": 18941,
+   "base": "R101_D2F_2F_GROUP_LAMP_VISUAL_COW__R169__R178__R180",
+   "now": null
+  },
+  {
+   "node": 18955,
+   "base": "C80R2_V29_KIV_WALLFIT_2F_OWNER2026_KIV005_POINT_COW_GROUP_WORK_TEST_HOST_HOLD__R117__R180__R181",
+   "now": null
+  },
+  {
+   "node": 18966,
+   "base": "R166_group_16540__R178__R181",
+   "now": null
+  },
+  {
+   "node": 18967,
+   "base": "OWNER_2F_CEILING_PLUG_OUTLETS_8_ROOT_WORK_TEST_HOST_HOLD__R181",
+   "now": null
+  },
+  {
+   "node": 18976,
+   "base": "L16_R22_KIV100_TWO_EXTERIOR_GRILLES_PHOTO_REHOST_COW__R117__R120__R162__R170__R182",
+   "now": null
+  },
+  {
+   "node": 18992,
+   "base": "D1F_PRV4_PR0607_FACE_HOST_SC334_335_ROOT__R179__R185",
+   "now": null
+  },
+  {
+   "node": 18989,
+   "base": "D1F_TV_POINT_ABOVE_PR03_PR05_WORK_TEST_ROOT_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R185_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18990,
+   "base": "D1F_PR03_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO__R185_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18991,
+   "base": "D1F_PR05_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO__R185_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18994,
+   "base": "C80R2_V29_KIV_WALLFIT_2F_OWNER2026_KIV005_POINT_COW_GROUP_WORK_TEST_HOST_HOLD__R117__R180__R181__R186",
+   "now": null
+  },
+  {
+   "node": 18993,
+   "base": "K10_R3_WORLD10_SC19_K10_R3_D2F_KIV100_ANCHOR_004_WORK_TEST_SLEEVE_COVER_ORIENT_WP8_MIN_CLEARANCE_WINDOW_TOP_HOLD_V9COW_V29_KIV_WALLFIT_COW__R117__R186_OWNER",
+   "now": null
+  },
+  {
+   "node": 18887,
+   "base": "R19_LEFT_WDE002801_EXXACT_COMBI_OUTER_FRAME_87x87mm__R178_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18888,
+   "base": "R19_EXXACT_LEFT_ONE_DIAGONAL_DOUBLE_FACEPLATE_71MM_PROXY__R178_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18894,
+   "base": "R19_EXXACT_COMBI_LEFT_WDE002801_OUTER_FRAME_87x87x11p6mm__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18895,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_0_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18896,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_1_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18897,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_2_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18898,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_3_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18899,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_4_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18900,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_5_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18901,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_6_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18902,
+   "base": "R19_EARTH_CONTACT_1430_0_-1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18903,
+   "base": "R19_EARTH_CONTACT_1430_0_+1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18904,
+   "base": "R19_SCREW_HEAD_1430_0_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18905,
+   "base": "R19_SCREW_SLOT_1430_0_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18906,
+   "base": "R19_EARTH_CONTACT_1430_1_-1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18907,
+   "base": "R19_EARTH_CONTACT_1430_1_+1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18908,
+   "base": "R19_SCREW_HEAD_1430_1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18909,
+   "base": "R19_SCREW_SLOT_1430_1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18911,
+   "base": "R19_EXXACT_COMBI_LEFT_WDE002801_OUTER_FRAME_87x87x11p6mm__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18912,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_0_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18916,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_4_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18917,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_5_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18913,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_1_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18919,
+   "base": "R19_EARTH_CONTACT_1430_0_-1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18920,
+   "base": "R19_EARTH_CONTACT_1430_0_+1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18914,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_2_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18922,
+   "base": "R19_SCREW_SLOT_1430_0_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18923,
+   "base": "R19_EARTH_CONTACT_1430_1_-1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18924,
+   "base": "R19_EARTH_CONTACT_1430_1_+1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18925,
+   "base": "R19_SCREW_HEAD_1430_1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18926,
+   "base": "R19_SCREW_SLOT_1430_1_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18940,
+   "base": "R101_D2F_SCONCES_WALLLAMP2_PHOTO_COW_75MM__R180",
+   "now": null
+  },
+  {
+   "node": 18977,
+   "base": "K3_D1F_SW01_WHITE_REFERENCE_FRAME_WORK_TEST_COFIT_783784__R182_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18978,
+   "base": "K3_D1F_SW01_SINGLE_ROCKER_WHITE_REFERENCE_WORK_TEST_COFIT_783784__R182_PHOTO",
+   "now": null
+  },
+  {
+   "node": 18979,
+   "base": "K3_D1F_SW01_WHITE_EXXACT_STYLE_87MM_WORLDHOST_WORK_TEST_HOST_HOLD_COFIT_783784__R182",
+   "now": null
+  },
+  {
+   "node": 18995,
+   "base": "D1F_PR03_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO__R185_PHOTO__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 18996,
+   "base": "D1F_PR05_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R179_MJ79_EXXACT_VINO__R185_PHOTO__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 18997,
+   "base": "D1F_TV_POINT_ABOVE_PR03_PR05_WORK_TEST_ROOT_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R185_PHOTO__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 18998,
+   "base": "D1F_PR03_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02__R187_INSERT",
+   "now": null
+  },
+  {
+   "node": 18999,
+   "base": "D1F_PR05_OWNER_PAIR_SAUNA_PARTITION_FACE_ROOT_WORK_TEST_PR02__R187_INSERT",
+   "now": null
+  },
+  {
+   "node": 19000,
+   "base": "D1F_TV_POINT_ABOVE_PR03_PR05_WORK_TEST_ROOT_PR02_HOSTED_332___R187_INSERT",
+   "now": null
+  },
+  {
+   "node": 19001,
+   "base": "R187_D1F_BEDROOM_EXXACT_COMBI_3GANG_COMMON_FRAME_87x229_PHOTO_14122026_WORK_TEST",
+   "now": null
+  },
+  {
+   "node": 19002,
+   "base": "C80_620R15_1F-PR-10_SOCKET_ON_BATHROOM_FACE_OF_PARTITION_X3888_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19003,
+   "base": "C80_620R15_1F-PR-11_SOCKET_ON_BATHROOM_FACE_OF_PARTITION_X3888_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19004,
+   "base": "C80_620R15_1F-PR-14_SOCKET_ON_WEST_WALL_X0220_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19005,
+   "base": "D1F_PR08_OWNER2026_UNDER_WINDOW_FACEHOST_WORK_TEST_ROOT_PR09_DEDUP_SC328_329_PR0305_TVPAIR_SC330_331_PR02_HOSTED_332_333_PR0607_HOSTED_SC334_335__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19006,
+   "base": "D1F_PR08_OWNER2026_UNDER_WINDOW_FACEHOST_WORK_TEST_ROOT_PR09__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19007,
+   "base": "D1F_PR02_OWNER_LOWER_EDGE_10_15CM_WEST_WALL_WORK_TEST_ROOT_PR0607_HOSTED_SC334_335__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19008,
+   "base": "D1F_PR02_OWNER_LOWER_EDGE_10_15CM_WEST_WALL_WORK_TEST_ROOT_P__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19009,
+   "base": "D1F_PR06_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19010,
+   "base": "D1F_PR06_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19011,
+   "base": "D1F_PR07_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19012,
+   "base": "D1F_PR07_OWNER_NEAR_FLOOR_PARTITION_FACE_WORK_TEST_ROOT__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19013,
+   "base": "D1F_PRV4_PR0607_FACE_HOST_SC334_335_ROOT__R179__R185__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19014,
+   "base": "R187_D2F_KITCHEN_LEFT_EXXACT_COMBI_FRAME_87_WDE002801",
+   "now": null
+  },
+  {
+   "node": 19015,
+   "base": "R187_D2F_KITCHEN_LEFT_ANGLED_DOUBLE_INSERT",
+   "now": null
+  },
+  {
+   "node": 19016,
+   "base": "R187_D2F_KITCHEN_RIGHT_EXXACT_COMBI_FRAME_158_WDE002802",
+   "now": null
+  },
+  {
+   "node": 19017,
+   "base": "R187_D2F_KITCHEN_RIGHT_ANGLED_DOUBLE_INSERT_Y6155",
+   "now": null
+  },
+  {
+   "node": 19018,
+   "base": "R187_D2F_KITCHEN_RIGHT_ANGLED_DOUBLE_INSERT_Y5445",
+   "now": null
+  },
+  {
+   "node": 19019,
+   "base": "R19_D2F_LEFT_87x87_ONE_DOUBLE_RIGHT_158x87_TWO_DOUBLES_EXXACT_WORK_TEST__R178__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19020,
+   "base": "C80_620R15_2F-PR-PEILIKAAPPI_SOCKET_RIGHT_HALF_INSIDE_WC_MIRROR_CABINET_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19021,
+   "base": "C80_620R14_2F-PR-JAAKAAPPI_SOCKET_ABOVE_FRIDGE_FREEZER_OWNER_POINT_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19022,
+   "base": "D2F_BEDROOM_DOORPAIR_TWO_GROUNDED_OUTLETS_OWNERPHOTO_WORK_TEST__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19023,
+   "base": "D2F_BEDROOM_DOORPAIR_TWO_GROUNDED_OUTLETS_OWNERPHOTO_WORK_TE__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19024,
+   "base": "MJ89_C_D1F_LOBBY_ONE_STACKED_TWO_SOCKET_FRAME_BELOW_A_B_PHOTO_RELATIVE_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19025,
+   "base": "MJ89_C_D1F_LOBBY_ONE_STACKED_TWO_SOCKET_FRAME_BELOW_A_B_PHOT__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19026,
+   "base": "K3_D2F_SW01_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19027,
+   "base": "K3_D2F_SW01_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_W__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19028,
+   "base": "K3_D2F_SW02_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19029,
+   "base": "K3_D2F_SW02_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_W__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19030,
+   "base": "K3_D2F_SW03_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19031,
+   "base": "K3_D2F_SW03_WHITE_EXXACT_STYLE_REFERENCE_87x87MM_WORLDHOST_W__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19032,
+   "base": "K3_D1F_SW02_87MM_EXXACT_STYLE_REFERENCE_WORLDHOST_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19033,
+   "base": "K3_D1F_SW02_87MM_EXXACT_STYLE_REFERENCE_WORLDHOST_WORK_TEST___R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19034,
+   "base": "K3_D1F_SW03_87MM_WHITE_WALL_PIER_WORLDHOST_WORK_TEST_HOST_HOLD_COFIT_785786__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19035,
+   "base": "K3_D1F_SW03_87MM_WHITE_WALL_PIER_WORLDHOST_WORK_TEST_HOST_HO__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19036,
+   "base": "K3_D1F_SW04_SOURCE_EXACT_87MM_WHITE_COFIT_787788_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19037,
+   "base": "K3_D1F_SW04_SOURCE_EXACT_87MM_WHITE_COFIT_787788_WORK_TEST_H__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19038,
+   "base": "K3_D1F_SW01_WHITE_EXXACT_STYLE_87MM_WORLDHOST_WORK_TEST_HOST_HOLD_COFIT_783784__R182__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19039,
+   "base": "K3_D1F_SW01_WHITE_EXXACT_STYLE_87MM_WORLDHOST_WORK_TEST_HOST__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19040,
+   "base": "K3_D2F_SW05_87MM_SOURCE_EXACT_COFIT_789790_WORK_TEST_HOST_HOLD__R187_VQ",
+   "now": null
+  },
+  {
+   "node": 19041,
+   "base": "K3_D2F_SW05_87MM_SOURCE_EXACT_COFIT_789790_WORK_TEST_HOST_HO__R187_COMPONENT",
+   "now": null
+  },
+  {
+   "node": 19042,
+   "base": "D2F_SW05_OWNERPHOTO_RIGHT_OF_RIGHT_BEDROOM_DOOR_HALL_WORK_TEST__R187",
+   "now": null
+  },
+  {
+   "node": 19043,
+   "base": "R101_D2F_2F_GROUP_LAMP_VISUAL_COW__R169__R178__R180__R187",
+   "now": null
+  },
+  {
+   "node": 19044,
+   "base": "R101_D2F_WALLLAMP_VISUAL_COW_ROOT__R169__R178__R180__R187",
+   "now": null
+  },
+  {
+   "node": 19045,
+   "base": "D2F_SW04_AND_DOUBLE_SCHUKO_OWNERPHOTO_HALL_FACE_REHOST_WORK_TEST__R187",
+   "now": null
+  },
+  {
+   "node": 18915,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_3_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18918,
+   "base": "R19_EXXACT_LEFT_FACE_71MM_6_PROXY__R179_MJ79",
+   "now": null
+  },
+  {
+   "node": 18921,
+   "base": "R19_SCREW_HEAD_1430_0_VISUAL_PROXY__R179_MJ79",
+   "now": null
+  }
+ ],
+ "warnings": [
+  "no scenes beyond the base fixture scene count",
+  "nodes pinned by the base fixture changed name or disappeared"
+ ]
+}

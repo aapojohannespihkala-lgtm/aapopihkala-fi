@@ -1,0 +1,4256 @@
+{
+ "glb": "/home/runner/work/_temp/item-1/model.glb",
+ "scene": 1378,
+ "meshes": 3232,
+ "coplanar": {
+  "pairs": 253,
+  "visible": 64
+ },
+ "floating": [],
+ "colours": {
+  "kouru/gutter": [
+   {
+    "material": "KATTO5_05_PHOTOGRAPHIC_BROWN_WORK_TEST",
+    "rgb": [
+     0.23,
+     0.14,
+     0.09
+    ],
+    "count": 6,
+    "nodes": [
+     14180,
+     14359,
+     14360,
+     14361,
+     14373,
+     14380
+    ]
+   },
+   {
+    "material": "R105_Merika_black_HDPE_WORK_TEST",
+    "rgb": [
+     0.14,
+     0.15,
+     0.16
+    ],
+    "count": 2,
+    "nodes": [
+     16055,
+     16064
+    ]
+   },
+   {
+    "material": "R105_Merika_black_rim_WORK_TEST",
+    "rgb": [
+     0.16,
+     0.17,
+     0.2
+    ],
+    "count": 2,
+    "nodes": [
+     16055,
+     16064
+    ]
+   },
+   {
+    "material": "R105_Merika_dark_sieve_WORK_TEST",
+    "rgb": [
+     0.19,
+     0.2,
+     0.22
+    ],
+    "count": 2,
+    "nodes": [
+     16055,
+     16064
+    ]
+   }
+  ],
+  "syoksytorvi/downpipe": [
+   {
+    "material": "PHOTO_LOWER_BEND_SUBTLE_SEAM_ASSUMPTION",
+    "rgb": [
+     0.25,
+     0.16,
+     0.11
+    ],
+    "count": 5,
+    "nodes": [
+     16067,
+     16066,
+     16464,
+     16470,
+     16280
+    ]
+   },
+   {
+    "material": "R101_SOURCE_BROWN_M845_MATCH",
+    "rgb": [
+     0.23,
+     0.14,
+     0.09
+    ],
+    "count": 5,
+    "nodes": [
+     16067,
+     16066,
+     16464,
+     16470,
+     16280
+    ]
+   },
+   {
+    "material": "KATTO5_05_PHOTOGRAPHIC_BROWN_WORK_TEST",
+    "rgb": [
+     0.23,
+     0.14,
+     0.09
+    ],
+    "count": 5,
+    "nodes": [
+     14351,
+     14352,
+     14353,
+     14130,
+     14354
+    ]
+   }
+  ],
+  "ovi/door leaf": [
+   {
+    "material": "C80R2_D1F_INTERIOR_DOOR_AND_FRAME_WHITE_",
+    "rgb": [
+     0.97,
+     0.97,
+     0.96
+    ],
+    "count": 7,
+    "nodes": [
+     16141,
+     16140,
+     16139,
+     16138,
+     12405,
+     6919
+    ]
+   },
+   {
+    "material": "HJ2_NARROW_PANEL_GROOVES_VIEW_ONLY",
+    "rgb": [
+     0.46,
+     0.46,
+     0.45
+    ],
+    "count": 1,
+    "nodes": [
+     16279
+    ]
+   },
+   {
+    "material": "C80R2_V17_D2F_INTERIOR_DOOR_WOOD_ORANGE_",
+    "rgb": [
+     0.57,
+     0.19,
+     0.05
+    ],
+    "count": 1,
+    "nodes": [
+     13840
+    ]
+   },
+   {
+    "material": "C80-033_SAUNA_KPH_TRANSPARENT_GLASS_WORK",
+    "rgb": [
+     0.73,
+     0.87,
+     0.9
+    ],
+    "count": 1,
+    "nodes": [
+     5786
+    ]
+   }
+  ],
+  "ikkunakarmi/window frame": [
+   {
+    "material": "C80R2_V8_EXTERIOR_PAINTED_DARK_BROWN_OWN",
+    "rgb": [
+     0.06,
+     0.03,
+     0.01
+    ],
+    "count": 19,
+    "nodes": [
+     14994,
+     14976,
+     14818,
+     14800,
+     14642,
+     14624
+    ]
+   },
+   {
+    "material": "R165_SAUNA_WINDOW_FRAME_DARK_BROWN_PHOTO",
+    "rgb": [
+     0.13,
+     0.1,
+     0.09
+    ],
+    "count": 8,
+    "nodes": [
+     17611,
+     17610,
+     17609,
+     17608,
+     17606,
+     17605
+    ]
+   },
+   {
+    "material": "PHOTO_WN01_DARK_SMOKY_GLASS_WORK_ASSUMPT",
+    "rgb": [
+     0.15,
+     0.2,
+     0.2
+    ],
+    "count": 5,
+    "nodes": [
+     14994,
+     14818,
+     14642,
+     7658,
+     7657
+    ]
+   }
+  ],
+  "raystas/fascia": [
+   {
+    "material": "C80R2_V8_TERRACE_D_WORK_WOOD_MUTED_WARM_",
+    "rgb": [
+     0.38,
+     0.22,
+     0.12
+    ],
+    "count": 21,
+    "nodes": [
+     8718,
+     8717,
+     8716,
+     8714,
+     8713,
+     8712
+    ]
+   },
+   {
+    "material": "C80R2_V8_TERRACE_D_WORK_SUBSTRUCTURE_BRO",
+    "rgb": [
+     0.27,
+     0.16,
+     0.09
+    ],
+    "count": 8,
+    "nodes": [
+     8725,
+     8724,
+     8723,
+     8722,
+     8721,
+     8720
+    ]
+   },
+   {
+    "material": "C80R2_V8_EXTERIOR_PAINTED_DARK_BROWN_OWN",
+    "rgb": [
+     0.06,
+     0.03,
+     0.01
+    ],
+    "count": 7,
+    "nodes": [
+     16079,
+     15997,
+     15760,
+     15972,
+     15131,
+     15130
+    ]
+   },
+   {
+    "material": "C80R2_V8_TERRACE_D_WORK_WOOD_ALTERNATE_O",
+    "rgb": [
+     0.41,
+     0.24,
+     0.13
+    ],
+    "count": 7,
+    "nodes": [
+     8715,
+     8711,
+     8707,
+     8703,
+     8699,
+     8692
+    ]
+   },
+   {
+    "material": "V79_D1F_NORTH_ENTRY_SOFFIT_OPAQUE_WHITE_",
+    "rgb": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "count": 4,
+    "nodes": [
+     15997,
+     15760,
+     15972,
+     10659
+    ]
+   },
+   {
+    "material": "P6 fascia WORK_TEST light",
+    "rgb": [
+     0.77,
+     0.75,
+     0.68
+    ],
+    "count": 2,
+    "nodes": [
+     6251,
+     6250
+    ]
+   },
+   {
+    "material": "C80-043_OWNER_UNIFIED_WHITE_PHYSICAL_2F_",
+    "rgb": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "count": 1,
+    "nodes": [
+     16079
+    ]
+   },
+   {
+    "material": "R108_SOFFIT_NATURAL_WOOD_BOARDS_PHOTO_WO",
+    "rgb": [
+     0.36,
+     0.17,
+     0.07
+    ],
+    "count": 1,
+    "nodes": [
+     16079
+    ]
+   },
+   {
+    "material": "R108_SOFFIT_BOARD_JOINT",
+    "rgb": [
+     0.16,
+     0.07,
+     0.03
+    ],
+    "count": 1,
+    "nodes": [
+     16079
+    ]
+   },
+   {
+    "material": "C80-037_BOSCH_TOP_CONTROL_FASCIA",
+    "rgb": [
+     0.89,
+     0.9,
+     0.91
+    ],
+    "count": 1,
+    "nodes": [
+     11949
+    ]
+   }
+  ],
+  "pystylaudoitus/vertical boarding": [
+   {
+    "material": "C80R2_V8_EXTERIOR_PAINTED_DARK_BROWN_OWN",
+    "rgb": [
+     0.06,
+     0.03,
+     0.01
+    ],
+    "count": 53,
+    "nodes": [
+     16097,
+     16096,
+     16095,
+     16094,
+     7568,
+     7567
+    ]
+   },
+   {
+    "material": "HJ2_STORAGE_SIDE_PAINTED_WHITE_BOARD_PHO",
+    "rgb": [
+     0.84,
+     0.84,
+     0.82
+    ],
+    "count": 5,
+    "nodes": [
+     14407,
+     14401,
+     14396,
+     14428,
+     14481
+    ]
+   },
+   {
+    "material": "WP3_PANEL_END_WHITE_BASE_PHOTO_WORK_ASSU",
+    "rgb": [
+     0.88,
+     0.88,
+     0.85
+    ],
+    "count": 4,
+    "nodes": [
+     15996,
+     15759,
+     15971,
+     6518
+    ]
+   },
+   {
+    "material": "WP3_PANEL_END_VERTICAL_WHITE_BOARD_PHOTO",
+    "rgb": [
+     0.94,
+     0.93,
+     0.9
+    ],
+    "count": 4,
+    "nodes": [
+     15996,
+     15759,
+     15971,
+     6518
+    ]
+   },
+   {
+    "material": "WP3_PANEL_END_SHADOW_GROOVE_PHOTO_WORK_A",
+    "rgb": [
+     0.67,
+     0.67,
+     0.64
+    ],
+    "count": 4,
+    "nodes": [
+     15996,
+     15759,
+     15971,
+     6518
+    ]
+   },
+   {
+    "material": "HJ2_WARM_PAINTED_WHITE_VERTICAL_BOARDS_P",
+    "rgb": [
+     0.85,
+     0.85,
+     0.83
+    ],
+    "count": 4,
+    "nodes": [
+     14936,
+     14760,
+     14584,
+     18695
+    ]
+   },
+   {
+    "material": "R34_DARK_BROWN_BOARD_SHADOW_GROOVE",
+    "rgb": [
+     0.04,
+     0.02,
+     0.01
+    ],
+    "count": 4,
+    "nodes": [
+     16097,
+     16096,
+     16095,
+     16094
+    ]
+   }
+  ]
+ },
+ "cutPlanes": [
+  {
+   "axis": "x",
+   "value": -0.14,
+   "meshes": 2,
+   "examples": [
+    "C80_680R17_K15_D_TERRACE_LSTEP_WEST_WALL_FROM_8753",
+    "K15_LSTEP_FRONT_OWN_FASCIA_MITER_WORK_TEST_V7BROWN"
+   ]
+  },
+  {
+   "axis": "x",
+   "value": 6.5,
+   "meshes": 17,
+   "examples": [
+    "R119_CBA_BALCONY_LIGHT_LOWER_RAIL_AND_POSTS_WORK_T",
+    "G2_D_2F_BALCONY_GLASS_FIELD_20261024_PANEL_01_758M",
+    "C80R2_INTEGRATED_K11R2_D2F_PHOTO_BALCONY_FROM_R88_",
+    "C80R2_INTEGRATED_K11R2_D2F_PHOTO_BALCONY_FROM_R88_",
+    "C80_020_D2F_WP3_LOWER_INNER_GLAZING_PANEL_01_1195M"
+   ]
+  },
+  {
+   "axis": "y",
+   "value": -5.93,
+   "meshes": 0,
+   "examples": []
+  },
+  {
+   "axis": "y",
+   "value": 10.83,
+   "meshes": 21,
+   "examples": [
+    "R120_D1F_NORTH_ENTRY_SOFFIT_PLANKS_PARALLEL_TO_FAC",
+    "R115_A1F_NORTH_ENTRY_SOFFIT_SHADOW_GAPS_BACKING_CO",
+    "R115_B1F_NORTH_ENTRY_SOFFIT_SHADOW_GAPS_BACKING_CO",
+    "R115_C1F_NORTH_ENTRY_SOFFIT_SHADOW_GAPS_BACKING_CO",
+    "R115_A1F_NORTH_ENTRY_SOFFIT_WHITE_PLANKS_COPY_OF_D"
+   ]
+  },
+  {
+   "axis": "z",
+   "value": 2.43,
+   "meshes": 35,
+   "examples": [
+    "MJ42_PH_LED08_JUNISTAR_SUBMESH_3_WORK_TEST__R170",
+    "MJ42_PH_LED08_JUNISTAR_SUBMESH_1_WORK_TEST__R170",
+    "MJ42_PH_LED08_JUNISTAR_SUBMESH_0_WORK_TEST__R170",
+    "MJ46_SOURCE_MESH_JUNISTAR_LED09_SUBMESH_3_WORK_TES",
+    "MJ46_SOURCE_MESH_JUNISTAR_LED09_SUBMESH_1_WORK_TES"
+   ]
+  },
+  {
+   "axis": "z",
+   "value": 2.755,
+   "meshes": 5,
+   "examples": [
+    "R53_H68_C_2F_OUTSIDE_TRIM_R_SOURCE_R49_N14470_VISU",
+    "H54_C_2F_threshold_D2015_PROXY_FROM_R49_n2523",
+    "K9_SC14_D2F_BALCONY_2015_WORK_PROXY_THRESHOLD",
+    "K9_SC14_D2F_BALCONY_2015_WORK_PROXY_IN_SIDE_R__R44",
+    "K9_SC14_D2F_BALCONY_2015_WORK_PROXY_OUT_SIDE_R_V7B"
+   ]
+  },
+  {
+   "axis": "z",
+   "value": 5.24,
+   "meshes": 3,
+   "examples": [
+    "K14_A_GABLE_TRIANGLE_BROWN_BOARDING_R32__R43_OUTER",
+    "OWNER_2F-SM-02_SMOKE_DETECTOR_PROXY_MOVED_FROM_H30",
+    "OWNER_2F-SM-01_SMOKE_DETECTOR_PROXY_MOVED_FROM_H30"
+   ]
+  }
+ ],
+ "routesChecked": 58,
+ "routesExposed": [
+  {
+   "node": 14328,
+   "name": "R39_SAHKO_RYHMA_14_3_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 64
+  },
+  {
+   "node": 15241,
+   "name": "R39T2_SAHKO_RYHMA_14_1_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 560
+  },
+  {
+   "node": 14322,
+   "name": "R39_SAHKO_RYHMA_13_3_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 16
+  },
+  {
+   "node": 14320,
+   "name": "R39_SAHKO_RYHMA_13_2_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 16
+  },
+  {
+   "node": 14318,
+   "name": "R39_SAHKO_RYHMA_12_3_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 128
+  },
+  {
+   "node": 14316,
+   "name": "R39_SAHKO_RYHMA_12_2_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 128
+  },
+  {
+   "node": 14302,
+   "name": "R39_SAHKO_RYHMA_6_1_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 64
+  },
+  {
+   "node": 14300,
+   "name": "R39_SAHKO_RYHMA_5_3_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 112
+  },
+  {
+   "node": 16526,
+   "name": "R152_E_14294_R39_SAHKO_RYHMA_4_3_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 1840
+  },
+  {
+   "node": 17865,
+   "name": "R166_D_wire",
+   "insideFraction": 0.0,
+   "tris": 1728
+  },
+  {
+   "node": 14286,
+   "name": "R39_SAHKO_RYHMA_1_2F_WORK_TEST",
+   "insideFraction": 0.0,
+   "tris": 16
+  },
+  {
+   "node": 16528,
+   "name": "R152_E_15255_R39_SAHKO_RYHMA_5_2_2F_WORK_TEST__R61_LOCA",
+   "insideFraction": 0.15,
+   "tris": 3094
+  },
+  {
+   "node": 16527,
+   "name": "R152_E_15254_R39_SAHKO_RYHMA_5_1_2F_WORK_TEST__R61_LOCA",
+   "insideFraction": 0.15,
+   "tris": 3094
+  },
+  {
+   "node": 15211,
+   "name": "R39_SAHKO_RYHMA_4_2_1F_WORK_TEST",
+   "insideFraction": 0.2,
+   "tris": 220
+  },
+  {
+   "node": 15242,
+   "name": "R39T2_SAHKO_RYHMA_15_1_2F_WORK_TEST",
+   "insideFraction": 0.22,
+   "tris": 144
+  },
+  {
+   "node": 15226,
+   "name": "R39_SAHKO_RYHMA_12_1_1F_WORK_TEST",
+   "insideFraction": 0.23,
+   "tris": 460
+  },
+  {
+   "node": 14304,
+   "name": "R39_SAHKO_RYHMA_6_2_2F_WORK_TEST",
+   "insideFraction": 0.25,
+   "tris": 64
+  },
+  {
+   "node": 15210,
+   "name": "R39_SAHKO_RYHMA_4_1_1F_WORK_TEST",
+   "insideFraction": 0.28,
+   "tris": 156
+  },
+  {
+   "node": 13255,
+   "name": "R22_L10_V93_D2FWC_TRAP_OUTLET_WORK_TEST_SLAB_V75_SC319320",
+   "insideFraction": 0.29,
+   "tris": 72
+  },
+  {
+   "node": 15215,
+   "name": "R39_SAHKO_RYHMA_5_3_1F_WORK_TEST",
+   "insideFraction": 0.31,
+   "tris": 140
+  },
+  {
+   "node": 15235,
+   "name": "R39_SAHKO_RYHMA_15_2_1F_WORK_TEST",
+   "insideFraction": 0.35,
+   "tris": 124
+  },
+  {
+   "node": 15222,
+   "name": "R39_SAHKO_RYHMA_10_3_1F_WORK_TEST",
+   "insideFraction": 0.35,
+   "tris": 124
+  },
+  {
+   "node": 15221,
+   "name": "R39_SAHKO_RYHMA_10_2_1F_WORK_TEST",
+   "insideFraction": 0.35,
+   "tris": 124
+  },
+  {
+   "node": 15220,
+   "name": "R39_SAHKO_RYHMA_10_1_1F_WORK_TEST",
+   "insideFraction": 0.35,
+   "tris": 124
+  },
+  {
+   "node": 14312,
+   "name": "R39_SAHKO_RYHMA_11_2_2F_WORK_TEST",
+   "insideFraction": 0.4,
+   "tris": 80
+  },
+  {
+   "node": 15234,
+   "name": "R39T2_SAHKO_RYHMA_15_1_1F_WORK_TEST",
+   "insideFraction": 0.41,
+   "tris": 108
+  },
+  {
+   "node": 15216,
+   "name": "R39_SAHKO_RYHMA_6_1_1F_WORK_TEST",
+   "insideFraction": 0.41,
+   "tris": 108
+  },
+  {
+   "node": 15238,
+   "name": "R39_SAHKO_RYHMA_9_2_1F_WORK_TEST",
+   "insideFraction": 0.42,
+   "tris": 124
+  },
+  {
+   "node": 15218,
+   "name": "R39_SAHKO_RYHMA_9_1_1F_WORK_TEST",
+   "insideFraction": 0.42,
+   "tris": 124
+  },
+  {
+   "node": 15233,
+   "name": "R39_SAHKO_RYHMA_14_3_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15232,
+   "name": "R39_SAHKO_RYHMA_14_2_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15231,
+   "name": "R39T2_SAHKO_RYHMA_14_1_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15230,
+   "name": "R39_SAHKO_RYHMA_13_3_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15228,
+   "name": "R39_SAHKO_RYHMA_12_3_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15224,
+   "name": "R39_SAHKO_RYHMA_11_2_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15223,
+   "name": "R39_SAHKO_RYHMA_11_1_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 124
+  },
+  {
+   "node": 15214,
+   "name": "R39_SAHKO_RYHMA_5_2_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15213,
+   "name": "R39_SAHKO_RYHMA_5_1_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15212,
+   "name": "R39_SAHKO_RYHMA_4_3_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 15209,
+   "name": "R39_SAHKO_RYHMA_3_1F_WORK_TEST",
+   "insideFraction": 0.48,
+   "tris": 92
+  },
+  {
+   "node": 16524,
+   "name": "R152_E_15229_R39_SAHKO_RYHMA_13_2_1F_WORK_TEST",
+   "insideFraction": 0.49,
+   "tris": 1804
+  },
+  {
+   "node": 14289,
+   "name": "R39_SAHKO_RYHMA_3_2F_WORK_TEST",
+   "insideFraction": 0.5,
+   "tris": 16
+  },
+  {
+   "node": 16525,
+   "name": "R152_E_15239_R39_SAHKO_RYHMA_13_1_1F_WORK_TEST",
+   "insideFraction": 0.5,
+   "tris": 1868
+  },
+  {
+   "node": 13254,
+   "name": "R22_L10_V93_D2FWC_BODY_WORK_TEST_SLAB_V75_SC319320",
+   "insideFraction": 0.5,
+   "tris": 256
+  },
+  {
+   "node": 15219,
+   "name": "R39_SAHKO_RYHMA_9_3_1F_WORK_TEST",
+   "insideFraction": 0.52,
+   "tris": 252
+  },
+  {
+   "node": 15236,
+   "name": "R39_SAHKO_RYHMA_15_3_1F_WORK_TEST",
+   "insideFraction": 0.55,
+   "tris": 124
+  },
+  {
+   "node": 15208,
+   "name": "R39_SAHKO_RYHMA_2_1F_WORK_TEST",
+   "insideFraction": 0.55,
+   "tris": 124
+  },
+  {
+   "node": 15227,
+   "name": "R39_SAHKO_RYHMA_12_2_1F_WORK_TEST",
+   "insideFraction": 0.57,
+   "tris": 92
+  },
+  {
+   "node": 15207,
+   "name": "R39_SAHKO_RYHMA_1_1F_WORK_TEST",
+   "insideFraction": 0.57,
+   "tris": 92
+  },
+  {
+   "node": 15217,
+   "name": "R39_SAHKO_RYHMA_6_2_1F_WORK_TEST",
+   "insideFraction": 0.63,
+   "tris": 108
+  },
+  {
+   "node": 14336,
+   "name": "R39_SAHKO_RYHMA_13_1_2F_WORK_TEST",
+   "insideFraction": 0.67,
+   "tris": 96
+  },
+  {
+   "node": 15225,
+   "name": "R39_SAHKO_RYHMA_11_3_1F_WORK_TEST",
+   "insideFraction": 0.68,
+   "tris": 124
+  }
+ ],
+ "wrongSideCandidates": [],
+ "units": {
+  "ikkuna": {
+   "D": 13,
+   "C": 6,
+   "B": 5,
+   "A": 4,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "ovi": {
+   "D": 8,
+   "C": 5,
+   "B": 2,
+   "A": 2,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "syoksytorvi": {
+   "D": 1,
+   "C": 0,
+   "B": 1,
+   "A": 2,
+   "poikkeama": [
+    "C"
+   ]
+  },
+  "kouru": {
+   "D": 3,
+   "C": 0,
+   "B": 0,
+   "A": 2,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "ulkovalaisin": {
+   "D": 0,
+   "C": 1,
+   "B": 1,
+   "A": 1,
+   "poikkeama": []
+  },
+  "varasto": {
+   "D": 24,
+   "C": 8,
+   "B": 6,
+   "A": 6,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "terassi/parveke": {
+   "D": 87,
+   "C": 30,
+   "B": 24,
+   "A": 23,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "venttiili/hormi": {
+   "D": 47,
+   "C": 44,
+   "B": 44,
+   "A": 44,
+   "poikkeama": [
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  "ulkoyksikko": {
+   "D": 0,
+   "C": 0,
+   "B": 0,
+   "A": 0,
+   "poikkeama": []
+  }
+ },
+ "coplanarPairs": [
+  {
+   "axis": "z",
+   "plane": 5.29,
+   "a": 13946,
+   "c": 14430,
+   "aName": "R34_DC_PARTY_WALL_ATTIC_GABLE_D_SIDE_WORK_TEST__ARKI07_BASE_FIT",
+   "cName": "R22_K2_COW_HI20_WP3_C80-020_X0_WEST_ENDWALL_220MM_OPTIN_24__R44_OFFSET",
+   "area": 0.17,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 944,
+   "kc": 2392
+  },
+  {
+   "axis": "x",
+   "plane": 18.95,
+   "a": 16012,
+   "c": 17079,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R160_HOST_15786",
+   "area": 24.89,
+   "colourDiff": 0.32,
+   "visible": true,
+   "ka": 138,
+   "kc": 254
+  },
+  {
+   "axis": "x",
+   "plane": 18.95,
+   "a": 17079,
+   "c": 15203,
+   "aName": "R160_HOST_15786",
+   "cName": "H17_B_2F_FACADE_UNDERSIDE_LIP_COW",
+   "area": 0.55,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 254,
+   "kc": 842
+  },
+  {
+   "axis": "x",
+   "plane": 18.95,
+   "a": 17079,
+   "c": 16136,
+   "aName": "R160_HOST_15786",
+   "cName": "R46_B_STAGED_COPY_FROM_D_N14423_HI07_C80R1_007_D2F_BEDROOM_NORTH_APERT",
+   "area": 0.66,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 254,
+   "kc": 848
+  },
+  {
+   "axis": "y",
+   "plane": 9.021,
+   "a": 16365,
+   "c": 18691,
+   "aName": "R120_D1F_NORTH_WINDOW_WEST_SECTION_LOUVRE_WORK_TEST",
+   "cName": "HI06_NORTH_WINDOW_HISTORICAL_HOST_FRAME_SCENE1_V7BROWN_V8__R172_W1670",
+   "area": 0.06,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 114,
+   "kc": 3011
+  },
+  {
+   "axis": "y",
+   "plane": 9.024,
+   "a": 16365,
+   "c": 14384,
+   "aName": "R120_D1F_NORTH_WINDOW_WEST_SECTION_LOUVRE_WORK_TEST",
+   "cName": "HJ2_D1F_NORTH_FACADE_PANEL_GROOVES_VISUAL__R43_OFFSET_NO_ZFIGHT",
+   "area": 0.2,
+   "colourDiff": 0.8,
+   "visible": true,
+   "ka": 114,
+   "kc": 2813
+  },
+  {
+   "axis": "x",
+   "plane": 0.241,
+   "a": 16166,
+   "c": 6653,
+   "aName": "R111_BROWN_RUNS_END_AT_D_BRICK_PIER_NORTH_BAND_TO_PIER_WORK_TEST__R115",
+   "cName": "C80R2_WEST_BRICK_PIER_2F_OUTWARD_NORMALS_D2F_WORK_TEST",
+   "area": 0.09,
+   "colourDiff": 2.39,
+   "visible": true,
+   "ka": 137,
+   "kc": 2357
+  },
+  {
+   "axis": "x",
+   "plane": 6.297,
+   "a": 10659,
+   "c": 8760,
+   "aName": "V81_D2F_BALCONY_SLAB_UNDERSIDE_AND_FASCIA_WORK_ASSUMPTION",
+   "cName": "C80R2_V20_D1F_TERRACE_DC_SIDE_WALL_WHITE_VERTICAL_SIDING_PITCH150_V27_",
+   "area": 0.13,
+   "colourDiff": 0.09,
+   "visible": false,
+   "ka": 2119,
+   "kc": 2949
+  },
+  {
+   "axis": "x",
+   "plane": 2.346,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 0.09,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "x",
+   "plane": 8.731,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 0.09,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "x",
+   "plane": 15.051,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 0.09,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "x",
+   "plane": 21.401,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 0.09,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "z",
+   "plane": -0.98,
+   "a": 16279,
+   "c": 16012,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "area": 1.4,
+   "colourDiff": 1.54,
+   "visible": true,
+   "ka": 118,
+   "kc": 138
+  },
+  {
+   "axis": "z",
+   "plane": 0.9,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 2.86,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "z",
+   "plane": 1.09,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 2.86,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "z",
+   "plane": 1.9,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 2.88,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "z",
+   "plane": 2.09,
+   "a": 16279,
+   "c": 16147,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "area": 2.88,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 118,
+   "kc": 122
+  },
+  {
+   "axis": "z",
+   "plane": 2.09,
+   "a": 16279,
+   "c": 14384,
+   "aName": "R117_STORAGE_DOOR_LEAF_AND_HEAD_INFILL_BOARD_JOINTS_DCBA_WORK_TEST",
+   "cName": "HJ2_D1F_NORTH_FACADE_PANEL_GROOVES_VISUAL__R43_OFFSET_NO_ZFIGHT",
+   "area": 1.35,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 118,
+   "kc": 2813
+  },
+  {
+   "axis": "z",
+   "plane": 2.09,
+   "a": 16147,
+   "c": 14384,
+   "aName": "R116_STORAGE_DOOR_HEAD_INFILL_BOARDS_DCBA_WORK_TEST",
+   "cName": "HJ2_D1F_NORTH_FACADE_PANEL_GROOVES_VISUAL__R43_OFFSET_NO_ZFIGHT",
+   "area": 1.68,
+   "colourDiff": 1.13,
+   "visible": true,
+   "ka": 122,
+   "kc": 2813
+  },
+  {
+   "axis": "z",
+   "plane": 2.09,
+   "a": 17084,
+   "c": 6847,
+   "aName": "R160_HOST_16423",
+   "cName": "C80R2_V7_D1F_KPH_BEDROOM_CORRIDOR_DOOR_FRAME_WHITE_WORK_ASSUMPTION",
+   "area": 0.07,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 2979
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 17077,
+   "c": 15614,
+   "aName": "R160_HOST_15788",
+   "cName": "R34_PLINTH_AB_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R103",
+   "area": 0.67,
+   "colourDiff": 0.38,
+   "visible": true,
+   "ka": 252,
+   "kc": 940
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 17076,
+   "c": 15615,
+   "aName": "R160_HOST_15787",
+   "cName": "R34_PLINTH_C_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R44_OFFSET_NO_ZFI",
+   "area": 0.66,
+   "colourDiff": 0.38,
+   "visible": true,
+   "ka": 253,
+   "kc": 941
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 17079,
+   "c": 15114,
+   "aName": "R160_HOST_15786",
+   "cName": "R48_ABC_1F_APERTURE_DARK_BACKING_VISUAL_ONLY_WORK_TEST",
+   "area": 1.35,
+   "colourDiff": 2.62,
+   "visible": true,
+   "ka": 254,
+   "kc": 307
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 17079,
+   "c": 15614,
+   "aName": "R160_HOST_15786",
+   "cName": "R34_PLINTH_AB_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R103",
+   "area": 1.35,
+   "colourDiff": 0.38,
+   "visible": true,
+   "ka": 254,
+   "kc": 940
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 15114,
+   "c": 15614,
+   "aName": "R48_ABC_1F_APERTURE_DARK_BACKING_VISUAL_ONLY_WORK_TEST",
+   "cName": "R34_PLINTH_AB_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R103",
+   "area": 68.1,
+   "colourDiff": 2.24,
+   "visible": true,
+   "ka": 307,
+   "kc": 940
+  },
+  {
+   "axis": "z",
+   "plane": -1.0,
+   "a": 15614,
+   "c": 15612,
+   "aName": "R34_PLINTH_AB_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R103",
+   "cName": "K14_A_GABLE_EXTERIOR_FACE_R32_CLIPPED__R103",
+   "area": 1.86,
+   "colourDiff": 0.38,
+   "visible": true,
+   "ka": 940,
+   "kc": 967
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 16079,
+   "c": 17077,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R160_HOST_15788",
+   "area": 4.86,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 252
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 16079,
+   "c": 17076,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R160_HOST_15787",
+   "area": 4.86,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 253
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 16079,
+   "c": 17858,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R166_roof_17083",
+   "area": 2.02,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 1213
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17077,
+   "c": 17076,
+   "aName": "R160_HOST_15788",
+   "cName": "R160_HOST_15787",
+   "area": 92.37,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 252,
+   "kc": 253
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17077,
+   "c": 17862,
+   "aName": "R160_HOST_15788",
+   "cName": "R166_mass_17078",
+   "area": 24.86,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 252,
+   "kc": 1183
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17077,
+   "c": 17860,
+   "aName": "R160_HOST_15788",
+   "cName": "R166_mass_17075",
+   "area": 24.87,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 252,
+   "kc": 1185
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17077,
+   "c": 17858,
+   "aName": "R160_HOST_15788",
+   "cName": "R166_roof_17083",
+   "area": 19.25,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 252,
+   "kc": 1213
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17076,
+   "c": 17862,
+   "aName": "R160_HOST_15787",
+   "cName": "R166_mass_17078",
+   "area": 24.86,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 253,
+   "kc": 1183
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17076,
+   "c": 17860,
+   "aName": "R160_HOST_15787",
+   "cName": "R166_mass_17075",
+   "area": 24.87,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 253,
+   "kc": 1185
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17076,
+   "c": 17858,
+   "aName": "R160_HOST_15787",
+   "cName": "R166_roof_17083",
+   "area": 22.04,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 253,
+   "kc": 1213
+  },
+  {
+   "axis": "x",
+   "plane": 12.7,
+   "a": 17862,
+   "c": 17860,
+   "aName": "R166_mass_17078",
+   "cName": "R166_mass_17075",
+   "area": 15.83,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1183,
+   "kc": 1185
+  },
+  {
+   "axis": "y",
+   "plane": 10.818,
+   "a": 16159,
+   "c": 16161,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R46_C_STAGED_COPY_FROM_D_N14366_R34_D2F_NORTH_FACADE_BOARDING_AND_RIBB",
+   "area": 2.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 121,
+   "kc": 865
+  },
+  {
+   "axis": "y",
+   "plane": 10.818,
+   "a": 16159,
+   "c": 16160,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R34_D2F_NORTH_FACADE_BOARDING_AND_RIBBED_PANELS_WORK_TEST__R43_OFFSET_",
+   "area": 2.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 121,
+   "kc": 1041
+  },
+  {
+   "axis": "y",
+   "plane": 10.82,
+   "a": 16159,
+   "c": 16095,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R43_C_ULKOVARASTO_R34_D1F_STORAGE_NORTH_WALL_DARK_BROWN_VERTICAL_BOARD",
+   "area": 1.14,
+   "colourDiff": 1.55,
+   "visible": true,
+   "ka": 121,
+   "kc": 877
+  },
+  {
+   "axis": "y",
+   "plane": 10.82,
+   "a": 16159,
+   "c": 16094,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R34_D1F_STORAGE_NORTH_WALL_DARK_BROWN_VERTICAL_BOARDING_WORK_TEST__K10",
+   "area": 0.99,
+   "colourDiff": 1.55,
+   "visible": true,
+   "ka": 121,
+   "kc": 1040
+  },
+  {
+   "axis": "y",
+   "plane": 10.836,
+   "a": 16159,
+   "c": 16166,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R111_BROWN_RUNS_END_AT_D_BRICK_PIER_NORTH_BAND_TO_PIER_WORK_TEST__R115",
+   "area": 0.37,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 121,
+   "kc": 137
+  },
+  {
+   "axis": "y",
+   "plane": 10.848,
+   "a": 16159,
+   "c": 16166,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R111_BROWN_RUNS_END_AT_D_BRICK_PIER_NORTH_BAND_TO_PIER_WORK_TEST__R115",
+   "area": 0.37,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 121,
+   "kc": 137
+  },
+  {
+   "axis": "y",
+   "plane": 10.85,
+   "a": 16159,
+   "c": 16146,
+   "aName": "R117_NORTH_2F_UNIFIED_SKIN_BAND_LIGHT_ROWS_WINDOW_BAND_ONE_RHYTHM_WORK",
+   "cName": "R116_NORTH_THIN_BROWN_BOARD_UNDER_SIX_BOARD_BAND_CONTINUOUS_WORK_TEST",
+   "area": 24.95,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 121,
+   "kc": 123
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 12431,
+   "c": 12439,
+   "aName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "cName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "area": 1.17,
+   "colourDiff": 0.14,
+   "visible": false,
+   "ka": 1785,
+   "kc": 2983
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 17090,
+   "c": 12440,
+   "aName": "R160_HOST_12437",
+   "cName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "area": 0.28,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2354,
+   "kc": 2408
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 15307,
+   "c": 12440,
+   "aName": "HI20_C80-023_2F_OPTIN_WORK_TEST_HOST_HOLD__C80_043_WHITE_SC41__IN_44SC",
+   "cName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "area": 0.55,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2373,
+   "kc": 2408
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 12440,
+   "c": 16134,
+   "aName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "cName": "HI07_C80R1_007_D2F_BEDROOM_NORTH_APERTURED_FACADE_FACE_WORK_TEST__SCEN",
+   "area": 0.55,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2408,
+   "kc": 2409
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 7594,
+   "c": 12439,
+   "aName": "C80R2_V9_D1F_SOUTH_TERRACE_WALL_220MM_PHOTO_APERTURES_WORK_TEST",
+   "cName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "area": 0.61,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2958,
+   "kc": 2983
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 17084,
+   "c": 12439,
+   "aName": "R160_HOST_16423",
+   "cName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "area": 0.3,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2960,
+   "kc": 2983
+  },
+  {
+   "axis": "x",
+   "plane": 0.22,
+   "a": 12439,
+   "c": 18681,
+   "aName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "cName": "HI06_NORTH_APERTURED_FACADE_SCENE1__D1F_C048_COW_WHITE_V15_DOOR_HOLE_2",
+   "area": 0.61,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2983,
+   "kc": 3012
+  },
+  {
+   "axis": "y",
+   "plane": -0.033,
+   "a": 16076,
+   "c": 15120,
+   "aName": "R112_C_TERRACE_EAST_SIDE_WALL_LIGHT_BRICK_WORK_TEST",
+   "cName": "R50_ABC_1F_SEAM_BOARD_FILL_H29_H31_H36_WORK_TEST",
+   "area": 0.62,
+   "colourDiff": 0.99,
+   "visible": true,
+   "ka": 130,
+   "kc": 306
+  },
+  {
+   "axis": "y",
+   "plane": -0.033,
+   "a": 16076,
+   "c": 14640,
+   "aName": "R112_C_TERRACE_EAST_SIDE_WALL_LIGHT_BRICK_WORK_TEST",
+   "cName": "R47_C_1F_S_COPY_FROM_D_N8758_C80R2_V12_D1F_SOUTH_TERRACE_WHITE_VERTICA",
+   "area": 0.57,
+   "colourDiff": 0.99,
+   "visible": true,
+   "ka": 130,
+   "kc": 759
+  },
+  {
+   "axis": "y",
+   "plane": -0.033,
+   "a": 15120,
+   "c": 14816,
+   "aName": "R50_ABC_1F_SEAM_BOARD_FILL_H29_H31_H36_WORK_TEST",
+   "cName": "R47_B_1F_S_COPY_FROM_D_N8758_C80R2_V12_D1F_SOUTH_TERRACE_WHITE_VERTICA",
+   "area": 17.35,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 306,
+   "kc": 591
+  },
+  {
+   "axis": "y",
+   "plane": -0.033,
+   "a": 15120,
+   "c": 14640,
+   "aName": "R50_ABC_1F_SEAM_BOARD_FILL_H29_H31_H36_WORK_TEST",
+   "cName": "R47_C_1F_S_COPY_FROM_D_N8758_C80R2_V12_D1F_SOUTH_TERRACE_WHITE_VERTICA",
+   "area": 17.35,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 306,
+   "kc": 759
+  },
+  {
+   "axis": "y",
+   "plane": -0.033,
+   "a": 15120,
+   "c": 14547,
+   "aName": "R50_ABC_1F_SEAM_BOARD_FILL_H29_H31_H36_WORK_TEST",
+   "cName": "R46_B_STAGED_COPY_FROM_D_N13252_R22_L7_2F_BALCONY_WALL_SIDING_MATCH_D1",
+   "area": 5.82,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 306,
+   "kc": 841
+  },
+  {
+   "axis": "y",
+   "plane": -1.724,
+   "a": 13787,
+   "c": 13536,
+   "aName": "R32_WEST_BRICK_COMPLETION_P1",
+   "cName": "R31_WEST_GABLE_2F_PIER_ABOVE_5M30_INFILL_WORK_TEST_HOST_HOLD",
+   "area": 0.1,
+   "colourDiff": 0.13,
+   "visible": false,
+   "ka": 963,
+   "kc": 1138
+  },
+  {
+   "axis": "z",
+   "plane": -0.115,
+   "a": 16062,
+   "c": 6457,
+   "aName": "R109_D_WEST_PLINTH_ONE_FLUSH_RECTANGULAR_BLOCK_WORK_TEST",
+   "cName": "HI20_C045_CLIPPED_OWNER_WHITE_C048_1F_OPTIN",
+   "area": 0.38,
+   "colourDiff": 0.38,
+   "visible": true,
+   "ka": 134,
+   "kc": 3015
+  },
+  {
+   "axis": "x",
+   "plane": -0.6,
+   "a": 16079,
+   "c": 17857,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R166_roof_17082",
+   "area": 2.02,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 1214
+  },
+  {
+   "axis": "x",
+   "plane": 13.25,
+   "a": 16079,
+   "c": 17857,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R166_roof_17082",
+   "area": 2.02,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 1214
+  },
+  {
+   "axis": "x",
+   "plane": 26.0,
+   "a": 16079,
+   "c": 17858,
+   "aName": "R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST__",
+   "cName": "R166_roof_17083",
+   "area": 2.02,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 136,
+   "kc": 1213
+  },
+  {
+   "axis": "y",
+   "plane": -5.665,
+   "a": 15933,
+   "c": 15931,
+   "aName": "D_TERRACE_V10_BAY_3_STEPPED_THIRD_BAY_SLATS_AND_END_POST_PHOTO_INFERRE",
+   "cName": "D_TERRACE_V10_BAY_2_SLATS_STEP_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPP",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2848,
+   "kc": 2850
+  },
+  {
+   "axis": "y",
+   "plane": -3.465,
+   "a": 15932,
+   "c": 15929,
+   "aName": "D_TERRACE_V10_BAY_2_RAILS_STEP_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPP",
+   "cName": "D_TERRACE_V10_BAY_1_SLATS_STEP_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPP",
+   "area": 0.05,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2849,
+   "kc": 2852
+  },
+  {
+   "axis": "y",
+   "plane": -3.465,
+   "a": 15931,
+   "c": 15929,
+   "aName": "D_TERRACE_V10_BAY_2_SLATS_STEP_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPP",
+   "cName": "D_TERRACE_V10_BAY_1_SLATS_STEP_V15_WORK_TEST_V7BROWN_V8_V27_SCREEN_UPP",
+   "area": 0.09,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2850,
+   "kc": 2852
+  },
+  {
+   "axis": "y",
+   "plane": 0.0,
+   "a": 12439,
+   "c": 6457,
+   "aName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "cName": "HI20_C045_CLIPPED_OWNER_WHITE_C048_1F_OPTIN",
+   "area": 0.57,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2983,
+   "kc": 3015
+  },
+  {
+   "axis": "y",
+   "plane": 5.66,
+   "a": 1401,
+   "c": 1387,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__05_CLEANING_500_LEFT_SIDE",
+   "cName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__04_BASKET_500_RIGHT_SIDE",
+   "area": 1.47,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2900,
+   "kc": 2913
+  },
+  {
+   "axis": "y",
+   "plane": 6.16,
+   "a": 1386,
+   "c": 1375,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__04_BASKET_500_LEFT_SIDE",
+   "cName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__03_CHILD_CLOTHES_1000_RIG",
+   "area": 1.47,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2914,
+   "kc": 2923
+  },
+  {
+   "axis": "y",
+   "plane": 7.16,
+   "a": 1374,
+   "c": 1364,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__03_CHILD_CLOTHES_1000_LEF",
+   "cName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__02_ADULT_CLOTHES_1000_RIG",
+   "area": 1.47,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2924,
+   "kc": 2932
+  },
+  {
+   "axis": "y",
+   "plane": 8.16,
+   "a": 1363,
+   "c": 1351,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__02_ADULT_CLOTHES_1000_LEF",
+   "cName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__01_SHELF_500_RIGHT_SIDE",
+   "area": 1.47,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2933,
+   "kc": 2944
+  },
+  {
+   "axis": "z",
+   "plane": -1.22,
+   "a": 16012,
+   "c": 15607,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 17.64,
+   "colourDiff": 0.32,
+   "visible": true,
+   "ka": 138,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -1.19,
+   "a": 16012,
+   "c": 15273,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_B_WALL_SIDE_DECK_BOARD_D_REFERENCE_VISUAL_ONLY",
+   "area": 0.79,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 138,
+   "kc": 256
+  },
+  {
+   "axis": "z",
+   "plane": -1.19,
+   "a": 16012,
+   "c": 15261,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R64_B_TERRACE_VISUAL_ONLY_OWNER_BUILT_WORK_TEST_HOST_HOLD",
+   "area": 16.73,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 138,
+   "kc": 265
+  },
+  {
+   "axis": "z",
+   "plane": -1.155,
+   "a": 16012,
+   "c": 15273,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_B_WALL_SIDE_DECK_BOARD_D_REFERENCE_VISUAL_ONLY",
+   "area": 0.75,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 138,
+   "kc": 256
+  },
+  {
+   "axis": "z",
+   "plane": -1.155,
+   "a": 16012,
+   "c": 15261,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R64_B_TERRACE_VISUAL_ONLY_OWNER_BUILT_WORK_TEST_HOST_HOLD",
+   "area": 16.73,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 138,
+   "kc": 265
+  },
+  {
+   "axis": "z",
+   "plane": -0.92,
+   "a": 16012,
+   "c": 15607,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 2.08,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 138,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.62,
+   "a": 16012,
+   "c": 15607,
+   "aName": "R107_BA_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.26,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 138,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.72,
+   "a": 16011,
+   "c": 15607,
+   "aName": "R107_CB_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 17.64,
+   "colourDiff": 0.29,
+   "visible": true,
+   "ka": 139,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.69,
+   "a": 16011,
+   "c": 15607,
+   "aName": "R107_CB_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 21.87,
+   "colourDiff": 0.29,
+   "visible": true,
+   "ka": 139,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.42,
+   "a": 16011,
+   "c": 15607,
+   "aName": "R107_CB_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 2.08,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 139,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.12,
+   "a": 16011,
+   "c": 15615,
+   "aName": "R107_CB_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R34_PLINTH_C_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R44_OFFSET_NO_ZFI",
+   "area": 0.26,
+   "colourDiff": 0.36,
+   "visible": true,
+   "ka": 139,
+   "kc": 941
+  },
+  {
+   "axis": "z",
+   "plane": -0.12,
+   "a": 16011,
+   "c": 15607,
+   "aName": "R107_CB_FENCE_SAME_ELEMENTS_AS_DC_FROM_PARTY_WALL_END_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.26,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 139,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.12,
+   "a": 15615,
+   "c": 15607,
+   "aName": "R34_PLINTH_C_SURFACE_PROXY_1974_P4_G1_COW_WORK_TEST__R44_OFFSET_NO_ZFI",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 57.27,
+   "colourDiff": 1.36,
+   "visible": true,
+   "ka": 941,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.12,
+   "a": 9005,
+   "c": 15607,
+   "aName": "HJ3_GRAY_PAVING_SEAM_BACKING_G1_DRAPED_V29_HJ3V2_WORK_TEST",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.27,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 2720,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.12,
+   "a": 14425,
+   "c": 15607,
+   "aName": "HJ3_GRAY_PAVERS_7x3_G1_DRAPED_V29_HJ3V2_WORK_TEST__R44_OFFSET_NO_ZFIGH",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.26,
+   "colourDiff": 0.72,
+   "visible": true,
+   "ka": 2721,
+   "kc": 2959
+  },
+  {
+   "axis": "y",
+   "plane": -1.577,
+   "a": 15983,
+   "c": 15131,
+   "aName": "C80R2_BZBD01_BALCONY_DARK_OUTER_18MM_SEPARATE_LIGHT_INNER_PHOTO_WORK_T",
+   "cName": "R51_R50_H37_FASCIA_BA_LOWER_VISUAL_PROXY_DONOR7372_WORK_TEST_HOST_HOLD",
+   "area": 0.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 168,
+   "kc": 301
+  },
+  {
+   "axis": "y",
+   "plane": -1.577,
+   "a": 15958,
+   "c": 15130,
+   "aName": "C80R2_BZBD01_BALCONY_DARK_OUTER_18MM_SEPARATE_LIGHT_INNER_PHOTO_WORK_T",
+   "cName": "R51_R50_H37_FASCIA_DC_UPPER_VISUAL_PROXY_DONOR7372_WORK_TEST_HOST_HOLD",
+   "area": 0.16,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 218,
+   "kc": 302
+  },
+  {
+   "axis": "z",
+   "plane": 1.642,
+   "a": 15997,
+   "c": 15128,
+   "aName": "V81_D2F_BALCONY_SLAB_UNDERSIDE_AND_FASCIA_WORK_ASSUMPTION__R103_A_COPY",
+   "cName": "R51_A_2F_slab_mat573_DONOR10659_WORK_TEST_HOST_HOLD",
+   "area": 9.48,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 154,
+   "kc": 303
+  },
+  {
+   "axis": "z",
+   "plane": 1.642,
+   "a": 15760,
+   "c": 15125,
+   "aName": "V81_D2F_BALCONY_SLAB_UNDERSIDE_AND_FASCIA_WORK_ASSUMPTION__R103_B_COPY",
+   "cName": "R51_B_2F_slab_mat573_DONOR10659_WORK_TEST_HOST_HOLD",
+   "area": 9.48,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 179,
+   "kc": 304
+  },
+  {
+   "axis": "y",
+   "plane": -1.563,
+   "a": 15983,
+   "c": 15131,
+   "aName": "C80R2_BZBD01_BALCONY_DARK_OUTER_18MM_SEPARATE_LIGHT_INNER_PHOTO_WORK_T",
+   "cName": "R51_R50_H37_FASCIA_BA_LOWER_VISUAL_PROXY_DONOR7372_WORK_TEST_HOST_HOLD",
+   "area": 0.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 168,
+   "kc": 301
+  },
+  {
+   "axis": "y",
+   "plane": -1.563,
+   "a": 15958,
+   "c": 15130,
+   "aName": "C80R2_BZBD01_BALCONY_DARK_OUTER_18MM_SEPARATE_LIGHT_INNER_PHOTO_WORK_T",
+   "cName": "R51_R50_H37_FASCIA_DC_UPPER_VISUAL_PROXY_DONOR7372_WORK_TEST_HOST_HOLD",
+   "area": 0.16,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 218,
+   "kc": 302
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 11300,
+   "c": 13164,
+   "aName": "V85_D2F_ROOM3_WARDROBE_TWO_DOOR_CABINET_EAST_1000",
+   "cName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "area": 1.37,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2091,
+   "kc": 2407
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 15307,
+   "c": 13164,
+   "aName": "HI20_C80-023_2F_OPTIN_WORK_TEST_HOST_HOLD__C80_043_WHITE_SC41__IN_44SC",
+   "cName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "area": 0.55,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2373,
+   "kc": 2407
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 13164,
+   "c": 16134,
+   "aName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "cName": "HI07_C80R1_007_D2F_BEDROOM_NORTH_APERTURED_FACADE_FACE_WORK_TEST__SCEN",
+   "area": 0.55,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2407,
+   "kc": 2409
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 16134,
+   "c": 13162,
+   "aName": "HI07_C80R1_007_D2F_BEDROOM_NORTH_APERTURED_FACADE_FACE_WORK_TEST__SCEN",
+   "cName": "R22_K2_COW_C80R2_DC_PARTY_WALL_UNDER_NORTH_OVERHANG_1F_OPAQUE_WHITE_D1",
+   "area": 0.1,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2409,
+   "kc": 3018
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 7594,
+   "c": 17074,
+   "aName": "C80R2_V9_D1F_SOUTH_TERRACE_WALL_220MM_PHOTO_APERTURES_WORK_TEST",
+   "cName": "R160_HOST_13184",
+   "area": 0.61,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2958,
+   "kc": 3014
+  },
+  {
+   "axis": "x",
+   "plane": 6.25,
+   "a": 18681,
+   "c": 17074,
+   "aName": "HI06_NORTH_APERTURED_FACADE_SCENE1__D1F_C048_COW_WHITE_V15_DOOR_HOLE_2",
+   "cName": "R160_HOST_13184",
+   "area": 0.61,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 3012,
+   "kc": 3014
+  },
+  {
+   "axis": "z",
+   "plane": 2.642,
+   "a": 15972,
+   "c": 15122,
+   "aName": "V81_D2F_BALCONY_SLAB_UNDERSIDE_AND_FASCIA_WORK_ASSUMPTION__R103_C_COPY",
+   "cName": "R51_C_2F_slab_mat573_DONOR10659_WORK_TEST_HOST_HOLD",
+   "area": 9.48,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 204,
+   "kc": 305
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 16137,
+   "c": 15612,
+   "aName": "R46_A_STAGED_COPY_FROM_D_N14423_HI07_C80R1_007_D2F_BEDROOM_NORTH_APERT",
+   "cName": "K14_A_GABLE_EXTERIOR_FACE_R32_CLIPPED__R103",
+   "area": 0.33,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 830,
+   "kc": 967
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 14406,
+   "c": 16105,
+   "aName": "R43_A_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_A_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.21,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 868,
+   "kc": 870
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 14400,
+   "c": 16104,
+   "aName": "R43_B_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_B_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.21,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 872,
+   "kc": 874
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 14395,
+   "c": 16103,
+   "aName": "R43_C_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_C_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.21,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 876,
+   "kc": 878
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 16103,
+   "c": 13162,
+   "aName": "R43_C_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "cName": "R22_K2_COW_C80R2_DC_PARTY_WALL_UNDER_NORTH_OVERHANG_1F_OPAQUE_WHITE_D1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 878,
+   "kc": 3018
+  },
+  {
+   "axis": "y",
+   "plane": 10.81,
+   "a": 12145,
+   "c": 16102,
+   "aName": "OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT_WORK_TEST",
+   "cName": "C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1F_WORK_TEST_HOST_H",
+   "area": 0.21,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 3000,
+   "kc": 3005
+  },
+  {
+   "axis": "y",
+   "plane": -0.14,
+   "a": 15274,
+   "c": 15262,
+   "aName": "R67_A_WALL_SIDE_DECK_BOARD_D_REFERENCE_VISUAL_ONLY",
+   "cName": "R64_A_TERRACE_VISUAL_ONLY_OWNER_BUILT_WORK_TEST_HOST_HOLD",
+   "area": 0.49,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 255,
+   "kc": 264
+  },
+  {
+   "axis": "y",
+   "plane": -0.14,
+   "a": 15273,
+   "c": 15261,
+   "aName": "R67_B_WALL_SIDE_DECK_BOARD_D_REFERENCE_VISUAL_ONLY",
+   "cName": "R64_B_TERRACE_VISUAL_ONLY_OWNER_BUILT_WORK_TEST_HOST_HOLD",
+   "area": 0.49,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 256,
+   "kc": 265
+  },
+  {
+   "axis": "y",
+   "plane": -0.14,
+   "a": 15272,
+   "c": 15260,
+   "aName": "R67_C_WALL_SIDE_DECK_BOARD_D_REFERENCE_VISUAL_ONLY",
+   "cName": "R64_C_TERRACE_VISUAL_ONLY_OWNER_BUILT_WORK_TEST_HOST_HOLD",
+   "area": 0.48,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 257,
+   "kc": 266
+  },
+  {
+   "axis": "z",
+   "plane": 0.013,
+   "a": 16418,
+   "c": 12403,
+   "aName": "R125_D1F_STAIR_N12433_PHOTO_HEIGHT_COW_WORK_TEST",
+   "cName": "C80R2_V34_D1F_GREY_450_TILE_FLOOR_MEDIUM_JOINTS_AND_WALL_BASE_LINE",
+   "area": 0.73,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1783,
+   "kc": 2662
+  },
+  {
+   "axis": "z",
+   "plane": 2.763,
+   "a": 9257,
+   "c": 17074,
+   "aName": "C80R2_V33_D2F_PALE_PLANK_FLOOR_SINGLE_PLANE_LIGHT_GAPS",
+   "cName": "R160_HOST_13184",
+   "area": 0.45,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 2233,
+   "kc": 3014
+  },
+  {
+   "axis": "z",
+   "plane": 2.76,
+   "a": 15307,
+   "c": 7594,
+   "aName": "HI20_C80-023_2F_OPTIN_WORK_TEST_HOST_HOLD__C80_043_WHITE_SC41__IN_44SC",
+   "cName": "C80R2_V9_D1F_SOUTH_TERRACE_WALL_220MM_PHOTO_APERTURES_WORK_TEST",
+   "area": 1.33,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2373,
+   "kc": 2958
+  },
+  {
+   "axis": "z",
+   "plane": 2.76,
+   "a": 12440,
+   "c": 12439,
+   "aName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "cName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "area": 1.96,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2408,
+   "kc": 2983
+  },
+  {
+   "axis": "z",
+   "plane": 2.76,
+   "a": 12440,
+   "c": 6631,
+   "aName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "cName": "C80R2_C029_STORAGE_WEST_WALL_OPAQUE_WHITE_D1F_WORK_TEST_HOST_HOLD",
+   "area": 0.11,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2408,
+   "kc": 3006
+  },
+  {
+   "axis": "z",
+   "plane": 0.0,
+   "a": 14384,
+   "c": 16102,
+   "aName": "HJ2_D1F_NORTH_FACADE_PANEL_GROOVES_VISUAL__R43_OFFSET_NO_ZFIGHT",
+   "cName": "C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1F_WORK_TEST_HOST_H",
+   "area": 0.13,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2813,
+   "kc": 3005
+  },
+  {
+   "axis": "y",
+   "plane": 0.22,
+   "a": 7594,
+   "c": 17084,
+   "aName": "C80R2_V9_D1F_SOUTH_TERRACE_WALL_220MM_PHOTO_APERTURES_WORK_TEST",
+   "cName": "R160_HOST_16423",
+   "area": 0.24,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2958,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": -0.008,
+   "a": 7658,
+   "c": 7653,
+   "aName": "C80R2_PHOTO_7518_7519_D1F_SOUTH_RIGHT_WINDOW_B_D1F_FRAME_GLASS_WORK_TE",
+   "cName": "C80_012_K11_HIGH_WINDOW_2_FRAME_SOURCE_SIZED_WT_IN_HI20_COMBINED_SCENE",
+   "area": 0.6,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2985,
+   "kc": 3002
+  },
+  {
+   "axis": "y",
+   "plane": -0.008,
+   "a": 7657,
+   "c": 7651,
+   "aName": "C80R2_PHOTO_7518_7519_D1F_SOUTH_RIGHT_WINDOW_A_D1F_FRAME_GLASS_WORK_TE",
+   "cName": "C80_012_K11_HIGH_WINDOW_1_FRAME_SOURCE_SIZED_WT_IN_HI20_COMBINED_SCENE",
+   "area": 0.6,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2986,
+   "kc": 3004
+  },
+  {
+   "axis": "y",
+   "plane": 10.59,
+   "a": 17090,
+   "c": 16134,
+   "aName": "R160_HOST_12437",
+   "cName": "HI07_C80R1_007_D2F_BEDROOM_NORTH_APERTURED_FACADE_FACE_WORK_TEST__SCEN",
+   "area": 0.22,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2354,
+   "kc": 2409
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 13946,
+   "c": 13164,
+   "aName": "R34_DC_PARTY_WALL_ATTIC_GABLE_D_SIDE_WORK_TEST__ARKI07_BASE_FIT",
+   "cName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "area": 1.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 944,
+   "kc": 2407
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17091,
+   "c": 9761,
+   "aName": "R160_HOST_16834",
+   "cName": "V62_K17_LONG_CAP_150_STAIRS_LIP10_ROOM_LIP45_POSTS_UNCHANGED",
+   "area": 0.66,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1037,
+   "kc": 2230
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17091,
+   "c": 17090,
+   "aName": "R160_HOST_16834",
+   "cName": "R160_HOST_12437",
+   "area": 34.07,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1037,
+   "kc": 2354
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17091,
+   "c": 15307,
+   "aName": "R160_HOST_16834",
+   "cName": "HI20_C80-023_2F_OPTIN_WORK_TEST_HOST_HOLD__C80_043_WHITE_SC41__IN_44SC",
+   "area": 1.33,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1037,
+   "kc": 2373
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17091,
+   "c": 13164,
+   "aName": "R160_HOST_16834",
+   "cName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "area": 1.35,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1037,
+   "kc": 2407
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17091,
+   "c": 12440,
+   "aName": "R160_HOST_16834",
+   "cName": "HI04_C80R2_WEST_OUTER_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_SC41__IN_",
+   "area": 2.38,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1037,
+   "kc": 2408
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 9761,
+   "c": 17090,
+   "aName": "V62_K17_LONG_CAP_150_STAIRS_LIP10_ROOM_LIP45_POSTS_UNCHANGED",
+   "cName": "R160_HOST_12437",
+   "area": 0.66,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2230,
+   "kc": 2354
+  },
+  {
+   "axis": "z",
+   "plane": 5.28,
+   "a": 17090,
+   "c": 13164,
+   "aName": "R160_HOST_12437",
+   "cName": "R22_K2_COW_HI04_C80R2_DC_PARTY_2F_PHYSICAL_WALL_SCENE2__C80_043_WHITE_",
+   "area": 0.39,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2354,
+   "kc": 2407
+  },
+  {
+   "axis": "x",
+   "plane": 21.387,
+   "a": 14406,
+   "c": 16105,
+   "aName": "R43_A_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_A_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 868,
+   "kc": 870
+  },
+  {
+   "axis": "x",
+   "plane": 15.037,
+   "a": 14400,
+   "c": 16104,
+   "aName": "R43_B_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_B_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 872,
+   "kc": 874
+  },
+  {
+   "axis": "x",
+   "plane": 8.717,
+   "a": 14395,
+   "c": 16103,
+   "aName": "R43_C_ULKOVARASTO_OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT",
+   "cName": "R43_C_ULKOVARASTO_C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 876,
+   "kc": 878
+  },
+  {
+   "axis": "z",
+   "plane": 6.1595,
+   "a": 14108,
+   "c": 14098,
+   "aName": "KATTO5_03_AB_supports_WORK_TEST_PHOTO_COFIT_ROOF_SLOPE_FOOT_OPTIN",
+   "cName": "KATTO5_03_AB_grating_WORK_TEST_PHOTO_COFIT",
+   "area": 3.49,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 935,
+   "kc": 936
+  },
+  {
+   "axis": "z",
+   "plane": 7.1595,
+   "a": 14107,
+   "c": 14095,
+   "aName": "KATTO5_03_CD_supports_WORK_TEST_PHOTO_COFIT_ROOF_SLOPE_FOOT_OPTIN",
+   "cName": "KATTO5_03_CD_grating_WORK_TEST_PHOTO_COFIT",
+   "area": 3.8,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 937,
+   "kc": 938
+  },
+  {
+   "axis": "x",
+   "plane": 12.6985,
+   "a": 17863,
+   "c": 17861,
+   "aName": "R166_mass_17080",
+   "cName": "R166_mass_17081",
+   "area": 25.84,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1182,
+   "kc": 1184
+  },
+  {
+   "axis": "x",
+   "plane": 12.6985,
+   "a": 17863,
+   "c": 14418,
+   "aName": "R166_mass_17080",
+   "cName": "C80_R31_BC_KATTOPORRAS_TYOVIITE__R44_OFFSET_NO_ZFIGHT",
+   "area": 1.62,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1182,
+   "kc": 1212
+  },
+  {
+   "axis": "x",
+   "plane": 12.6985,
+   "a": 17861,
+   "c": 14418,
+   "aName": "R166_mass_17081",
+   "cName": "C80_R31_BC_KATTOPORRAS_TYOVIITE__R44_OFFSET_NO_ZFIGHT",
+   "area": 12.43,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1184,
+   "kc": 1212
+  },
+  {
+   "axis": "z",
+   "plane": 2.43,
+   "a": 17089,
+   "c": 17088,
+   "aName": "R160_HOST_15251",
+   "cName": "R160_HOST_15246",
+   "area": 6.4,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1038,
+   "kc": 1787
+  },
+  {
+   "axis": "z",
+   "plane": 2.43,
+   "a": 17089,
+   "c": 17084,
+   "aName": "R160_HOST_15251",
+   "cName": "R160_HOST_16423",
+   "area": 6.4,
+   "colourDiff": 0.01,
+   "visible": false,
+   "ka": 1038,
+   "kc": 2960
+  },
+  {
+   "axis": "z",
+   "plane": 2.43,
+   "a": 17088,
+   "c": 17084,
+   "aName": "R160_HOST_15246",
+   "cName": "R160_HOST_16423",
+   "area": 52.06,
+   "colourDiff": 0.01,
+   "visible": false,
+   "ka": 1787,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": 3.22,
+   "a": 14373,
+   "c": 6171,
+   "aName": "P6_2022_NORTH_REAR_U_CHANNEL_GUTTER_11p88m_WORK_ASSUMPTION__R43_BROWN",
+   "cName": "P6_1974_ROOF_FELT_SLAB_PROXY__DBOTH_WP1_OPTIN_C80_038",
+   "area": 0.95,
+   "colourDiff": 0.14,
+   "visible": false,
+   "ka": 1049,
+   "kc": 1137
+  },
+  {
+   "axis": "y",
+   "plane": -2.58,
+   "a": 14380,
+   "c": 6171,
+   "aName": "P6_2022_SOUTH_FRONT_U_CHANNEL_GUTTER_11p88m_WORK_ASSUMPTION__R43_BROWN",
+   "cName": "P6_1974_ROOF_FELT_SLAB_PROXY__DBOTH_WP1_OPTIN_C80_038",
+   "area": 0.95,
+   "colourDiff": 0.14,
+   "visible": false,
+   "ka": 1056,
+   "kc": 1137
+  },
+  {
+   "axis": "z",
+   "plane": 0.38,
+   "a": 7570,
+   "c": 15607,
+   "aName": "P6_1974_SERVICE_FRONT_SCREEN_CARRIER__DBOTH_WP1_OPTIN_C80_038_V7BROWN_",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.18,
+   "colourDiff": 0.95,
+   "visible": true,
+   "ka": 1072,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.38,
+   "a": 1357,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__01_SHELF_500_SHELF_1",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.26,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2939,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.31,
+   "a": 7518,
+   "c": 15607,
+   "aName": "P6_1974_LONGITUDINAL_BEAM_ROW2__DBOTH_WP1_OPTIN_C80_038_V7BROWN_V8",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 1.21,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 1125,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.31,
+   "a": 7512,
+   "c": 15607,
+   "aName": "P6_1974_LONGITUDINAL_BEAM_ROW1__DBOTH_WP1_OPTIN_C80_038_V7BROWN_V8",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 1.21,
+   "colourDiff": 0.18,
+   "visible": true,
+   "ka": 1131,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.31,
+   "a": 11311,
+   "c": 15607,
+   "aName": "V86_SAUNA_HARVIA_CILINDRO_PC90_HPC900400_FROM_R1_PRODUCT_MODEL",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.1,
+   "colourDiff": 1.88,
+   "visible": true,
+   "ka": 2518,
+   "kc": 2959
+  },
+  {
+   "axis": "x",
+   "plane": 0.0,
+   "a": 12439,
+   "c": 6631,
+   "aName": "HI04_C80R2_WEST_OUTER_1F_PHYSICAL_WALL_SCENE1__D1F_C048_COW_WHITE",
+   "cName": "C80R2_C029_STORAGE_WEST_WALL_OPAQUE_WHITE_D1F_WORK_TEST_HOST_HOLD",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2983,
+   "kc": 3006
+  },
+  {
+   "axis": "x",
+   "plane": 3.52,
+   "a": 12135,
+   "c": 17084,
+   "aName": "OM_KORJ7_04_V49_D1F_RIGHT_JAMB_COW_RECTANGULAR_WORK_TEST",
+   "cName": "R160_HOST_16423",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1139,
+   "kc": 2960
+  },
+  {
+   "axis": "z",
+   "plane": 5.15,
+   "a": 13368,
+   "c": 17863,
+   "aName": "C80_P186_RAKENNUSMASSA_VIITE_767",
+   "cName": "R166_mass_17080",
+   "area": 2.2,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1181,
+   "kc": 1182
+  },
+  {
+   "axis": "z",
+   "plane": 6.15,
+   "a": 13334,
+   "c": 13333,
+   "aName": "C80_D_KATON_LANSIPAATY_YLEMPI_WORK_TEST",
+   "cName": "C80_D_KATON_LANSIPAATY_ALEMPI_WORK_TEST",
+   "area": 2.22,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1210,
+   "kc": 1211
+  },
+  {
+   "axis": "x",
+   "plane": 6.246,
+   "a": 11535,
+   "c": 9912,
+   "aName": "V93_D2FWC_WHITE_2TILE_PARTWALL_BODY_300MM_WORK_TEST",
+   "cName": "HL1_V35_WC_EAST_WALL_FROM_NODE9331",
+   "area": 0.23,
+   "colourDiff": 0.03,
+   "visible": false,
+   "ka": 2063,
+   "kc": 2231
+  },
+  {
+   "axis": "x",
+   "plane": 3.888,
+   "a": 17087,
+   "c": 17084,
+   "aName": "R160_HOST_13924",
+   "cName": "R160_HOST_16423",
+   "area": 0.11,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 2960
+  },
+  {
+   "axis": "x",
+   "plane": 3.888,
+   "a": 8007,
+   "c": 17084,
+   "aName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "cName": "R160_HOST_16423",
+   "area": 3.66,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2951,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 17087,
+   "c": 1784,
+   "aName": "R160_HOST_13924",
+   "cName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_22",
+   "area": 0.16,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 1692
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1783,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_21",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1693,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1782,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_20",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1694,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1774,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_12",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1695,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1773,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_11",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1696,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1772,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_10",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1697,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1771,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_09",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1698,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1770,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_08",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1699,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1769,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_07",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1700,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1768,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_06",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1701,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1767,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_05",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1702,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1766,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_04",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1703,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1765,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_03",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1704,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1764,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_02",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1705,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1763,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_01",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1706,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 1762,
+   "c": 8007,
+   "aName": "K11_XMIRROR_SAUNA_REAR_WOOD_PANELLING_DISPLAY_ONLY_ROW_00",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.18,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1707,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 0.27,
+   "a": 8007,
+   "c": 7597,
+   "aName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "cName": "C80R2_V10_D1F_SAUNA_REAR_WOOD_PANELLING_WINDOW_ROWS_SHIFTED_WORK_TEST",
+   "area": 1.67,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2951,
+   "kc": 2956
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 17087,
+   "c": 15318,
+   "aName": "R160_HOST_13924",
+   "cName": "R75_K11_730_SOURCE_NODE_12476",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 1563
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 17087,
+   "c": 8007,
+   "aName": "R160_HOST_13924",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 5.31,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 17087,
+   "c": 17084,
+   "aName": "R160_HOST_13924",
+   "cName": "R160_HOST_16423",
+   "area": 5.47,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 15318,
+   "c": 8007,
+   "aName": "R75_K11_730_SOURCE_NODE_12476",
+   "cName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1563,
+   "kc": 2951
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 15318,
+   "c": 17084,
+   "aName": "R75_K11_730_SOURCE_NODE_12476",
+   "cName": "R160_HOST_16423",
+   "area": 0.23,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1563,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": 1.902,
+   "a": 8007,
+   "c": 17084,
+   "aName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "cName": "R160_HOST_16423",
+   "area": 5.3,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2951,
+   "kc": 2960
+  },
+  {
+   "axis": "z",
+   "plane": 2.416,
+   "a": 17087,
+   "c": 13186,
+   "aName": "R160_HOST_13924",
+   "cName": "C80_620R23_SAUNA_CEILING_BOARDS",
+   "area": 3.84,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1227,
+   "kc": 1228
+  },
+  {
+   "axis": "x",
+   "plane": 4.477,
+   "a": 16410,
+   "c": 16408,
+   "aName": "R123_MIELE_11129700_IFC_CAD_3877_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "cName": "R123_MIELE_11129700_IFC_CAD_3865_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "area": 0.31,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1386,
+   "kc": 1388
+  },
+  {
+   "axis": "x",
+   "plane": 4.49,
+   "a": 16410,
+   "c": 16406,
+   "aName": "R123_MIELE_11129700_IFC_CAD_3877_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "cName": "R123_MIELE_11129700_IFC_CAD_3841_z_Miele_Design_CLST_WORK_TEST",
+   "area": 0.07,
+   "colourDiff": 0.44,
+   "visible": true,
+   "ka": 1386,
+   "kc": 1390
+  },
+  {
+   "axis": "x",
+   "plane": 4.49,
+   "a": 16410,
+   "c": 16402,
+   "aName": "R123_MIELE_11129700_IFC_CAD_3877_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "cName": "R123_MIELE_11129700_IFC_CAD_3805_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "area": 0.28,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1386,
+   "kc": 1394
+  },
+  {
+   "axis": "x",
+   "plane": 3.947,
+   "a": 16409,
+   "c": 16408,
+   "aName": "R123_MIELE_11129700_IFC_CAD_3871_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "cName": "R123_MIELE_11129700_IFC_CAD_3865_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "area": 0.12,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1387,
+   "kc": 1388
+  },
+  {
+   "axis": "x",
+   "plane": 4.495,
+   "a": 16403,
+   "c": 16402,
+   "aName": "R123_MIELE_11129700_IFC_CAD_3817_z_Miele_Design_OBSW_WORK_TEST",
+   "cName": "R123_MIELE_11129700_IFC_CAD_3805_z_Miele_Design_Zinc_Steel_WORK_TEST",
+   "area": 0.28,
+   "colourDiff": 1.76,
+   "visible": true,
+   "ka": 1393,
+   "kc": 1394
+  },
+  {
+   "axis": "y",
+   "plane": 9.599,
+   "a": 12374,
+   "c": 12373,
+   "aName": "PHOTO2026_RAS25_FAN_GRILLE_RING_2",
+   "cName": "PHOTO2026_RAS25_FAN_GRILLE_RING_1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1438,
+   "kc": 1439
+  },
+  {
+   "axis": "y",
+   "plane": 9.606,
+   "a": 12374,
+   "c": 12373,
+   "aName": "PHOTO2026_RAS25_FAN_GRILLE_RING_2",
+   "cName": "PHOTO2026_RAS25_FAN_GRILLE_RING_1",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1438,
+   "kc": 1439
+  },
+  {
+   "axis": "z",
+   "plane": 0.28,
+   "a": 12363,
+   "c": 15607,
+   "aName": "PHOTO2026_RAS25_CASE_800x630x300_MODEL_LEVEL_SPEC",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.24,
+   "colourDiff": 2.3,
+   "visible": true,
+   "ka": 1449,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.28,
+   "a": 8007,
+   "c": 15607,
+   "aName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 3.86,
+   "colourDiff": 1.83,
+   "visible": true,
+   "ka": 2951,
+   "kc": 2959
+  },
+  {
+   "axis": "x",
+   "plane": 2.494,
+   "a": 18169,
+   "c": 12412,
+   "aName": "N_P185C_X2_BOARD_N_RK_INTERFACE_ENCLOSURE_ESSV34536_PLAN_R19_OWNER_PAN",
+   "cName": "C80R2_V15_D1F_ENTRY_ELECTRIC_CENTRE_PANEL_WORK_TEST",
+   "area": 0.25,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1514,
+   "kc": 2954
+  },
+  {
+   "axis": "x",
+   "plane": 2.494,
+   "a": 18169,
+   "c": 12410,
+   "aName": "N_P185C_X2_BOARD_N_RK_INTERFACE_ENCLOSURE_ESSV34536_PLAN_R19_OWNER_PAN",
+   "cName": "C80R2_V15_D1F_ENTRY_TECH_BOXOUT_FIBER_MODEM_WALL_WORK_TEST",
+   "area": 0.25,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1514,
+   "kc": 2955
+  },
+  {
+   "axis": "x",
+   "plane": 2.494,
+   "a": 12413,
+   "c": 12410,
+   "aName": "C80R2_V15_D1F_ENTRY_SMALL_CASING_FIBER_SOCKETS_WORK_TEST",
+   "cName": "C80R2_V15_D1F_ENTRY_TECH_BOXOUT_FIBER_MODEM_WALL_WORK_TEST",
+   "area": 0.15,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2953,
+   "kc": 2955
+  },
+  {
+   "axis": "x",
+   "plane": 2.494,
+   "a": 12412,
+   "c": 12410,
+   "aName": "C80R2_V15_D1F_ENTRY_ELECTRIC_CENTRE_PANEL_WORK_TEST",
+   "cName": "C80R2_V15_D1F_ENTRY_TECH_BOXOUT_FIBER_MODEM_WALL_WORK_TEST",
+   "area": 0.26,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2954,
+   "kc": 2955
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 15318,
+   "c": 15607,
+   "aName": "R75_K11_730_SOURCE_NODE_12476",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.4,
+   "colourDiff": 1.06,
+   "visible": true,
+   "ka": 1563,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1713,
+   "c": 1712,
+   "aName": "K11_XMIRROR_R989_FLOOR_INTEGRATION_DERIVED_CLONE_2898_PRESENTATION_CLO",
+   "cName": "K11_XMIRROR_R989_FLOOR_INTEGRATION_DERIVED_CLONE_2898_PRESENTATION_CLO",
+   "area": 1.3,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1731,
+   "kc": 1732
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1713,
+   "c": 15607,
+   "aName": "K11_XMIRROR_R989_FLOOR_INTEGRATION_DERIVED_CLONE_2898_PRESENTATION_CLO",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 2.15,
+   "colourDiff": 0.5,
+   "visible": true,
+   "ka": 1731,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1712,
+   "c": 15607,
+   "aName": "K11_XMIRROR_R989_FLOOR_INTEGRATION_DERIVED_CLONE_2898_PRESENTATION_CLO",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 1.3,
+   "colourDiff": 0.5,
+   "visible": true,
+   "ka": 1732,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 11946,
+   "c": 15607,
+   "aName": "C80-037_BOSCH_1_BOSCH_WNG254ABSN_MAIN_CABINET_MJ54_RIGHT_SOURCECOPY_SA",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.35,
+   "colourDiff": 1.76,
+   "visible": true,
+   "ka": 1937,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1403,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__05_CLEANING_500_BOTTOM",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.28,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2898,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1388,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__04_BASKET_500_BOTTOM",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.28,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2912,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1376,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__03_CHILD_CLOTHES_1000_BOT",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.58,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2922,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1365,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__02_ADULT_CLOTHES_1000_BOT",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.58,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2931,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 1352,
+   "c": 15607,
+   "aName": "WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__01_SHELF_500_BOTTOM",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.28,
+   "colourDiff": 1.42,
+   "visible": true,
+   "ka": 2943,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 0.08,
+   "a": 15607,
+   "c": 2155,
+   "aName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "cName": "K18_PHYSICAL_PREVIEW__GLASS_ORIGINAL_FRAME",
+   "area": 0.7,
+   "colourDiff": 0.92,
+   "visible": true,
+   "ka": 2959,
+   "kc": 3155
+  },
+  {
+   "axis": "z",
+   "plane": 0.8085,
+   "a": 15318,
+   "c": 15325,
+   "aName": "R75_K11_730_SOURCE_NODE_12476",
+   "cName": "R75_K11_730_SOURCE_NODE_11308",
+   "area": 3.49,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1563,
+   "kc": 2520
+  },
+  {
+   "axis": "z",
+   "plane": 0.8085,
+   "a": 15318,
+   "c": 15326,
+   "aName": "R75_K11_730_SOURCE_NODE_12476",
+   "cName": "R75_K11_730_SOURCE_NODE_11362",
+   "area": 0.25,
+   "colourDiff": 0.26,
+   "visible": true,
+   "ka": 1563,
+   "kc": 2522
+  },
+  {
+   "axis": "z",
+   "plane": 0.8085,
+   "a": 15325,
+   "c": 15326,
+   "aName": "R75_K11_730_SOURCE_NODE_11308",
+   "cName": "R75_K11_730_SOURCE_NODE_11362",
+   "area": 0.25,
+   "colourDiff": 0.26,
+   "visible": true,
+   "ka": 2520,
+   "kc": 2522
+  },
+  {
+   "axis": "z",
+   "plane": 3.6815,
+   "a": 10870,
+   "c": 10867,
+   "aName": "AEG_DIM_HK654200FB_AEG_HK654200FB_glass_upper_590x520_SC0",
+   "cName": "AEG_DIM_HK654200FB_AEG_HK654200FB_bevel_edge_VISUAL_SC0",
+   "area": 0.3,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1637,
+   "kc": 1638
+  },
+  {
+   "axis": "x",
+   "plane": 3.788,
+   "a": 17084,
+   "c": 6847,
+   "aName": "R160_HOST_16423",
+   "cName": "C80R2_V7_D1F_KPH_BEDROOM_CORRIDOR_DOOR_FRAME_WHITE_WORK_ASSUMPTION",
+   "area": 1.57,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 2979
+  },
+  {
+   "axis": "y",
+   "plane": 5.005,
+   "a": 12144,
+   "c": 9761,
+   "aName": "OM_2F_WALL_V84_RAISED_TOP_TO_Z5_280_5MM_COW_WORK_TEST",
+   "cName": "V62_K17_LONG_CAP_150_STAIRS_LIP10_ROOM_LIP45_POSTS_UNCHANGED",
+   "area": 0.07,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2094,
+   "kc": 2230
+  },
+  {
+   "axis": "y",
+   "plane": 5.005,
+   "a": 9761,
+   "c": 17090,
+   "aName": "V62_K17_LONG_CAP_150_STAIRS_LIP10_ROOM_LIP45_POSTS_UNCHANGED",
+   "cName": "R160_HOST_12437",
+   "area": 1.74,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2230,
+   "kc": 2354
+  },
+  {
+   "axis": "z",
+   "plane": 0.5,
+   "a": 1668,
+   "c": 1664,
+   "aName": "K11_XMIRROR_KPH09_NORDIC3_3530_NORDIC3_SEAT_RING_NON_SOFTCLOSE",
+   "cName": "K11_XMIRROR_KPH09_NORDIC3_3530_NORDIC3_3530_BOWL_CERAMIC",
+   "area": 0.17,
+   "colourDiff": 0.04,
+   "visible": false,
+   "ka": 1776,
+   "kc": 1780
+  },
+  {
+   "axis": "z",
+   "plane": 0.514,
+   "a": 1668,
+   "c": 1667,
+   "aName": "K11_XMIRROR_KPH09_NORDIC3_3530_NORDIC3_SEAT_RING_NON_SOFTCLOSE",
+   "cName": "K11_XMIRROR_KPH09_NORDIC3_3530_NORDIC3_LID_NON_SOFTCLOSE",
+   "area": 0.17,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1776,
+   "kc": 1777
+  },
+  {
+   "axis": "x",
+   "plane": 2.424,
+   "a": 12431,
+   "c": 12402,
+   "aName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "cName": "C80_596_K16_K18_COFIT_WP_D_K18_STAIR_V86_PRESERVE_HOLE_FILL_AND_SLAB_E",
+   "area": 0.28,
+   "colourDiff": 0.14,
+   "visible": false,
+   "ka": 1785,
+   "kc": 2519
+  },
+  {
+   "axis": "y",
+   "plane": 6.325,
+   "a": 12434,
+   "c": 12431,
+   "aName": "C80_614R9_K17_RAILING_HANDRAIL_ON_POST_SIDES_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 1.1,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1782,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 0.994,
+   "a": 12434,
+   "c": 12432,
+   "aName": "C80_614R9_K17_RAILING_HANDRAIL_ON_POST_SIDES_WORK_TEST",
+   "cName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "area": 0.24,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1782,
+   "kc": 1784
+  },
+  {
+   "axis": "x",
+   "plane": 0.994,
+   "a": 12434,
+   "c": 12431,
+   "aName": "C80_614R9_K17_RAILING_HANDRAIL_ON_POST_SIDES_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.33,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1782,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 0.994,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.24,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "y",
+   "plane": 6.03,
+   "a": 12434,
+   "c": 12432,
+   "aName": "C80_614R9_K17_RAILING_HANDRAIL_ON_POST_SIDES_WORK_TEST",
+   "cName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "area": 1.28,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1782,
+   "kc": 1784
+  },
+  {
+   "axis": "y",
+   "plane": 6.03,
+   "a": 12434,
+   "c": 12431,
+   "aName": "C80_614R9_K17_RAILING_HANDRAIL_ON_POST_SIDES_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 1.34,
+   "colourDiff": 0.08,
+   "visible": false,
+   "ka": 1782,
+   "kc": 1785
+  },
+  {
+   "axis": "y",
+   "plane": 6.03,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 1.27,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 0.974,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.16,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 1.284,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.35,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 1.574,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.46,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 1.864,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.58,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 2.154,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 0.69,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "x",
+   "plane": 2.444,
+   "a": 12410,
+   "c": 17084,
+   "aName": "C80R2_V15_D1F_ENTRY_TECH_BOXOUT_FIBER_MODEM_WALL_WORK_TEST",
+   "cName": "R160_HOST_16423",
+   "area": 1.56,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2955,
+   "kc": 2960
+  },
+  {
+   "axis": "y",
+   "plane": 6.3,
+   "a": 12432,
+   "c": 12431,
+   "aName": "C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_RISER_SLOTS_WORK_TEST",
+   "cName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "area": 1.16,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 1784,
+   "kc": 1785
+  },
+  {
+   "axis": "y",
+   "plane": 5.092,
+   "a": 12431,
+   "c": 12438,
+   "aName": "C80_614R8_K17_TREADS_FULL_WIDTH_RISERS_POST_NOTCHES_WORK_TEST",
+   "cName": "V46_1F_WALL_HOST_POST_CONTAINMENT_95MM_WORK_TEST_NOT_AS_BUILT",
+   "area": 2.83,
+   "colourDiff": 0.14,
+   "visible": false,
+   "ka": 1785,
+   "kc": 2660
+  },
+  {
+   "axis": "y",
+   "plane": 5.092,
+   "a": 9385,
+   "c": 17084,
+   "aName": "V48_D1F_WHITE_FINISH_LEFT_52MM_SOURCE_WORK",
+   "cName": "R160_HOST_16423",
+   "area": 0.11,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2658,
+   "kc": 2960
+  },
+  {
+   "axis": "x",
+   "plane": 4.11,
+   "a": 17084,
+   "c": 6958,
+   "aName": "R160_HOST_16423",
+   "cName": "HI09_R5_FRAME_WEST_SCENE1_WHITE_V7",
+   "area": 0.13,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 3009
+  },
+  {
+   "axis": "y",
+   "plane": 5.7825,
+   "a": 11624,
+   "c": 11535,
+   "aName": "OWNER_YELLOW_LEFT_TILE_SIDEWALL_FROM_2TILE_RETURN_WORK_TEST",
+   "cName": "V93_D2FWC_WHITE_2TILE_PARTWALL_BODY_300MM_WORK_TEST",
+   "area": 0.19,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2061,
+   "kc": 2063
+  },
+  {
+   "axis": "z",
+   "plane": 3.26,
+   "a": 12269,
+   "c": 12268,
+   "aName": "C80_018_WC1_NORDIC394_CLOSED_LID_THIN_OVAL_WORK_TEST_K08_WALL_CLEARANC",
+   "cName": "C80_018_WC1_NORDIC394_RIM_FLAT_SEAT_WHITE_WORK_TEST_K08_WALL_CLEARANCE",
+   "area": 0.18,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2066,
+   "kc": 2067
+  },
+  {
+   "axis": "x",
+   "plane": 5.004,
+   "a": 12144,
+   "c": 17090,
+   "aName": "OM_2F_WALL_V84_RAISED_TOP_TO_Z5_280_5MM_COW_WORK_TEST",
+   "cName": "R160_HOST_12437",
+   "area": 0.88,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2094,
+   "kc": 2354
+  },
+  {
+   "axis": "y",
+   "plane": 2.7375,
+   "a": 10772,
+   "c": 16417,
+   "aName": "V84_D2F_ISLAND_END_PANEL_15MM_SOUTH",
+   "cName": "R124_MIELE_11129700_NICHE_HOST_DIMENSION_COW_WORK_TEST",
+   "area": 0.69,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2115,
+   "kc": 2117
+  },
+  {
+   "axis": "y",
+   "plane": 4.5435,
+   "a": 10771,
+   "c": 16417,
+   "aName": "V84_D2F_ISLAND_END_PANEL_15MM_NORTH",
+   "cName": "R124_MIELE_11129700_NICHE_HOST_DIMENSION_COW_WORK_TEST",
+   "area": 0.69,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2116,
+   "kc": 2117
+  },
+  {
+   "axis": "x",
+   "plane": 2.379,
+   "a": 10763,
+   "c": 14421,
+   "aName": "V83_D2F_K17_LOW_WALL_CORNER_FILL_X2379_2424",
+   "cName": "V62_K17_LONG_WALL_105_ROOM_FACE_FIXED_STAIRS_FLUSH_WITH_CAP__R44_OFFSE",
+   "area": 0.12,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2118,
+   "kc": 2226
+  },
+  {
+   "axis": "z",
+   "plane": 7.753,
+   "a": 18140,
+   "c": 17836,
+   "aName": "R166_D_plinth__R167",
+   "cName": "R166_D_fan13341",
+   "area": 0.09,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2122,
+   "kc": 2148
+  },
+  {
+   "axis": "y",
+   "plane": 1.22,
+   "a": 10999,
+   "c": 16412,
+   "aName": "C80R2_V69_P12_OPTIN__LOW3_BAY3_WIDE_RIGHT_795_ORDER_ASSUMPTION_BODY_V5",
+   "cName": "R123_T26_SINK_CABINET_94MM_BOTTOM_CUT_COW_WORK_TEST",
+   "area": 0.42,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2188,
+   "kc": 2195
+  },
+  {
+   "axis": "y",
+   "plane": 1.815,
+   "a": 16412,
+   "c": 10974,
+   "aName": "R123_T26_SINK_CABINET_94MM_BOTTOM_CUT_COW_WORK_TEST",
+   "cName": "C80R2_V69_P12_OPTIN__LOW3_BAY1_DISHWASHER_LEFT_595_ORDER_ASSUMPTION_BO",
+   "area": 0.42,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2195,
+   "kc": 2202
+  },
+  {
+   "axis": "y",
+   "plane": 2.41,
+   "a": 10974,
+   "c": 10970,
+   "aName": "C80R2_V69_P12_OPTIN__LOW3_BAY1_DISHWASHER_LEFT_595_ORDER_ASSUMPTION_BO",
+   "cName": "V52_HIGH4_4_RUOKAKAAPPI_B_BODY_595_565_2020",
+   "area": 0.42,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2202,
+   "kc": 2209
+  },
+  {
+   "axis": "y",
+   "plane": 3.005,
+   "a": 10970,
+   "c": 10964,
+   "aName": "V52_HIGH4_4_RUOKAKAAPPI_B_BODY_595_565_2020",
+   "cName": "V52_HIGH4_3_RUOKAKAAPPI_A_BODY_595_565_2020",
+   "area": 1.08,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2209,
+   "kc": 2214
+  },
+  {
+   "axis": "y",
+   "plane": 3.005,
+   "a": 14439,
+   "c": 14440,
+   "aName": "V52_HIGH4_4_RUOKAKAAPPI_B_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "cName": "V52_HIGH4_3_RUOKAKAAPPI_A_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "area": 0.06,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2210,
+   "kc": 2215
+  },
+  {
+   "axis": "y",
+   "plane": 3.6,
+   "a": 10964,
+   "c": 10958,
+   "aName": "V52_HIGH4_3_RUOKAKAAPPI_A_BODY_595_565_2020",
+   "cName": "V52_HIGH4_2_JAAKAAPPI_BODY_595_565_2020",
+   "area": 1.08,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2214,
+   "kc": 2219
+  },
+  {
+   "axis": "y",
+   "plane": 3.6,
+   "a": 14440,
+   "c": 14441,
+   "aName": "V52_HIGH4_3_RUOKAKAAPPI_A_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "cName": "V52_HIGH4_2_JAAKAAPPI_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "area": 0.06,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2215,
+   "kc": 2220
+  },
+  {
+   "axis": "y",
+   "plane": 4.195,
+   "a": 10958,
+   "c": 10952,
+   "aName": "V52_HIGH4_2_JAAKAAPPI_BODY_595_565_2020",
+   "cName": "V52_HIGH4_1_PAKASTIN_BODY_595_565_2020",
+   "area": 1.08,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2219,
+   "kc": 2224
+  },
+  {
+   "axis": "y",
+   "plane": 4.195,
+   "a": 14441,
+   "c": 14442,
+   "aName": "V52_HIGH4_2_JAAKAAPPI_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "cName": "V52_HIGH4_1_PAKASTIN_SOKKEL_100MM_EST__R44_OFFSET_NO_ZFIGHT",
+   "area": 0.06,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2220,
+   "kc": 2225
+  },
+  {
+   "axis": "y",
+   "plane": 8.542,
+   "a": 13102,
+   "c": 13101,
+   "aName": "R21_K7_INDOOR_FRONT_CURVED_WHITE_PANEL_PHOTO_PROXY",
+   "cName": "R21_K7_INDOOR_CABINET_ROUNDED_SHELL_SVM14016_ENVELOPE",
+   "area": 0.18,
+   "colourDiff": 0.07,
+   "visible": false,
+   "ka": 2651,
+   "kc": 2652
+  },
+  {
+   "axis": "y",
+   "plane": 8.79,
+   "a": 13101,
+   "c": 18681,
+   "aName": "R21_K7_INDOOR_CABINET_ROUNDED_SHELL_SVM14016_ENVELOPE",
+   "cName": "HI06_NORTH_APERTURED_FACADE_SCENE1__D1F_C048_COW_WHITE_V15_DOOR_HOLE_2",
+   "area": 0.2,
+   "colourDiff": 0.11,
+   "visible": false,
+   "ka": 2652,
+   "kc": 3012
+  },
+  {
+   "axis": "y",
+   "plane": 8.79,
+   "a": 17084,
+   "c": 18681,
+   "aName": "R160_HOST_16423",
+   "cName": "HI06_NORTH_APERTURED_FACADE_SCENE1__D1F_C048_COW_WHITE_V15_DOOR_HOLE_2",
+   "area": 0.15,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 2960,
+   "kc": 3012
+  },
+  {
+   "axis": "z",
+   "plane": -0.595,
+   "a": 16057,
+   "c": 16058,
+   "aName": "C80_530_HI12_SOIL_V27_EAST_WALL_HOST_FOOTPRINT_CLIP_NO_TRENCH_WORK_TES",
+   "cName": "C80R2_V7_SCALGO_TERRAIN_HOLE_REFILL_SHARED_RIM_NO_OVERLAP_WORK_TEST__R",
+   "area": 20.7,
+   "colourDiff": 0.03,
+   "visible": false,
+   "ka": 2718,
+   "kc": 2961
+  },
+  {
+   "axis": "z",
+   "plane": -0.22,
+   "a": 8725,
+   "c": 15607,
+   "aName": "D_TERRACE_WORK_SUBSTRUCT_JOIST_3_V13_FULL_LSTEP_BRIDGE_CLONE_V14_MEASU",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.5,
+   "colourDiff": 0.32,
+   "visible": true,
+   "ka": 2859,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.22,
+   "a": 8724,
+   "c": 15607,
+   "aName": "D_TERRACE_WORK_SUBSTRUCT_JOIST_2_V13_FULL_LSTEP_BRIDGE_CLONE_V14_MEASU",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.5,
+   "colourDiff": 0.32,
+   "visible": true,
+   "ka": 2860,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": -0.22,
+   "a": 8723,
+   "c": 15607,
+   "aName": "D_TERRACE_WORK_SUBSTRUCT_JOIST_1_V13_FULL_LSTEP_BRIDGE_CLONE_V14_MEASU",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 0.5,
+   "colourDiff": 0.32,
+   "visible": true,
+   "ka": 2861,
+   "kc": 2959
+  },
+  {
+   "axis": "z",
+   "plane": 1.18,
+   "a": 8007,
+   "c": 15607,
+   "aName": "C80R2_V16_D1F_SAUNA_SIDE_WALLS_HORIZONTAL_PANELLING_HIST2024",
+   "cName": "R67_VISUAL_CONTOUR_COW_NOT_SOURCE_CHANGE__R102_K8_DECK_CLEAR__R103",
+   "area": 3.86,
+   "colourDiff": 1.06,
+   "visible": true,
+   "ka": 2951,
+   "kc": 2959
+  },
+  {
+   "axis": "x",
+   "plane": 4.86,
+   "a": 17084,
+   "c": 6959,
+   "aName": "R160_HOST_16423",
+   "cName": "HI09_R5_FRAME_EAST_SCENE1_WHITE_V7",
+   "area": 0.13,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 3008
+  },
+  {
+   "axis": "y",
+   "plane": 4.15,
+   "a": 17084,
+   "c": 6847,
+   "aName": "R160_HOST_16423",
+   "cName": "C80R2_V7_D1F_KPH_BEDROOM_CORRIDOR_DOOR_FRAME_WHITE_WORK_ASSUMPTION",
+   "area": 0.21,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 2979
+  },
+  {
+   "axis": "y",
+   "plane": 4.9,
+   "a": 17084,
+   "c": 6847,
+   "aName": "R160_HOST_16423",
+   "cName": "C80R2_V7_D1F_KPH_BEDROOM_CORRIDOR_DOOR_FRAME_WHITE_WORK_ASSUMPTION",
+   "area": 0.21,
+   "colourDiff": 0.12,
+   "visible": false,
+   "ka": 2960,
+   "kc": 2979
+  },
+  {
+   "axis": "x",
+   "plane": 2.337,
+   "a": 12145,
+   "c": 16102,
+   "aName": "OM_V84_2F_STORAGE_WALL_NO_TOP_CAP_COFIT_FLOOR_ZFIGHT_WORK_TEST",
+   "cName": "C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1F_WORK_TEST_HOST_H",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 3000,
+   "kc": 3005
+  },
+  {
+   "axis": "x",
+   "plane": 0.06,
+   "a": 16102,
+   "c": 6631,
+   "aName": "C80R2_C029_STORAGE_NORTH_WALL_OPAQUE_LIGHT_FACADE_D1F_WORK_TEST_HOST_H",
+   "cName": "C80R2_C029_STORAGE_WEST_WALL_OPAQUE_WHITE_D1F_WORK_TEST_HOST_HOLD",
+   "area": 0.13,
+   "colourDiff": 0.0,
+   "visible": false,
+   "ka": 3005,
+   "kc": 3006
+  }
+ ]
+}
