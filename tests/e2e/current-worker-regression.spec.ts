@@ -778,8 +778,10 @@ test('Widget v2 aliases share one last-known-good payload', async () => {
     cache,
   );
   expect(healthy.status).toBe(200);
-  expect(entries.has('https://aapopihkala.fi/api/current/widget-v2?channel=prod')).toBe(true);
-  expect(entries.has('https://aapopihkala.fi/api/current/widget?v=2&channel=prod')).toBe(true);
+  expect(entries.has('https://aapopihkala.fi/api/current/widget-v2?channel=prod')).toBe(false);
+  expect(entries.has('https://aapopihkala.fi/api/current/widget?v=2&channel=prod')).toBe(false);
+  expect(entries.has('https://aapopihkala.fi/_widget-cache/api/current/widget-v2?channel=prod')).toBe(true);
+  expect(entries.has('https://aapopihkala.fi/_widget-cache/api/current/widget?v=2&channel=prod')).toBe(true);
 
   const webRequest = new Request(
     'https://aapopihkala.fi/api/current/widget-v2?channel=prod'
@@ -796,6 +798,53 @@ test('Widget v2 aliases share one last-known-good payload', async () => {
     generatedAt: '2026-09-26T12:30:00.000Z',
     sections: [{ id: 'weather' }],
   });
+});
+
+test('Widget v2 never serves expired or stale HSL departures as live from its cache', async () => {
+  const entries = new Map<string, Response>();
+  const cache = {
+    match: async (request: Request) => entries.get(request.url)?.clone(),
+    put: async (request: Request, response: Response) => {
+      entries.set(request.url, response.clone());
+    },
+  };
+  const request = new Request('https://aapopihkala.fi/api/current/widget-v2?channel=prod');
+  const weather = { id: 'weather', primary: '2 °C' };
+  const now = Date.now();
+  const body = (sourceAge: number, target: number) => ({
+    schemaVersion: 2,
+    generatedAt: new Date(now - sourceAge).toISOString(),
+    layouts: { large: ['weather', 'hsl'] },
+    sections: [weather, {
+      id: 'hsl', label: 'HSL', primary: '2 MIN', secondary: '125 / TAPIOLA', detail: '15:36 / LIVE',
+      tone: 'accent', span: 'full', layout: 'split',
+      fetchedAt: new Date(now - sourceAge).toISOString(),
+      countdownTargetMs: target,
+      rows: [{ label: '125', value: '15:36', tone: 'accent', countdownTargetMs: target }],
+    }],
+  });
+  const fail = async () => Response.json({ error: 'unavailable' }, { status: 503 });
+  const stale = body(14 * 60_000, now + 120_000);
+  await serveWidgetWithLastKnownGood(request, async () => Response.json(stale), cache);
+  const old = await serveWidgetWithLastKnownGood(request, fail, cache);
+  expect(old.headers.get('x-widget-fallback')).toBe('last-known-good');
+  const oldPayload = await old.json();
+  expect(oldPayload.layouts).toEqual(stale.layouts);
+  expect(oldPayload.sections[0]).toEqual(weather);
+  expect(oldPayload.sections[1]).toMatchObject({ id: 'hsl', primary: '--', detail: 'STALE', rows: [] });
+  expect(oldPayload.sections[1]).not.toHaveProperty('countdownTargetMs');
+  expect(oldPayload.sections[1]).not.toHaveProperty('secondary');
+
+  // A just-cached response can already contain a departure that has left.
+  await serveWidgetWithLastKnownGood(request, async () => Response.json(body(1_000, now - 1_000)), cache);
+  const recent = await serveWidgetWithLastKnownGood(request, fail, cache, 4_000, undefined, true);
+  expect(recent.headers.get('x-widget-cache')).toBe('recent');
+  expect((await recent.json()).sections[1]).toMatchObject({ detail: 'STALE', rows: [] });
+
+  const fresh = body(0, now + 180_000);
+  await serveWidgetWithLastKnownGood(request, async () => Response.json(fresh), cache);
+  const safe = await serveWidgetWithLastKnownGood(request, fail, cache);
+  expect((await safe.json()).sections[1]).toEqual(fresh.sections[1]);
 });
 
 test('Widget does not hide a 503 when no last-known-good payload exists', async () => {
