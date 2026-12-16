@@ -334,6 +334,8 @@ If v2 still fails, Android tries the legacy endpoint. When the v2 failure is tra
 
 ## Cache and diagnostics
 
+Public Widget v2 responses are not HTTP-cacheable. The Worker keeps a separate last-known-good cache for both v2 endpoint aliases and may return an explicitly labeled fallback. Cached HSL source data five minutes old or older is replaced by an empty `HSL / STALE` section. A departure that has already passed cannot be returned as the LIVE primary from that cache. Other widget sections and the client-side freshness and recovery paths remain independent.
+
 The widget keeps the latest compatible payload in SharedPreferences.
 
 - v2 success -> cache rich payload and schedule HSL source-freshness, HSL guard/rollover and Electricity quarter boundary alarms

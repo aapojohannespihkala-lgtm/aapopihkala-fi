@@ -494,11 +494,10 @@ test('widget refresh recovers live buses after a rates-triggered 503 without los
 
 test('widget endpoints never cache transient 5xx responses', () => {
   expect(widgetResponseCacheControl(503)).toBe('no-store');
-  expect(widgetV2CacheControl('prod', false)).toBe('no-store');
-  expect(widgetV2CacheControl('dev', true)).toBe('no-store');
+  expect(widgetV2CacheControl()).toBe('private, no-store');
 });
 
-test('healthy production widget responses permit stale-on-error edge fallback', () => {
+test('v2 owns fallback in the Worker instead of exposing live countdowns to stale-on-error HTTP caching', () => {
   expect(widgetResponseCacheControl(200)).toContain('stale-if-error=86400');
-  expect(widgetV2CacheControl('prod', true)).toContain('stale-if-error=86400');
+  expect(widgetV2CacheControl()).toBe('private, no-store');
 });
