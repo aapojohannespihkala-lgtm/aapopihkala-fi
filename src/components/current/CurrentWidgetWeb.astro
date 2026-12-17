@@ -51,6 +51,9 @@ const isPreview = mode === 'preview';
       const WIDGET_CACHE_KEY = 'current-widget-v2-prod:last-good';
       const RETRY_DELAY_MS = 60_000;
       const REQUEST_TIMEOUT_MS = 12_000;
+      const HSL_REFRESH_MS = 4 * 60_000;
+      const HSL_MAX_AGE_MS = 5 * 60_000;
+      let loading = false;
       const MAX_READY_AGE_MS = 10 * 60_000;
       const FUTURE_CLOCK_SKEW_MS = 60_000;
 
@@ -86,6 +89,9 @@ const isPreview = mode === 'preview';
         // A valid response must also render four real sections in every layout.
         // The standalone large renderer only recognizes these six section IDs.
         const renderableIds = new Set(['weather', 'electricity', 'markets', 'hsl', 'rates', 'liiga']);
+        if (value.sections.some((section) => section.id === 'hsl' && section.primary === '--')) {
+          renderableIds.delete('hsl');
+        }
         return ['compact', 'medium', 'large'].every((layout) => {
           const ids = value.layouts?.[layout];
           return Array.isArray(ids) && new Set(ids).size === ids.length &&
@@ -114,12 +120,51 @@ const isPreview = mode === 'preview';
         }
       };
 
-      const scheduleRetry = () => {
+      const hslOf = (value) => value?.sections.find((section) => section.id === 'hsl');
+      const hslTime = (section) => Date.parse(section?.fetchedAt ?? '');
+      const hslFresh = (section) => {
+        const age = Date.now() - hslTime(section);
+        return age >= -FUTURE_CLOCK_SKEW_MS && age < HSL_MAX_AGE_MS;
+      };
+
+      // An older aggregate may carry a newer HSL observation (and vice versa).
+      const newestHsl = (base, other) => {
+        const current = hslOf(base);
+        const candidate = hslOf(other);
+        if (!hslFresh(candidate) || candidate.detail === 'STALE' ||
+            (hslFresh(current) && hslTime(current) >= hslTime(candidate))) return base;
+        const sections = base.sections.filter((section) => section.id !== 'hsl');
+        sections.splice(3, 0, candidate);
+        return { ...base, sections };
+      };
+
+      const displayedHsl = (section) => {
+        if (isPreview || section.id !== 'hsl') return section;
+        const now = Date.now();
+        const fresh = hslFresh(section);
+        const rows = fresh && Array.isArray(section.rows)
+          ? section.rows.filter((row) => Number.isFinite(row?.countdownTargetMs) && row.countdownTargetMs > now)
+          : [];
+        const minutes = (target) => Math.ceil((target - now) / 60_000) + ' MIN';
+        if (fresh && Number.isFinite(section.countdownTargetMs) && section.countdownTargetMs > now) {
+          return { ...section, primary: minutes(section.countdownTargetMs), rows };
+        }
+        const next = rows[0];
+        if (next) return { ...section, rows, countdownTargetMs: next.countdownTargetMs,
+          primary: minutes(next.countdownTargetMs), secondary: next.secondary ?? next.label,
+          tone: next.tone, detail: next.value + (next.tone === 'accent' ? ' / LIVE' : ' / SCHED') };
+        // Legacy rows without absolute targets cannot be advertised as live.
+        return { ...section, primary: '--', secondary: undefined, tone: 'neutral',
+          detail: fresh && section.detail === 'NO DEPARTURES' ? section.detail : 'STALE',
+          countdownTargetMs: undefined, rows: [] };
+      };
+
+      const scheduleRetry = (delay = RETRY_DELAY_MS) => {
         if (isPreview || retryTimer !== null) return;
         retryTimer = window.setTimeout(() => {
           retryTimer = null;
           void load();
-        }, RETRY_DELAY_MS);
+        }, delay);
       };
 
       const clearRetry = () => {
@@ -485,8 +530,22 @@ const isPreview = mode === 'preview';
         }
       };
 
+      let lastHslDisplay = '';
+      const updateDepartures = () => {
+        const hsl = hslOf(payload);
+        if (!hsl || !widget || !payload.layouts[size]?.includes('hsl')) return;
+        const current = displayedHsl(hsl);
+        const key = [current.primary, current.countdownTargetMs, current.detail].join('/');
+        if (key !== lastHslDisplay) {
+          const card = widget.querySelector('[data-section="hsl"]');
+          if (card) card.outerHTML = size === 'large' ? renderAndroidSplit(current) : renderSection(current);
+          lastHslDisplay = key;
+        }
+      };
+
       const updateStandaloneClock = () => {
         if (isPreview || !widget) return;
+        updateDepartures();
         const header = currentHeaderDateTime();
         const clock = widget.querySelector('[data-live-clock]');
         const date = widget.querySelector('[data-live-date]');
@@ -567,7 +626,7 @@ const isPreview = mode === 'preview';
         const header = currentHeaderDateTime();
         const byId = new Map(payload.sections.map((section) => [section.id, section]));
         const ids = payload.layouts[size] ?? [];
-        const sections = ids.map((id) => byId.get(id)).filter(Boolean);
+        const sections = ids.map((id) => byId.get(id)).filter(Boolean).map(displayedHsl);
 
         if (!isPreview && size === 'large') {
           widget.innerHTML = `
@@ -610,6 +669,9 @@ const isPreview = mode === 'preview';
       };
 
       const load = async () => {
+        if (!isPreview && loading) return;
+        loading = true;
+        clearRetry();
         if (status) status.textContent = 'Loading widget payload...';
         if (root) root.dataset.loadState = 'loading';
         try {
@@ -624,17 +686,17 @@ const isPreview = mode === 'preview';
           if (!isUsablePayload(nextPayload)) throw new Error('invalid widget payload');
           // A successful HTTP response can still contain hours-old edge data.
           // Never replace a newer last-good payload with an older response.
-          const cachedPayload = readCachedPayload();
+          const cachedPayload = readCachedPayload() ?? (!isPreview ? payload : null);
           const cachedAt = generatedAtMs(cachedPayload);
           const receivedAt = generatedAtMs(nextPayload);
           const preferCached = cachedAt !== null &&
             cachedAt <= Date.now() + FUTURE_CLOCK_SKEW_MS &&
             (receivedAt === null || cachedAt > receivedAt);
-          payload = preferCached ? cachedPayload : nextPayload;
+          payload = preferCached ? newestHsl(cachedPayload, nextPayload) : newestHsl(nextPayload, cachedPayload);
           // Keep the newest usable response for a later network failure, even
           // when the response itself is stale or marked as server fallback.
           // Reject implausible future timestamps from the last-good cache.
-          if (!preferCached && (receivedAt === null || receivedAt <= Date.now() + FUTURE_CLOCK_SKEW_MS)) {
+          if (preferCached || receivedAt === null || receivedAt <= Date.now() + FUTURE_CLOCK_SKEW_MS) {
             storeCachedPayload(payload);
           }
           render();
@@ -650,10 +712,15 @@ const isPreview = mode === 'preview';
           } else {
             clearRetry();
             if (root) root.dataset.loadState = 'ready';
+            const hsl = hslOf(payload);
+            if (payload.layouts.large.includes('hsl')) {
+              const due = hslTime(hsl) + HSL_REFRESH_MS - Date.now();
+              scheduleRetry(hsl && displayedHsl(hsl).detail !== 'STALE' && due > 0 ? due : RETRY_DELAY_MS);
+            }
           }
         } catch (error) {
           const message = error instanceof Error ? error.message : 'unknown error';
-          const cached = readCachedPayload();
+          const cached = readCachedPayload() ?? (!isPreview ? payload : null);
           if (cached) {
             payload = cached;
             render();
@@ -678,6 +745,8 @@ const isPreview = mode === 'preview';
             `;
           }
           scheduleRetry();
+        } finally {
+          loading = false;
         }
       };
 
@@ -701,6 +770,16 @@ const isPreview = mode === 'preview';
       void load();
       if (!isPreview) {
         window.setInterval(updateStandaloneClock, 1000);
+        const resume = () => {
+          if (document.hidden) return;
+          updateStandaloneClock();
+          const source = hslOf(payload);
+          if (root?.dataset.loadState !== 'ready' ||
+              (payload?.layouts.large.includes('hsl') &&
+               (!hslFresh(source) || Date.now() - hslTime(source) >= HSL_REFRESH_MS))) void load();
+        };
+        document.addEventListener('visibilitychange', resume);
+        window.addEventListener('online', resume);
         window.addEventListener('resize', updateStandaloneLayout, { passive: true });
         window.visualViewport?.addEventListener('resize', updateStandaloneLayout, { passive: true });
       }

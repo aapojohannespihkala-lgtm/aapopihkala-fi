@@ -1,6 +1,6 @@
 import { onRequestGet as getElectricityMonthResponse } from './electricity-month';
 import { fetchLiigaResponse } from './liiga';
-import { fetchWidgetHslData, type WidgetHslData } from './widget-hsl';
+import { fetchWidgetHslData, freshHsl, type WidgetHslData } from './widget-hsl';
 import { onRequestGet as getWidgetResponse, WIDGET_WEATHER_SOURCE } from './widget';
 
 type Tone = 'neutral' | 'positive' | 'negative' | 'accent';
@@ -93,6 +93,7 @@ type SolarForecastResponse = {
 
 type WidgetV2Context = {
   request: Request;
+  loadHsl?: () => Promise<WidgetHslData | null>;
   loadPortfolioResponse?: () => Promise<Response>;
   env?: {
     DIGITRANSIT_API_KEY?: string;
@@ -488,7 +489,12 @@ const hslCountdown = (departureAt: string, now: number) => {
   return `${Math.ceil(delta / 60_000)} MIN`;
 };
 
-const buildHslSection = (
+export const unavailableHsl = (detail = 'STALE'): WidgetSection => ({
+  id: 'hsl', index: '04', label: 'HSL', primary: '--', detail,
+  tone: 'neutral', span: 'full', layout: 'split', rows: [],
+});
+
+export const buildHslSection = (
   data: WidgetHslData | null,
   generatedAt: string
 ): WidgetSection | null => {
@@ -700,6 +706,7 @@ export const buildWidgetV2Payload = (
 // Otherwise the Worker must see a 503 and preserve its last-known-good cache.
 export const widgetV2HasRenderableSections = (payload: WidgetV2Payload) => {
   const ids = new Set(payload.sections
+    .filter((section) => !(section.id === 'hsl' && section.primary === '--'))
     .filter((section) => section.id.trim() && section.label.trim() && section.primary.trim())
     .map((section) => section.id));
   return (['compact', 'medium', 'large'] as const).every((layout) =>
@@ -709,13 +716,11 @@ export const widgetV2HasRenderableSections = (payload: WidgetV2Payload) => {
 export const onRequestGet = async (context: WidgetV2Context) => {
   const url = new URL(context.request.url);
   const channel = url.searchParams.get('channel') === 'dev' ? 'dev' : 'prod';
-  const generatedAt = new Date().toISOString();
-
-  const [baseResponse, liigaResponse, solar, hsl, electricityMonthResponse] = await Promise.all([
+  const [baseResponse, liigaResponse, solar, observation, electricityMonthResponse] = await Promise.all([
     getWidgetResponse({ request: context.request, loadPortfolioResponse: context.loadPortfolioResponse }),
     fetchLiigaResponse(4_000),
     fetchSolarData(),
-    fetchWidgetHslData({
+    context.loadHsl ? context.loadHsl() : fetchWidgetHslData({
       request: context.request,
       apiKey: context.env?.DIGITRANSIT_API_KEY,
       timeoutMs: 4_000,
@@ -727,16 +732,28 @@ export const onRequestGet = async (context: WidgetV2Context) => {
     readJson<LiigaData>(liigaResponse),
     readJson<ElectricityMonthData>(electricityMonthResponse),
   ]);
+  // Evaluate departures at delivery, after the slowest source has finished.
+  const hsl = observation && freshHsl(observation.fetchedAt) ? observation : null;
   const payload = buildWidgetV2Payload(
     base,
     liiga,
     channel,
-    generatedAt,
+    new Date().toISOString(),
     solar,
     hsl,
     finiteNumber(electricityMonth?.average),
   );
   const hasSections = widgetV2HasRenderableSections(payload);
+  // A status card must never count towards the four real sections.
+  if (hasSections && !payload.sections.some(({ id }) => id === 'hsl')) {
+    const status = unavailableHsl(hsl ? 'NO DEPARTURES' : 'STALE');
+    if (hsl) status.fetchedAt = hsl.fetchedAt;
+    payload.sections.splice(3, 0, status);
+    for (const section of payload.sections) {
+      if (section.id === 'rates') section.index = '05';
+      if (section.id === 'liiga') section.index = '06';
+    }
+  }
 
   return Response.json(
     hasSections ? payload : { ...payload, error: 'widget_data_unavailable' },

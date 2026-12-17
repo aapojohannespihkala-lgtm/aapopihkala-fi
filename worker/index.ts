@@ -7,7 +7,8 @@ import { onRequestGet as getPortfolioResponse } from '../functions/api/current/p
 import { diagnoseCurrentFundSource } from '../functions/api/current/portfolio-source-diagnostics';
 import { onRequestGet as getSnapshotPortfolioResponse } from '../functions/api/current/portfolio-snapshot';
 import { onRequestGet as getWidgetResponse } from '../functions/api/current/widget';
-import { onRequestGet as getWidgetV2Response } from '../functions/api/current/widget-v2';
+import { fetchWidgetHslData, freshHsl, HSL_MAX_AGE_SECONDS, type WidgetHslData } from '../functions/api/current/widget-hsl';
+import { buildHslSection, unavailableHsl, onRequestGet as getWidgetV2Response } from '../functions/api/current/widget-v2';
 import { fetchLiigaResponse, onRequestGet as getLiigaResponse } from '../functions/api/current/liiga';
 import { onRequestGet as getLiigaScheduleResponse } from '../functions/api/current/liiga-schedule';
 import {
@@ -42,7 +43,6 @@ const SNAPSHOT_LIIGA_UPSTREAM_TIMEOUT_MS = 4_000;
 const WIDGET_LAST_KNOWN_GOOD_TTL_SECONDS = 24 * 60 * 60;
 const WIDGET_LIVE_WAIT_MS = 4_000;
 const WIDGET_FRESH_CACHE_MS = 90_000;
-const WIDGET_HSL_STALE_MS = 5 * 60_000;
 const MARKETS_FRESH_CACHE_MS = 3 * 60_000;
 const PORTFOLIO_FRESH_CACHE_MS = 5 * 60_000;
 const PORTFOLIO_LAST_KNOWN_GOOD_TTL_SECONDS = 24 * 60 * 60;
@@ -142,45 +142,102 @@ const widgetCacheKeys = (request: Request) => {
   ];
 };
 
-// Cached LIVE HSL data cannot remain realtime after its source timestamp or
-// departure has expired. Keep the section and layout, not an expired countdown.
-const guardCachedWidgetHsl = async (response: Response): Promise<Response> => {
+type LoadHsl = () => Promise<WidgetHslData | null>;
+
+// The full widget can miss its deadline even when Digitransit is fast.
+// Share one bounded request between the aggregate and the fallback. Only a
+// failed source may reuse a previous observation, never a valid empty result.
+export const widgetHslLoader = (
+  request: Request,
+  fetchData: LoadHsl,
+  cache = defaultResponseCache(),
+  ctx?: WorkerExecutionContext,
+): LoadHsl => {
+  const url = new URL(request.url);
+  const channel = url.searchParams.get('channel') === 'dev' ? 'dev' : 'prod';
+  const key = new Request(new URL('/_widget-cache/hsl-v1?channel=' + channel, url));
+  const read = async () => {
+    const data = await fetchData().catch(() => null);
+    if (!cache || url.searchParams.has('live_smoke')) return data;
+    if (data) {
+      const save = async () => {
+        const previous = await cache.match(key);
+        const stamp = previous?.headers.get('X-HSL-Fetched-At');
+        if (stamp && Date.parse(stamp) > Date.parse(data.fetchedAt)) return;
+        await cache.put(key, Response.json(data, { headers: {
+          'Cache-Control': `public, max-age=${HSL_MAX_AGE_SECONDS}`, 'X-HSL-Fetched-At': data.fetchedAt,
+        } }));
+      };
+      const write = save().catch(() => undefined);
+      if (ctx) ctx.waitUntil(write);
+      else await write;
+      return data;
+    }
+    try {
+      const saved = await cache.match(key);
+      const old = saved?.ok ? await saved.json() as WidgetHslData : null;
+      return old && freshHsl(old.fetchedAt) && Array.isArray(old.departures) ? old : null;
+    } catch {
+      return null;
+    }
+  };
+  let pending: ReturnType<LoadHsl> | undefined;
+  return () => pending ??= read();
+};
+
+const guardCachedWidgetHsl = async (response: Response, loadHsl?: LoadHsl): Promise<Response> => {
   try {
     const payload = asRecord(await response.clone().json());
     if (!payload || !Array.isArray(payload.sections)) return response;
+    const sections: unknown[] = payload.sections;
+    const index = sections.findIndex((entry) => asRecord(entry)?.id === 'hsl');
+    const old = asRecord(sections[index]);
+    const fallback = response.headers.has('X-Widget-Fallback');
+    const valid = () => old && freshHsl(old.fetchedAt) &&
+      typeof old.countdownTargetMs === 'number' && old.countdownTargetMs > Date.now();
+    const data = loadHsl && (fallback || !valid()) ? await loadHsl() : null;
     const now = Date.now();
-    const isFuture = (target: unknown) =>
-      typeof target === 'number' && Number.isFinite(target) && target > now;
-    let changed = false;
-    const sections = payload.sections.map((entry: unknown) => {
-      const section = asRecord(entry);
-      if (section?.id !== 'hsl') return entry;
-      const fetchedAt = typeof section.fetchedAt === 'string' ? Date.parse(section.fetchedAt) : NaN;
-      const age = now - fetchedAt;
-      const sourceFresh = Number.isFinite(age) && age >= 0 && age < WIDGET_HSL_STALE_MS;
-      const sourceRows: unknown[] = Array.isArray(section.rows) ? section.rows : [];
-      const rows = sourceFresh
-        ? sourceRows.filter((row) => isFuture(asRecord(row)?.countdownTargetMs))
+    let next: Record<string, unknown> | null = null;
+    if (data && freshHsl(data.fetchedAt)) {
+      next = buildHslSection(data, new Date(now).toISOString()) ??
+        { ...unavailableHsl('NO DEPARTURES'), fetchedAt: data.fetchedAt };
+    } else if (old) {
+      const rows = freshHsl(old.fetchedAt) && Array.isArray(old.rows)
+        ? old.rows.filter((row) => typeof row?.countdownTargetMs === 'number' && row.countdownTargetMs > now)
         : [];
-      if (sourceFresh && isFuture(section.countdownTargetMs)) {
-        if (rows.length === sourceRows.length) return entry;
-        changed = true;
-        return { ...section, rows };
+      if (valid()) {
+        const primary = Math.ceil((Number(old.countdownTargetMs) - now) / 60_000) + ' MIN';
+        next = { ...old, primary, rows };
+      } else if (rows.length) {
+        const first = rows[0];
+        const live = first.tone === 'accent';
+        next = { ...old, rows, countdownTargetMs: first.countdownTargetMs,
+          primary: Math.ceil((first.countdownTargetMs - now) / 60_000) + ' MIN',
+          secondary: first.secondary ?? first.label, tone: first.tone,
+          detail: first.value + (live ? ' / LIVE' : ' / SCHED') };
+      } else {
+        next = { ...unavailableHsl(), fetchedAt: old.fetchedAt };
       }
-      changed = true;
-      const stale: Record<string, unknown> = {
-        ...section, primary: '--', detail: 'STALE', tone: 'neutral', rows,
-      };
-      delete stale.secondary;
-      delete stale.countdownTargetMs;
-      return stale;
-    });
-    if (!changed) return response;
+    }
+    if (!next && loadHsl) next = unavailableHsl();
+    if (!next) return response;
+    if (index >= 0) sections[index] = next;
+    else {
+      sections.splice(3, 0, next);
+      for (const entry of sections) {
+        const section = asRecord(entry);
+        if (section?.id === 'rates') section.index = '05';
+        if (section?.id === 'liiga') section.index = '06';
+      }
+    }
+    // Preserve the aggregate's age and fallback flag. Entity and cache headers
+    // from the internal snapshot cannot describe this newly composed body.
     const headers = new Headers(response.headers);
-    for (const header of ['content-length', 'content-encoding', 'etag', 'last-modified']) {
+    for (const header of ['content-length', 'content-encoding', 'etag', 'last-modified', 'age', 'cf-cache-status']) {
       headers.delete(header);
     }
-    return Response.json({ ...payload, sections }, { status: response.status, headers });
+    headers.set('X-Widget-HSL', next.primary === '--' ? 'unavailable' : data ? 'independent' : 'snapshot');
+    return Response.json(payload, { status: response.status, headers });
   } catch {
     return response;
   }
@@ -190,6 +247,7 @@ const widgetFallbackResponse = async (
   keys: Request[],
   cache: ResponseCache,
   guardHsl: boolean,
+  loadHsl?: LoadHsl,
 ): Promise<Response | null> => {
   for (const key of keys) {
     try {
@@ -199,7 +257,7 @@ const widgetFallbackResponse = async (
       headers.set('Cache-Control', 'private, no-store');
       headers.set('X-Widget-Fallback', 'last-known-good');
       const response = new Response(fallback.body, { status: 200, headers });
-      return guardHsl ? guardCachedWidgetHsl(response) : response;
+      return guardHsl ? guardCachedWidgetHsl(response, loadHsl) : response;
     } catch {
       // Try the other compatible Widget cache alias before giving up.
     }
@@ -227,6 +285,7 @@ export const serveWidgetWithLastKnownGood = async (
   liveWaitMs = WIDGET_LIVE_WAIT_MS,
   waitUntil?: (promise: Promise<void>) => void,
   preferRecentCache = false,
+  loadHsl?: LoadHsl,
 ) => {
   const url = new URL(request.url);
   const isV2 = isWidgetV2(url);
@@ -236,7 +295,7 @@ export const serveWidgetWithLastKnownGood = async (
       const recent = await recentCachedResponse(
         cache, key, 'X-Widget-Cached-At', WIDGET_FRESH_CACHE_MS, 'X-Widget-Cache',
       );
-      if (recent) return isV2 ? guardCachedWidgetHsl(recent) : recent;
+      if (recent) return isV2 ? guardCachedWidgetHsl(recent, loadHsl) : recent;
     }
   }
   const loadPromise = load();
@@ -282,7 +341,7 @@ export const serveWidgetWithLastKnownGood = async (
   };
 
   if (response === null) {
-    const fallback = await widgetFallbackResponse(keys, cache, isV2);
+    const fallback = await widgetFallbackResponse(keys, cache, isV2, loadHsl);
     if (fallback) {
       // A late successful live response must refresh the cache even after fallback.
       waitUntil?.(loadPromise.then(cacheHealthyResponse).catch(() => undefined));
@@ -300,7 +359,7 @@ export const serveWidgetWithLastKnownGood = async (
 
   if (response.status !== 503) return response;
 
-  return (await widgetFallbackResponse(keys, cache, isV2)) ?? response;
+  return (await widgetFallbackResponse(keys, cache, isV2, loadHsl)) ?? response;
 };
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -686,15 +745,19 @@ const worker = {
       if (request.method !== 'GET') return methodNotAllowed();
       const isV2 = isWidgetV2(url);
       const loadPortfolioResponse = shareWidgetPortfolio(request);
+      const loadHsl = isV2 ? widgetHslLoader(request, () => fetchWidgetHslData({
+        request, apiKey: env.DIGITRANSIT_API_KEY,
+      }), undefined, ctx) : undefined;
       return serveWidgetWithLastKnownGood(
         request,
         () => isV2
-          ? getWidgetV2Response({ request, env, loadPortfolioResponse })
+          ? getWidgetV2Response({ request, env, loadPortfolioResponse, loadHsl })
           : getWidgetResponse({ request, loadPortfolioResponse }),
         undefined,
         WIDGET_LIVE_WAIT_MS,
         ctx?.waitUntil.bind(ctx),
         true,
+        loadHsl,
       );
     }
     if (url.pathname === LIIGA_PATH) {

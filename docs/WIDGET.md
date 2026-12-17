@@ -120,7 +120,7 @@ Important: `/api/current/widget?v=2` is not the canonical rich Android presentat
 
 The presentation builder is `functions/api/current/widget-v2.ts`.
 
-HSL uses a dedicated bounded widget adapter. HSL upstream failure should omit only HSL; it must not invalidate an otherwise usable v2 payload.
+HSL uses a bounded departure query. If the source fails, the widget can reuse a recent observation. A valid empty result supersedes earlier departures. An HSL status card never counts toward the four required data sections.
 
 Weather and solar data share the same server-side source configuration so coordinates/timezone cannot drift independently.
 
@@ -334,7 +334,9 @@ If v2 still fails, Android tries the legacy endpoint. When the v2 failure is tra
 
 ## Cache and diagnostics
 
-Public Widget v2 responses are not HTTP-cacheable. The Worker keeps a separate last-known-good cache for both v2 endpoint aliases and may return an explicitly labeled fallback. Cached HSL source data five minutes old or older is replaced by an empty `HSL / STALE` section. A departure that has already passed cannot be returned as the LIVE primary from that cache. Other widget sections and the client-side freshness and recovery paths remain independent.
+Both v2 routes return private, non-cacheable responses. When another source is slow or fails, the Worker can combine a last-known-good widget with the same request's HSL observation. The fallback keeps its original generatedAt and X-Widget-Fallback. HSL freshness follows its own fetchedAt. The private cache key separates prod and dev, and live_smoke bypasses the HSL cache. X-Widget-HSL on a recomposed response indicates independent, snapshot or unavailable.
+
+Only future departures from observations under five minutes old can be LIVE. A valid result without upcoming departures shows NO DEPARTURES. If the source fails without usable data, the card shows STALE. The standalone web widget advances to the next departure locally, refreshes after four minutes and retries after a minute on failure. Check the HSL timestamp separately from the footer.
 
 The widget keeps the latest compatible payload in SharedPreferences.
 
@@ -343,7 +345,7 @@ The widget keeps the latest compatible payload in SharedPreferences.
 - v2 still fails -> try legacy
 - legacy success -> retain a recent compatible rich v2 cache for transient v2 failures, otherwise cache legacy and identify fallback in footer
 - v2 + legacy failure -> preserve previous cache and keep/reschedule usable local temporal targets
-- optional section failure inside valid v2 -> omit only that section; HSL freshness scheduling still retries later
+- optional section failure inside valid v2 -> preserve other sections and retry HSL using its own freshness schedule
 
 Realtime stale guards use section source timestamps when available. Weather and Electricity prefer `observedAt`, then `fetchedAt`, while old compatible payloads continue to fall back to payload `generatedAt`. HSL keeps its own fetched timestamp and local future schedule fallback rules. Once HSL is over five minutes old, cached LIVE rows are discarded; only still-future static schedule rows may remain until fresh network data arrives. If no safe schedule rows remain, Android keeps an empty `HSL / STALE` section with `--` instead of silently removing HSL.
 
