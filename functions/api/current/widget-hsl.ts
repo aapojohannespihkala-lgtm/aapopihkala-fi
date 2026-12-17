@@ -13,6 +13,12 @@ export type WidgetHslData = {
   departures: WidgetHslDeparture[];
 };
 
+export const HSL_MAX_AGE_SECONDS = 300;
+export const freshHsl = (stamp: unknown) => {
+  const age = typeof stamp === 'string' ? Date.now() - Date.parse(stamp) : NaN;
+  return age >= 0 && age < HSL_MAX_AGE_SECONDS * 1000;
+};
+
 type FetchWidgetHslOptions = {
   request: Request;
   apiKey?: string;
@@ -55,7 +61,9 @@ export const fetchWidgetHslData = async ({
   if (!isRecord(payload) || !Array.isArray(payload.departures)) return null;
 
   const departures = payload.departures.filter(isWidgetDeparture);
-  if (departures.length === 0) return null;
+  // A verified empty timetable supersedes previous departures. Only a
+  // failed request may reuse the last successful source observation.
+  if (!departures.length && payload.departures.length) return null;
 
   return {
     fetchedAt: typeof payload.fetchedAt === 'string'

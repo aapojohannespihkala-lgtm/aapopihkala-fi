@@ -8,6 +8,7 @@ import worker, {
   serveCurrentFeedWithLastKnownGood,
   servePortfolioWithLastKnownGood,
   serveWidgetWithLastKnownGood,
+  widgetHslLoader,
 } from '../../worker/index';
 
 const workerFirstPaths = [
@@ -842,9 +843,62 @@ test('Widget v2 never serves expired or stale HSL departures as live from its ca
   expect((await recent.json()).sections[1]).toMatchObject({ detail: 'STALE', rows: [] });
 
   const fresh = body(0, now + 180_000);
+  fresh.sections[1].primary = '3 MIN';
   await serveWidgetWithLastKnownGood(request, async () => Response.json(fresh), cache);
   const safe = await serveWidgetWithLastKnownGood(request, fail, cache);
   expect((await safe.json()).sections[1]).toEqual(fresh.sections[1]);
+});
+
+test('Widget v2 serves fresh HSL even when another feed misses the deadline or returns 503', async () => {
+  const entries = new Map<string, Response>();
+  const cache = {
+    match: async (key: Request) => entries.get(key.url)?.clone(),
+    put: async (key: Request, value: Response) => { entries.set(key.url, value.clone()); },
+  };
+  const request = new Request('https://example.test/api/current/widget-v2?channel=prod');
+  const alias = new Request('https://example.test/api/current/widget?v=2&channel=prod');
+  const now = Date.now();
+  const generatedAt = new Date(now - 90 * 60_000).toISOString();
+  const base = { schemaVersion: 2, generatedAt, sections: [
+    { id: 'weather', primary: '2°C' }, { id: 'hsl', fetchedAt: generatedAt, detail: 'OLD / LIVE' },
+  ] };
+  await serveWidgetWithLastKnownGood(request, async () => Response.json(base), cache);
+  const source = { fetchedAt: new Date(now).toISOString(), departures: [{
+    route: '121', headsign: 'Tapiola', realtime: true, departureAt: new Date(now + 210_000).toISOString(),
+  }] };
+  let calls = 0;
+  const loadHsl = widgetHslLoader(alias, async () => { calls++; return source; }, cache);
+  const stalled = async () => {
+    await loadHsl();
+    return new Promise<Response>(() => {});
+  };
+  const result = await serveWidgetWithLastKnownGood(alias, stalled, cache, 10, undefined, false, loadHsl);
+  expect(result.headers.get('x-widget-fallback')).toBe('last-known-good');
+  expect(result.headers.get('cache-control')).toBe('private, no-store');
+  const body = await result.json();
+  expect(body.generatedAt).toBe(generatedAt);
+  expect(body.sections[0]).toEqual(base.sections[0]);
+  expect(body.sections[1]).toMatchObject({ primary: '4 MIN', fetchedAt: source.fetchedAt,
+    countdownTargetMs: now + 210_000, detail: expect.stringContaining('/ LIVE') });
+  expect(calls).toBe(1);
+
+  const failed = async () => Response.json({}, { status: 503 });
+  const offline = async () => null;
+  const recovered = await serveWidgetWithLastKnownGood(request, failed, cache, 10, undefined, false,
+    widgetHslLoader(request, offline, cache));
+  expect((await recovered.json()).sections[1]).toEqual(body.sections[1]);
+  for (const suffix of ['?channel=dev', '?channel=prod&live_smoke=1']) {
+    expect(await widgetHslLoader(new Request('https://example.test/api/current/widget-v2' + suffix),
+      offline, cache)()).toBeNull();
+  }
+  const empty = { ...source, departures: [] };
+  const noService = await serveWidgetWithLastKnownGood(request, failed, cache, 10, undefined, true,
+    widgetHslLoader(request, async () => empty, cache));
+  expect((await noService.json()).sections[1]).toMatchObject({ detail: 'NO DEPARTURES', rows: [] });
+  expect(await widgetHslLoader(alias, offline, cache)()).toEqual(empty);
+  entries.set('https://example.test/_widget-cache/hsl-v1?channel=prod',
+    Response.json({ ...source, fetchedAt: new Date(now - 300_000).toISOString() }));
+  expect(await widgetHslLoader(alias, offline, cache)()).toBeNull();
 });
 
 test('Widget does not hide a 503 when no last-known-good payload exists', async () => {
