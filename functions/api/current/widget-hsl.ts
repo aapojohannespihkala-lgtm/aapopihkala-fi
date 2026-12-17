@@ -47,6 +47,7 @@ export const fetchWidgetHslData = async ({
     request: hslRequest,
     apiKey,
     timeoutMs,
+    includeVehiclePositions: false,
   });
   if (!response.ok) return null;
 

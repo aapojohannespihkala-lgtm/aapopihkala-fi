@@ -50,6 +50,7 @@ type FetchHslOptions = {
   apiKey?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  includeVehiclePositions?: boolean;
 };
 
 const DIGITRANSIT_URL = 'https://api.digitransit.fi/routing/v2/hsl/gtfs/v1';
@@ -103,6 +104,36 @@ const DEPARTURES_QUERY = `
             scheduledDeparture
           }
         }
+      }
+    }
+  }
+`;
+
+// Widget v2 uses departure times only; the full Current view still needs trip
+// geometry and the network-wide vehicle feed to show positions and passage.
+const DEPARTURES_ONLY_QUERY = `
+  query CurrentHslDeparturesOnly(
+    $stopQuery: String!
+    $startTime: Long!
+    $numberOfDepartures: Int!
+  ) {
+    stops(name: $stopQuery) {
+      name
+      code
+      stoptimesWithoutPatterns(
+        startTime: $startTime
+        numberOfDepartures: $numberOfDepartures
+        omitCanceled: true
+        omitNonPickups: true
+      ) {
+        serviceDay
+        scheduledDeparture
+        realtimeDeparture
+        departureDelay
+        realtime
+        realtimeState
+        headsign
+        trip { route { shortName } }
       }
     }
   }
@@ -223,7 +254,8 @@ const journeyKey = (
 
 const normalizeDeparture = (
   value: unknown,
-  routeFilters: Set<string>
+  routeFilters: Set<string>,
+  includeVehiclePositions = true
 ): NormalizedDeparture | null => {
   if (!isRecord(value)) return null;
 
@@ -256,7 +288,7 @@ const normalizeDeparture = (
   const firstScheduledDeparture = tripStoptimes
     .map((stoptime) => isRecord(stoptime) ? finiteNumber(stoptime.scheduledDeparture) : null)
     .find((departure): departure is number => departure !== null);
-  const startDate = formatServiceDate(serviceDay);
+  const startDate = includeVehiclePositions ? formatServiceDate(serviceDay) : null;
   const startTime = firstScheduledDeparture === undefined
     ? null
     : formatGtfsTime(firstScheduledDeparture);
@@ -450,6 +482,7 @@ export const fetchHslDeparturesResponse = async ({
   apiKey,
   fetchImpl = fetch,
   timeoutMs = UPSTREAM_TIMEOUT_MS,
+  includeVehiclePositions = true,
 }: FetchHslOptions) => {
   if (!apiKey) return jsonResponse({ error: 'missing_configuration' }, 503);
 
@@ -484,7 +517,7 @@ export const fetchHslDeparturesResponse = async ({
         'digitransit-subscription-key': apiKey,
       },
       body: JSON.stringify({
-        query: DEPARTURES_QUERY,
+        query: includeVehiclePositions ? DEPARTURES_QUERY : DEPARTURES_ONLY_QUERY,
         variables: {
           stopQuery: stopName || stopCode,
           startTime,
@@ -529,7 +562,7 @@ export const fetchHslDeparturesResponse = async ({
 
     const routeFilters = new Set(routes);
     const normalizedDepartures = stoptimes
-      .map((entry) => normalizeDeparture(entry, routeFilters))
+      .map((entry) => normalizeDeparture(entry, routeFilters, includeVehiclePositions))
       .filter((entry): entry is NormalizedDeparture => Boolean(entry))
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
       .slice(0, MAX_DEPARTURES);
@@ -537,7 +570,7 @@ export const fetchHslDeparturesResponse = async ({
     const stopLat = finiteNumber(stop.lat);
     const stopLon = finiteNumber(stop.lon);
     const vehiclesByJourney = vehicleMapByJourney(
-      await fetchVehiclePositions(fetchImpl, controller.signal)
+      includeVehiclePositions ? await fetchVehiclePositions(fetchImpl, controller.signal) : []
     );
 
     const departures: HslDeparture[] = normalizedDepartures.map((departure) => {
@@ -565,7 +598,7 @@ export const fetchHslDeparturesResponse = async ({
     return jsonResponse(
       {
         source: 'HSL Digitransit',
-        vehicleSource: 'HSL GTFS-RT',
+        ...(includeVehiclePositions ? { vehicleSource: 'HSL GTFS-RT' } : {}),
         fetchedAt: new Date().toISOString(),
         stop: {
           code: stopCode,
