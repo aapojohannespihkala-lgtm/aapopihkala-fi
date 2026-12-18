@@ -227,7 +227,16 @@ test('reference pixels appear in two 3D directions and plan, then return exactly
 test('reference is non-selectable in the real page and works with the mobile menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 }); await open(page);
   await select(page, 'Muu kerros', 'REFERENCE');
+  // The actual 390px mobile UI keeps interaction modes inside the Tools overlay.
+  await page.keyboard.press('Escape');
+  const mobileTools = page.locator('#mobile-interaction-tools-toggle');
+  await expect(mobileTools).toBeVisible();
+  await mobileTools.click();
+  await expect(mobileTools).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#selection-tool-button')).toBeVisible();
   await page.locator('#selection-tool-button').click();
+  await page.keyboard.press('Escape');
+  await expect(mobileTools).toHaveAttribute('aria-expanded', 'false');
   const canvas = page.locator('#private-model-canvas'), rect = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: rect.width / 2, y: rect.height / 2 } });
   await expect(page.locator('#selection-panel')).toBeVisible();
@@ -236,6 +245,83 @@ test('reference is non-selectable in the real page and works with the mobile men
   await expect(sourceIdentity).toHaveText('lower');
   await expect(canvas).toHaveAttribute('data-other-floor-reference-keys', 'upper');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('mobile overlay stays usable at narrow and landscape widths and restores desktop tools', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page);
+  const toolbar = page.locator('.viewer-shell > .toolbar');
+  const toggle = page.locator('#mobile-interaction-tools-toggle');
+  const tools = page.locator('#mobile-interaction-tools');
+  const canvas = page.locator('#private-model-canvas');
+  const selectTool = page.locator('#selection-tool-button');
+  const pickTool = page.locator('#point-pick-tool-button');
+  const measureTool = page.locator('#point-measure-tool-button');
+  const navigateTool = page.locator('#navigate-tool-button');
+
+  // Use one loaded, source-classified local GLB while changing real browser viewport sizes.
+  for (const viewport of [
+    { width: 360, height: 740 },
+    { width: 430, height: 820 },
+    { width: 760, height: 820 },
+    { width: 760, height: 390 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(toolbar).toHaveClass(/mobile-tools-ready/);
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(selectTool).toBeHidden();
+    const layout = await page.evaluate(() => ({
+      wrap: getComputedStyle(document.querySelector('.viewer-shell > .toolbar')!).flexWrap,
+      count: document.querySelectorAll('.viewer-shell > .toolbar > #mobile-interaction-tools').length,
+      scrollFits: document.documentElement.scrollWidth <= innerWidth,
+      canvasHeight: document.querySelector('#private-model-canvas')!.getBoundingClientRect().height,
+      toolbarHeight: document.querySelector('.viewer-shell > .toolbar')!.getBoundingClientRect().height,
+      visibleDesktopIcons: Array.from(document.querySelectorAll('.desk-group > .desk-icon'))
+        .filter(el => getComputedStyle(el).display !== 'none').length,
+      mobileToolsHit: (() => {
+        const toggle = document.querySelector<HTMLElement>('#mobile-interaction-tools-toggle')!;
+        const box = toggle.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit === toggle || toggle.contains(hit);
+      })(),
+    }));
+    expect(layout.wrap, `${viewport.width}px toolbar`).toBe('nowrap');
+    expect(layout.count, 'single original tool DOM node').toBe(1);
+    expect(layout.visibleDesktopIcons, 'desktop shortcuts are in the mobile menus').toBe(0);
+    expect(layout.toolbarHeight, 'mobile controls stay on one row').toBeLessThan(80);
+    expect(layout.mobileToolsHit, 'Työkalut centre receives a real pointer hit').toBe(true);
+    expect(layout.scrollFits, `${viewport.width}px horizontal overflow`).toBe(true);
+    expect(layout.canvasHeight, `${viewport.width}x${viewport.height} canvas`).toBeGreaterThan(80);
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(tools).toBeVisible();
+    await selectTool.click();
+    await expect(selectTool).toHaveAttribute('aria-pressed', 'true');
+    await pickTool.click();
+    await expect(pickTool).toHaveAttribute('aria-pressed', 'true');
+    await measureTool.click();
+    await expect(measureTool).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(tools).toBeHidden();
+
+    // Return to a neutral tool without cloning or unmounting the existing panel dock.
+    await toggle.click();
+    await navigateTool.click();
+    await expect(navigateTool).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+  }
+
+  await page.setViewportSize({ width: 960, height: 720 });
+  await expect(toggle).toBeHidden();
+  await expect(tools).toBeVisible();
+  await expect(toolbar).not.toHaveClass(/mobile-tools-open/);
+  await expect(selectTool).toBeVisible();
+  await expect(navigateTool).toHaveAttribute('aria-pressed', 'true');
+  await expect(canvas).toBeVisible();
 });
 
 test('unclassified models cannot enable other-floor references', async ({ page }) => {
