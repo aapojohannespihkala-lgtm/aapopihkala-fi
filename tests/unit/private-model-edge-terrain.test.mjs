@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEdgeMeshCandidate } from '../../src/scripts/privateModelEdgeVisibility.ts';
+import { isEdgeMeshCandidate, VIEWER_EDGE_CREASE_DEGREES } from '../../src/scripts/privateModelEdgeVisibility.ts';
 
 const options = {
   modelRoot: null,
@@ -25,4 +25,21 @@ test('SCALGO site surface primitives get no edge overlay (owner 7.12.2026: squar
 test('architectural meshes keep their edge overlay', () => {
   for (const name of ['R108_EAVE_SOFFIT_NATURAL_WOOD_RAFTERS_AND_FASCIA_PRINCIPLE_WORK_TEST', 'D_TERRACE_V10_BAY_1_SLATS'])
     assert.equal(isEdgeMeshCandidate(mesh(name), options), true, name);
+});
+
+test('G4 derived outlines suppress fixture and pipe tessellation, not architectural hosts', () => {
+  assert.equal(VIEWER_EDGE_CREASE_DEGREES, 30);
+  for (const name of [
+    'R188_D2F_KITCHEN_SPOT_LIGHT',
+    'R187_CEILING_DOWNLIGHT',
+    'R149_G1_DOWNSPOUT_PIPE',
+    'R160_SERVICE_PIPE',
+    'D2F_LAMP',
+  ]) assert.equal(isEdgeMeshCandidate(mesh(name), options), false, name);
+  for (const name of [
+    'D2F_SKYLIGHT_OPENING_FRAME',
+    'D2F_CEILING_APERTURE_REVEAL',
+    'R188_GABLE_ROOF_SOFFIT',
+    'K17_LOW_WALL',
+  ]) assert.equal(isEdgeMeshCandidate(mesh(name), options), true, name);
 });
