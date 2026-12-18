@@ -503,9 +503,36 @@ export function technicalReviewWaterLineOf(object, root) {
   return 'VESI';
 }
 
-/** Splits VESI into cold (VESI) and hot (VESI_LV); other systems pass through. */
+// R121's three DEVI floor-heating runs are documented design/WORK_TEST paths,
+// not measured installed wiring. Do not infer this subtype from color or geometry.
+const R121_DEVI_ZONE_SOURCE = Object.freeze({
+  A: '2015 DEVI design zone A: DTIP-10 120 m 1200 W, cc 110 mm',
+  B: '2015 DEVI design zone B: DTIP-10 140 m 1400 W, cc 100 mm',
+  C: '2015 DEVI design zone C: DTIP-10 100 m 1000 W, cc 100 mm',
+});
+const R121_DEVI_ZONE_NAME = /^R121_D1F_FLOOR_HEATING_ZONE_([ABC])_/;
+
+/** A floor-heating subtype only from explicit source extras or R121's exact provenance. */
+export function technicalReviewFloorHeatingOf(object, root) {
+  for (let node = object; node && node !== root; node = node.parent) {
+    const extras = node.userData;
+    if (extras?.presentationOnly === true || extras?.m5PresentationRole === 'ARCHITECTURE') return false;
+    if (!extras || !Object.hasOwn(extras, 'm5System')) continue;
+    // Never infer that a current or as-built installation is this 2015 design path.
+    if (extras.m5System !== 'SAHKO' || extras.stage !== 'WORK_TEST_HOST_HOLD' ||
+        extras.current !== false || extras.asBuilt !== false) return false;
+    if (extras.m5ElectricalSubtype === 'FLOOR_HEATING') return true;
+    const zone = typeof node.name === 'string' ? R121_DEVI_ZONE_NAME.exec(node.name)?.[1] : null;
+    return !!zone && extras.r121?.source === R121_DEVI_ZONE_SOURCE[zone];
+  }
+  return false;
+}
+
+/** Split only authenticated source-labeled floor heating from ordinary SAHKO. */
 export function refineTechnicalReviewSystem(system, object, root) {
-  return system === 'VESI' ? technicalReviewWaterLineOf(object, root) : system;
+  if (system === 'VESI') return technicalReviewWaterLineOf(object, root);
+  return system === 'SAHKO' && technicalReviewFloorHeatingOf(object, root)
+    ? 'SAHKO_LATTIALAMMITYS' : system;
 }
 
 /** Sisältö (layer) ids that carry a technical review color. */
