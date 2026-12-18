@@ -17,6 +17,7 @@ The GLB is untrusted data: nothing from it reaches a shell, and text taken from 
 This is a report only. It publishes nothing and makes no CURRENT, as-built or HUMAN_REVIEW claim.
 """
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -36,6 +37,15 @@ SHA_RE = re.compile(r"[0-9a-f]{64}")
 
 class IntakeError(ValueError):
     pass
+
+
+def sha256_file(path):
+    """Rehash the actual GLB bytes, rather than trusting a supplied receipt identity."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def read_gltf_json(path):
@@ -88,17 +98,98 @@ def parents_of(nodes):
 
 
 def node_entry(nodes, index):
-    """Fixture node entry in the R47+ shape: name, mesh, extras, childCount."""
+    """Pin ordered child IDs as well as child count, including empty leaf children."""
     node = nodes[index]
     entry = {"name": node.get("name", "")}
     if "mesh" in node:
         entry["mesh"] = node["mesh"]
     if "extras" in node:
         entry["extras"] = node["extras"]
-    children = node.get("children") or []
+    children = node.get("children", [])
+    if not isinstance(children, list) or any(type(c) is not int or c < 0 or c >= len(nodes) for c in children):
+        raise IntakeError("invalid node children indices")
+    entry["children"] = list(children)
     if children:
         entry["childCount"] = len(children)
     return entry
+
+
+def exact_child_pins(nodes, pinned_nodes):
+    """Reject missing legacy child pins and any order or identity change (SOURCE_HOLD)."""
+    if not isinstance(pinned_nodes, dict) or not pinned_nodes:
+        return False
+    for raw_id, expected in pinned_nodes.items():
+        try:
+            index = int(raw_id)
+        except (ValueError, TypeError):
+            return False
+        if not 0 <= index < len(nodes) or not isinstance(expected, dict):
+            return False
+        child_ids = expected.get("children")
+        actual = nodes[index].get("children", [])
+        if not isinstance(child_ids, list) or not isinstance(actual, list):
+            return False
+        if any(type(c) is not int or c < 0 or c >= len(nodes) for c in child_ids + actual):
+            return False
+        if actual != child_ids:
+            return False
+        if "childCount" in expected and expected["childCount"] != len(child_ids):
+            return False
+    return True
+
+
+def select_base_fixture(gltf, fixture_dir):
+    """Choose the closest pinned compatible predecessor, not the largest R-number.
+
+    These sparse scene/node pins establish structural compatibility, not a
+    cryptographic ancestor-SHA proof. No unique match means SOURCE_HOLD.
+    """
+    if not fixture_dir.is_dir():
+        raise IntakeError("fixture directory missing")
+    scenes = gltf.get("scenes", []) or []
+    nodes = gltf.get("nodes", []) or []
+    counts = {key: len(gltf.get(key, []) or []) for key in COUNT_KEYS}
+    matches = []
+    for path in sorted(fixture_dir.glob("private-model-r*-scene-roots.json")):
+        try:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            base_counts = fixture.get("counts") or {}
+            pinned_scenes = fixture.get("scenes") or {}
+            pinned_nodes = fixture.get("nodes") or {}
+            base_scene_count = base_counts.get("scenes")
+            if not isinstance(base_scene_count, int) or base_scene_count >= counts["scenes"]:
+                continue
+            if any(not isinstance(base_counts.get(k), int) or base_counts[k] > counts[k]
+                   for k in COUNT_KEYS):
+                continue
+            if not pinned_scenes or max(map(int, pinned_scenes)) != base_scene_count - 1:
+                continue
+            if any(not 0 <= int(k) < len(scenes)
+                   or scenes[int(k)].get("name") != entry.get("name")
+                   or list(scenes[int(k)].get("nodes") or []) != entry.get("nodes")
+                   for k, entry in pinned_scenes.items()):
+                continue
+            if not exact_child_pins(nodes, pinned_nodes):
+                continue
+            if any(not 0 <= int(k) < len(nodes)
+                   or any(node_entry(nodes, int(k)).get(field) != value
+                          for field, value in entry.items())
+                   for k, entry in pinned_nodes.items()):
+                continue
+            extras = gltf.get("asset", {}).get("extras") or {}
+            if any(extras.get(k) != v for k, v in (fixture.get("asset") or {}).items()):
+                continue
+            matches.append((base_scene_count, path, fixture))
+        except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+            raise IntakeError(f"unreadable receipt fixture: {path.name}") from exc
+    if not matches:
+        raise IntakeError("no compatible previous receipt fixture (SOURCE_HOLD)")
+    highest = max(x[0] for x in matches)
+    nearest = [x for x in matches if x[0] == highest]
+    if len(nearest) != 1:
+        raise IntakeError("ambiguous same-generation receipt fixtures (SOURCE_HOLD)")
+    _, path, fixture = nearest[0]
+    return path, fixture
 
 
 def build(gltf, base=None):
@@ -265,6 +356,7 @@ def main(argv=None):
     parser.add_argument("--drive-id", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--base-fixture", type=Path)
+    parser.add_argument("--fixture-dir", type=Path, help="select compatible predecessor fixture")
     args = parser.parse_args(argv)
     if not SHA_RE.fullmatch(args.sha256):
         raise SystemExit("invalid sha256")
@@ -275,10 +367,30 @@ def main(argv=None):
     except (IntakeError, OSError) as exc:
         print(f"intake rejected: {exc}", file=sys.stderr)
         return 1
-    base = json.loads(args.base_fixture.read_text(encoding="utf-8")) if args.base_fixture else None
+    try:
+        actual_sha256 = sha256_file(args.glb)
+    except OSError as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
+    if actual_sha256 != args.sha256:
+        print("intake rejected: GLB SHA-256 mismatch", file=sys.stderr)
+        return 1
+    if args.base_fixture and args.fixture_dir:
+        parser.error("--base-fixture and --fixture-dir are mutually exclusive")
+    try:
+        if args.fixture_dir:
+            base_path, base = select_base_fixture(gltf, args.fixture_dir)
+        else:
+            base_path = args.base_fixture
+            base = json.loads(base_path.read_text(encoding="utf-8")) if base_path else None
+        if base is not None and not exact_child_pins(gltf.get("nodes", []) or [], base.get("nodes") or {}):
+            raise IntakeError("base fixture lacks exact ordered child-ID pins (SOURCE_HOLD)")
+    except (IntakeError, OSError, ValueError) as exc:
+        print(f"intake rejected: {exc}", file=sys.stderr)
+        return 1
     report, fixture = build(gltf, base)
     meta = {"driveId": args.drive_id, "name": bounded(args.name, MAX_NAME_CHARS), "size": args.glb.stat().st_size,
-            "sha256": args.sha256, "baseFixture": args.base_fixture.name if args.base_fixture else None,
+            "sha256": args.sha256, "baseFixture": base_path.name if base_path else None,
             "stage": "WORK_TEST", "current": False, "asBuilt": False, "HUMAN_REVIEW": "NOT_RUN"}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.json").write_text(json.dumps({"intake": meta, **report}, ensure_ascii=False, indent=1) + "\n",
