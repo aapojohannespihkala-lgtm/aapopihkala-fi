@@ -531,3 +531,30 @@ test('v2 owns fallback in the Worker instead of exposing live countdowns to stal
   expect(widgetResponseCacheControl(200)).toContain('stale-if-error=86400');
   expect(widgetV2CacheControl()).toBe('private, no-store');
 });
+
+test('widget splits unsorted quarters across both Helsinki clock changes', () => {
+  for (const [midnight, count] of [
+    ['2026-03-28T22:00:00Z', 92],
+    ['2026-10-24T21:00:00Z', 100],
+  ] as const) {
+    const start = Date.parse(midnight);
+    const quarter = 900_000;
+    const rows = Array.from({ length: count + 98 }, (_, index) => {
+      const offset = index - 97;
+      const ms = start + offset * quarter;
+      return {
+        startDate: new Date(ms).toISOString(),
+        endDate: new Date(ms + quarter - 1).toISOString(),
+        price: offset,
+      };
+    }).reverse();
+    const before = summarizeWidgetElectricity(rows, new Date(start - 1));
+    expect(before?.series).toHaveLength(96);
+    expect(before?.price).toBe(-1);
+    expect(before?.tomorrowAverage).toBe((count - 1) / 2);
+    const after = summarizeWidgetElectricity(rows, new Date(start));
+    expect(after?.series).toHaveLength(count);
+    expect(after?.price).toBe(0);
+    expect(after?.tomorrowAverage).toBeNull();
+  }
+});
