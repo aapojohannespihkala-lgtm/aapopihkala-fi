@@ -129,11 +129,22 @@ for (const width of [1280, 390]) test(`main model area/floor, independent camera
   await expect(canvas).toHaveAttribute('data-edge-source-mesh-count', '1');
   await expect(canvas).toHaveAttribute('data-camera-rotation', 'enabled');
   await expect(page.locator('#main-view-scope-note')).toContainText('osittainen');
-  await page.locator('[data-desk-kind="angle"][data-desk-id="top"]').click();
+  if (width <= 760) {
+    // Mobile hides desktop angle shortcuts. Keep the same camera action available in Kamera.
+    await menu(page, '#view-menu');
+    await page.locator('#top-button').click();
+  } else {
+    await page.locator('[data-desk-kind="angle"][data-desk-id="top"]').click();
+  }
   await expect(canvas).toHaveAttribute('data-camera-projection', 'orthographic');
   await expect(canvas).toHaveAttribute('data-main-view-floor', '1F');
   await expect(canvas).toHaveAttribute('data-edge-source-mesh-count', '1');
-  await page.locator('[data-desk-kind="angle"][data-desk-id="orbit"]').click();
+  if (width <= 760) {
+    await menu(page, '#view-menu');
+    await page.locator('#orbit-button').click();
+  } else {
+    await page.locator('[data-desk-kind="angle"][data-desk-id="orbit"]').click();
+  }
   await expect(canvas).toHaveAttribute('data-camera-rotation', 'enabled');
   await expect(canvas).toHaveAttribute('data-main-view-floor', '1F');
   await menu(page, '#preset-menu');
