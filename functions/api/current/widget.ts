@@ -384,12 +384,26 @@ export const summarizeWidgetElectricity = (prices: unknown, now: Date) => {
     })
     .sort((left, right) => left.startMs - right.startMs);
 
+  // Sorted instants have monotone Helsinki dates, even across a repeated hour.
+  // Search three boundaries instead of formatting every quarter twice on both routes.
+  const boundary = (key: string, from: number, after = false) => {
+    let low = from;
+    let high = points.length;
+    while (low < high) {
+      const mid = low + Math.floor((high - low) / 2);
+      const date = getLocalDateKey(points[mid].start);
+      if (date < key || (after && date === key)) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  };
   const today = getLocalDateKey(now);
-  const dayPoints = points.filter((point) => getLocalDateKey(point.start) === today);
-  if (dayPoints.length === 0) return null;
-
   const tomorrow = getNextLocalDateKey(now);
-  const tomorrowPoints = points.filter((point) => getLocalDateKey(point.start) === tomorrow);
+  const start = boundary(today, 0);
+  const split = boundary(tomorrow, start);
+  if (start === split) return null;
+  const dayPoints = points.slice(start, split);
+  const tomorrowPoints = points.slice(split, boundary(tomorrow, split, true));
   const completeTomorrow = isCompleteMarketDay(tomorrowPoints, tomorrow);
   const nowMs = now.getTime();
   const current =
