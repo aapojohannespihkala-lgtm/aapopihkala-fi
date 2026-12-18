@@ -409,7 +409,14 @@ test('standalone large widget scales to tablet width without stretching landscap
 
 test('standalone large widget fills portrait tablet height and distributes all sections', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1200 });
+  await page.clock.setFixedTime(new Date('2026-09-14T09:31:00.000Z'));
   const tabletPayload = payload('prod');
+  Object.assign(tabletPayload.sections.find((section) => section.id === 'hsl')!, {
+    fetchedAt: tabletPayload.generatedAt,
+    countdownTargetMs: Date.parse('2026-09-14T09:35:00.000Z'),
+    rows: [{ label: '125', value: '12:42', tone: 'neutral',
+      countdownTargetMs: Date.parse('2026-09-14T09:42:00.000Z') }],
+  });
   tabletPayload.sections[0].detail = 'Light drizzle / 13° / 17°\n↑07:07 ↓19:18 ☀12H11M';
 
   await page.route(/\/api\/current\/widget-v2\?channel=prod$/, async (route) => {

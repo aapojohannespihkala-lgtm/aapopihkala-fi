@@ -492,13 +492,42 @@ test('widget refresh recovers live buses after a rates-triggered 503 without los
   await expect(page.locator('[data-section="rates"]')).toHaveCount(0);
 });
 
-test('widget endpoints never cache transient 5xx responses', () => {
-  expect(widgetResponseCacheControl(503)).toBe('no-store');
-  expect(widgetV2CacheControl('prod', false)).toBe('no-store');
-  expect(widgetV2CacheControl('dev', true)).toBe('no-store');
+test('web widget rolls over, refreshes HSL independently and expires offline LIVE rows', async ({ page }) => {
+  const start = Date.parse(hslFixture.fetchedAt);
+  await page.clock.install({ time: new Date(start) });
+  const departures = hslFixture.departures.slice(0, 2).map((departure, i) => ({
+    ...departure, departureAt: new Date(start + (i ? 12 : 2) * 60_000).toISOString(),
+  }));
+  const initial = buildWidgetV2Payload(baseFixture, liigaFixture, 'prod', hslFixture.fetchedAt, null,
+    { ...hslFixture, departures });
+  initial.generatedAt = hslFixture.fetchedAt;
+  let requests = 0;
+  await page.route('**/api/current/widget-v2?*', (route) => {
+    requests++;
+    return requests === 1 ? route.fulfill({ json: initial }) : route.fulfill({ status: 503 });
+  });
+  await page.goto('/current/widget/');
+  const hsl = page.locator('[data-section="hsl"]');
+  await expect(hsl).toContainText('121');
+  await page.clock.fastForward(125_000);
+  await expect(hsl).toContainText('125');
+  await expect(hsl).toContainText('SCHED');
+  await expect(hsl).not.toContainText('121');
+  await page.clock.fastForward(120_000);
+  await expect(page.locator('[data-widget-root]')).toHaveAttribute('data-load-state', 'stale');
+  expect(requests).toBe(2);
+  await page.clock.fastForward(60_000);
+  await expect(hsl).toContainText('STALE');
+  await expect(hsl).not.toContainText('125');
+  await expect(page.locator('[data-section="weather"]')).toBeVisible();
 });
 
-test('healthy production widget responses permit stale-on-error edge fallback', () => {
+test('widget endpoints never cache transient 5xx responses', () => {
+  expect(widgetResponseCacheControl(503)).toBe('no-store');
+  expect(widgetV2CacheControl()).toBe('private, no-store');
+});
+
+test('v2 owns fallback in the Worker instead of exposing live countdowns to stale-on-error HTTP caching', () => {
   expect(widgetResponseCacheControl(200)).toContain('stale-if-error=86400');
-  expect(widgetV2CacheControl('prod', true)).toContain('stale-if-error=86400');
+  expect(widgetV2CacheControl()).toBe('private, no-store');
 });
