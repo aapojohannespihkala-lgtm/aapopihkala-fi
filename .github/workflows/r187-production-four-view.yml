@@ -1,0 +1,86 @@
+name: R187 protected production four-view WebGL smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/r187-production-four-view.yml
+      - tests/production/private-model-r187-production-four-view.spec.ts
+      - playwright.production.config.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r187-production-four-view-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  secretless-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check R187 main-only and no mock/secret artifact policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          wf = Path(".github/workflows/r187-production-four-view.yml").read_text()
+          test = Path("tests/production/private-model-r187-production-four-view.spec.ts").read_text()
+          config = Path("playwright.production.config.ts").read_text()
+          if "webServer" in config or "tests/production" not in config:
+              raise SystemExit("Protected production test may not use local preview")
+          for value in [
+              "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",
+              "CF_ACCESS_VIEWER_PROBE_CLIENT_ID",
+              "CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET",
+          ]:
+              if value not in wf: raise SystemExit("Protected dispatch contract missing")
+          for value in [
+              "3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c",
+              "70_451_884",
+              "1422", "1423", "1424", "1425",
+              "data-r300-work-test-view",
+              "getContext('webgl2')",
+              "await sourceResponse.body()",
+          ]:
+              if value not in test: raise SystemExit("Exact-source WebGL check missing")
+          if "route.fulfill(" in test or "route.fetch(" in test:
+              raise SystemExit("Production model must never be mocked")
+          if "uses: actions/upload-" + "artifact@" in wf:
+              raise SystemExit("Private viewer screenshots must not enter public artifacts")
+          print("T75 PR contract PASS (NOT production WebGL proof)")
+          PY
+
+  verify-production:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_ACCESS_VIEWER_PROBE_CLIENT_ID: ${{ secrets.CF_ACCESS_VIEWER_PROBE_CLIENT_ID }}
+      CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET: ${{ secrets.CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Fail closed without private production viewer credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_ACCESS_VIEWER_PROBE_CLIENT_ID"
+          test -n "$CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET"
+      - name: Install exact project dependencies and Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run real authenticated SHA-locked R187 four-view WebGL smoke
+        run: npx playwright test --config playwright.production.config.ts tests/production/private-model-r187-production-four-view.spec.ts --workers=1 --trace=off --reporter=line
+      - name: Remove any local browser outputs
+        if: always()
+        run: rm -rf test-results
