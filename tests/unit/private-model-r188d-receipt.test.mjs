@@ -89,12 +89,12 @@ test('R188d mounts the K1 downpipe copy and the B4 lattice copies under the fenc
   }
 });
 
-test('R188d identity is the same in viewer and Worker, separate from R187, and is not the desktop default', () => {
+test('R188d identity is the same in viewer and Worker, separate from R187, and is the desktop default (owner 19.12.2026 23.41)', () => {
   const id = C80_R188D_WORK_TEST_ID;
   const path = `/private-model/work-test/${id}.glb`;
   assert.equal(r31WorkTestReview({id, path}).source, C80_R188D_SOURCE);
   assert.notEqual(id, C80_R187_WORK_TEST_ID);
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R187_WORK_TEST_ID);
+  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R188D_WORK_TEST_ID);
   const worker = readFileSync(new URL('../../worker/privateWorkTest.ts', import.meta.url), 'utf8');
   const declaration = worker.split('const C80_R188D_10C9_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
   assert.ok(declaration.includes(`id: '${id}'`));
