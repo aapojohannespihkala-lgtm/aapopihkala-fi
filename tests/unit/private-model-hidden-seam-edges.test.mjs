@@ -95,3 +95,53 @@ test('surface look key follows color, texture and transparency', () => {
   assert.notEqual(surfaceLookKey(mat('eeeeee', { uuid: 'a' })), surfaceLookKey(mat('eeeeee')));
   assert.notEqual(surfaceLookKey(mat('eeeeee', null, true, 0.5)), surfaceLookKey(mat('eeeeee')));
 });
+
+// HIGH-G Q3 (owner 18.12.2026): one mesh with a non-conforming triangulation
+// (T-junction on a diagonal, like the fan around a 2F ceiling lamp hole in
+// R160_HOST_16834) leaves its inner edges one-sided. They are seams only when
+// the same mesh's coplanar face with the same look continues outside them.
+test('Q3: same-mesh inner triangulation seams are found, real outer edges are kept', () => {
+  const faces = createCoplanarFaceIndex();
+  const up = v(0, 1, 0);
+  const P = (x, z) => v(x, 2.6, z);
+  const t1 = [P(0, 0), P(1, 0), P(1, -1)];
+  const t2a = [P(0, 0), P(0.5, -0.5), P(0, -1)];
+  const t2b = [P(0.5, -0.5), P(1, -1), P(0, -1)];
+  const ids = [t1, t2a, t2b].map(t => faces.add(0, white, t[0], t[1], t[2], up));
+  assert.deepEqual(ids, [0, 1, 2]);
+  const seam = (t, i, id, owner = 0, look = white) => {
+    const e = edgeInfo(t, i);
+    return faces.selfContinued(owner, look, e.a, e.b, e.n.y < 0 ? v(0, -1, 0) : e.n, e.inward, id);
+  };
+  // t1's diagonal P(0,0)-P(1,-1) is covered by t2a and t2b just outside it.
+  const diag = [0, 1, 2].find(i => { const e = edgeInfo(t1, i); return Math.abs(e.a.x - e.a.z * -1) < 1e-9 && Math.abs(e.b.x + e.b.z) < 1e-9 && e.a.x !== e.b.x; });
+  assert.equal(seam(t1, diag, 0), true);
+  // Outer square edges of t1 have nothing outside them.
+  for (const i of [0, 1, 2].filter(i => i !== diag)) assert.equal(seam(t1, i, 0), false);
+  // Another mesh or another look never counts as the same mesh continuing.
+  assert.equal(seam(t1, diag, 0, 1), false);
+  assert.equal(seam(t1, diag, 0, 0, 'ffffff||1'), false);
+  // A face that add() skipped (id -1) is never classified.
+  assert.equal(seam(t1, diag, -1), false);
+});
+
+test('Q3: a partly exposed edge stays (all three probes must be covered)', () => {
+  const faces = createCoplanarFaceIndex();
+  const up = v(0, 1, 0);
+  const P = (x, z) => v(x, 2.6, z);
+  const t1 = [P(0, 0), P(1, 0), P(1, -1)];
+  const half = [P(0, 0), P(0.5, -0.5), P(0, -1)];
+  faces.add(0, white, t1[0], t1[1], t1[2], up);
+  faces.add(0, white, half[0], half[1], half[2], up);
+  const i = [0, 1, 2].find(k => { const e = edgeInfo(t1, k); return Math.abs(e.a.x + e.a.z) < 1e-9 && Math.abs(e.b.x + e.b.z) < 1e-9 && e.a.x !== e.b.x; });
+  const e = edgeInfo(t1, i);
+  assert.equal(faces.selfContinued(0, white, e.a, e.b, up, e.inward, 0), false);
+});
+
+test('Q3: the unified edge overlay uses the same-mesh seam rule and never adds a line', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  assert.match(src, /faces\.selfContinued\(owner, look, a, b, normal, inward, face\)/);
+  assert.match(src, /const selfFree = keep \? selfSeamFreeNormals\(record\) : null;/);
+  assert.match(src, /'plain-seam-v2'/);
+});
