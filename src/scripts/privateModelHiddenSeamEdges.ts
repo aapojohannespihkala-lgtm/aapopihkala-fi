@@ -177,3 +177,61 @@ export function surfaceLookKey(material: any): string {
   const map = m.map?.source?.uuid ?? m.map?.uuid ?? '';
   return color + '|' + map + '|' + (m.transparent ? Number(m.opacity ?? 1).toFixed(2) : '1');
 }
+
+// A long triangle edge may border several shorter, oppositely wound edges.
+// Work in 3D so pitched roofs need no special projection. Input is restricted
+// to one mesh, one material and one contribution per undirected edge.
+type Boundary = { a: Vec3; b: Vec3; normals: Vec3[] };
+type Span = [number, number];
+export function coveredBoundarySpans<T extends Boundary>(edges: T[]): Map<T, Span[]> {
+  const result = new Map<T, Span[]>();
+  // Bound pair work on dense assets. Fall back to the existing probes.
+  if (edges.length < 2 || edges.length > 1024) return result;
+  const eps = 0.00002; // 0.02 mm, smaller than the viewer vertex grid
+  const lines = edges.map(edge => {
+    const { a, b } = edge;
+    const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z;
+    const len = Math.hypot(x, y, z);
+    return { edge, len, x: x / len, y: y / len, z: z / len,
+      min: Math.min(a.x, b.x), max: Math.max(a.x, b.x),
+      low: Math.min(a.z, b.z), high: Math.max(a.z, b.z) };
+  }).filter(l => l.len > eps && l.edge.normals.length === 1);
+  // Sweep along X, reject disjoint Z intervals before doing projections.
+  lines.sort((a, b) => a.min - b.min);
+  // Prefix maxima also let the reverse scan stop at the last possible hit.
+  const ends: number[] = [];
+  for (const line of lines) ends.push(Math.max(ends[ends.length - 1] ?? -Infinity, line.max));
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const { edge, len, x, y, z } = line;
+    const n = edge.normals[0];
+    const project = (p: Vec3) => {
+      const dx = p.x - edge.a.x, dy = p.y - edge.a.y, dz = p.z - edge.a.z;
+      const t = dx*x + dy*y + dz*z;
+      return (dx-t*x)**2 + (dy-t*y)**2 + (dz-t*z)**2 <= eps*eps ? t : NaN;
+    };
+    const spans: Span[] = [];
+    let start = i;
+    while (start > 0 && ends[start - 1] + eps >= line.min) start--;
+    for (let j = start; j < lines.length; j++) {
+      const other = lines[j];
+      if (other.min > line.max + eps) break;
+      if (other.max + eps < line.min || other.high + eps < line.low || line.high + eps < other.low) continue;
+      if (x*other.x + y*other.y + z*other.z > -0.99999999) continue;
+      const m = other.edge.normals[0];
+      if (n.x*m.x + n.y*m.y + n.z*m.z < 0.99999999) continue;
+      const lo = Math.max(0, project(other.edge.b));
+      const hi = Math.min(len, project(other.edge.a));
+      if (hi - lo > eps) spans.push([lo <= eps ? 0 : lo / len, len - hi <= eps ? 1 : hi / len]);
+    }
+    if (!spans.length) continue;
+    const merged: Span[] = [];
+    for (const span of spans.sort((a,b) => a[0]-b[0])) {
+      const last = merged[merged.length - 1];
+      if (last && span[0] <= last[1] + eps/len) last[1] = Math.max(last[1], span[1]);
+      else merged.push(span);
+    }
+    result.set(edge, merged);
+  }
+  return result;
+}
