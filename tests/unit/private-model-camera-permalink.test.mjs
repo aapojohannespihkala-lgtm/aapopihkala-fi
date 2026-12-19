@@ -61,19 +61,19 @@ test('T74: an existing camera bookmark can be deliberately refreshed', () => {
 });
 
 
-const pinned = 'c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test';
+const pinned = 'c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test';
 const sourceGate = {
   sourceKind: 'work-test', candidateId: pinned, selectedCandidateId: pinned,
   expectedCandidateId: pinned, loadedSha256: sha, expectedSha256: sha,
   activeView: 'dNormal',
 };
 
-test('T74: source gate accepts all four mounted R187 views after authenticated load', () => {
+test('T74: source gate accepts all four mounted R188d views after authenticated load', () => {
   for (const activeView of ['dNormal', 'dService', 'upperNormal', 'upperService'])
     assert.equal(cameraLinkSourceMatches({...sourceGate, activeView}), true, activeView);
 });
 
-test('T74: CURRENT switch and stale dropdown never authorize a R187 bookmark', () => {
+test('T74: CURRENT switch and stale dropdown never authorize a R188d bookmark', () => {
   assert.equal(cameraLinkSourceMatches({...sourceGate, sourceKind: 'current'}), false);
   assert.equal(cameraLinkSourceMatches({...sourceGate, sourceKind: 'current',
     loadedSha256: 'b'.repeat(64)}), false);
@@ -85,7 +85,7 @@ test('T74: CURRENT switch and stale dropdown never authorize a R187 bookmark', (
   assert.equal(cameraLinkSourceMatches({...sourceGate, expectedSha256: ''}), false);
 });
 
-test('T74: failed CURRENT fallback is denied, manual R187 reload restores eligibility', () => {
+test('T74: failed CURRENT fallback is denied, manual R188d reload restores eligibility', () => {
   const duringFallback = {...sourceGate, sourceKind: 'current',
     candidateId: undefined, activeView: null};
   assert.equal(cameraLinkSourceMatches(duringFallback), false);

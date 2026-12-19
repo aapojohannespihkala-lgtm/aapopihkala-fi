@@ -72,8 +72,9 @@
  * 13.12.2026: R175 93b03aff (PR #2545, publish run 49153676216); rollback R174 0418eee0.
  * 13.12.2026: R176 1b945eb1 (PR #2547, publish run 49161109193); rollback R175 93b03aff.
  * 14.12.2026: R187 3a42d9e5 (R177-R187 chain, PR #2549, publish run 49315189138); rollback R176 1b945eb1.
+ * 19.12.2026: R188d 10c99c6e (R188a-c G chain + Y1 K rows, PR #2566, publish run 50542318773, owner 23.41); rollback R187 3a42d9e5.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r187-3a42d9e5-v12a-d-sahkokalusteet-vq-sc18701-sc18704-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
