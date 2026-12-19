@@ -192,9 +192,17 @@ export function coveredBoundarySpans<T extends Boundary>(edges: T[]): Map<T, Spa
     const { a, b } = edge;
     const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z;
     const len = Math.hypot(x, y, z);
-    return { edge, len, x: x / len, y: y / len, z: z / len };
+    return { edge, len, x: x / len, y: y / len, z: z / len,
+      min: Math.min(a.x, b.x), max: Math.max(a.x, b.x),
+      low: Math.min(a.z, b.z), high: Math.max(a.z, b.z) };
   }).filter(l => l.len > eps && l.edge.normals.length === 1);
-  for (const line of lines) {
+  // Sweep along X, reject disjoint Z intervals before doing projections.
+  lines.sort((a, b) => a.min - b.min);
+  // Prefix maxima also let the reverse scan stop at the last possible hit.
+  const ends: number[] = [];
+  for (const line of lines) ends.push(Math.max(ends[ends.length - 1] ?? -Infinity, line.max));
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const { edge, len, x, y, z } = line;
     const n = edge.normals[0];
     const project = (p: Vec3) => {
@@ -203,7 +211,12 @@ export function coveredBoundarySpans<T extends Boundary>(edges: T[]): Map<T, Spa
       return (dx-t*x)**2 + (dy-t*y)**2 + (dz-t*z)**2 <= eps*eps ? t : NaN;
     };
     const spans: Span[] = [];
-    for (const other of lines) {
+    let start = i;
+    while (start > 0 && ends[start - 1] + eps >= line.min) start--;
+    for (let j = start; j < lines.length; j++) {
+      const other = lines[j];
+      if (other.min > line.max + eps) break;
+      if (other.max + eps < line.min || other.high + eps < line.low || line.high + eps < other.low) continue;
       if (x*other.x + y*other.y + z*other.z > -0.99999999) continue;
       const m = other.edge.normals[0];
       if (n.x*m.x + n.y*m.y + n.z*m.z < 0.99999999) continue;
