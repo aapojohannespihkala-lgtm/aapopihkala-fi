@@ -194,3 +194,36 @@ test('Preserve folds, same winding, distinct planes, multi-face edges and dense 
     assert.equal(coveredBoundarySpans([l,peer]).size,0);
   assert.equal(coveredBoundarySpans([l,...Array(1024).fill({a:b,b:a,normals})]).size,0);
 });
+
+test('Dense face lookup agrees with sparse probes across negative cells, look and owner boundaries', () => {
+  const dense = createCoplanarFaceIndex(), sparse = createCoplanarFaceIndex();
+  const up = v(0, 1, 0), inward = v(0, 0, 1);
+  const p = (x,z) => v(x, 0, z);
+  for (let i=0; i<160; i++) {
+    const x = -0.248 + (i % 16)*0.0001;
+    dense.add(3, 'other', p(x,0.18), p(x,0.19), p(x+0.002,0.18), up);
+  }
+  const query = (index,x,look='stone') => index.classify(7,look,p(x-0.001,0.042),p(x+0.001,0.042),up,inward);
+  assert.equal(query(dense,-0.125),null);
+  for (const index of [dense,sparse]) {
+    index.add(8,'stone',p(-0.2,0),p(-0.2,0.2),p(0.01,0),up);
+  }
+  assert.equal(query(dense,-0.125),'CONTINUED');
+  assert.equal(query(dense,-0.125,'wood'),null);
+  for (let i=-250; i<=0; i++) assert.equal(query(dense,i/1000),query(sparse,i/1000));
+  dense.add(8,'stone',p(-0.24,0),p(-0.24,0.2),p(-0.20,0),up);
+  assert.equal(query(dense,-0.23),'CONTINUED');
+});
+
+test('Dense cell retains same-owner contacts at subcell boundaries', () => {
+  const faces = createCoplanarFaceIndex();
+  const up = v(0,1,0), p = (x,z) => v(x,0,z);
+  const a = p(0.03125,0.125), b = p(0.15625,0.125);
+  const id = faces.add(1,'m',a,b,p(0.08,0.22),up);
+  for (let i=0;i<130;i++) faces.add(1,'m',p(0.2,0.2),p(0.2,0.21),p(0.21,0.2),up);
+  const check = () => faces.selfContinued(1,'m',a,b,up,v(0,0,1),id);
+  assert.equal(check(),false);
+  faces.add(1,'m',b,a,p(0.08,0.01),up);
+  assert.equal(check(),true);
+});
+
