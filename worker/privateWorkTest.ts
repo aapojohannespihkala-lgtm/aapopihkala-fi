@@ -4937,6 +4937,16 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188d: R187 + ChatGPT R188a-c G chain (R188D_MANIFEST rows) + Claude Y1 K1-K12 rows (Claude 19.12.2026). WORK_TEST/HOST_HOLD.
+const C80_R188D_10C9_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test',
+  label: 'C80 R188d - Y1 K-korjaukset (G-ketju + K1-K12) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test.glb`,
+  objectKey: 'work-test/c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test.glb',
+  expectedSize: 72_789_588,
+  expectedSha256: '10c99c6e5623fe7d4896c636dabce0215319da0246e83957fce36f2574e9a9cb',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R176: R175 + D2F kitchen row 132 mm towards the south wall, worktop 2190 (photo 1.11.2026 perspective fit) (Claude 13.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R176_1B94_WORK_TEST_CANDIDATE = {
   id: 'c80-r176-1b945eb1-v12a-d2f-keittio-rivi-kuva-sc17601-sc17604-work-test',
@@ -5447,6 +5457,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R175_93B0_WORK_TEST_CANDIDATE,
   C80_R176_1B94_WORK_TEST_CANDIDATE,
   C80_R187_3A42_WORK_TEST_CANDIDATE,
+  C80_R188D_10C9_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
