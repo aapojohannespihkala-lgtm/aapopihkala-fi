@@ -2657,7 +2657,7 @@ const title = 'Private 3D viewer';
       import { createOrientationGizmoController } from '../../scripts/privateModelOrientationGizmo';
       import { createViewerFrameProfiler } from '../../scripts/privateModelFrameProfiler';
       import { createUnifiedEdgeMemo } from '../../scripts/privateModelUnifiedEdgeMemo';
-      import { createCoplanarFaceIndex, surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
+      import { coveredBoundarySpans, createCoplanarFaceIndex, surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
       import {
         activateReviewCoordinateGrid,
         clearReviewAnchorState,
@@ -4742,7 +4742,7 @@ const title = 'Private 3D viewer';
       const vertexKey = (point: any) =>
         [point.x, point.y, point.z].map((value) => Math.round(value * 10000)).join(',');
 
-      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null; selfMask: boolean[] | null };
+      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null; probeFace: number };
 
       // Owner review 17.11 item 12: touching builder boxes (K17 low wall,
       // stairwell 1F/2F wall boxes) draw seams inside one continuous surface.
@@ -4800,7 +4800,7 @@ const title = 'Private 3D viewer';
             const key = aKey < bKey ? aKey + '|' + bKey : bKey + '|' + aKey;
             let record = edgeMap.get(key);
             if (!record) {
-              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null, selfMask: null };
+              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null, probeFace: -1 };
               edgeMap.set(key, record);
             }
             const selfSeam = seam === null && faces.selfContinued(owner, look, a, b, normal, inward, face);
@@ -4809,12 +4809,8 @@ const title = 'Private 3D viewer';
               (record.selfSeams ??= new Array(record.normals.length).fill(false));
             }
             if (record.selfSeams) record.selfSeams.push(selfSeam);
-            // Partly covered same-mesh seam: only meaningful while the edge has one contribution.
-            if (seam === null && !selfSeam && record.normals.length === 0) {
-              record.selfMask = faces.selfCoverage(owner, look, a, b, normal, inward, face);
-            } else if (record.normals.length > 0) {
-              record.selfMask = null;
-            }
+            // Defer partial probes until shared edges have been eliminated.
+            if (seam === null && !selfSeam && !record.normals.length) record.probeFace = face;
             record.normals.push(normal.clone());
             record.owners.push(owner);
             if (seam === 'CONTINUED') {
@@ -4826,6 +4822,30 @@ const title = 'Private 3D viewer';
         canvas.dataset.edgeHiddenSeamContactCount = String(contactCount);
         canvas.dataset.edgeHiddenSeamContinuedCount = String(continuedCount);
         canvas.dataset.edgeSelfSeamCount = String(selfSeamCount);
+        const groups = new Map<number, UnifiedEdgeRecord[]>();
+        for (const record of edgeMap.values()) {
+          if (record.normals.length !== 1 || record.dropOwners) continue;
+          const owner = record.owners[0];
+          if (Array.isArray(meshes[owner].material)) continue;
+          const group = groups.get(owner);
+          if (group) group.push(record);
+          else groups.set(owner, [record]);
+        }
+        const covered = new Map<UnifiedEdgeRecord, [number, number][]>();
+        for (const group of groups.values()) {
+          if (group.length < 2 || group.length > 1024) continue;
+          coveredBoundarySpans(group).forEach((value, key) => covered.set(key, value));
+        }
+        const partialMask = (record: UnifiedEdgeRecord) => {
+          if (record.probeFace < 0 || record.normals.length !== 1 || record.dropOwners) return null;
+          const owner = record.owners[0];
+          const normal = record.normals[0];
+          direction.subVectors(record.b, record.a).normalize();
+          inward.crossVectors(normal, direction);
+          return faces.selfCoverage(owner, surfaceLookKey(meshes[owner].material),
+            record.a, record.b, normal, inward, record.probeFace);
+        };
+        return { covered, partialMask };
       };
 
       /** Normals that still draw an edge after hidden-seam contributions are left out. */
@@ -4854,7 +4874,7 @@ const title = 'Private 3D viewer';
           v69SourceSha: V69_SOURCE_SHA256,
           preset: canvas.dataset.standardViewPreset,
         });
-        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v3' : 'plain-seam-v3');
+        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v4' : 'plain-seam-v4');
         const memo = unifiedEdgeMemo.get(memoKey);
         if (memo) {
           canvas.dataset.edgeTJunctionSuppressedCount = String(memo.suppressedTJunctions);
@@ -4864,7 +4884,7 @@ const title = 'Private 3D viewer';
         }
 
         const edgeMap = new Map<string, UnifiedEdgeRecord>();
-        addUnifiedMeshEdges(meshes, edgeMap);
+        const { covered, partialMask } = addUnifiedMeshEdges(meshes, edgeMap);
 
         const creaseCos = Math.cos(THREE.MathUtils.degToRad(VIEWER_EDGE_CREASE_DEGREES));
         const normalsByRecord = new Map<UnifiedEdgeRecord, any[]>();
@@ -4902,9 +4922,20 @@ const title = 'Private 3D viewer';
             keep = selfFree.length === 1 ||
               (selfFree.length > 1 && selfFree.slice(1).some((normal) => Math.abs(selfFree[0].dot(normal)) < creaseCos));
           }
-          if (keep && record.selfMask && record.normals.length === 1 && !record.dropOwners) {
-            // HIGH-G Q3: draw only the pieces of a one-sided edge that the same mesh does not continue past.
-            const mask = record.selfMask;
+          if (!keep) continue;
+          const spans = covered.get(record);
+          if (spans) {
+            const at = (t: number) => record.a.clone().lerp(record.b, t);
+            let start = 0;
+            for (const [lo, hi] of spans) {
+              if (lo > start) points.push(at(start), at(lo));
+              start = hi;
+            }
+            if (start < 1) points.push(at(start), record.b);
+            continue;
+          }
+          const mask = partialMask(record);
+          if (mask) {
             const at = (t: number) => record.a.clone().lerp(record.b, t);
             for (let i = 0; i < mask.length; i += 1) {
               if (mask[i]) continue;
