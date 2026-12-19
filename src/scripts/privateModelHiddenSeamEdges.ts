@@ -143,6 +143,29 @@ export function createCoplanarFaceIndex() {
       }
       return true;
     },
+    /**
+     * Partial same-mesh seam (owner 20.12.2026: short fan stubs and one long
+     * T-junction line still visible): when at least one of the 1/4, 1/2, 3/4
+     * probes is covered but not all, returns `samples` flags (true = covered
+     * just outside that piece of the edge). Otherwise null.
+     */
+    selfCoverage(owner: number, look: string, a: Vec3, b: Vec3, normal: Vec3, inward: Vec3, faceId: number,
+      samples = 12): boolean[] | null {
+      if (faceId < 0) return null;
+      const ax = axisOf(normal);
+      if (!ax || planes.size === 0) return null;
+      const [axis, sign] = ax;
+      const [u, v] = inPlaneAxes(axis);
+      const pd = (coord(a, axis) + coord(b, axis)) / 2;
+      const iu = coord(inward, u) * PROBE, iv = coord(inward, v) * PROBE;
+      const covered = (t: number) => hit(owner, axis, sign, pd,
+        coord(a, u) + (coord(b, u) - coord(a, u)) * t - iu,
+        coord(a, v) + (coord(b, v) - coord(a, v)) * t - iv, look, faceId);
+      const quick = [0.25, 0.5, 0.75].map(covered);
+      if (!quick.some(Boolean) || quick.every(Boolean)) return null;
+      const mask = Array.from({ length: samples }, (_, i) => covered((i + 0.5) / samples));
+      return mask.some(Boolean) && !mask.every(Boolean) ? mask : null;
+    },
   };
 }
 

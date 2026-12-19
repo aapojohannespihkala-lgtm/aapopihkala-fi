@@ -4742,7 +4742,7 @@ const title = 'Private 3D viewer';
       const vertexKey = (point: any) =>
         [point.x, point.y, point.z].map((value) => Math.round(value * 10000)).join(',');
 
-      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null };
+      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null; selfMask: boolean[] | null };
 
       // Owner review 17.11 item 12: touching builder boxes (K17 low wall,
       // stairwell 1F/2F wall boxes) draw seams inside one continuous surface.
@@ -4800,7 +4800,7 @@ const title = 'Private 3D viewer';
             const key = aKey < bKey ? aKey + '|' + bKey : bKey + '|' + aKey;
             let record = edgeMap.get(key);
             if (!record) {
-              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null };
+              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null, selfMask: null };
               edgeMap.set(key, record);
             }
             const selfSeam = seam === null && faces.selfContinued(owner, look, a, b, normal, inward, face);
@@ -4809,6 +4809,12 @@ const title = 'Private 3D viewer';
               (record.selfSeams ??= new Array(record.normals.length).fill(false));
             }
             if (record.selfSeams) record.selfSeams.push(selfSeam);
+            // Partly covered same-mesh seam: only meaningful while the edge has one contribution.
+            if (seam === null && !selfSeam && record.normals.length === 0) {
+              record.selfMask = faces.selfCoverage(owner, look, a, b, normal, inward, face);
+            } else if (record.normals.length > 0) {
+              record.selfMask = null;
+            }
             record.normals.push(normal.clone());
             record.owners.push(owner);
             if (seam === 'CONTINUED') {
@@ -4848,7 +4854,7 @@ const title = 'Private 3D viewer';
           v69SourceSha: V69_SOURCE_SHA256,
           preset: canvas.dataset.standardViewPreset,
         });
-        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v2' : 'plain-seam-v2');
+        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v3' : 'plain-seam-v3');
         const memo = unifiedEdgeMemo.get(memoKey);
         if (memo) {
           canvas.dataset.edgeTJunctionSuppressedCount = String(memo.suppressedTJunctions);
@@ -4896,7 +4902,18 @@ const title = 'Private 3D viewer';
             keep = selfFree.length === 1 ||
               (selfFree.length > 1 && selfFree.slice(1).some((normal) => Math.abs(selfFree[0].dot(normal)) < creaseCos));
           }
-          if (keep) points.push(record.a, record.b);
+          if (keep && record.selfMask && record.normals.length === 1 && !record.dropOwners) {
+            // HIGH-G Q3: draw only the pieces of a one-sided edge that the same mesh does not continue past.
+            const mask = record.selfMask;
+            const at = (t: number) => record.a.clone().lerp(record.b, t);
+            for (let i = 0; i < mask.length; i += 1) {
+              if (mask[i]) continue;
+              let j = i;
+              while (j + 1 < mask.length && !mask[j + 1]) j += 1;
+              points.push(at(i / mask.length), at((j + 1) / mask.length));
+              i = j;
+            }
+          } else if (keep) points.push(record.a, record.b);
         }
 
         const geometry = new THREE.BufferGeometry().setFromPoints(points);

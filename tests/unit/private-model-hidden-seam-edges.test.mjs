@@ -143,5 +143,26 @@ test('Q3: the unified edge overlay uses the same-mesh seam rule and never adds a
   const src = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   assert.match(src, /faces\.selfContinued\(owner, look, a, b, normal, inward, face\)/);
   assert.match(src, /const selfFree = keep \? selfSeamFreeNormals\(record\) : null;/);
-  assert.match(src, /'plain-seam-v2'/);
+  assert.match(src, /'plain-seam-v3'/);
+  assert.match(src, /record\.selfMask = faces\.selfCoverage\(owner, look, a, b, normal, inward, face\)/);
+});
+
+test('Q3: a partly covered same-mesh edge reports which pieces are covered', () => {
+  const faces = createCoplanarFaceIndex();
+  const up = v(0, 1, 0);
+  const P = (x, z) => v(x, 2.6, z);
+  const t1 = [P(0, 0), P(1, 0), P(1, -1)];
+  const half = [P(0, 0), P(0.5, -0.5), P(0, -1)];
+  faces.add(0, white, t1[0], t1[1], t1[2], up);
+  faces.add(0, white, half[0], half[1], half[2], up);
+  const i = [0, 1, 2].find(k => { const e = edgeInfo(t1, k); return Math.abs(e.a.x + e.a.z) < 1e-9 && Math.abs(e.b.x + e.b.z) < 1e-9 && e.a.x !== e.b.x; });
+  const e = edgeInfo(t1, i);
+  const mask = faces.selfCoverage(0, white, e.a, e.b, up, e.inward, 0, 12);
+  assert.ok(Array.isArray(mask) && mask.length === 12);
+  // The half of the diagonal next to P(0,0) is covered, the other half is exposed.
+  const nearOrigin = (k) => { const t = (k + 0.5) / 12; const x = e.a.x + (e.b.x - e.a.x) * t; return x < 0.5; };
+  for (let k = 0; k < 12; k += 1) assert.equal(mask[k], nearOrigin(k), String(k));
+  // Fully covered or fully exposed edges are not partial.
+  const o = edgeInfo(t1, [0, 1, 2].find(k => k !== i));
+  assert.equal(faces.selfCoverage(0, white, o.a, o.b, up, o.inward, 0), null);
 });
