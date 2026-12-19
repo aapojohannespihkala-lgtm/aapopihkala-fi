@@ -83,6 +83,39 @@ export function createCoplanarFaceIndex() {
     return !(neg && pos);
   };
 
+  // Dense cells (e.g. basin surfaces) can contain thousands of tiny coplanar faces.
+  // Cache a local 16x16 subdivision on first use. Rebuild after further adds.
+  const dense = new WeakMap<Face[], { size: number; buckets: Face[][] }>();
+  const selectFaces = (list: Face[], u: number, v: number): Face[] => {
+    if (list.length < 128) return list;
+    const scale = 16 / CELL;
+    const x = Math.floor(u / CELL) * 16;
+    const y = Math.floor(v / CELL) * 16;
+    let entry = dense.get(list);
+    if (!entry || entry.size !== list.length) {
+      const buckets: Face[][] = Array.from({ length: 256 }, () => []);
+      for (const f of list) {
+        // Match inside()'s signed-area tolerance in barycentric coordinates.
+        const area = Math.abs((f.u1-f.u0)*(f.v2-f.v0) - (f.u2-f.u0)*(f.v1-f.v0));
+        const margin = 2e-12 / area;
+        const u0 = Math.min(f.u0, f.u1, f.u2), u1 = Math.max(f.u0, f.u1, f.u2);
+        const v0 = Math.min(f.v0, f.v1, f.v2), v1 = Math.max(f.v0, f.v1, f.v2);
+        const du = area > 3e-12 ? (u1-u0)*margin + 1e-10 : Infinity;
+        const dv = area > 3e-12 ? (v1-v0)*margin + 1e-10 : Infinity;
+        const left = Math.max(0, Math.floor((u0-du)*scale)-x);
+        const right = Math.min(15, Math.floor((u1+du)*scale)-x);
+        const bottom = Math.max(0, Math.floor((v0-dv)*scale)-y);
+        const top = Math.min(15, Math.floor((v1+dv)*scale)-y);
+        for (let i = left; i <= right; i++) {
+          for (let j = bottom; j <= top; j++) buckets[i*16+j].push(f);
+        }
+      }
+      entry = { size: list.length, buckets };
+      dense.set(list, entry);
+    }
+    return entry.buckets[(Math.floor(u*scale)-x)*16 + Math.floor(v*scale)-y];
+  };
+
   /**
    * True when a face on (axis, sign) contains the point (pd along axis, pu, pv in plane):
    * another owner's face, or with selfFace >= 0 a different face of the same owner.
@@ -94,7 +127,7 @@ export function createCoplanarFaceIndex() {
     for (let dk = -1; dk <= 1; dk += 1) {
       const list = planes.get(planeKey(axis, sign, k0 + dk))?.get(ck);
       if (!list) continue;
-      for (const f of list) {
+      for (const f of selectFaces(list, pu, pv)) {
         if (selfFace >= 0 ? (f.owner !== owner || f.id === selfFace) : f.owner === owner) continue;
         if (Math.abs(f.d - pd) > PLANE_EPS) continue;
         if (look !== null && f.look !== look) continue;
