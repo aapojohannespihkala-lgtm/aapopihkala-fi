@@ -11,6 +11,12 @@
 //  2. CONTINUED: just outside the edge, the same surface (same plane, same
 //     facing, same look) continues in another mesh -> this mesh's lines at
 //     that edge are seams; all of this mesh's contributions to the edge drop.
+//  3. SELF_CONTINUED (HIGH-G Q3, owner 18.12.2026 "näkyy edelleen"): a mesh
+//     whose own triangulation does not share vertices (fan around a lamp hole,
+//     T-junctions) leaves every inner edge as a one-sided boundary. When the
+//     same plane, facing and look of the SAME mesh continues just outside the
+//     edge along its whole length (3 probes), this one contribution is an
+//     inner triangulation seam, not a contour. Only this contribution drops.
 // Only axis-aligned faces are tested; sloped geometry is left unchanged.
 
 export type Vec3 = Readonly<{ x: number; y: number; z: number }>;
@@ -20,7 +26,7 @@ const PROBE = 0.002; // 2 mm probe across/into the edge
 const CELL = 0.25; // m, in-plane bucket size
 const AXIS_MIN = 0.9999;
 
-type Face = { owner: number; look: string; u0: number; v0: number; u1: number; v1: number; u2: number; v2: number; d: number };
+type Face = { id: number; owner: number; look: string; u0: number; v0: number; u1: number; v1: number; u2: number; v2: number; d: number };
 
 const axisOf = (n: Vec3): [number, number] | null => {
   const c = [n.x, n.y, n.z];
@@ -39,14 +45,14 @@ export function createCoplanarFaceIndex() {
   const cellKey = (i: number, j: number) => (i + 32768) * 65536 + (j + 32768);
   let faceCount = 0;
 
-  const add = (owner: number, look: string, a: Vec3, b: Vec3, c: Vec3, normal: Vec3) => {
+  const add = (owner: number, look: string, a: Vec3, b: Vec3, c: Vec3, normal: Vec3): number => {
     const ax = axisOf(normal);
-    if (!ax) return;
+    if (!ax) return -1;
     const [axis, sign] = ax;
     const [u, v] = inPlaneAxes(axis);
     const d = coord(a, axis);
     const face: Face = {
-      owner, look, d,
+      id: faceCount, owner, look, d,
       u0: coord(a, u), v0: coord(a, v), u1: coord(b, u), v1: coord(b, v), u2: coord(c, u), v2: coord(c, v),
     };
     const key = planeKey(axis, sign, Math.round(d / PLANE_EPS));
@@ -57,7 +63,7 @@ export function createCoplanarFaceIndex() {
     const minV = Math.floor(Math.min(face.v0, face.v1, face.v2) / CELL);
     const maxV = Math.floor(Math.max(face.v0, face.v1, face.v2) / CELL);
     // Very large faces (floors, ceilings) cover many cells; cap the fan-out.
-    if ((maxU - minU + 1) * (maxV - minV + 1) > 4096) return;
+    if ((maxU - minU + 1) * (maxV - minV + 1) > 4096) return -1;
     for (let i = minU; i <= maxU; i += 1) {
       for (let j = minV; j <= maxV; j += 1) {
         const ck = cellKey(i, j);
@@ -66,6 +72,7 @@ export function createCoplanarFaceIndex() {
       }
     }
     faceCount += 1;
+    return face.id;
   };
 
   const inside = (pu: number, pv: number, f: Face) => {
@@ -76,15 +83,20 @@ export function createCoplanarFaceIndex() {
     return !(neg && pos);
   };
 
-  /** True when another owner's face on (axis, sign) contains the point (pd along axis, pu, pv in plane). */
-  const hit = (owner: number, axis: number, sign: number, pd: number, pu: number, pv: number, look: string | null) => {
+  /**
+   * True when a face on (axis, sign) contains the point (pd along axis, pu, pv in plane):
+   * another owner's face, or with selfFace >= 0 a different face of the same owner.
+   */
+  const hit = (owner: number, axis: number, sign: number, pd: number, pu: number, pv: number, look: string | null,
+    selfFace = -1) => {
     const ck = cellKey(Math.floor(pu / CELL), Math.floor(pv / CELL));
     const k0 = Math.round(pd / PLANE_EPS);
     for (let dk = -1; dk <= 1; dk += 1) {
       const list = planes.get(planeKey(axis, sign, k0 + dk))?.get(ck);
       if (!list) continue;
       for (const f of list) {
-        if (f.owner === owner || Math.abs(f.d - pd) > PLANE_EPS) continue;
+        if (selfFace >= 0 ? (f.owner !== owner || f.id === selfFace) : f.owner === owner) continue;
+        if (Math.abs(f.d - pd) > PLANE_EPS) continue;
         if (look !== null && f.look !== look) continue;
         if (inside(pu, pv, f)) return true;
       }
@@ -110,6 +122,26 @@ export function createCoplanarFaceIndex() {
       if (hit(owner, axis, -sign, pd, mu + iu, mv + iv, null)) return 'CONTACT';
       if (hit(owner, axis, sign, pd, mu - iu, mv - iv, look)) return 'CONTINUED';
       return null;
+    },
+    /**
+     * Same-mesh inner seam test for the triangle edge a-b of face `faceId`
+     * (the id add() returned). True only when the same owner's coplanar face
+     * with the same look lies just outside the edge at 1/4, 1/2 and 3/4.
+     */
+    selfContinued(owner: number, look: string, a: Vec3, b: Vec3, normal: Vec3, inward: Vec3, faceId: number): boolean {
+      if (faceId < 0) return false;
+      const ax = axisOf(normal);
+      if (!ax || planes.size === 0) return false;
+      const [axis, sign] = ax;
+      const [u, v] = inPlaneAxes(axis);
+      const pd = (coord(a, axis) + coord(b, axis)) / 2;
+      const iu = coord(inward, u) * PROBE, iv = coord(inward, v) * PROBE;
+      for (const t of [0.25, 0.5, 0.75]) {
+        const pu = coord(a, u) + (coord(b, u) - coord(a, u)) * t - iu;
+        const pv = coord(a, v) + (coord(b, v) - coord(a, v)) * t - iv;
+        if (!hit(owner, axis, sign, pd, pu, pv, look, faceId)) return false;
+      }
+      return true;
     },
   };
 }

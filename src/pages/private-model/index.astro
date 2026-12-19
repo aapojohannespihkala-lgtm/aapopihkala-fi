@@ -4742,7 +4742,7 @@ const title = 'Private 3D viewer';
       const vertexKey = (point: any) =>
         [point.x, point.y, point.z].map((value) => Math.round(value * 10000)).join(',');
 
-      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null };
+      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null };
 
       // Owner review 17.11 item 12: touching builder boxes (K17 low wall,
       // stairwell 1F/2F wall boxes) draw seams inside one continuous surface.
@@ -4750,7 +4750,7 @@ const title = 'Private 3D viewer';
       // another mesh of the same look, are left out (presentation only).
       const addUnifiedMeshEdges = (meshes: any[], edgeMap: Map<string, UnifiedEdgeRecord>) => {
         const faces = createCoplanarFaceIndex();
-        const triangles: { owner: number; look: string; v: any[]; n: any }[] = [];
+        const triangles: { owner: number; look: string; v: any[]; n: any; face: number }[] = [];
         meshes.forEach((mesh: any, owner: number) => {
           const geometry = mesh.geometry;
           const position = geometry?.getAttribute?.('position');
@@ -4774,16 +4774,17 @@ const title = 'Private 3D viewer';
               .cross(new THREE.Vector3().subVectors(vertices[2], vertices[0]));
             if (normal.lengthSq() < 1e-12) continue;
             normal.normalize();
-            triangles.push({ owner, look, v: vertices, n: normal });
-            faces.add(owner, look, vertices[0], vertices[1], vertices[2], normal);
+            const face = faces.add(owner, look, vertices[0], vertices[1], vertices[2], normal);
+            triangles.push({ owner, look, v: vertices, n: normal, face });
           }
         });
 
         let contactCount = 0;
         let continuedCount = 0;
+        let selfSeamCount = 0;
         const direction = new THREE.Vector3();
         const inward = new THREE.Vector3();
-        for (const { owner, look, v: vertices, n: normal } of triangles) {
+        for (const { owner, look, v: vertices, n: normal, face } of triangles) {
           for (const [aIndex, bIndex, cIndex] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) {
             const a = vertices[aIndex];
             const b = vertices[bIndex];
@@ -4799,9 +4800,15 @@ const title = 'Private 3D viewer';
             const key = aKey < bKey ? aKey + '|' + bKey : bKey + '|' + aKey;
             let record = edgeMap.get(key);
             if (!record) {
-              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null };
+              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null };
               edgeMap.set(key, record);
             }
+            const selfSeam = seam === null && faces.selfContinued(owner, look, a, b, normal, inward, face);
+            if (selfSeam) {
+              selfSeamCount += 1;
+              (record.selfSeams ??= new Array(record.normals.length).fill(false));
+            }
+            if (record.selfSeams) record.selfSeams.push(selfSeam);
             record.normals.push(normal.clone());
             record.owners.push(owner);
             if (seam === 'CONTINUED') {
@@ -4812,12 +4819,18 @@ const title = 'Private 3D viewer';
         }
         canvas.dataset.edgeHiddenSeamContactCount = String(contactCount);
         canvas.dataset.edgeHiddenSeamContinuedCount = String(continuedCount);
+        canvas.dataset.edgeSelfSeamCount = String(selfSeamCount);
       };
 
       /** Normals that still draw an edge after hidden-seam contributions are left out. */
       const effectiveEdgeNormals = (record: UnifiedEdgeRecord) => record.dropOwners
         ? record.normals.filter((_, i) => !record.dropOwners!.has(record.owners[i]))
         : record.normals;
+      /** Effective normals without same-mesh inner triangulation seams (HIGH-G Q3). */
+      const selfSeamFreeNormals = (record: UnifiedEdgeRecord) => record.selfSeams
+        ? record.normals.filter((_, i) => !record.selfSeams![i] &&
+          !(record.dropOwners?.has(record.owners[i]) ?? false))
+        : null;
 
       // VIEWER-PERF: identical input -> identical overlay; skips the ~4.5 s rebuild
       // repeated by one floor switch / Layers toggle. Output and algorithm unchanged.
@@ -4835,7 +4848,7 @@ const title = 'Private 3D viewer';
           v69SourceSha: V69_SOURCE_SHA256,
           preset: canvas.dataset.standardViewPreset,
         });
-        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam' : 'plain-seam');
+        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v2' : 'plain-seam-v2');
         const memo = unifiedEdgeMemo.get(memoKey);
         if (memo) {
           canvas.dataset.edgeTJunctionSuppressedCount = String(memo.suppressedTJunctions);
@@ -4875,6 +4888,13 @@ const title = 'Private 3D viewer';
             keep = normals
               .slice(1)
               .some((normal) => Math.abs(reference.dot(normal)) < creaseCos);
+          }
+          // HIGH-G Q3: an edge that draws must still draw without its same-mesh
+          // inner seam contributions; never adds a line that was not drawn.
+          const selfFree = keep ? selfSeamFreeNormals(record) : null;
+          if (selfFree) {
+            keep = selfFree.length === 1 ||
+              (selfFree.length > 1 && selfFree.slice(1).some((normal) => Math.abs(selfFree[0].dot(normal)) < creaseCos));
           }
           if (keep) points.push(record.a, record.b);
         }
