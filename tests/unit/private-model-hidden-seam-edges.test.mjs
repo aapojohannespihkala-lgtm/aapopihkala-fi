@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCoplanarFaceIndex, surfaceLookKey } from '../../src/scripts/privateModelHiddenSeamEdges.ts';
+import { coveredBoundarySpans, createCoplanarFaceIndex, surfaceLookKey } from '../../src/scripts/privateModelHiddenSeamEdges.ts';
 
 const v = (x, y, z) => ({ x, y, z });
 const sub = (a, b) => v(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -143,8 +143,9 @@ test('Q3: the unified edge overlay uses the same-mesh seam rule and never adds a
   const src = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   assert.match(src, /faces\.selfContinued\(owner, look, a, b, normal, inward, face\)/);
   assert.match(src, /const selfFree = keep \? selfSeamFreeNormals\(record\) : null;/);
-  assert.match(src, /'plain-seam-v3'/);
-  assert.match(src, /record\.selfMask = faces\.selfCoverage\(owner, look, a, b, normal, inward, face\)/);
+  assert.match(src, /'plain-seam-v4'/);
+  assert.match(src, /const mask = partialMask\(record\)/);
+  assert.match(src, /coveredBoundarySpans\(group\)/);
 });
 
 test('Q3: a partly covered same-mesh edge reports which pieces are covered', () => {
@@ -165,4 +166,31 @@ test('Q3: a partly covered same-mesh edge reports which pieces are covered', () 
   // Fully covered or fully exposed edges are not partial.
   const o = edgeInfo(t1, [0, 1, 2].find(k => k !== i));
   assert.equal(faces.selfCoverage(0, white, o.a, o.b, up, o.inward, 0), null);
+});
+
+test('R188d roof: sloped T seam is covered in both directions', () => {
+  const p = z => v(1, 6 + z/4, z);
+  const edge = (a,b) => ({ a:p(a), b:p(b), normals:[norm(v(0,1,-0.25))] });
+  const lines = [edge(0,6), edge(6,2), edge(2,0)];
+  const spans = coveredBoundarySpans(lines);
+  for (const l of lines) {
+    const [[a,b]] = spans.get(l);
+    assert.ok(a < 1e-8 && b > 1-1e-8);
+  }
+});
+
+test('R188d ceiling: remove 310 and 285 mm ends, retain 1455 mm opening', () => {
+  const edge = (a,b) => ({a:v(1.54,5.28,a), b:v(1.54,5.28,b), normals:[v(0,-1,0)]});
+  const main = edge(-7.09,-5.04);
+  const spans = coveredBoundarySpans([main,edge(-6.78,-7.09),edge(-5.04,-5.325)]);
+  assert.deepEqual(spans.get(main).flat().map(x => Math.round(x*2050)), [0,310,1765,2050]);
+});
+
+test('Preserve folds, same winding, distinct planes, multi-face edges and dense fallback', () => {
+  const a = v(0,0,0), b = v(2,0,0), normals = [v(0,1,0)];
+  const l = {a,b,normals};
+  for (const peer of [l, {a:b,b:a,normals:[v(0,0,1)]}, {a:b,b:a,normals:[v(0,-1,0)]},
+    {a:v(2,0.001,0),b:v(0,0.001,0),normals}, {a:b,b:a,normals:[...normals,...normals]}])
+    assert.equal(coveredBoundarySpans([l,peer]).size,0);
+  assert.equal(coveredBoundarySpans([l,...Array(1024).fill({a:b,b:a,normals})]).size,0);
 });
