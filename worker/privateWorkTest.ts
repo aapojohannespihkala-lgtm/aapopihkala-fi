@@ -4937,6 +4937,16 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188f: R188e + owner review of the D north entry 20.12.2026 (boards, ILP grille, plinth, fibre box, luminaire, storage vent), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188F_8B26_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188f-8b26dbd6-d-pohjoinen-katselmus-sc18825-sc18828-work-test',
+  label: 'C80 R188f - D:n pohjoinen, omistajan katselmus - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188f-8b26dbd6-d-pohjoinen-katselmus-sc18825-sc18828-work-test.glb`,
+  objectKey: 'work-test/c80-r188f-8b26dbd6-d-pohjoinen-katselmus-sc18825-sc18828-work-test.glb',
+  expectedSize: 74_739_284,
+  expectedSha256: '8b26dbd6e1a36f396b0db8dc19172136bfd1697a040a25357b304e65abdc21c1',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R188e: R188d + D north entry rows (B3-ovi P6, laatat, MJ63, B2-pääovi, B3-valo, KIV, nurkka), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188E_1B6F_WORK_TEST_CANDIDATE = {
   id: 'c80-r188e-1b6f2722-d-pohjoinen-sisaankaynti-sc18821-sc18824-work-test',
@@ -5469,6 +5479,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R187_3A42_WORK_TEST_CANDIDATE,
   C80_R188D_10C9_WORK_TEST_CANDIDATE,
   C80_R188E_1B6F_WORK_TEST_CANDIDATE,
+  C80_R188F_8B26_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,

@@ -2256,6 +2256,40 @@ export const C80_R188E_VIEWS = Object.freeze({
   upperService: Object.freeze({ ...C80_R188D_VIEWS.upperService, role: 'R188E_2F_SERVICE', sceneIndex: 1445, rootCount: 222, rootFnv32: '74ac7f6e',
     name: 'Ylisrinne_R188e_D_POHJOINEN_SISAANKAYNTI_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18824' }),
 });
+/**
+ * R188f 8b26dbd6 (Claude 20.12.2026, owner "viety, voit kytkeä ja julkaista", WORK_TEST/HOST_HOLD): R188e + owner review of
+ * the D north entry 20.12.2026: boards without the old KIV cut-outs and window jamb freed, ILP photo grille (41 new roots,
+ * old grille parts out of the ILP subtree), pale blue plinth strips (3 roots), fibre box, ceiling luminaire moved,
+ * storage entrance P6 closures 19233/19234 removed (ventilated).
+ */
+const R188F_ROOT_RECEIPT = Object.freeze({"19246": 19352, "19289": 19355, "19296": 19356});
+const r188fRoot = id => (id in R188F_ROOT_RECEIPT ? R188F_ROOT_RECEIPT[id] : id);
+export const C80_R188F_WORK_TEST_ID = 'c80-r188f-8b26dbd6-d-pohjoinen-katselmus-sc18825-sc18828-work-test';
+export const C80_R188F_SOURCE = Object.freeze({
+  ...C80_R188E_SOURCE,
+  glbSha256: '8b26dbd6e1a36f396b0db8dc19172136bfd1697a040a25357b304e65abdc21c1',
+  glbBytes: 74_739_284,
+  baseGlbSha256: C80_R188E_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188E_SOURCE.chainGlbSha256, R188e: C80_R188E_SOURCE.glbSha256 }),
+  sceneCount: 1450, nodeCount: 19357, meshCount: 8378, materialCount: 1057, accessorCount: 15481, bufferViewCount: 15488,
+  defaultScene: 1422,
+  envelopeRoot: r188fRoot(C80_R188E_SOURCE.envelopeRoot), p6Root: r188fRoot(C80_R188E_SOURCE.p6Root),
+  p6GutterRoot: r188fRoot(C80_R188E_SOURCE.p6GutterRoot), plexi: r188fRoot(C80_R188E_SOURCE.plexi),
+  extraRoots: Object.freeze(C80_R188E_SOURCE.extraRoots.map(r188fRoot)),
+  extraRootsBoth: Object.freeze(C80_R188E_SOURCE.extraRootsBoth.map(r188fRoot)),
+  extraRootsUpper: Object.freeze((C80_R188E_SOURCE.extraRootsUpper ?? []).map(r188fRoot)),
+  sw04: r188fRoot(C80_R188E_SOURCE.sw04), sw05: r188fRoot(C80_R188E_SOURCE.sw05),
+});
+export const C80_R188F_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188E_VIEWS.dNormal, role: 'R188F_D_NORMAL', sceneIndex: 1446, rootCount: 809, rootFnv32: '9d777805',
+    name: 'Ylisrinne_R188f_D_POHJOINEN_KATSELMUS_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18825' }),
+  dService: Object.freeze({ ...C80_R188E_VIEWS.dService, role: 'R188F_D_SERVICE', sceneIndex: 1447, rootCount: 820, rootFnv32: '16495489',
+    name: 'Ylisrinne_R188f_D_POHJOINEN_KATSELMUS_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18826' }),
+  upperNormal: Object.freeze({ ...C80_R188E_VIEWS.upperNormal, role: 'R188F_2F_NORMAL', sceneIndex: 1448, rootCount: 222, rootFnv32: '88349756',
+    name: 'Ylisrinne_R188f_D_POHJOINEN_KATSELMUS_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18827' }),
+  upperService: Object.freeze({ ...C80_R188E_VIEWS.upperService, role: 'R188F_2F_SERVICE', sceneIndex: 1449, rootCount: 222, rootFnv32: '74ac7f6e',
+    name: 'Ylisrinne_R188f_D_POHJOINEN_KATSELMUS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18828' }),
+});
 
 
 
@@ -2357,6 +2391,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R187_SOURCE,views:C80_R187_VIEWS}),
  Object.freeze({source:C80_R188D_SOURCE,views:C80_R188D_VIEWS}),
  Object.freeze({source:C80_R188E_SOURCE,views:C80_R188E_VIEWS}),
+ Object.freeze({source:C80_R188F_SOURCE,views:C80_R188F_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -2622,6 +2657,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R188D_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188d Y1 K-korjaukset (G-ketju + K1-K12)'},
   [C80_R188E_WORK_TEST_ID]:{source:C80_R188E_SOURCE,views:C80_R188E_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R188E_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188e D:n pohjoinen sisäänkäynti'},
+  [C80_R188F_WORK_TEST_ID]:{source:C80_R188F_SOURCE,views:C80_R188F_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R188F_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188f D:n pohjoinen, omistajan katselmus'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -2736,6 +2773,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R187_VIEWS).map(v=>[v.role,r32hView(v,C80_R187_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188D_VIEWS).map(v=>[v.role,r32hView(v,C80_R188D_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188E_VIEWS).map(v=>[v.role,r32hView(v,C80_R188E_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R188F_VIEWS).map(v=>[v.role,r32hView(v,C80_R188F_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
