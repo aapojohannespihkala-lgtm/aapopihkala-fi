@@ -358,6 +358,7 @@ jobs:
             tests/unit/private-model-r188d-receipt.test.mjs \
             tests/unit/private-model-r188e-receipt.test.mjs \
             tests/unit/private-model-r188f-receipt.test.mjs \
+            tests/unit/private-model-r188g-receipt.test.mjs \
             src/scripts/privateModelRoomLabels.test.mjs \
             tests/unit/private-model-owner-measures.test.mjs \
             tests/unit/private-model-touch-edge-default.test.mjs \
