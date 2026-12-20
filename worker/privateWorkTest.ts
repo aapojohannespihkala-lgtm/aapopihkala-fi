@@ -4937,6 +4937,16 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188e: R188d + D north entry rows (B3-ovi P6, laatat, MJ63, B2-pääovi, B3-valo, KIV, nurkka), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188E_1B6F_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188e-1b6f2722-d-pohjoinen-sisaankaynti-sc18821-sc18824-work-test',
+  label: 'C80 R188e - D:n pohjoinen sisäänkäynti - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188e-1b6f2722-d-pohjoinen-sisaankaynti-sc18821-sc18824-work-test.glb`,
+  objectKey: 'work-test/c80-r188e-1b6f2722-d-pohjoinen-sisaankaynti-sc18821-sc18824-work-test.glb',
+  expectedSize: 73_327_760,
+  expectedSha256: '1b6f2722b11022fc7b29e6a9140018603977f3c205bc772221975667a9ed816f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R188d: R187 + ChatGPT R188a-c G chain (R188D_MANIFEST rows) + Claude Y1 K1-K12 rows (Claude 19.12.2026). WORK_TEST/HOST_HOLD.
 const C80_R188D_10C9_WORK_TEST_CANDIDATE = {
   id: 'c80-r188d-10c99c6e-y1-k-korjaukset-sc18817-sc18820-work-test',
@@ -5458,6 +5468,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R176_1B94_WORK_TEST_CANDIDATE,
   C80_R187_3A42_WORK_TEST_CANDIDATE,
   C80_R188D_10C9_WORK_TEST_CANDIDATE,
+  C80_R188E_1B6F_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
