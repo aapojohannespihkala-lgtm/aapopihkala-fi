@@ -2390,6 +2390,39 @@ export const C80_R188I_VIEWS = Object.freeze({
   upperService: Object.freeze({ ...C80_R188H_VIEWS.upperService, role: 'R188I_2F_SERVICE', sceneIndex: 1461, rootCount: 222, rootFnv32: '74ac7f6e',
     name: 'Ylisrinne_R188i_D_SYVENNYS_KATSELMUS2_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18840' }),
 });
+/**
+ * R188p 5352457e (Claude 21.12.2026, owner "joo" to wire as WORK_TEST, WORK_TEST/HOST_HOLD): chain R188i -> j..n -> p. D1F entrance
+ * overall fit ET-JATKO20 + ET-210: north wall inside N8892 (5092 + 3800), wall 170, wardrobe 3500 x 605, main door leaf 75, N11 depths,
+ * recess north face N7197 (owner 2105), lower stair flight 895 + post 55. Earlier unwired WORK_TEST steps R188j-R188n are included.
+ */
+const R188P_ROOT_RECEIPT = Object.freeze({"5323": 19923, "5327": 19925, "7361": 19915, "12404": 20085, "12410": 20081, "12412": 20082, "12413": 20083, "12414": 20084, "12431": 20270, "12432": 20271, "12434": 20273, "12441": 20269, "13137": 20265, "13263": 20377, "15312": 19921, "15313": 19930, "15607": 19608, "15828": 19906, "15829": 19907, "15871": 19908, "15883": 19909, "16365": 20413, "16418": 20272, "16539": 20412, "17084": 20080, "17476": 20165, "17515": 19657, "18288": 20032, "18377": 20226, "18681": 20075, "18692": 20078, "18693": 20217, "18694": 20077, "18980": 20227, "18988": 20337, "19013": 20268, "19130": 19922, "19131": 19924, "19223": 19754, "19230": 19756, "19231": 19757, "19236": 20079, "19242": 20143, "19280": 20203, "19356": 19753, "19437": 19804, "19441": 19806, "19444": 19607, "19451": 20206, "19452": 20228, "19478": 20363, "19480": 20367, "19481": 20378, "19482": 19752, "19483": 20414, "19484": 20415, "19485": 20416, "19486": 20417, "19487": 20418, "19488": 20419, "19489": 20420, "19490": 20421, "19491": 20422, "19492": 20423, "19493": 20424, "19494": 20425, "19495": 20426, "19496": 20427, "19497": 20428, "19498": 20429, "19499": 20430, "19500": 20431, "19501": 20432, "19502": 20433, "19503": 20434, "19504": 20435, "19505": 20436, "19506": 20437, "19507": 20438, "19508": 20439, "19509": 20440, "19510": 20441, "19511": 20442, "19512": 20443, "19513": 20444, "19514": 20445, "19515": 20446, "19516": 20447, "19517": 20448, "19518": 20449, "19519": 20450, "19520": 20451, "19521": 20452, "19522": 20453, "19523": 20454, "19524": 20455, "19526": 19801, "19527": 20458, "19529": 19807, "19530": 20460, "19531": 20461, "19536": 20072, "19538": 20074, "19542": 20169, "19543": 20456, "19544": 20457, "19545": 20459});
+const r188pRoot = id => (id in R188P_ROOT_RECEIPT ? R188P_ROOT_RECEIPT[id] : id);
+export const C80_R188P_WORK_TEST_ID = 'c80-r188p-5352457e-eteinen-sovitus-porras-sc18865-sc18868-work-test';
+export const C80_R188P_SOURCE = Object.freeze({
+  ...C80_R188I_SOURCE,
+  glbSha256: '5352457e5d2c594ccf83954df17cb62c7bffd9055016e4c20126886c48a772b5',
+  glbBytes: 87_135_512,
+  baseGlbSha256: C80_R188I_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188I_SOURCE.chainGlbSha256, R188i: C80_R188I_SOURCE.glbSha256 }),
+  sceneCount: 1482, nodeCount: 20476, meshCount: 9149, materialCount: 1057, accessorCount: 16730, bufferViewCount: 16737,
+  defaultScene: 1422,
+  envelopeRoot: r188pRoot(C80_R188I_SOURCE.envelopeRoot), p6Root: r188pRoot(C80_R188I_SOURCE.p6Root),
+  p6GutterRoot: r188pRoot(C80_R188I_SOURCE.p6GutterRoot), plexi: r188pRoot(C80_R188I_SOURCE.plexi),
+  extraRoots: Object.freeze(C80_R188I_SOURCE.extraRoots.map(r188pRoot)),
+  extraRootsBoth: Object.freeze(C80_R188I_SOURCE.extraRootsBoth.map(r188pRoot)),
+  extraRootsUpper: Object.freeze((C80_R188I_SOURCE.extraRootsUpper ?? []).map(r188pRoot)),
+  sw04: r188pRoot(C80_R188I_SOURCE.sw04), sw05: r188pRoot(C80_R188I_SOURCE.sw05),
+});
+export const C80_R188P_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188I_VIEWS.dNormal, role: 'R188P_D_NORMAL', sceneIndex: 1478, rootCount: 867, rootFnv32: '74a8abc2',
+    name: 'Ylisrinne_R188p_ETEINEN_SOVITUS_PORRAS_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18865' }),
+  dService: Object.freeze({ ...C80_R188I_VIEWS.dService, role: 'R188P_D_SERVICE', sceneIndex: 1479, rootCount: 878, rootFnv32: '4668dfea',
+    name: 'Ylisrinne_R188p_ETEINEN_SOVITUS_PORRAS_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18866' }),
+  upperNormal: Object.freeze({ ...C80_R188I_VIEWS.upperNormal, role: 'R188P_2F_NORMAL', sceneIndex: 1480, rootCount: 254, rootFnv32: '1864faa0',
+    name: 'Ylisrinne_R188p_ETEINEN_SOVITUS_PORRAS_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18867' }),
+  upperService: Object.freeze({ ...C80_R188I_VIEWS.upperService, role: 'R188P_2F_SERVICE', sceneIndex: 1481, rootCount: 254, rootFnv32: 'af62c438',
+    name: 'Ylisrinne_R188p_ETEINEN_SOVITUS_PORRAS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18868' }),
+});
 
 
 
@@ -2495,6 +2528,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R188G_SOURCE,views:C80_R188G_VIEWS}),
  Object.freeze({source:C80_R188H_SOURCE,views:C80_R188H_VIEWS}),
  Object.freeze({source:C80_R188I_SOURCE,views:C80_R188I_VIEWS}),
+ Object.freeze({source:C80_R188P_SOURCE,views:C80_R188P_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -2768,6 +2802,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R188H_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188h D:n syvennys omistajan mittauksilla'},
   [C80_R188I_WORK_TEST_ID]:{source:C80_R188I_SOURCE,views:C80_R188I_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R188I_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188i D:n syvennys, katselmus 2'},
+  [C80_R188P_WORK_TEST_ID]:{source:C80_R188P_SOURCE,views:C80_R188P_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R188P_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188p eteisen kokonaissovitus ja porras'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -2886,6 +2922,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R188G_VIEWS).map(v=>[v.role,r32hView(v,C80_R188G_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188H_VIEWS).map(v=>[v.role,r32hView(v,C80_R188H_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188I_VIEWS).map(v=>[v.role,r32hView(v,C80_R188I_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R188P_VIEWS).map(v=>[v.role,r32hView(v,C80_R188P_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{

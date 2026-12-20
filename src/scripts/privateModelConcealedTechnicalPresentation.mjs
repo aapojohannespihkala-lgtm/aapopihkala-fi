@@ -280,6 +280,12 @@ export const R188D_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
   { node: 19191, origin: 15256, name: 'R166_group_16540__R178__R181__R188d', floors: ['2F', 'BOTH'] },
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.origin, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
+// R188p (Claude 21.12.2026): the 1F network root 16539 copied as 20412 (R39 cable edits of the R188n/R188p entrance
+// north-wall shift). Same role; the root is only present in R188p scenes. HOST_HOLD unchanged.
+export const R188P_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
+  { node: 20412, origin: 15240, name: 'R152_parent_15240_R39T2_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WO__R188n__R188p', floors: ['BOTH'] },
+].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
+  semantic: Object.freeze([e.origin, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
 
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
@@ -305,7 +311,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const guides = isR36
       ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
       : R31_FAMILY_SCHEMATIC_GUIDES;
-    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS, R61_2F_ELECTRICAL_NETWORK_ROOT, ...R161_ELECTRICAL_NETWORK_ROOTS, ...R167_ELECTRICAL_NETWORK_ROOTS, ...R178_ELECTRICAL_NETWORK_ROOTS, ...R181_ELECTRICAL_NETWORK_ROOTS, ...R188D_ELECTRICAL_NETWORK_ROOTS]
+    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS, R61_2F_ELECTRICAL_NETWORK_ROOT, ...R161_ELECTRICAL_NETWORK_ROOTS, ...R167_ELECTRICAL_NETWORK_ROOTS, ...R178_ELECTRICAL_NETWORK_ROOTS, ...R181_ELECTRICAL_NETWORK_ROOTS, ...R188D_ELECTRICAL_NETWORK_ROOTS, ...R188P_ELECTRICAL_NETWORK_ROOTS]
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]));
     return resolveConcealedSpecs(json, associations, scene, sceneIndex, specs, false);
   }
