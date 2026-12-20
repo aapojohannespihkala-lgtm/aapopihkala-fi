@@ -2290,6 +2290,39 @@ export const C80_R188F_VIEWS = Object.freeze({
   upperService: Object.freeze({ ...C80_R188E_VIEWS.upperService, role: 'R188F_2F_SERVICE', sceneIndex: 1449, rootCount: 222, rootFnv32: '74ac7f6e',
     name: 'Ylisrinne_R188f_D_POHJOINEN_KATSELMUS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18828' }),
 });
+/**
+ * R188g 941c3230 (Claude 20.12.2026, owner "viety saat", WORK_TEST/HOST_HOLD): R188f + photo interpretation of the D north
+ * recess without a site measurement: ILP assembly X-245/Y+30/Z-140 (camera fit of the two 11.11.2026 photos), recess paving
+ * Y-105 -> -220, boards/plinths to the paving, main door step face (new BOTH root).
+ */
+const R188G_ROOT_RECEIPT = Object.freeze({"14428": 19365, "19283": 19364, "19293": 19393, "19305": 19394, "19306": 19395, "19307": 19396, "19308": 19397, "19309": 19398, "19310": 19399, "19311": 19400, "19312": 19401, "19313": 19402, "19314": 19403, "19315": 19404, "19316": 19405, "19317": 19406, "19318": 19407, "19319": 19408, "19320": 19409, "19321": 19410, "19322": 19411, "19323": 19412, "19324": 19413, "19325": 19414, "19326": 19415, "19327": 19416, "19328": 19417, "19329": 19418, "19330": 19419, "19331": 19420, "19332": 19421, "19333": 19422, "19334": 19423, "19335": 19424, "19336": 19425, "19337": 19426, "19338": 19427, "19339": 19428, "19340": 19429, "19341": 19430, "19342": 19431, "19343": 19432, "19344": 19433, "19345": 19434, "19346": 19435, "19347": 19436, "19352": 19361, "19355": 19391});
+const r188gRoot = id => (id in R188G_ROOT_RECEIPT ? R188G_ROOT_RECEIPT[id] : id);
+export const C80_R188G_WORK_TEST_ID = 'c80-r188g-941c3230-d-ilp-ja-laattataso-sc18829-sc18832-work-test';
+export const C80_R188G_SOURCE = Object.freeze({
+  ...C80_R188F_SOURCE,
+  glbSha256: '941c3230ed8dfd2cbcb71251eee6cf8b65f4a8021283124bcb9d72f46ab636b1',
+  glbBytes: 76_292_324,
+  baseGlbSha256: C80_R188F_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188F_SOURCE.chainGlbSha256, R188f: C80_R188F_SOURCE.glbSha256 }),
+  sceneCount: 1454, nodeCount: 19437, meshCount: 8451, materialCount: 1057, accessorCount: 15603, bufferViewCount: 15610,
+  defaultScene: 1422,
+  envelopeRoot: r188gRoot(C80_R188F_SOURCE.envelopeRoot), p6Root: r188gRoot(C80_R188F_SOURCE.p6Root),
+  p6GutterRoot: r188gRoot(C80_R188F_SOURCE.p6GutterRoot), plexi: r188gRoot(C80_R188F_SOURCE.plexi),
+  extraRoots: Object.freeze(C80_R188F_SOURCE.extraRoots.map(r188gRoot)),
+  extraRootsBoth: Object.freeze(C80_R188F_SOURCE.extraRootsBoth.map(r188gRoot)),
+  extraRootsUpper: Object.freeze((C80_R188F_SOURCE.extraRootsUpper ?? []).map(r188gRoot)),
+  sw04: r188gRoot(C80_R188F_SOURCE.sw04), sw05: r188gRoot(C80_R188F_SOURCE.sw05),
+});
+export const C80_R188G_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188F_VIEWS.dNormal, role: 'R188G_D_NORMAL', sceneIndex: 1450, rootCount: 810, rootFnv32: '3ccf90e4',
+    name: 'Ylisrinne_R188g_D_ILP_JA_LAATTATASO_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18829' }),
+  dService: Object.freeze({ ...C80_R188F_VIEWS.dService, role: 'R188G_D_SERVICE', sceneIndex: 1451, rootCount: 821, rootFnv32: '8dc265b2',
+    name: 'Ylisrinne_R188g_D_ILP_JA_LAATTATASO_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18830' }),
+  upperNormal: Object.freeze({ ...C80_R188F_VIEWS.upperNormal, role: 'R188G_2F_NORMAL', sceneIndex: 1452, rootCount: 222, rootFnv32: '88349756',
+    name: 'Ylisrinne_R188g_D_ILP_JA_LAATTATASO_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18831' }),
+  upperService: Object.freeze({ ...C80_R188F_VIEWS.upperService, role: 'R188G_2F_SERVICE', sceneIndex: 1453, rootCount: 222, rootFnv32: '74ac7f6e',
+    name: 'Ylisrinne_R188g_D_ILP_JA_LAATTATASO_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18832' }),
+});
 
 
 
@@ -2392,6 +2425,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R188D_SOURCE,views:C80_R188D_VIEWS}),
  Object.freeze({source:C80_R188E_SOURCE,views:C80_R188E_VIEWS}),
  Object.freeze({source:C80_R188F_SOURCE,views:C80_R188F_VIEWS}),
+ Object.freeze({source:C80_R188G_SOURCE,views:C80_R188G_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -2659,6 +2693,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R188E_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188e D:n pohjoinen sisäänkäynti'},
   [C80_R188F_WORK_TEST_ID]:{source:C80_R188F_SOURCE,views:C80_R188F_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R188F_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188f D:n pohjoinen, omistajan katselmus'},
+  [C80_R188G_WORK_TEST_ID]:{source:C80_R188G_SOURCE,views:C80_R188G_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R188G_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188g D:n ILP ja laattataso (kuvatulkinta)'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -2774,6 +2810,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R188D_VIEWS).map(v=>[v.role,r32hView(v,C80_R188D_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188E_VIEWS).map(v=>[v.role,r32hView(v,C80_R188E_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188F_VIEWS).map(v=>[v.role,r32hView(v,C80_R188F_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R188G_VIEWS).map(v=>[v.role,r32hView(v,C80_R188G_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
