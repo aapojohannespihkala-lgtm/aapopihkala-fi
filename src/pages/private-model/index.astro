@@ -2816,7 +2816,7 @@ const title = 'Private 3D viewer';
         type WorkTestLoadFailurePhase,
       } from '../../scripts/privateModelWorkTestLoadDiagnostics';
 
-      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, isR31FamilyViewerSha, r32hFamilyOf } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
+      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
         runDesktopStartupAttempt,
@@ -4785,8 +4785,9 @@ const title = 'Private 3D viewer';
           canvas.dataset.edgeBuildState = 'ready';
           return geometryOf(result.positions);
         };
-        // Exact-source default only. Keep synchronous timing for review routes and C044.
-        if (layersLoadedSha !== C80_R188D_SOURCE.glbSha256 || isC044TwoFloorPreview ||
+        // Only registered descendants of the verified R188d source are eligible.
+        // Query-based review routes and C044 keep their synchronous pixel contract.
+        if (!supportsBackgroundEdges(layersLoadedSha) || isC044TwoFloorPreview ||
             window.location.search || edgeWorkerFailed || typeof Worker === 'undefined' || !meshes.length) {
           return remember(computeViewerEdges(meshes, isC044TwoFloorPreview));
         }

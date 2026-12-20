@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {
   C80_R188D_SOURCE, C80_R188D_WORK_TEST_ID, C80_R188E_SOURCE, C80_R188E_VIEWS, C80_R188E_WORK_TEST_ID,
-  c80R32HViewerSceneIndices, isC80R32HSceneSource, r31WorkTestReview,
+  supportsBackgroundEdges, c80R32HViewerSceneIndices, isC80R32HSceneSource, r31WorkTestReview,
 } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 import {resolveC80437SuccessorReceiptScene} from '../../src/scripts/privateModelC80437SuccessorLayerInheritance.mjs';
 import {c80R31TechnicalReviewNodeSet, resolveC80R36SocketRoots} from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
@@ -95,4 +95,11 @@ test('R188e identity is the same in viewer and Worker and is not the desktop def
   assert.match(worker, /\n  C80_R188E_1B6F_WORK_TEST_CANDIDATE,\n/);
   const candidates = JSON.parse(readFileSync(new URL('../../.github/work-test-candidates.json', import.meta.url), 'utf8'));
   assert.equal(JSON.stringify(candidates).includes(`"${id}":{"driveFileId":"1k8KrHMt37JC2KueE2Iek5NzKrFi9tRJk"}`), true);
+});
+
+test('Background edges require the registered R188d lineage', () => {
+  assert.equal(supportsBackgroundEdges(C80_R188D_SOURCE.glbSha256), true);
+  assert.equal(supportsBackgroundEdges(C80_R188E_SOURCE.glbSha256), true);
+  for (const sha of [null, '', '0'.repeat(64), C80_R188E_WORK_TEST_ID, C80_R188D_SOURCE.baseGlbSha256])
+    assert.equal(supportsBackgroundEdges(sha), false);
 });

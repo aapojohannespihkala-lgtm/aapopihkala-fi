@@ -2394,6 +2394,13 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R188F_SOURCE,views:C80_R188F_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
+/** Accept only known source hashes. A version name or an unverified chain is insufficient. */
+export function supportsBackgroundEdges(sha) {
+  if (!sha) return false;
+  const source = r32hFamilyOf(sha)?.source;
+  return !!source && (source.glbSha256 === C80_R188D_SOURCE.glbSha256 ||
+    source.chainGlbSha256?.R188d === C80_R188D_SOURCE.glbSha256);
+}
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
 
 /** Keep the authenticated review views and the legacy default/floor references. */
