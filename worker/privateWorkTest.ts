@@ -4937,6 +4937,16 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188p: R188i -> R188n chain + D1F entrance overall fit (north wall N8892, wardrobe, door, N11, recess N7197, lower stair 895 + post 55), Claude 21.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188P_5352_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188p-5352457e-eteinen-sovitus-porras-sc18865-sc18868-work-test',
+  label: 'C80 R188p - eteinen ja porras - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188p-5352457e-eteinen-sovitus-porras-sc18865-sc18868-work-test.glb`,
+  objectKey: 'work-test/c80-r188p-5352457e-eteinen-sovitus-porras-sc18865-sc18868-work-test.glb',
+  expectedSize: 87_135_512,
+  expectedSha256: '5352457e5d2c594ccf83954df17cb62c7bffd9055016e4c20126886c48a772b5',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R188i: R188h + owner review fixes of the D north recess (east wall line, fibre box, storage door boards, door core, boards), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188I_B2CC_WORK_TEST_CANDIDATE = {
   id: 'c80-r188i-b2ccc08a-d-syvennys-katselmus2-sc18837-sc18840-work-test',
@@ -5513,6 +5523,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188G_941C_WORK_TEST_CANDIDATE,
   C80_R188H_A118_WORK_TEST_CANDIDATE,
   C80_R188I_B2CC_WORK_TEST_CANDIDATE,
+  C80_R188P_5352_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
