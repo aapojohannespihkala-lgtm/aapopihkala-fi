@@ -4937,6 +4937,16 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188h: R188g + owner site measurements of the D north recess 20.12.2026 (east wall, ILP, paving, boards 180, storage stub), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188H_A118_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188h-a1188e36-d-syvennys-mitattu-sc18833-sc18836-work-test',
+  label: 'C80 R188h - D:n syvennys omistajan mittauksilla - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188h-a1188e36-d-syvennys-mitattu-sc18833-sc18836-work-test.glb`,
+  objectKey: 'work-test/c80-r188h-a1188e36-d-syvennys-mitattu-sc18833-sc18836-work-test.glb',
+  expectedSize: 77_874_832,
+  expectedSha256: 'a1188e36f98261a94ba12603c12c15a2f6419fcff77295f0e90326b39aac82a2',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R188g: R188f + ILP position and recess paving level from the camera-fitted photos (no site measurement), Claude 20.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188G_941C_WORK_TEST_CANDIDATE = {
   id: 'c80-r188g-941c3230-d-ilp-ja-laattataso-sc18829-sc18832-work-test',
@@ -5491,6 +5501,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188E_1B6F_WORK_TEST_CANDIDATE,
   C80_R188F_8B26_WORK_TEST_CANDIDATE,
   C80_R188G_941C_WORK_TEST_CANDIDATE,
+  C80_R188H_A118_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
