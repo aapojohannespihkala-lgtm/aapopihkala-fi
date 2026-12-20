@@ -2455,7 +2455,8 @@ const title = 'Private 3D viewer';
         resolveP183P160ClosureIntegrationRoot,
       } from '../../scripts/privateModelP183ReviewPresentation';
       import { createHorizontalClippingController } from '../../scripts/privateModelHorizontalClipping';
-      import { findCoplanarTJunctionBoundaryIndexes } from '../../scripts/privateModelHi20CoplanarTJunctionEdges';
+      import { computeViewerEdges } from '../../scripts/privateModelEdgeKernel';
+      import { snapshotEdges } from '../../scripts/privateModelEdgeSnapshot';
       import { shouldSuppressC044CoplanarTJunctions } from '../../scripts/privateModelC80C044EdgeSourceGuard.mjs';
       import { type MainViewFloor } from '../../scripts/privateModelMainViewScope';
       import { createDViewRuntime } from '../../scripts/privateModelDViewRuntime';
@@ -2657,7 +2658,7 @@ const title = 'Private 3D viewer';
       import { createOrientationGizmoController } from '../../scripts/privateModelOrientationGizmo';
       import { createViewerFrameProfiler } from '../../scripts/privateModelFrameProfiler';
       import { createUnifiedEdgeMemo } from '../../scripts/privateModelUnifiedEdgeMemo';
-      import { coveredBoundarySpans, createCoplanarFaceIndex, surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
+      import { surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
       import {
         activateReviewCoordinateGrid,
         clearReviewAnchorState,
@@ -4739,127 +4740,15 @@ const title = 'Private 3D viewer';
           depthWrite: false,
         });
 
-      const vertexKey = (point: any) =>
-        [point.x, point.y, point.z].map((value) => Math.round(value * 10000)).join(',');
-
-      type UnifiedEdgeRecord = { a: any; b: any; normals: any[]; owners: number[]; dropOwners: Set<number> | null; selfSeams: boolean[] | null; probeFace: number };
-
-      // Owner review 17.11 item 12: touching builder boxes (K17 low wall,
-      // stairwell 1F/2F wall boxes) draw seams inside one continuous surface.
-      // Contributions hidden against another mesh, or continued flat by
-      // another mesh of the same look, are left out (presentation only).
-      const addUnifiedMeshEdges = (meshes: any[], edgeMap: Map<string, UnifiedEdgeRecord>) => {
-        const faces = createCoplanarFaceIndex();
-        const triangles: { owner: number; look: string; v: any[]; n: any; face: number }[] = [];
-        meshes.forEach((mesh: any, owner: number) => {
-          const geometry = mesh.geometry;
-          const position = geometry?.getAttribute?.('position');
-          if (!position || position.itemSize < 3) return;
-          const look = surfaceLookKey(mesh.material);
-          const index = geometry.getIndex?.();
-          const triangleCount = index
-            ? Math.floor(index.count / 3)
-            : Math.floor(position.count / 3);
-          const readVertex = (vertexIndex: number) =>
-            new THREE.Vector3()
-              .fromBufferAttribute(position, vertexIndex)
-              .applyMatrix4(mesh.matrixWorld);
-          for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-            const i0 = index ? index.getX(triangle * 3) : triangle * 3;
-            const i1 = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
-            const i2 = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
-            const vertices = [readVertex(i0), readVertex(i1), readVertex(i2)];
-            const normal = new THREE.Vector3()
-              .subVectors(vertices[1], vertices[0])
-              .cross(new THREE.Vector3().subVectors(vertices[2], vertices[0]));
-            if (normal.lengthSq() < 1e-12) continue;
-            normal.normalize();
-            const face = faces.add(owner, look, vertices[0], vertices[1], vertices[2], normal);
-            triangles.push({ owner, look, v: vertices, n: normal, face });
-          }
-        });
-
-        let contactCount = 0;
-        let continuedCount = 0;
-        let selfSeamCount = 0;
-        const direction = new THREE.Vector3();
-        const inward = new THREE.Vector3();
-        for (const { owner, look, v: vertices, n: normal, face } of triangles) {
-          for (const [aIndex, bIndex, cIndex] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) {
-            const a = vertices[aIndex];
-            const b = vertices[bIndex];
-            direction.subVectors(b, a);
-            if (direction.lengthSq() < 1e-18) continue;
-            direction.normalize();
-            inward.crossVectors(normal, direction);
-            if (inward.dot(new THREE.Vector3().subVectors(vertices[cIndex], a)) < 0) inward.negate();
-            const seam = faces.classify(owner, look, a, b, normal, inward);
-            if (seam === 'CONTACT') { contactCount += 1; continue; }
-            const aKey = vertexKey(a);
-            const bKey = vertexKey(b);
-            const key = aKey < bKey ? aKey + '|' + bKey : bKey + '|' + aKey;
-            let record = edgeMap.get(key);
-            if (!record) {
-              record = { a: a.clone(), b: b.clone(), normals: [], owners: [], dropOwners: null, selfSeams: null, probeFace: -1 };
-              edgeMap.set(key, record);
-            }
-            const selfSeam = seam === null && faces.selfContinued(owner, look, a, b, normal, inward, face);
-            if (selfSeam) {
-              selfSeamCount += 1;
-              (record.selfSeams ??= new Array(record.normals.length).fill(false));
-            }
-            if (record.selfSeams) record.selfSeams.push(selfSeam);
-            // Defer partial probes until shared edges have been eliminated.
-            if (seam === null && !selfSeam && !record.normals.length) record.probeFace = face;
-            record.normals.push(normal.clone());
-            record.owners.push(owner);
-            if (seam === 'CONTINUED') {
-              continuedCount += 1;
-              (record.dropOwners ??= new Set()).add(owner);
-            }
-          }
-        }
-        canvas.dataset.edgeHiddenSeamContactCount = String(contactCount);
-        canvas.dataset.edgeHiddenSeamContinuedCount = String(continuedCount);
-        canvas.dataset.edgeSelfSeamCount = String(selfSeamCount);
-        const groups = new Map<number, UnifiedEdgeRecord[]>();
-        for (const record of edgeMap.values()) {
-          if (record.normals.length !== 1 || record.dropOwners) continue;
-          const owner = record.owners[0];
-          if (Array.isArray(meshes[owner].material)) continue;
-          const group = groups.get(owner);
-          if (group) group.push(record);
-          else groups.set(owner, [record]);
-        }
-        const covered = new Map<UnifiedEdgeRecord, [number, number][]>();
-        for (const group of groups.values()) {
-          if (group.length < 2 || group.length > 1024) continue;
-          coveredBoundarySpans(group).forEach((value, key) => covered.set(key, value));
-        }
-        const partialMask = (record: UnifiedEdgeRecord) => {
-          if (record.probeFace < 0 || record.normals.length !== 1 || record.dropOwners) return null;
-          const owner = record.owners[0];
-          const normal = record.normals[0];
-          direction.subVectors(record.b, record.a).normalize();
-          inward.crossVectors(normal, direction);
-          return faces.selfCoverage(owner, surfaceLookKey(meshes[owner].material),
-            record.a, record.b, normal, inward, record.probeFace);
-        };
-        return { covered, partialMask };
+      // Keep results in this viewer only. Never persist private geometry.
+      let pendingEdges: { key: string; cancel: () => void } | null = null;
+      let edgeWorkerFailed = false;
+      const cancelEdges = () => {
+        pendingEdges?.cancel();
+        pendingEdges = null;
+        canvas.dataset.edgeBuildState = 'idle';
       };
 
-      /** Normals that still draw an edge after hidden-seam contributions are left out. */
-      const effectiveEdgeNormals = (record: UnifiedEdgeRecord) => record.dropOwners
-        ? record.normals.filter((_, i) => !record.dropOwners!.has(record.owners[i]))
-        : record.normals;
-      /** Effective normals without same-mesh inner triangulation seams (HIGH-G Q3). */
-      const selfSeamFreeNormals = (record: UnifiedEdgeRecord) => record.selfSeams
-        ? record.normals.filter((_, i) => !record.selfSeams![i] &&
-          !(record.dropOwners?.has(record.owners[i]) ?? false))
-        : null;
-
-      // VIEWER-PERF: identical input -> identical overlay; skips the ~4.5 s rebuild
-      // repeated by one floor switch / Layers toggle. Output and algorithm unchanged.
       const unifiedEdgeMemo = createUnifiedEdgeMemo(6);
 
       const buildUnifiedEdgeGeometry = (meshes: any[]) => {
@@ -4874,83 +4763,96 @@ const title = 'Private 3D viewer';
           v69SourceSha: V69_SOURCE_SHA256,
           preset: canvas.dataset.standardViewPreset,
         });
-        const memoKey = unifiedEdgeMemo.keyOf(meshes, isC044TwoFloorPreview ? 'c044-seam-v4' : 'plain-seam-v4');
+        const looks = meshes.map(mesh => surfaceLookKey(mesh.material));
+        const variant = isC044TwoFloorPreview ? 'c044-seam-v4' : 'plain-seam-v4';
+        const memoKey = unifiedEdgeMemo.keyOf(meshes, variant + JSON.stringify(looks));
+        const key = modelLoadVersion + ':' + edgeMode + ':' + memoKey;
+        if (pendingEdges?.key === key) return null;
+        cancelEdges();
         const memo = unifiedEdgeMemo.get(memoKey);
+        const geometryOf = (positions: Float32Array) => new THREE.BufferGeometry()
+          .setAttribute('position', new THREE.BufferAttribute(positions, 3));
         if (memo) {
           canvas.dataset.edgeTJunctionSuppressedCount = String(memo.suppressedTJunctions);
           canvas.dataset.edgeOverlayMemo = 'hit';
-          return new THREE.BufferGeometry().setAttribute(
-            'position', new THREE.Float32BufferAttribute(memo.positions, 3));
+          canvas.dataset.edgeBuildState = 'ready';
+          return geometryOf(memo.positions);
         }
-
-        const edgeMap = new Map<string, UnifiedEdgeRecord>();
-        const { covered, partialMask } = addUnifiedMeshEdges(meshes, edgeMap);
-
-        const creaseCos = Math.cos(THREE.MathUtils.degToRad(VIEWER_EDGE_CREASE_DEGREES));
-        const normalsByRecord = new Map<UnifiedEdgeRecord, any[]>();
-        for (const record of edgeMap.values()) normalsByRecord.set(record, effectiveEdgeNormals(record));
-        const boundaries = [...edgeMap.values()].filter((record) => normalsByRecord.get(record)!.length === 1);
-        const suppressedIndexes = isC044TwoFloorPreview
-          ? findCoplanarTJunctionBoundaryIndexes(
-              boundaries.map((record) => ({
-                a: record.a, b: record.b, normal: normalsByRecord.get(record)![0],
-              })),
-              8,
-            )
-          : new Set<number>();
-        const suppressedBoundaries = new Set(
-          [...suppressedIndexes].map((index) => boundaries[index]),
-        );
-        canvas.dataset.edgeTJunctionSuppressedCount = String(suppressedBoundaries.size);
-
-        const points: any[] = [];
-        for (const record of edgeMap.values()) {
-          const normals = normalsByRecord.get(record)!;
-          let keep = normals.length === 1
-            ? !suppressedBoundaries.has(record)
-            : false;
-          if (normals.length > 1) {
-            const reference = normals[0];
-            keep = normals
-              .slice(1)
-              .some((normal) => Math.abs(reference.dot(normal)) < creaseCos);
-          }
-          // HIGH-G Q3: an edge that draws must still draw without its same-mesh
-          // inner seam contributions; never adds a line that was not drawn.
-          const selfFree = keep ? selfSeamFreeNormals(record) : null;
-          if (selfFree) {
-            keep = selfFree.length === 1 ||
-              (selfFree.length > 1 && selfFree.slice(1).some((normal) => Math.abs(selfFree[0].dot(normal)) < creaseCos));
-          }
-          if (!keep) continue;
-          const spans = covered.get(record);
-          if (spans) {
-            const at = (t: number) => record.a.clone().lerp(record.b, t);
-            let start = 0;
-            for (const [lo, hi] of spans) {
-              if (lo > start) points.push(at(start), at(lo));
-              start = hi;
-            }
-            if (start < 1) points.push(at(start), record.b);
-            continue;
-          }
-          const mask = partialMask(record);
-          if (mask) {
-            const at = (t: number) => record.a.clone().lerp(record.b, t);
-            for (let i = 0; i < mask.length; i += 1) {
-              if (mask[i]) continue;
-              let j = i;
-              while (j + 1 < mask.length && !mask[j + 1]) j += 1;
-              points.push(at(i / mask.length), at((j + 1) / mask.length));
-              i = j;
-            }
-          } else if (keep) points.push(record.a, record.b);
+        const remember = (result: ReturnType<typeof computeViewerEdges>) => {
+          Object.assign(canvas.dataset, result.stats);
+          unifiedEdgeMemo.set(memoKey, result.positions, result.suppressedTJunctions);
+          canvas.dataset.edgeOverlayMemo = 'miss';
+          canvas.dataset.edgeBuildState = 'ready';
+          return geometryOf(result.positions);
+        };
+        // Exact-source default only. Keep synchronous timing for review routes and C044.
+        if (layersLoadedSha !== C80_R188D_SOURCE.glbSha256 || isC044TwoFloorPreview ||
+            window.location.search || edgeWorkerFailed || typeof Worker === 'undefined' || !meshes.length) {
+          return remember(computeViewerEdges(meshes, isC044TwoFloorPreview));
         }
+        const version = modelLoadVersion;
+        const root = modelRoot.children[0];
+        const mode = edgeMode;
+        const started = performance.now();
+        let worker: Worker | undefined;
+        let timer = 0;
+        let frame = 0;
+        const job = { key, cancel: () => {
+          cancelAnimationFrame(frame);
+          window.clearTimeout(timer);
+          worker?.terminate();
+        }};
+        pendingEdges = job;
+        canvas.dataset.edgeBuildState = 'pending';
+        canvas.dataset.edgeOverlayMemo = 'pending';
+        const active = () => pendingEdges === job && version === modelLoadVersion &&
+          root === modelRoot.children[0] && mode === edgeMode;
+        const finish = (result?: ReturnType<typeof computeViewerEdges>) => {
+          if (!active()) {
+            if (pendingEdges === job) cancelEdges();
+            return;
+          }
+          cancelEdges();
+          if (!result) edgeWorkerFailed = true;
+          const geometry = remember(result ?? computeViewerEdges(meshes, false));
+          const count = mountUnifiedEdges(geometry, mode === 'visible');
+          canvas.dataset.edgeOverlaySegmentCount = String(count);
+          canvas.dataset.edgeBuildMs = String(Math.round(performance.now() - started));
+          canvas.dataset.edgeBuildPath = result ? 'worker' : 'fallback';
+          markRenderDirty();
+        };
+        // Coalesce startup layer changes and give the base scene a paint first.
+        frame = requestAnimationFrame(() => {
+          timer = window.setTimeout(() => {
+            if (!active()) {
+              if (pendingEdges === job) cancelEdges();
+              return;
+            }
+            try {
+              worker = new Worker(new URL('../../scripts/privateModelEdgeWorker.ts', import.meta.url), { type: 'module' });
+              worker.onmessage = event => finish(event.data);
+              worker.onerror = event => { event.preventDefault(); finish(); };
+              worker.onmessageerror = () => finish();
+              const { data, transfer } = snapshotEdges(meshes, looks);
+              worker.postMessage(data, transfer);
+              timer = window.setTimeout(() => finish(), 120000);
+            } catch {
+              finish();
+            }
+          }, 0);
+        });
+        return null;
+      };
 
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        unifiedEdgeMemo.set(memoKey, geometry.getAttribute('position').array, suppressedBoundaries.size);
-        canvas.dataset.edgeOverlayMemo = 'miss';
-        return geometry;
+      const mountUnifiedEdges = (geometry: any, depthTest: boolean) => {
+        const positions = geometry.getAttribute('position');
+        const count = positions ? Math.floor(positions.count / 2) : 0;
+        if (count > 0) {
+          const object = new THREE.LineSegments(geometry, makeEdgeMaterial(depthTest));
+          object.frustumCulled = false;
+          edgeOverlayGroup.add(object);
+        } else geometry.dispose();
+        return count;
       };
 
       // Faceted pipe tubes get dense outline edges that hide their own color.
@@ -4970,6 +4872,7 @@ const title = 'Private 3D viewer';
         if (hi20C050GuidesPresentation?.cleaned) hi20C050GuidesPresentation.setCleaned(true);
         syncOtherFloorReference();
         clearEdgeOverlay();
+        if (edgeMode !== 'unified' && edgeMode !== 'visible') cancelEdges();
 
         let suppressedLegacyLines = 0;
         let semanticLines = 0;
@@ -5024,15 +4927,7 @@ const title = 'Private 3D viewer';
           if (edgeOverlayGroup.children.length === 0) material.dispose();
         } else if (edgeMode === 'unified' || edgeMode === 'visible') {
           const geometry = buildUnifiedEdgeGeometry(meshes);
-          const positions = geometry.getAttribute('position');
-          segmentCount = positions ? Math.floor(positions.count / 2) : 0;
-          if (segmentCount > 0) {
-            const edgeObject = new THREE.LineSegments(geometry, makeEdgeMaterial(depthTest));
-            edgeObject.frustumCulled = false;
-            edgeOverlayGroup.add(edgeObject);
-          } else {
-            geometry.dispose();
-          }
+          if (geometry) segmentCount = mountUnifiedEdges(geometry, depthTest);
         }
 
         edgeModeSelect.value = edgeMode;

@@ -140,10 +140,12 @@ test('Q3: a partly exposed edge stays (all three probes must be covered)', () =>
 
 test('Q3: the unified edge overlay uses the same-mesh seam rule and never adds a line', async () => {
   const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const viewer = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../../src/scripts/privateModelEdgeKernel.ts', import.meta.url), 'utf8');
+  assert.match(viewer, /computeViewerEdges\(meshes, isC044TwoFloorPreview\)/);
   assert.match(src, /faces\.selfContinued\(owner, look, a, b, normal, inward, face\)/);
   assert.match(src, /const selfFree = keep \? selfSeamFreeNormals\(record\) : null;/);
-  assert.match(src, /'plain-seam-v4'/);
+  assert.match(viewer, /'plain-seam-v4'/);
   assert.match(src, /const mask = partialMask\(record\)/);
   assert.match(src, /coveredBoundarySpans\(group\)/);
 });
@@ -227,3 +229,29 @@ test('Dense cell retains same-owner contacts at subcell boundaries', () => {
   assert.equal(check(),true);
 });
 
+
+test('Worker transfers isolated geometry copies and keeps the original model usable', async () => {
+  const { snapshotEdges } = await import('../../src/scripts/privateModelEdgeSnapshot.ts');
+  const xyz = new Float32Array([1,2,3,4,5,6]);
+  const world = Array.from({length:16}, (_,i) => Number(i%5 === 0));
+  const attr = { itemSize:3, count:2, array:xyz };
+  const geometry = {getAttribute:()=>attr, getIndex:()=>({count:2,getX:i=>1-i})};
+  const {data,transfer} = snapshotEdges([{geometry,matrixWorld:{elements:world},material:[]}],['stone']);
+  const [copy] = structuredClone(data,{transfer});
+  assert.deepEqual(copy.xyz,xyz);
+  assert.deepEqual([...copy.indices],[1,0]);
+  assert.equal(copy.multi,true);
+  assert.equal(copy.look,'stone');
+  assert.notEqual(copy.world,world);
+  assert.equal(xyz.byteLength,24);
+  assert.equal(data[0].xyz.byteLength,0);
+});
+
+test('Worker reads interleaved geometry through the same coordinates as the renderer', async () => {
+  const { snapshotEdges } = await import('../../src/scripts/privateModelEdgeSnapshot.ts');
+  const attr = { itemSize:3,count:1,isInterleavedBufferAttribute:true,
+    getX:()=>0.123456789, getY:()=>-2, getZ:()=>3 };
+  const {data} = snapshotEdges([{geometry:{getAttribute:()=>attr},matrixWorld:{elements:[]}}],['m']);
+  assert.deepEqual([...data[0].xyz],[0.123456789,-2,3]);
+  assert.equal(data[0].indices,null);
+});
