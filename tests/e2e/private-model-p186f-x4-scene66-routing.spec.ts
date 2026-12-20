@@ -369,17 +369,23 @@ test('X4 actual viewer D1F camera pans with right mouse while rotation stays dis
     status:200,contentType:'model/gltf-binary',body:encodeModel(true)}));
   await page.goto('/private-model/?review=' + candidateId + '-review');
   const canvas=page.locator('#private-model-canvas');
-  await expect(canvas).toHaveAttribute('data-work-test-review-autoload','true');
-  await expect(canvas).toHaveAttribute('data-p186f-review-variant','X4');
-  await expect(canvas).toHaveAttribute('data-p186f-review-target-renderable-count','3');
-  await expect(canvas).toHaveAttribute('data-p186f-x4-original-green-wall-source-node','798');
-  await expect(canvas).toHaveAttribute('data-p186f-x4-suppressed-room-footprint-count','7');
-  await expect(canvas).toHaveAttribute('data-p186f-x4-plan-room-footprint-count','0');
-  await expect(canvas).toHaveAttribute('data-view-preset','d-plan');
-  await expect(canvas).toHaveAttribute('data-camera-projection','orthographic');
-  await expect(canvas).toHaveAttribute('data-camera-rotation','disabled');
-  await expect(canvas).toHaveAttribute('data-camera-pan','enabled');
-  await expect(canvas).toHaveAttribute('data-p186f-human-review','NOT_RUN');
+  // One coherent snapshot avoids eleven separate browser round trips on software WebGL.
+  const expectedState = {
+    'data-work-test-review-autoload': 'true',
+    'data-p186f-review-variant': 'X4',
+    'data-p186f-review-target-renderable-count': '3',
+    'data-p186f-x4-original-green-wall-source-node': '798',
+    'data-p186f-x4-suppressed-room-footprint-count': '7',
+    'data-p186f-x4-plan-room-footprint-count': '0',
+    'data-view-preset': 'd-plan',
+    'data-camera-projection': 'orthographic',
+    'data-camera-rotation': 'disabled',
+    'data-camera-pan': 'enabled',
+    'data-p186f-human-review': 'NOT_RUN',
+  };
+  await expect.poll(() => canvas.evaluate((el, keys) =>
+    Object.fromEntries(keys.map(key => [key, el.getAttribute(key)])), Object.keys(expectedState))
+  ).toEqual(expectedState);
   await page.waitForTimeout(550);
   const rect=await canvas.boundingBox();
   expect(rect).not.toBeNull();
