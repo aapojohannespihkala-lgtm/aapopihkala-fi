@@ -2571,7 +2571,7 @@ export function supportsBackgroundEdges(sha) {
 }
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
 /**
- * A plain owner review link: only `review` (plus the opt-in `batchStatic=1` or `viewerPerf`
+ * A plain owner review link: only `review` (plus the opt-in `viewerPerf`
  * diagnostic). Test and pixel-contract routes add other parameters and keep
  * their synchronous edges and continuous rendering.
  */
@@ -2579,8 +2579,7 @@ export function isPlainReviewQuery(search) {
   const params = new URLSearchParams(search ?? '');
   const keys = [...params.keys()];
   return !!params.get('review') && keys.length > 0 &&
-    keys.every(key => key === 'review' || key === 'viewerPerf' ||
-      (key === 'batchStatic' && params.getAll(key).length === 1 && params.get(key) === '1')) &&
+    keys.every(key => key === 'review' || key === 'viewerPerf') &&
     params.getAll('review').length === 1;
 }
 
