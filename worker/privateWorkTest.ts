@@ -4937,6 +4937,15 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
   expectedSha256: '3a42d9e5d87eebb61809989dad935294f9020f68a92326758e1c39ba9d85f82c',
 } as const satisfies PrivateWorkTestCandidate;
 
+const C80_R188R_4689_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
+  label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test.glb`,
+  objectKey: 'work-test/c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test.glb',
+  expectedSize: 87_480_488,
+  expectedSha256: '46890c355708f363c408afbb7ddfaf4ad633c3d666d364d38baf77c727a3040c',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R188p: R188i -> R188n chain + D1F entrance overall fit (north wall N8892, wardrobe, door, N11, recess N7197, lower stair 895 + post 55), Claude 21.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188P_5352_WORK_TEST_CANDIDATE = {
   id: 'c80-r188p-5352457e-eteinen-sovitus-porras-sc18865-sc18868-work-test',
@@ -5524,6 +5533,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188H_A118_WORK_TEST_CANDIDATE,
   C80_R188I_B2CC_WORK_TEST_CANDIDATE,
   C80_R188P_5352_WORK_TEST_CANDIDATE,
+  C80_R188R_4689_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
