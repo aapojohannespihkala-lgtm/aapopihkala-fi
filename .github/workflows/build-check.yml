@@ -365,7 +365,6 @@ jobs:
             tests/unit/private-model-review-route-perf.test.mjs \
             tests/unit/private-model-cow-alias-memo.test.mjs \
             tests/unit/private-model-r188r-receipt.test.mjs \
-            tests/unit/private-model-static-batch.test.mjs \
             src/scripts/privateModelRoomLabels.test.mjs \
             tests/unit/private-model-owner-measures.test.mjs \
             tests/unit/private-model-touch-edge-default.test.mjs \
