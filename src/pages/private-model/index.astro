@@ -2188,6 +2188,7 @@ const title = 'Private 3D viewer';
     </main>
 
     <script>
+      import { createStaticBatch, staticBatchRequested } from '../../scripts/privateModelStaticBatch.mjs';
       import { THREE, OrbitControls, GLTFLoader } from '../../scripts/threeRuntime';
       // @ts-ignore - source-locked scene extras, no GLB modification.
       import { createRoomLabelOverlay } from '../../scripts/privateModelRoomLabels.mjs';
@@ -3357,6 +3358,8 @@ const title = 'Private 3D viewer';
         canvas.dataset.qaVisibility = JSON.stringify(names ? signature : { ...signature, names: undefined });
       });
       installArchitecturalLayerRuntime(resolveArchitecturalSemanticDescriptor);
+      const batchStatic = staticBatchRequested(window.location.search);
+      let staticBatch: ReturnType<typeof createStaticBatch> | null = null;
       let layersRuntime: ViewerLayersRuntime | null = null;
       let layersLoadedSha: string | null = null;
       let refreshLayers = () => {};
@@ -15221,6 +15224,9 @@ const title = 'Private 3D viewer';
         layersContext = null;
         layersContextRow.hidden = true;
         technicalAvailability.update([]);
+        staticBatch?.dispose();
+        staticBatch = null;
+        if (batchStatic) delete canvas.dataset.batchStatic;
         layersRuntime?.dispose();
         layersRuntime = null;
       };
@@ -15418,6 +15424,22 @@ const title = 'Private 3D viewer';
               canvas.dataset.concealedTechnicalRetiredCount = String(concealedTechnical.retiredCount);
             }
             syncUndergroundTechnical();
+            if (batchStatic && r31SceneScope && supportsBackgroundEdges(layersLoadedSha) &&
+                reviewRoots && concealed && renderer.extensions.has('WEBGL_multi_draw')) {
+              try {
+                const sockets = resolveC80R36SocketRoots(source, root, sceneIndex, layersLoadedSha, layersExpectedSha);
+                if (sockets) {
+                  staticBatch = createStaticBatch({
+                    root, bindings: building.bindings, evidence: resolveSelectionSources,
+                    excluded: new Set([...technicalRoots, ...reviewRoots, ...sockets, ...concealed.objects,
+                      ...technical.boundObjects.map((item: { object: THREE.Object3D }) => item.object)]),
+                  });
+                  canvas.dataset.batchStatic = staticBatch.parts + '/' + staticBatch.groups;
+                }
+              } catch {
+                canvas.dataset.batchStatic = 'fallback';
+              }
+            }
             // Site networks / exterior donors follow the rebuilt review state (preset transitions).
             r31SyncExteriorDonorsHook();
             canvas.dataset.layersBindingCount = String(bindings.length);
@@ -16681,7 +16703,11 @@ const title = 'Private 3D viewer';
           ? `${activeCamera.uuid}|${activeCamera.matrixWorld.elements.join(',')}|${activeCamera.projectionMatrix.elements.join(',')}|${canvas.width}x${canvas.height}`
           : '';
         if (!idleRenderSkipAllowed || cameraKey !== lastRenderCameraKey || performance.now() <= renderDirtyUntil) {
-          renderer.render(scene, activeCamera);
+          if (staticBatch && staticBatch.root === modelRoot.children[0]) {
+            staticBatch.render(scene, activeCamera, selectedObject, () => renderer.render(scene, activeCamera));
+          } else {
+            renderer.render(scene, activeCamera);
+          }
           lastRenderCameraKey = cameraKey;
           if (canvas.dataset.viewerIdleRender !== 'active') canvas.dataset.viewerIdleRender = 'active';
         } else if (canvas.dataset.viewerIdleRender !== 'idle') {
