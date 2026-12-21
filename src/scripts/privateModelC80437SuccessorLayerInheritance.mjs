@@ -816,7 +816,15 @@ const COW_ALIASES = Object.freeze({
   get [R188P_SHA]() { return {...this[R61_SHA], ...R188P_LAYER_RECEIPT.aliases}; },
   get [R188R_SHA]() { return {...this[R61_SHA], ...R188R_LAYER_RECEIPT.aliases}; },
 });
-const aliasOf = (sha,node) => COW_ALIASES[sha]?.[node] ?? null;
+// Owner 21.12.2026 (slow viewer): each COW_ALIASES getter rebuilds its whole
+// inherited table (~1 ms). Layer binding asked it once per node, ~5.5 s on R188r.
+// The tables are pure functions of frozen receipts, so resolve each SHA once.
+const aliasTables = new Map();
+const aliasTableOf = sha => {
+  if (!aliasTables.has(sha)) aliasTables.set(sha, COW_ALIASES[sha]);
+  return aliasTables.get(sha);
+};
+const aliasOf = (sha,node) => aliasTableOf(sha)?.[node] ?? null;
 /** Read-only receipt alias of a COW node (used to derive successor alias tables in tests/tools). */
 export const c80SuccessorCowAliasOf = (sha,node) => aliasOf(sha,node);
 const toOrig = (sha,node) => aliasOf(sha,node)?.orig ?? node;
