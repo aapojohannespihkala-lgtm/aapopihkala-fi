@@ -2816,7 +2816,7 @@ const title = 'Private 3D viewer';
         type WorkTestLoadFailurePhase,
       } from '../../scripts/privateModelWorkTestLoadDiagnostics';
 
-      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
+      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
         runDesktopStartupAttempt,
@@ -4786,9 +4786,11 @@ const title = 'Private 3D viewer';
           return geometryOf(result.positions);
         };
         // Only registered descendants of the verified R188d source are eligible.
-        // Query-based review routes and C044 keep their synchronous pixel contract.
+        // Owner 21.12.2026: plain ?review= links of that lineage also use the
+        // worker (main thread was blocked ~8 s). Test/pixel routes with other
+        // parameters and C044 keep their synchronous pixel contract.
         if (!supportsBackgroundEdges(layersLoadedSha) || isC044TwoFloorPreview ||
-            window.location.search || edgeWorkerFailed || typeof Worker === 'undefined' || !meshes.length) {
+            (window.location.search && !isPlainReviewQuery(window.location.search)) || edgeWorkerFailed || typeof Worker === 'undefined' || !meshes.length) {
           return remember(computeViewerEdges(meshes, isC044TwoFloorPreview));
         }
         const version = modelLoadVersion;
@@ -16609,7 +16611,21 @@ const title = 'Private 3D viewer';
       // redraws ~2500 draw calls every frame: render while the camera moves,
       // after any input or viewer state change (canvas attributes), and for a
       // short while after. Review/test routes (any query) keep continuous rendering.
-      const idleRenderSkipAllowed = !window.location.search && !frameProfiler;
+      // Owner 21.12.2026: plain ?review= links of the verified R188d lineage
+      // also skip idle redraws (they redrew ~3700 draw calls continuously).
+      const plainReviewQuery = isPlainReviewQuery(window.location.search);
+      let idleSkipSha: string | null | undefined;
+      let idleSkipShaAllowed = false;
+      const idleRenderSkipAllowedNow = () => {
+        if (frameProfiler) return false;
+        if (!window.location.search) return true;
+        if (!plainReviewQuery) return false;
+        if (idleSkipSha !== layersLoadedSha) {
+          idleSkipSha = layersLoadedSha;
+          idleSkipShaAllowed = supportsBackgroundEdges(layersLoadedSha);
+        }
+        return idleSkipShaAllowed;
+      };
       let renderDirtyUntil = 0;
       let lastRenderCameraKey = '';
       const markRenderDirty = (ms = 700) => { renderDirtyUntil = Math.max(renderDirtyUntil, performance.now() + ms); };
@@ -16660,6 +16676,7 @@ const title = 'Private 3D viewer';
         if (isP186eElectricalLabelReviewRequested()) p186eCaptionLayout?.update(activeCamera);
         frameProfiler?.mark('latePins', performance.now());
         if (perspectiveMoved || planMoved || isoMoved) markRenderDirty();
+        const idleRenderSkipAllowed = idleRenderSkipAllowedNow();
         const cameraKey = idleRenderSkipAllowed
           ? `${activeCamera.uuid}|${activeCamera.matrixWorld.elements.join(',')}|${activeCamera.projectionMatrix.elements.join(',')}|${canvas.width}x${canvas.height}`
           : '';

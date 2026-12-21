@@ -2570,6 +2570,19 @@ export function supportsBackgroundEdges(sha) {
     source.chainGlbSha256?.R188d === C80_R188D_SOURCE.glbSha256);
 }
 export const isR32HFamilySha=sha=>!!r32hFamilyOf(sha);
+/**
+ * A plain owner review link: only `review` (plus the opt-in `viewerPerf`
+ * diagnostic). Test and pixel-contract routes add other parameters and keep
+ * their synchronous edges and continuous rendering.
+ */
+export function isPlainReviewQuery(search) {
+  const params = new URLSearchParams(search ?? '');
+  const keys = [...params.keys()];
+  return !!params.get('review') && keys.length > 0 &&
+    keys.every(key => key === 'review' || key === 'viewerPerf') &&
+    params.getAll('review').length === 1;
+}
+
 
 /** Keep the authenticated review views and the legacy default/floor references. */
 export function c80R32HViewerSceneIndices(json, sha) {
