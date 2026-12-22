@@ -2583,6 +2583,39 @@ export const C80_R188W_VIEWS = Object.freeze({
     name: 'Ylisrinne_R188w_PORTAIKKO_ILP_KATSELMUS2_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18896' }),
 });
 
+// R188x: R188w-sisalto + omistajan mitat 22.12.: eteisen lansiseina, syvennys ja otsa +200 mm (X2505), paaovi +220, ikkuna/ILP +240, venttiili 004 +170, portaiden nousut tasattu, katon reika suljettu; BIN-dedup (indeksit ennallaan); Claude 22.12.2026. WORK_TEST/HOST_HOLD.
+const R188X_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"9257":21194,"11604":21092,"12135":21841,"12419":21320,"12421":20930,"12439":20931,"12695":21826,"14507":21534,"15328":20721,"16411":20840,"17088":22264,"17118":21829,"17439":20932,"17440":20933,"17441":20934,"17442":20935,"17443":20936,"17444":20937,"17445":20938,"17446":20939,"17447":20940,"17448":20941,"17449":20942,"17450":20943,"17451":20944,"17452":20945,"17453":20946,"17454":20947,"18702":21937,"18768":21265,"18781":21444,"18884":21316,"18885":20562,"18953":21858,"19050":21520,"19172":21193,"20072":21974,"20075":21975,"20077":21977,"20078":21978,"20080":21979,"20081":21980,"20082":21981,"20083":21982,"20084":21983,"20143":22123,"20165":20970,"20169":22129,"20203":22223,"20217":22234,"20226":22243,"20227":21085,"20268":22263,"20269":22265,"20270":22266,"20273":22269,"20337":22373,"20377":22387,"20378":21840,"20413":22388,"20414":21859,"20415":21860,"20416":21861,"20417":21862,"20418":21863,"20419":21864,"20420":21865,"20421":21866,"20422":21867,"20423":21868,"20424":21869,"20425":21870,"20426":21871,"20427":21872,"20428":21873,"20429":21874,"20430":21875,"20431":21876,"20432":21877,"20433":21878,"20434":21879,"20435":21880,"20436":21881,"20437":21882,"20438":21883,"20439":21884,"20440":21885,"20441":21886,"20442":21887,"20443":21888,"20444":21889,"20445":21890,"20446":21891,"20447":21892,"20448":21893,"20449":21894,"20450":21895,"20451":21896,"20452":21897,"20453":21898,"20454":21899,"20457":22389,"20458":22390,"20461":22391,"20462":22392,"20469":22393,"20471":22395,"20472":22396,"20473":21903,"20474":22397,"20475":22398,"20477":22267,"20478":22268,"20486":21664,"20488":22377,"20491":21900,"20492":21901,"20493":22394});
+const r188xRoot = id => (id in R188X_ROOT_RECEIPT ? R188X_ROOT_RECEIPT[id] : id);
+export const C80_R188X_WORK_TEST_ID = 'c80-r188x-f63692be-eteinen-portaikko-mitat-sc18897-sc18900-work-test';
+const R188X_SERVICE_ONLY_ROOTS = Object.freeze([19191, 20412, 16373, 17365, 17366]);
+export const C80_R188X_SOURCE = Object.freeze({
+  ...C80_R188R_SOURCE,
+  glbSha256: 'f63692bea567de7588b6d26dc94315e97f2ae7b5fc25fd636166f92eeafd4435',
+  glbBytes: 90_582_936,
+  baseGlbSha256: C80_R188R_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
+  sceneCount: 1502, nodeCount: 22408, meshCount: 9382, materialCount: 1061, accessorCount: 17187, bufferViewCount: 17194,
+  defaultScene: 1422,
+  envelopeRoot: r188xRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r188xRoot(C80_R188R_SOURCE.p6Root),
+  p6GutterRoot: r188xRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r188xRoot(C80_R188R_SOURCE.plexi),
+  // Normal views drop the concealed MEP roots (owner 22.12.2026); they stay in the service views. The exact root list
+  // (rootCount + rootFnv32 per view) still pins every view, so they are not required roots here.
+  extraRoots: Object.freeze(C80_R188R_SOURCE.extraRoots.map(r188xRoot).filter(x => !R188X_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsBoth: Object.freeze(C80_R188R_SOURCE.extraRootsBoth.map(r188xRoot).filter(x => !R188X_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsUpper: Object.freeze((C80_R188R_SOURCE.extraRootsUpper ?? []).map(r188xRoot)),
+  sw04: r188xRoot(C80_R188R_SOURCE.sw04), sw05: r188xRoot(C80_R188R_SOURCE.sw05),
+});
+export const C80_R188X_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R188X_D_NORMAL', sceneIndex: 1498, rootCount: 886, rootFnv32: 'e687fdf0',
+    name: 'Ylisrinne_R188x_ETEINEN_PORTAIKKO_MITAT_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18897' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R188X_D_SERVICE', sceneIndex: 1499, rootCount: 901, rootFnv32: 'e469a148',
+    name: 'Ylisrinne_R188x_ETEINEN_PORTAIKKO_MITAT_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18898' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R188X_2F_NORMAL', sceneIndex: 1500, rootCount: 265, rootFnv32: '1d448079',
+    name: 'Ylisrinne_R188x_ETEINEN_PORTAIKKO_MITAT_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18899' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R188X_2F_SERVICE', sceneIndex: 1501, rootCount: 265, rootFnv32: 'd3c58b2c',
+    name: 'Ylisrinne_R188x_ETEINEN_PORTAIKKO_MITAT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18900' }),
+});
+
 
 
 
@@ -2693,6 +2726,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R188U_SOURCE,views:C80_R188U_VIEWS}),
  Object.freeze({source:C80_R188V_SOURCE,views:C80_R188V_VIEWS}),
  Object.freeze({source:C80_R188W_SOURCE,views:C80_R188W_VIEWS}),
+ Object.freeze({source:C80_R188X_SOURCE,views:C80_R188X_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -2991,6 +3025,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R188V_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188v portaikko + ILP piirustuksesta + R188t-katselmus'},
   [C80_R188W_WORK_TEST_ID]:{source:C80_R188W_SOURCE,views:C80_R188W_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R188W_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188w portaikko + ILP + R188v-katselmus'},
+  [C80_R188X_WORK_TEST_ID]:{source:C80_R188X_SOURCE,views:C80_R188X_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R188X_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188x eteinen + portaikko omistajan mitoista'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -3115,6 +3151,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R188U_VIEWS).map(v=>[v.role,r32hView(v,C80_R188U_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188V_VIEWS).map(v=>[v.role,r32hView(v,C80_R188V_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188W_VIEWS).map(v=>[v.role,r32hView(v,C80_R188W_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R188X_VIEWS).map(v=>[v.role,r32hView(v,C80_R188X_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
