@@ -281,7 +281,7 @@ export const R188D_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.origin, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
 // R188p (Claude 21.12.2026): the 1F network root 16539 copied as 20412 (R39 cable edits of the R188n/R188p entrance
-// north-wall shift). Same role; R188r retains this exact R188p root in BOTH scenes. HOST_HOLD unchanged.
+// north-wall shift). Same role; R188r and R188t retain this exact R188p root in BOTH scenes. HOST_HOLD unchanged.
 export const R188P_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
   { node: 20412, origin: 15240, name: 'R152_parent_15240_R39T2_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WO__R188n__R188p', floors: ['BOTH'] },
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
