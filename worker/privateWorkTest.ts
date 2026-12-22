@@ -4957,6 +4957,16 @@ const C80_R188U_7EA2_WORK_TEST_CANDIDATE = {
   expectedSha256: '7ea2d43ae914bfdc92e98dd6d9ae8d0dd0473a2ff1a17d3f1a2caa989672027a',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188v: R188v-sisalto + ILP-ulkoyksikon ritila/putkikansi ja sisayksikon sivuprofiili SVM-14016-mittapiirustuksen paallekkaisvertailusta (T48-T50); R188v: rakenteiden sisainen talotekniikka pois perusnakymasta, ILP sisa-/ulkoyksikko valokuvista ja SVM-14016:sta, omistajan R188t-katselmuksen 13 korjausta; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188V_94CA_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test',
+  label: 'C80 R188v - R188v + ILP mittapiirustuksen mukaan (ritila, putkikansi, sisayksikon profiili) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test.glb`,
+  objectKey: 'work-test/c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test.glb',
+  expectedSize: 93_605_888,
+  expectedSha256: '94cacfa641216da54752d0aaa7ecc4668d81caf9bc7dbeefc89863c37c901d3b',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5556,6 +5566,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188R_4689_WORK_TEST_CANDIDATE,
   C80_R188T_CC46_WORK_TEST_CANDIDATE,
   C80_R188U_7EA2_WORK_TEST_CANDIDATE,
+  C80_R188V_94CA_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
