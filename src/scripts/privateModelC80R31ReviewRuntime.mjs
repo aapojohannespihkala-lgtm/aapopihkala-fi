@@ -2457,10 +2457,10 @@ export const C80_R188R_VIEWS = Object.freeze({
 // R188t inherits R188r through R188s (R188s not published): ET-JATKO21 K1-K8, edge-line, ET-JATKO22 photo and kitchen lamp fixes (Claude 22.12.2026). COW replacements of R188r roots below; new R188S_*/R188T_* roots.
 const R188T_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"9257":20716,"11604":21053,"12419":21280,"12421":20920,"12695":21753,"14507":21495,"15328":20721,"16411":20840,"17088":20717,"17118":21756,"18702":21816,"18768":21225,"18781":21401,"18884":21276,"18885":20562,"18953":21783,"19050":21477,"19172":21154,"20072":20904,"20075":20557,"20077":20559,"20143":20703,"20165":20942,"20203":21036,"20217":20714,"20226":21045,"20227":21046,"20270":20718,"20273":21281,"20337":21595,"20377":21766,"20461":20851,"20462":20852,"20471":20853,"20476":20563,"20477":20719,"20486":20823});
 const r188tRoot = id => (id in R188T_ROOT_RECEIPT ? R188T_ROOT_RECEIPT[id] : id);
-export const C80_R188T_WORK_TEST_ID = 'c80-r188t-bab66b84-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test';
+export const C80_R188T_WORK_TEST_ID = 'c80-r188t-cc46a1ca-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test';
 export const C80_R188T_SOURCE = Object.freeze({
   ...C80_R188R_SOURCE,
-  glbSha256: 'bab66b84e2e45edfc9819701033c5c90bd81d0cd42a6cc6bb601a067e5a5cc26',
+  glbSha256: 'cc46a1cab4f510b1da870893d533cf670e5b31831c65c8b18ad6adf2d244f04b',
   glbBytes: 91_097_932,
   baseGlbSha256: C80_R188R_SOURCE.glbSha256,
   chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
