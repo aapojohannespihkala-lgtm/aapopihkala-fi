@@ -286,7 +286,7 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   },
   // R188t: R188r + ET-JATKO21 K1-K8 (via R188s, unpublished) + edge-line, ET-JATKO22 photo and kitchen lamp fixes; K9 reverted (Claude 22.12.2026).
   get [C80_R188T_SOURCE.glbSha256]() {
-    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R188t 9c6e396a (scene18881)' });
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R188t c89b39de (scene18881)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });
