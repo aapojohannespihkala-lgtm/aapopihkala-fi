@@ -4960,7 +4960,7 @@ const C80_R188U_7EA2_WORK_TEST_CANDIDATE = {
 // R188v: R188v-sisalto + ILP-ulkoyksikon ritila/putkikansi ja sisayksikon sivuprofiili SVM-14016-mittapiirustuksen paallekkaisvertailusta (T48-T50); R188v: rakenteiden sisainen talotekniikka pois perusnakymasta, ILP sisa-/ulkoyksikko valokuvista ja SVM-14016:sta, omistajan R188t-katselmuksen 13 korjausta; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188V_94CA_WORK_TEST_CANDIDATE = {
   id: 'c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test',
-  label: 'C80 R188v - R188v + ILP mittapiirustuksen mukaan (ritila, putkikansi, sisayksikon profiili) - WORK_TEST/HOST_HOLD',
+  label: 'C80 R188v - R188u + ILP mittapiirustuksen mukaan (ritila, putkikansi, sisayksikon profiili) - WORK_TEST/HOST_HOLD',
   path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test.glb`,
   objectKey: 'work-test/c80-r188v-94cacfa6-portaikko-ilp-piirustus-sc18889-sc18892-work-test.glb',
   expectedSize: 93_605_888,
@@ -4980,7 +4980,7 @@ const C80_R188W_0D3D_WORK_TEST_CANDIDATE = {
 // R188x: R188w-sisalto + omistajan mitat 22.12.: eteisen lansiseina, syvennys ja otsa +200 mm (X2505), paaovi +220, ikkuna/ILP +240, venttiili 004 +170, portaiden nousut tasattu, katon reika suljettu; BIN-dedup (indeksit ennallaan); Claude 22.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188X_F636_WORK_TEST_CANDIDATE = {
   id: 'c80-r188x-f63692be-eteinen-portaikko-mitat-sc18897-sc18900-work-test',
-  label: 'C80 R188x - R188x + eteisen lansiseina, syvennys/otsa, paaovi ja ikkuna omistajan mittojen mukaan, katon reika - WORK_TEST/HOST_HOLD',
+  label: 'C80 R188x - R188w + eteisen lansiseina, syvennys/otsa, paaovi ja ikkuna omistajan mittojen mukaan, katon reika - WORK_TEST/HOST_HOLD',
   path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188x-f63692be-eteinen-portaikko-mitat-sc18897-sc18900-work-test.glb`,
   objectKey: 'work-test/c80-r188x-f63692be-eteinen-portaikko-mitat-sc18897-sc18900-work-test.glb',
   expectedSize: 90_582_936,
@@ -4990,7 +4990,7 @@ const C80_R188X_F636_WORK_TEST_CANDIDATE = {
 // R188y: R188x-sisalto + omistajan ulkomittasarja 190+955+200+1655+710 sovitettuna runkoon (X229..6250 = 6020): pohjoissyvennys +240 mm (nurkat X2595/X6305), ulko-ovi +20, ulkoyksikko/ritilat/putkikotelo +240, runko ennallaan; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
 const C80_R188Y_AE08_WORK_TEST_CANDIDATE = {
   id: 'c80-r188y-ae08103d-pohjoissyvennys-ulkomitat-sc18901-sc18904-work-test',
-  label: 'C80 R188y - R188y + eteisen lansiseina, syvennys/otsa, paaovi ja ikkuna omistajan mittojen mukaan, katon reika - WORK_TEST/HOST_HOLD',
+  label: 'C80 R188y - R188x + pohjoissyvennys omistajan ulkomittasarjan mukaan, runko ennallaan - WORK_TEST/HOST_HOLD',
   path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188y-ae08103d-pohjoissyvennys-ulkomitat-sc18901-sc18904-work-test.glb`,
   objectKey: 'work-test/c80-r188y-ae08103d-pohjoissyvennys-ulkomitat-sc18901-sc18904-work-test.glb',
   expectedSize: 91_662_228,
