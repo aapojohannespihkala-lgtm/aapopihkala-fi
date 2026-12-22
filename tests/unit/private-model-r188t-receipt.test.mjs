@@ -40,7 +40,7 @@ function mountedView(json, index) {
 
 test('R188t authenticates its own four views, keeps scene 1422 as glTF default and rejects R188r SHA or a substituted root', () => {
   const json = sourceJson();
-  assert.equal(C80_R188T_WORK_TEST_ID, 'c80-r188t-750e68de-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test');
+  assert.equal(C80_R188T_WORK_TEST_ID, 'c80-r188t-3ebb9146-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test');
   assert.equal(json.scene, 1422);
   assert.deepEqual([...c80R32HViewerSceneIndices(json, sha)], [1422, 1494, 1495, 1496, 1497]);
   for (const {sceneIndex, role, floor} of views) {
