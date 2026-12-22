@@ -4938,13 +4938,13 @@ const C80_R187_3A42_WORK_TEST_CANDIDATE = {
 } as const satisfies PrivateWorkTestCandidate;
 
 // R188t: R188r + ET-JATKO21 K1-K8 (via R188t), ovilehti/lattianauhat, ET-JATKO22-valokuvakorjaukset, keittion valaisimet, K9-kaiteen peruutus; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
-const C80_R188T_5a03_WORK_TEST_CANDIDATE = {
-  id: 'c80-r188t-5a0355e3-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test',
+const C80_R188T_6e15_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188t-6e15e652-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test',
   label: 'C80 R188t - eteinen: katselmus K1-K8, reunaviivat ja valokuvavertailu - WORK_TEST/HOST_HOLD',
-  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188t-5a0355e3-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test.glb`,
-  objectKey: 'work-test/c80-r188t-5a0355e3-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test.glb',
-  expectedSize: 89_459_196,
-  expectedSha256: '5a0355e3029a5ac8273eda0afbdf85556b6e1894ef7c8e8198ed93f8486ec021',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188t-6e15e652-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test.glb`,
+  objectKey: 'work-test/c80-r188t-6e15e652-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test.glb',
+  expectedSize: 89_468_084,
+  expectedSha256: '6e15e652e1090d939155a7e05a73a9419575884020a3c4a850850074261704a9',
 } as const satisfies PrivateWorkTestCandidate;
 
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
@@ -5544,7 +5544,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188I_B2CC_WORK_TEST_CANDIDATE,
   C80_R188P_5352_WORK_TEST_CANDIDATE,
   C80_R188R_4689_WORK_TEST_CANDIDATE,
-  C80_R188T_5a03_WORK_TEST_CANDIDATE,
+  C80_R188T_6e15_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
