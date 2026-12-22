@@ -2454,6 +2454,36 @@ export const C80_R188R_VIEWS = Object.freeze({
     name: 'Ylisrinne_R188r_ETEINEN_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18876' }),
 });
 
+// R188t inherits R188r through R188s (R188s not published): ET-JATKO21 K1-K8, edge-line, ET-JATKO22 photo and kitchen lamp fixes (Claude 22.12.2026). COW replacements of R188r roots below; new R188S_*/R188T_* roots.
+const R188T_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"9257":20716,"11604":21053,"12419":21280,"12421":20920,"12695":21753,"14507":21495,"15328":20721,"16411":20840,"17088":20717,"17118":21756,"18702":21816,"18768":21225,"18781":21401,"18884":21276,"18885":20562,"18953":21783,"19050":21477,"19172":21154,"20072":20904,"20075":20557,"20077":20559,"20143":20703,"20165":20942,"20203":21036,"20217":20714,"20226":21045,"20227":21046,"20270":20718,"20273":21281,"20337":21595,"20377":21766,"20461":20851,"20462":20852,"20471":20853,"20476":20563,"20477":20719,"20486":20823});
+const r188tRoot = id => (id in R188T_ROOT_RECEIPT ? R188T_ROOT_RECEIPT[id] : id);
+export const C80_R188T_WORK_TEST_ID = 'c80-r188t-cc46a1ca-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test';
+export const C80_R188T_SOURCE = Object.freeze({
+  ...C80_R188R_SOURCE,
+  glbSha256: 'cc46a1cab4f510b1da870893d533cf670e5b31831c65c8b18ad6adf2d244f04b',
+  glbBytes: 91_097_932,
+  baseGlbSha256: C80_R188R_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
+  sceneCount: 1498, nodeCount: 21817, meshCount: 9268, materialCount: 1061, accessorCount: 16959, bufferViewCount: 16966,
+  defaultScene: 1422,
+  envelopeRoot: r188tRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r188tRoot(C80_R188R_SOURCE.p6Root),
+  p6GutterRoot: r188tRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r188tRoot(C80_R188R_SOURCE.plexi),
+  extraRoots: Object.freeze(C80_R188R_SOURCE.extraRoots.map(r188tRoot)),
+  extraRootsBoth: Object.freeze(C80_R188R_SOURCE.extraRootsBoth.map(r188tRoot)),
+  extraRootsUpper: Object.freeze((C80_R188R_SOURCE.extraRootsUpper ?? []).map(r188tRoot)),
+  sw04: r188tRoot(C80_R188R_SOURCE.sw04), sw05: r188tRoot(C80_R188R_SOURCE.sw05),
+});
+export const C80_R188T_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R188T_D_NORMAL', sceneIndex: 1494, rootCount: 886, rootFnv32: '66911948',
+    name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18881' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R188T_D_SERVICE', sceneIndex: 1495, rootCount: 897, rootFnv32: 'ef587856',
+    name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18882' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R188T_2F_NORMAL', sceneIndex: 1496, rootCount: 264, rootFnv32: 'df13f858',
+    name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18883' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R188T_2F_SERVICE', sceneIndex: 1497, rootCount: 264, rootFnv32: '8b0f9b60',
+    name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18884' }),
+});
+
 
 
 
@@ -2560,6 +2590,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R188I_SOURCE,views:C80_R188I_VIEWS}),
  Object.freeze({source:C80_R188P_SOURCE,views:C80_R188P_VIEWS}),
  Object.freeze({source:C80_R188R_SOURCE,views:C80_R188R_VIEWS}),
+ Object.freeze({source:C80_R188T_SOURCE,views:C80_R188T_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -2850,6 +2881,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R188P_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188p eteisen kokonaissovitus ja porras'},
   [C80_R188R_WORK_TEST_ID]:{source:C80_R188R_SOURCE,views:C80_R188R_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R188R_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188r eteisen katselmuskorjaukset'},
+  [C80_R188T_WORK_TEST_ID]:{source:C80_R188T_SOURCE,views:C80_R188T_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R188T_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R188t eteinen K1-K8 + reunaviivat + valokuvat'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -2970,6 +3003,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R188I_VIEWS).map(v=>[v.role,r32hView(v,C80_R188I_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188P_VIEWS).map(v=>[v.role,r32hView(v,C80_R188P_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R188R_VIEWS).map(v=>[v.role,r32hView(v,C80_R188R_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R188T_VIEWS).map(v=>[v.role,r32hView(v,C80_R188T_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
