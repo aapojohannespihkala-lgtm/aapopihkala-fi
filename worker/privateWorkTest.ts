@@ -4997,6 +4997,16 @@ const C80_R188Y_AE08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'ae08103d855b558714b0de1df4b76cc667dce71fb2dd8abd7d1fd065325a4e30',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188z: R188y-sisalto + omistajan 11 kohdan katselmus 22.12.: varaston ja paadyn pystylaudoitus jatkuvaksi, pohjoissyvennyksen julkisivu yhdeksi lautakerrokseksi, sisaventtiilit ulkoritiloiden kohdalle, nissin jalkalista ja reika, reunalista puunvarinen, uuni kaapiston tasoon, hana valokuvan mukaan, ikkunaraot; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188Z_6A1A_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188z-6a1a9b2a-katselmus11-sc18905-sc18908-work-test',
+  label: 'C80 R188z - R188y + omistajan 11 kohdan katselmus: laudoitukset, julkisivu, venttiilit, uuni, nissi, hana, ikkunaraot - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188z-6a1a9b2a-katselmus11-sc18905-sc18908-work-test.glb`,
+  objectKey: 'work-test/c80-r188z-6a1a9b2a-katselmus11-sc18905-sc18908-work-test.glb',
+  expectedSize: 92_162_020,
+  expectedSha256: '6a1a9b2ae40b427d60a6ead94763a8713578a6d8f43f17f7ceba6a0fa31d04f5',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5600,6 +5610,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188W_0D3D_WORK_TEST_CANDIDATE,
   C80_R188X_F636_WORK_TEST_CANDIDATE,
   C80_R188Y_AE08_WORK_TEST_CANDIDATE,
+  C80_R188Z_6A1A_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
