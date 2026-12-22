@@ -4947,6 +4947,16 @@ const C80_R188T_CC46_WORK_TEST_CANDIDATE = {
   expectedSha256: 'cc46a1cab4f510b1da870893d533cf670e5b31831c65c8b18ad6adf2d244f04b',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R188u: R188t-sisalto + portaikon L-lista, rakenteiden sisainen talotekniikka pois perusnakymasta, ILP sisa-/ulkoyksikko valokuvista ja SVM-14016:sta, omistajan R188t-katselmuksen 13 korjausta; Claude 22.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R188U_7EA2_WORK_TEST_CANDIDATE = {
+  id: 'c80-r188u-7ea2d43a-portaikko-ilp-katselmus-sc18885-sc18888-work-test',
+  label: 'C80 R188u - portaikko, ILP ja R188t-katselmuksen korjaukset - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r188u-7ea2d43a-portaikko-ilp-katselmus-sc18885-sc18888-work-test.glb`,
+  objectKey: 'work-test/c80-r188u-7ea2d43a-portaikko-ilp-katselmus-sc18885-sc18888-work-test.glb',
+  expectedSize: 93_122_752,
+  expectedSha256: '7ea2d43ae914bfdc92e98dd6d9ae8d0dd0473a2ff1a17d3f1a2caa989672027a',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5545,6 +5555,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188P_5352_WORK_TEST_CANDIDATE,
   C80_R188R_4689_WORK_TEST_CANDIDATE,
   C80_R188T_CC46_WORK_TEST_CANDIDATE,
+  C80_R188U_7EA2_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
