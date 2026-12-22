@@ -2455,16 +2455,16 @@ export const C80_R188R_VIEWS = Object.freeze({
 });
 
 // R188t inherits R188r through R188s (R188s not published): ET-JATKO21 K1-K8, edge-line, ET-JATKO22 photo and kitchen lamp fixes (Claude 22.12.2026). COW replacements of R188r roots below; new R188S_*/R188T_* roots.
-const R188T_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"9257":20716,"12419":21022,"12421":20915,"14507":21113,"15328":20721,"16411":20840,"17088":20717,"18702":21163,"18768":21018,"18885":20562,"18953":21130,"19050":21099,"20072":20899,"20075":20557,"20077":20559,"20143":20703,"20165":20937,"20217":20714,"20226":20946,"20227":20947,"20270":20718,"20273":21023,"20377":20850,"20461":20851,"20462":20852,"20471":20853,"20476":20563,"20477":20719,"20486":20823});
+const R188T_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"9257":20716,"12419":21023,"12421":20916,"12695":21272,"14507":21114,"15328":20721,"16411":20840,"17088":20717,"18702":21322,"18768":21019,"18885":20562,"18953":21289,"19050":21100,"20072":20900,"20075":20557,"20077":20559,"20143":20703,"20165":20938,"20217":20714,"20226":20947,"20227":20948,"20270":20718,"20273":21024,"20377":20850,"20461":20851,"20462":20852,"20471":20853,"20476":20563,"20477":20719,"20486":20823});
 const r188tRoot = id => (id in R188T_ROOT_RECEIPT ? R188T_ROOT_RECEIPT[id] : id);
-export const C80_R188T_WORK_TEST_ID = 'c80-r188t-6e15e652-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test';
+export const C80_R188T_WORK_TEST_ID = 'c80-r188t-750e68de-eteinen-reunaviivat-valokuvat-sc18881-sc18884-work-test';
 export const C80_R188T_SOURCE = Object.freeze({
   ...C80_R188R_SOURCE,
-  glbSha256: '6e15e652e1090d939155a7e05a73a9419575884020a3c4a850850074261704a9',
-  glbBytes: 89_468_084,
+  glbSha256: '750e68de2fa9035ba8543ad80d5404b1358515e0329b17e185beeb3f30ee2b92',
+  glbBytes: 89_530_244,
   baseGlbSha256: C80_R188R_SOURCE.glbSha256,
   chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
-  sceneCount: 1498, nodeCount: 21164, meshCount: 9256, materialCount: 1061, accessorCount: 16930, bufferViewCount: 16937,
+  sceneCount: 1498, nodeCount: 21323, meshCount: 9258, materialCount: 1061, accessorCount: 16935, bufferViewCount: 16942,
   defaultScene: 1422,
   envelopeRoot: r188tRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r188tRoot(C80_R188R_SOURCE.p6Root),
   p6GutterRoot: r188tRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r188tRoot(C80_R188R_SOURCE.plexi),
@@ -2474,13 +2474,13 @@ export const C80_R188T_SOURCE = Object.freeze({
   sw04: r188tRoot(C80_R188R_SOURCE.sw04), sw05: r188tRoot(C80_R188R_SOURCE.sw05),
 });
 export const C80_R188T_VIEWS = Object.freeze({
-  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R188T_D_NORMAL', sceneIndex: 1494, rootCount: 881, rootFnv32: '1e0b41a6',
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R188T_D_NORMAL', sceneIndex: 1494, rootCount: 882, rootFnv32: 'da315a81',
     name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18881' }),
-  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R188T_D_SERVICE', sceneIndex: 1495, rootCount: 892, rootFnv32: '1b0ef5b0',
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R188T_D_SERVICE', sceneIndex: 1495, rootCount: 893, rootFnv32: '770daf73',
     name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18882' }),
-  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R188T_2F_NORMAL', sceneIndex: 1496, rootCount: 262, rootFnv32: '9cdb7a3b',
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R188T_2F_NORMAL', sceneIndex: 1496, rootCount: 263, rootFnv32: '168023c1',
     name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18883' }),
-  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R188T_2F_SERVICE', sceneIndex: 1497, rootCount: 262, rootFnv32: 'b565ce05',
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R188T_2F_SERVICE', sceneIndex: 1497, rootCount: 263, rootFnv32: '6c70c4d9',
     name: 'Ylisrinne_R188t_ETEINEN_REUNAVIIVAT_JA_VALOKUVAT_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18884' }),
 });
 
