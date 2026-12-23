@@ -5007,6 +5007,16 @@ const C80_R188Z_6A1A_WORK_TEST_CANDIDATE = {
   expectedSha256: '6a1a9b2ae40b427d60a6ead94763a8713578a6d8f43f17f7ceba6a0fa31d04f5',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189a: R188z-sisalto + omistajan tuotantokatselmus 23.12.: portaan valkoinen sivuseina yhtenaiseksi lattiaan asti (nissi suljettu etelasta), WC-oven viereisen seinan 20 mm pykala pois; Claude 23.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189A_F873_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189a-f8739907-tuotantokatselmus-sc18909-sc18912-work-test',
+  label: 'C80 R189a - R188z + portaan valkoinen sivuseina yhtenaiseksi, WC-seinan pykala pois (omistajan tuotantokatselmus) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189a-f8739907-tuotantokatselmus-sc18909-sc18912-work-test.glb`,
+  objectKey: 'work-test/c80-r189a-f8739907-tuotantokatselmus-sc18909-sc18912-work-test.glb',
+  expectedSize: 92_207_792,
+  expectedSha256: 'f87399076fa38324cc9f637b1743bac88de62e7d0043fe6f3a372420ec9cc917',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5611,6 +5621,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188X_F636_WORK_TEST_CANDIDATE,
   C80_R188Y_AE08_WORK_TEST_CANDIDATE,
   C80_R188Z_6A1A_WORK_TEST_CANDIDATE,
+  C80_R189A_F873_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
