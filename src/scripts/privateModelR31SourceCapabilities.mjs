@@ -312,9 +312,9 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   get [C80_R188Z_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R188z 6a1a9b2a (scene18905)' });
   },
-  // R189a: R188z-sisalto + omistajan tuotantokatselmus 23.12.: portaan valkoinen sivuseina yhtenaiseksi lattiaan asti (nissi suljettu etelasta), WC-oven viereisen seinan 20 mm pykala pois; Claude 23.12.2026. WORK_TEST/HOST_HOLD.
+  // R189a: R188z-sisalto + omistajan tuotantokatselmus 23.12.: portaan valkoinen sivuseina yhtenaiseksi portaan alareunasta nissin vinokattoon (nissi auki), WC-oven viereisen seinan 20 mm pykala pois; Claude 23.12.2026. WORK_TEST/HOST_HOLD.
   get [C80_R189A_SOURCE.glbSha256]() {
-    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R189a f8739907 (scene18909)' });
+    return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R189a 940de93c (scene18909)' });
   },
   get [C80_R101_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R101 7b5370f0 (scene4201)' });
