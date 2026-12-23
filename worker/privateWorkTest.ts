@@ -5027,6 +5027,16 @@ const C80_R189B_3DCB_WORK_TEST_CANDIDATE = {
   expectedSha256: '3dcbdb5bf1b3a69eb4d052bef654ad1c053bf83dce8cd4fd4e3b5a587d35bb2a',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189c: R189b-sisalto + Miele H 2265-1 BP ohjauspaneeli 23.12.: lasi/nupit valmistajan FBX, nayttoikkuna ja < OK > -viivat valmistajan DWG, symbolit/numerot arvio valokuvasta; Claude 23.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189C_39AE_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189c-39ae71c5-uunin-paneeli-sc18917-sc18920-work-test',
+  label: 'C80 R189c - R189b + Miele-uunin ohjauspaneeli valmistajan CAD:n (FBX+DWG) ja valokuvan mukaan - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189c-39ae71c5-uunin-paneeli-sc18917-sc18920-work-test.glb`,
+  objectKey: 'work-test/c80-r189c-39ae71c5-uunin-paneeli-sc18917-sc18920-work-test.glb',
+  expectedSize: 92_349_112,
+  expectedSha256: '39ae71c5575e8b2700f5f7c2022f4fcba01bcb081bde1bf7156b259fa89565fe',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5633,6 +5643,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R188Z_6A1A_WORK_TEST_CANDIDATE,
   C80_R189A_940D_WORK_TEST_CANDIDATE,
   C80_R189B_3DCB_WORK_TEST_CANDIDATE,
+  C80_R189C_39AE_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
