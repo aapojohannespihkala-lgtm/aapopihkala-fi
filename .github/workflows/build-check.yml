@@ -372,9 +372,9 @@ jobs:
             tests/unit/private-model-r188x-receipt.test.mjs \
             tests/unit/private-model-r188y-receipt.test.mjs \
             tests/unit/private-model-r188z-receipt.test.mjs \
-            tests/unit/private-model-oven-clock.test.mjs \
             src/scripts/privateModelRoomLabels.test.mjs \
             tests/unit/private-model-owner-measures.test.mjs \
+            tests/unit/private-model-oven-clock.test.mjs \
             tests/unit/private-model-touch-edge-default.test.mjs \
             tests/unit/private-model-r110-roofwater-reconcile.test.mjs \
             tests/unit/private-model-r31-network-drape.test.mjs \
