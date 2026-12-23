@@ -6,13 +6,24 @@
 export const OVEN_CLOCK_DIGITS_NAME = /MIELE_DISPLAY_DIGITS/;
 export const OVEN_CLOCK_PANEL_NAME = /MIELE_BLACK_CONTROL_PANEL_DISPLAY/;
 
-/** Local time as display state; the colon is lit on even seconds. */
+/** Local time as display state; the colon is lit on even seconds. Hours have no leading zero (" 9:05"). */
 export function ovenClockState(date) {
-  const hh = String(date.getHours()).padStart(2, '0');
+  const h = date.getHours();
+  const hh = String(h).padStart(2, ' ');
   const mm = String(date.getMinutes()).padStart(2, '0');
   const colon = date.getSeconds() % 2 === 0;
-  return { hh, mm, colon, key: `${hh}${colon ? ':' : ' '}${mm}` };
+  const digits = [h >= 10 ? Math.floor(h / 10) : null, h % 10, Number(mm[0]), Number(mm[1])];
+  return { hh, mm, colon, digits, key: `${hh}${colon ? ':' : ' '}${mm}` };
 }
+
+// Seven-segment display like the real Miele panel (owner photo 23.12.2026): every digit is
+// drawn from the same seven light bars, lit ones bright and unlit ones faint.
+//   a = top, b = upper right, c = lower right, d = bottom, e = lower left, f = upper left, g = middle
+export const SEVEN_SEGMENTS = Object.freeze({
+  0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg',
+  5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',
+});
+export const ovenClockSegments = (digit) => (digit === null || digit === undefined ? '' : SEVEN_SEGMENTS[digit]);
 
 /**
  * Plane basis for a display whose thinnest bbox axis is its normal.
@@ -43,25 +54,49 @@ export function ovenClockBasis(min, max, panelCentre, up) {
   return { centre, front, right, up: upAxis, width, height, thickness: size[thin] };
 }
 
+function segmentPath(ctx, x, y, w, h, t, seg) {
+  // Bars with pointed ends, as on LCD/VFD digits; x,y = digit cell top-left.
+  const g = t * 0.18;
+  const hb = (x0, x1, yc) => { ctx.moveTo(x0 + g, yc); ctx.lineTo(x0 + t / 2 + g, yc - t / 2); ctx.lineTo(x1 - t / 2 - g, yc - t / 2);
+    ctx.lineTo(x1 - g, yc); ctx.lineTo(x1 - t / 2 - g, yc + t / 2); ctx.lineTo(x0 + t / 2 + g, yc + t / 2); ctx.closePath(); };
+  const vb = (xc, y0, y1) => { ctx.moveTo(xc, y0 + g); ctx.lineTo(xc + t / 2, y0 + t / 2 + g); ctx.lineTo(xc + t / 2, y1 - t / 2 - g);
+    ctx.lineTo(xc, y1 - g); ctx.lineTo(xc - t / 2, y1 - t / 2 - g); ctx.lineTo(xc - t / 2, y0 + t / 2 + g); ctx.closePath(); };
+  const xl = x + t / 2, xr = x + w - t / 2, yt = y + t / 2, ym = y + h / 2, yb = y + h - t / 2;
+  if (seg === 'a') hb(xl, xr, yt);
+  if (seg === 'g') hb(xl, xr, ym);
+  if (seg === 'd') hb(xl, xr, yb);
+  if (seg === 'f') vb(xl, yt, ym);
+  if (seg === 'b') vb(xr, yt, ym);
+  if (seg === 'e') vb(xl, ym, yb);
+  if (seg === 'c') vb(xr, ym, yb);
+}
+
 function drawClock(ctx, canvas, state) {
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = '#0b0f14';
+  ctx.fillStyle = '#3d5a61';            // muted teal display window
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#a9d8ff';
-  ctx.textBaseline = 'middle';
-  ctx.font = `600 ${Math.round(h * 0.62)}px ui-monospace, Menlo, Consolas, monospace`;
-  const cy = h * 0.5;
-  ctx.textAlign = 'right';
-  ctx.fillText(state.hh, w * 0.45, cy);
-  ctx.textAlign = 'left';
-  ctx.fillText(state.mm, w * 0.55, cy);
-  if (state.colon) {
-    const r = Math.max(2, h * 0.055);
-    ctx.beginPath();
-    ctx.arc(w * 0.5, cy - h * 0.13, r, 0, Math.PI * 2);
-    ctx.arc(w * 0.5, cy + h * 0.13, r, 0, Math.PI * 2);
-    ctx.fill();
+  const dh = h * 0.8, dw = dh * 0.72, t = dh * 0.09, gap = dw * 0.28, colonW = dw * 0.16; // R189c: Miele product image proportions (digits 12 x 43 mm)
+  const total = 4 * dw + 3 * gap + colonW;
+  let x = (w - total) / 2;
+  const y = (h - dh) / 2;
+  const lit = '#e4fdff', unlit = 'rgba(228, 253, 255, 0.06)';
+  const xs = [];
+  for (let i = 0; i < 4; i++) {
+    xs.push(x);
+    x += dw + gap + (i === 1 ? colonW : 0);
   }
+  state.digits.forEach((digit, i) => {
+    const on = ovenClockSegments(digit);
+    for (const seg of 'abcdefg') {
+      ctx.beginPath();
+      segmentPath(ctx, xs[i], y, dw, dh, t, seg);
+      ctx.fillStyle = on.includes(seg) ? lit : unlit;
+      ctx.fill();
+    }
+  });
+  const cx = xs[1] + dw + (gap + colonW) / 2, r = t * 0.55;
+  ctx.fillStyle = state.colon ? lit : unlit;
+  for (const cy of [y + dh * 0.32, y + dh * 0.68]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); }
 }
 
 /** Runtime: call update(root, up) every frame after visibility passes; returns true when a redraw is needed. */
