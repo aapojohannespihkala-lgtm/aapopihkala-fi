@@ -2781,6 +2781,39 @@ export const C80_R189C_VIEWS = Object.freeze({
     name: 'Ylisrinne_R189c_UUNIN_PANEELI_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18920' }),
 });
 
+// R189d: R189c-sisalto + omistajan tuotantokatselmus 23.12. osa 1: kello keskelle nayttoa, saarekkeen taso tumma, otekisko pois, kytkinrasian normaalit, CB-syoksyrannit ja ylemmat rannit; Claude 23.12.2026. WORK_TEST/HOST_HOLD.
+const R189D_ROOT_RECEIPT = Object.freeze({"6958":20560,"6959":20561,"8758":22811,"9257":21194,"11604":21092,"12098":22703,"12135":22949,"12419":21320,"12421":20930,"12439":20931,"12695":21826,"14507":21534,"15328":22914,"16411":22967,"17088":22264,"17118":21829,"17439":20932,"17440":20933,"17441":20934,"17442":20935,"17443":20936,"17444":20937,"17445":20938,"17446":20939,"17447":20940,"17448":20941,"17449":20942,"17450":20943,"17451":20944,"17452":20945,"17453":20946,"17454":20947,"18702":21937,"18768":21265,"18781":21444,"18884":21316,"18885":20562,"18953":21858,"19045":23063,"19050":23045,"19120":22912,"19172":21193,"19189":23090,"19208":23091,"19232":22741,"19299":22804,"19300":22805,"19301":22806,"19302":22807,"19303":22808,"19304":22809,"19556":22789,"19558":22791,"19564":22797,"19607":22450,"19752":22942,"19753":22737,"19754":22738,"19756":22739,"19757":22740,"19801":22779,"19804":22782,"19806":22784,"20072":22444,"20074":22448,"20075":22449,"20077":21977,"20078":21978,"20079":22451,"20080":21979,"20081":21980,"20082":21981,"20083":21982,"20084":21983,"20143":22591,"20165":20970,"20169":22817,"20203":22911,"20206":22694,"20217":22234,"20226":22243,"20227":21085,"20228":22695,"20268":22263,"20269":22704,"20270":22266,"20273":22269,"20337":22373,"20377":22941,"20378":22735,"20413":22388,"20414":21859,"20415":22742,"20416":22743,"20417":22744,"20418":22745,"20419":22746,"20420":22747,"20421":22748,"20422":22749,"20423":22750,"20424":22751,"20425":22752,"20426":22753,"20427":22754,"20428":22755,"20429":22756,"20430":22757,"20431":22758,"20432":22759,"20433":22760,"20434":22761,"20435":22762,"20436":22763,"20437":22764,"20438":22765,"20439":22766,"20440":22767,"20441":22768,"20442":22769,"20443":22770,"20444":22771,"20445":22772,"20446":22773,"20447":22774,"20448":22775,"20449":22776,"20450":22777,"20451":21896,"20452":21897,"20453":21898,"20454":21899,"20456":22778,"20457":22780,"20458":22781,"20459":22783,"20460":22786,"20461":22787,"20462":22788,"20463":22790,"20464":22792,"20465":22793,"20469":22798,"20471":22395,"20472":22396,"20473":21903,"20474":22397,"20475":22398,"20477":22950,"20478":22268,"20486":22730,"20488":22734,"20489":22943,"20490":22794,"20491":22795,"20492":22796,"20493":22394});
+const r189dRoot = id => (id in R189D_ROOT_RECEIPT ? R189D_ROOT_RECEIPT[id] : id);
+export const C80_R189D_WORK_TEST_ID = 'c80-r189d-990acc58-katselmus1-sc18921-sc18924-work-test';
+const R189D_SERVICE_ONLY_ROOTS = Object.freeze([19191, 20412, 16373, 17365, 17366]);
+export const C80_R189D_SOURCE = Object.freeze({
+  ...C80_R188R_SOURCE,
+  glbSha256: '990acc58aca33a519e6949a5f0e21f05709843349c7663960aae7c71d911943e',
+  glbBytes: 93_557_696,
+  baseGlbSha256: C80_R188R_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
+  sceneCount: 1526, nodeCount: 23093, meshCount: 9439, materialCount: 1064, accessorCount: 17340, bufferViewCount: 17347,
+  defaultScene: 1422,
+  envelopeRoot: r189dRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r189dRoot(C80_R188R_SOURCE.p6Root),
+  p6GutterRoot: r189dRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r189dRoot(C80_R188R_SOURCE.plexi),
+  // Normal views drop the concealed MEP roots (owner 22.12.2026); they stay in the service views. The exact root list
+  // (rootCount + rootFnv32 per view) still pins every view, so they are not required roots here.
+  extraRoots: Object.freeze(C80_R188R_SOURCE.extraRoots.map(r189dRoot).filter(x => !R189D_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsBoth: Object.freeze(C80_R188R_SOURCE.extraRootsBoth.map(r189dRoot).filter(x => !R189D_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsUpper: Object.freeze((C80_R188R_SOURCE.extraRootsUpper ?? []).map(r189dRoot)),
+  sw04: r189dRoot(C80_R188R_SOURCE.sw04), sw05: r189dRoot(C80_R188R_SOURCE.sw05),
+});
+export const C80_R189D_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R189D_D_NORMAL', sceneIndex: 1522, rootCount: 885, rootFnv32: 'd4dd0e18',
+    name: 'Ylisrinne_R189d_KATSELMUS1_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18921' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R189D_D_SERVICE', sceneIndex: 1523, rootCount: 900, rootFnv32: '3b631653',
+    name: 'Ylisrinne_R189d_KATSELMUS1_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18922' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R189D_2F_NORMAL', sceneIndex: 1524, rootCount: 264, rootFnv32: 'cf02c28f',
+    name: 'Ylisrinne_R189d_KATSELMUS1_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18923' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R189D_2F_SERVICE', sceneIndex: 1525, rootCount: 264, rootFnv32: 'c41f1388',
+    name: 'Ylisrinne_R189d_KATSELMUS1_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18924' }),
+});
+
 
 
 
@@ -2897,6 +2930,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R189A_SOURCE,views:C80_R189A_VIEWS}),
  Object.freeze({source:C80_R189B_SOURCE,views:C80_R189B_VIEWS}),
  Object.freeze({source:C80_R189C_SOURCE,views:C80_R189C_VIEWS}),
+ Object.freeze({source:C80_R189D_SOURCE,views:C80_R189D_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -3207,6 +3241,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R189B_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189b nissin reunat'},
   [C80_R189C_WORK_TEST_ID]:{source:C80_R189C_SOURCE,views:C80_R189C_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R189C_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189c uunin paneeli'},
+  [C80_R189D_WORK_TEST_ID]:{source:C80_R189D_SOURCE,views:C80_R189D_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R189D_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189d katselmus 1'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -3337,6 +3373,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R189A_VIEWS).map(v=>[v.role,r32hView(v,C80_R189A_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189B_VIEWS).map(v=>[v.role,r32hView(v,C80_R189B_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189C_VIEWS).map(v=>[v.role,r32hView(v,C80_R189C_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R189D_VIEWS).map(v=>[v.role,r32hView(v,C80_R189D_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
