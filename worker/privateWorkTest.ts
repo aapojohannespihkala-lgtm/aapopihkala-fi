@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli: vain D:n ikkunat yhtena oletusscenena (generic gltf.scene, ei scenevalitsinta).
+// Oikealla N21-ikkunamoduuli sovitettuna 8 aukkoon oikeissa koordinaateissa, vasemmalla X-8 m nykyiset R189f-ikkunaosat
+// vertailuun. Lahde R189f fd08aa42; omistajan pyynto 23.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
+const R189F_D_WINDOW_MODULE_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-659d1619-sc18933-work-test',
+  label: 'R189f D-ikkunamoduuli: vain ikkunat, moduuli vs nykyinen (scene18933) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-659d1619-sc18933-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-659d1619-sc18933-work-test.glb',
+  expectedSize: 562_388,
+  expectedSha256: '659d1619f15bfbb92f7de569cde6c777d602f477053cea69355fcbcfa3ffb27e',
+} as const satisfies PrivateWorkTestCandidate;
+
 const C80_R188R_4689_WORK_TEST_CANDIDATE = {
   id: 'c80-r188r-46890c35-eteinen-katselmuskorjaukset-sc18873-sc18876-work-test',
   label: 'C80 R188r - eteisen katselmuskorjaukset - WORK_TEST/HOST_HOLD',
@@ -5677,6 +5689,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
   C80_R34_IV125_894_895_WORK_TEST_CANDIDATE,
