@@ -75,7 +75,7 @@ function drawClock(ctx, canvas, state) {
   const { width: w, height: h } = canvas;
   ctx.fillStyle = '#3d5a61';            // muted teal display window
   ctx.fillRect(0, 0, w, h);
-  const dh = h * 0.62, dw = dh * 0.5, t = dh * 0.09, gap = dw * 0.32, colonW = dw * 0.45;
+  const dh = h * 0.8, dw = dh * 0.72, t = dh * 0.09, gap = dw * 0.28, colonW = dw * 0.16; // R189c: Miele product image proportions (digits 12 x 43 mm)
   const total = 4 * dw + 3 * gap + colonW;
   let x = (w - total) / 2;
   const y = (h - dh) / 2;
