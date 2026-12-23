@@ -168,7 +168,7 @@ jobs:
             '; then
               status=failed
               rm -rf "$out"; mkdir -p "$out"
-              printf '# Vastaanottoraportti epäonnistui\n\nDrive `%s`: lataus, GLB-poiminta (yksi GLB, enintään 90 MiB) tai raportti epäonnistui ajossa %s.\nAja työnkulku uudelleen drive_file_id-syötteellä, kun lähde on korjattu.\n' \
+              printf '# Vastaanottoraportti epäonnistui\n\nDrive `%s`: lataus, GLB-poiminta (yksi GLB, enintään 98 000 000 tavua) tai raportti epäonnistui ajossa %s.\nAja työnkulku uudelleen drive_file_id-syötteellä, kun lähde on korjattu.\n' \
                 "$file_id" "$GITHUB_RUN_ID" > "$out/FAILED.md"
             fi
             branch="intake/$file_id"
