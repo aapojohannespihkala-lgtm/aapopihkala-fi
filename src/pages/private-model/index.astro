@@ -2656,6 +2656,7 @@ const title = 'Private 3D viewer';
       } from '../../scripts/privateModelReviewMath';
       import { createHeightScaleController } from '../../scripts/privateModelHeightScale';
       import { createOrientationGizmoController } from '../../scripts/privateModelOrientationGizmo';
+      import { createOvenClock } from '../../scripts/privateModelOvenClock.mjs';
       import { createViewerFrameProfiler } from '../../scripts/privateModelFrameProfiler';
       import { createUnifiedEdgeMemo } from '../../scripts/privateModelUnifiedEdgeMemo';
       import { surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
@@ -16629,6 +16630,8 @@ const title = 'Private 3D viewer';
       let renderDirtyUntil = 0;
       let lastRenderCameraKey = '';
       const markRenderDirty = (ms = 700) => { renderDirtyUntil = Math.max(renderDirtyUntil, performance.now() + ms); };
+      const ovenClock = createOvenClock(THREE);
+      const OVEN_CLOCK_UP = new THREE.Vector3(0, 1, 0);
       for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'change', 'input', 'touchstart', 'touchmove']) {
         document.addEventListener(type, () => markRenderDirty(), { capture: true, passive: true });
       }
@@ -16649,6 +16652,8 @@ const title = 'Private 3D viewer';
         frameProfiler?.mark('corrections', performance.now());
         layersRuntime?.enforce(modelRoot.children[0] ?? null, layersLoadedSha);
         frameProfiler?.mark('layers', performance.now());
+        // Presentation-only Miele display clock (blinking colon); runs after visibility passes.
+        if (ovenClock.update(modelRoot.children[0] ?? null, OVEN_CLOCK_UP)) markRenderDirty(120);
         updateSize();
         frameProfiler?.mark('resize', performance.now());
         const perspectiveMoved = controls.update();
