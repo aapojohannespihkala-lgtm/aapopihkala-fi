@@ -14,8 +14,9 @@ from pathlib import Path, PurePosixPath
 
 # 28.11.2026: R34 FOURWAY/R35 GLBs are ~70-72 MB. 90 MiB keeps a margin under the
 # Cloudflare 100 MB request body limit of the protected PUT; exact SHA/size gates are unchanged.
-MAX_TRANSPORT_BYTES = 90 * 1024 * 1024
-MAX_GLB_BYTES = 90 * 1024 * 1024
+# 23.12.2026: owner approved raising the cap from 90 MiB (94 371 840 B) to 98 000 000 B (2 MB below 100 MB).
+MAX_TRANSPORT_BYTES = 98_000_000
+MAX_GLB_BYTES = 98_000_000
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 128 * 1024 * 1024
 
 class InvalidSource(ValueError):
