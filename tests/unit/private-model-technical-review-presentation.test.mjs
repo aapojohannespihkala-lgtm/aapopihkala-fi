@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import {
   createTechnicalReviewPresentation,
   technicalReviewSystemOf,
+  refineTechnicalReviewSystem,
+  technicalReviewFloorHeatingOf,
   resolveTechnicalReviewRoots,
   appendSourceExactH24Children,
 } from '../../src/scripts/privateModelTechnicalReviewPresentation.mjs';
@@ -128,6 +130,71 @@ test('kept technical meshes get their system highlight and are restored', () => 
   review.apply(false);
   assert.equal(cable.material, cableMaterial);
   assert.equal(device.material, originalDeviceMaterial, 'material restored after toggle off');
+});
+
+test('R121 floor heating A/B/C is source-classified, not the ordinary SAHKO socket color', () => {
+  const root = node('scene'), technical = node('M5_ROOT'); root.add(technical);
+  const specifications = [
+    ['A', 'HUONE2_BEDROOM', '120M_1200W', '120 m 1200 W, cc 110 mm'],
+    ['B', 'AULA_LOBBY_VAATEHUONE', '140M_1400W', '140 m 1400 W, cc 100 mm'],
+    ['C', 'KPH_SAUNA_BATHROOM', '100M_1000W', '100 m 1000 W, cc 100 mm'],
+  ];
+  const cables = specifications.map(([zone, room, cableSpec, sourceSpec]) => {
+    const material = disposable('original-' + zone);
+    const object = node('R121_D1F_FLOOR_HEATING_ZONE_' + zone + '_' + room +
+      '_DEVI_DTIP10_' + cableSpec + '_WORK_TEST', { isMesh: true, material,
+      userData: { m5System: 'SAHKO', stage: 'WORK_TEST_HOST_HOLD', current: false,
+        asBuilt: false, r121: { source: '2015 DEVI design zone ' + zone +
+          ': DTIP-10 ' + sourceSpec } } });
+    technical.add(object); return { object, material };
+  });
+  const socketMaterial = disposable('socket-original');
+  const socket = node('SCHUKO', { isMesh: true, material: socketMaterial,
+    userData: { m5System: 'SAHKO' } });
+  technical.add(socket);
+  const systemOf = object => refineTechnicalReviewSystem(technicalReviewSystemOf(object, root), object, root);
+  assert.deepEqual(cables.map(c => systemOf(c.object)),
+    ['SAHKO_LATTIALAMMITYS', 'SAHKO_LATTIALAMMITYS', 'SAHKO_LATTIALAMMITYS']);
+  assert.equal(systemOf(socket), 'SAHKO');
+  const review = createTechnicalReviewPresentation(root, [technical], () => ({
+    surface: disposable('grey'), line: disposable('greyLine'),
+    systems: { SAHKO: disposable('orange'), SAHKO_LATTIALAMMITYS: disposable('yellow') },
+  }), systemOf);
+  review.apply(true);
+  assert.deepEqual(cables.map(c => c.object.material.label), ['yellow', 'yellow', 'yellow']);
+  assert.equal(socket.material.label, 'orange');
+  assert.deepEqual(review.systemCounts, { SAHKO_LATTIALAMMITYS: 3, SAHKO: 1 });
+  review.apply(false);
+  for (const { object, material } of cables) assert.equal(object.material, material);
+  assert.equal(socket.material, socketMaterial);
+  review.dispose();
+});
+
+test('floor heating display gate rejects name guesses and unverified physical claims', () => {
+  const root = node('scene');
+  const object = node('R121_D1F_FLOOR_HEATING_ZONE_A_HUONE2_BEDROOM_DEVI_DTIP10_120M_1200W_WORK_TEST', {
+    userData: { m5System: 'SAHKO', stage: 'WORK_TEST_HOST_HOLD',
+      current: false, asBuilt: false,
+      r121: { source: '2015 DEVI design zone A: DTIP-10 120 m 1200 W, cc 110 mm' } },
+  }); root.add(object);
+  const system = () => refineTechnicalReviewSystem(technicalReviewSystemOf(object, root), object, root);
+  assert.equal(system(), 'SAHKO_LATTIALAMMITYS');
+  object.userData.r121.source = 'UNVERIFIED';
+  assert.equal(system(), 'SAHKO');
+  object.userData.r121.source = '2015 DEVI design zone A: DTIP-10 120 m 1200 W, cc 110 mm';
+  object.name = 'unknown-source';
+  assert.equal(system(), 'SAHKO');
+  object.userData.m5ElectricalSubtype = 'FLOOR_HEATING';
+  assert.equal(system(), 'SAHKO_LATTIALAMMITYS');
+  object.userData.current = true;
+  assert.equal(system(), 'SAHKO');
+  object.userData.current = false; object.userData.asBuilt = true;
+  assert.equal(system(), 'SAHKO');
+  object.userData.asBuilt = false; object.userData.stage = 'HISTORICAL';
+  assert.equal(system(), 'SAHKO');
+  object.userData.stage = 'WORK_TEST_HOST_HOLD'; object.userData.presentationOnly = true;
+  assert.equal(technicalReviewFloorHeatingOf(object, root), false);
+  assert.equal(system(), null);
 });
 
 test('explicit visual descendants block inherited technical palette and restore originals', () => {
