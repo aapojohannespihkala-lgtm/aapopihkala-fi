@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v2 (korvaa sc18933-version): vertailupuoli = R189f oletusscenen kaikki aukon osat geometrisesti
+// valittuna (v1:sta puuttui 1F eteläikkunan kehykset), moduuliin ulkopellit, 1F etelän sisälauta, saunan tummat sisäosat.
+// Itsetarkistus 8/8 aukkoa OK. Omistajan pyyntö 24.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eikä päämalliin.
+const R189F_D_WINDOW_MODULE_V2_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v2-9139beae-sc18934-work-test',
+  label: 'R189f D-ikkunamoduuli v2: vain ikkunat, moduuli vs nykyinen, korjattu vertailu (scene18934) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v2-9139beae-sc18934-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v2-9139beae-sc18934-work-test.glb',
+  expectedSize: 648_188,
+  expectedSha256: '9139beaeb057880ec9a8d05c9ad813ac0142412e1823901e36b9abca8a2d4db4',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli: vain D:n ikkunat yhtena oletusscenena (generic gltf.scene, ei scenevalitsinta).
 // Oikealla N21-ikkunamoduuli sovitettuna 8 aukkoon oikeissa koordinaateissa, vasemmalla X-8 m nykyiset R189f-ikkunaosat
 // vertailuun. Lahde R189f fd08aa42; omistajan pyynto 23.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
@@ -5689,6 +5701,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V2_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
   C80_R34_FOURWAY_904_905_WORK_TEST_CANDIDATE,
