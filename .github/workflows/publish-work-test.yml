@@ -124,6 +124,7 @@ jobs:
         run: |
           python3 tests/test-work-test-extract-one-glb.py -q
           python3 tests/test-work-test-extract-scene.py -q
+          python3 tests/test-work-test-resolve-scene.py -q
 
       - name: Require machine-auth configuration
         shell: bash
@@ -175,10 +176,20 @@ jobs:
           [[ "$(head -c 4 "$model")" == "glTF" ]] || { echo "GLB magic guard rejected extracted source" >&2; exit 1; }
           rm -f "$download"
           if [[ -n "$EXTRACT_SCENE" ]]; then
-            # Deterministic single-scene extraction; geometry equality is proven
-            # before publishing, and the Worker still pins the exact output SHA.
-            python3 -I .github/scripts/work-test-extract-scene.py "$model" "$EXTRACT_SCENE" "$model.scene"
-            python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$EXTRACT_SCENE" "$model.scene"
+            # Drive auto-candidates hold a filename __sceneN LABEL; manually
+            # configured candidates retain their explicit glTF scene INDEX.
+            # The same resolution is performed in the auto derive stage so
+            # Worker expectedSize/expectedSha256 identify identical bytes.
+            scene_index="$EXTRACT_SCENE"
+            if [[ "$CANDIDATE_ID" == auto-* ]]; then
+              scene_index="$(python3 -I .github/scripts/work-test-resolve-scene.py "$model" "$EXTRACT_SCENE")"
+              python3 -I .github/scripts/work-test-extract-scene.py "$model" "$scene_index" "$model.scene"
+              python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$scene_index" "$model.scene"
+            else
+              # Keep the existing explicit-index contract for manual candidates.
+              python3 -I .github/scripts/work-test-extract-scene.py "$model" "$EXTRACT_SCENE" "$model.scene"
+              python3 -I .github/scripts/work-test-verify-scene-equal.py "$model" "$EXTRACT_SCENE" "$model.scene"
+            fi
             mv "$model.scene" "$model"
           fi
           actual_size="$(stat -c '%s' "$model")"
