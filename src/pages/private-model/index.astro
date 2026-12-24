@@ -2192,7 +2192,7 @@ const title = 'Private 3D viewer';
       // @ts-ignore - source-locked scene extras, no GLB modification.
       import { createRoomLabelOverlay } from '../../scripts/privateModelRoomLabels.mjs';
       // @ts-ignore - Standalone pure JS camera permalink helper with Node unit tests.
-      import { decodeCameraViewFragment, makeCameraViewLink, cameraLinkSourceMatches } from '../../scripts/privateModelCameraPermalink.mjs';
+      import { decodeCameraViewFragment, makeCameraViewLink, cameraLinkSourceMatches, cameraSceneIndexForView } from '../../scripts/privateModelCameraPermalink.mjs';
       import { installMiddleMouseLookAround } from '../../scripts/privateModelMiddleMouseLookAround';
       // @ts-ignore - source-bound service model has focused browser coverage.
       import { loadD1FServiceModel, mountD1FServiceModel } from '../../scripts/privateModelD1FServiceRuntime.mjs';
@@ -16726,8 +16726,10 @@ const title = 'Private 3D viewer';
           status.textContent = 'Kameralinkki on käytettävissä vain päämallin Vapaa 3D- tai Isometrinen-näkymässä.';
           return;
         }
+        const activeView = r300ViewSwitch?.activeView();
         const link = makeCameraViewLink(window.location.href, {
           sha256: layersLoadedSha, kind: pose.kind,
+          view: activeView, sceneIndex: cameraSceneIndexForView(activeView),
           target: pose.target.toArray(), offset: pose.offset.toArray(),
           halfHeight: pose.halfHeight, distance: pose.distance ?? 0,
         });
@@ -16787,6 +16789,33 @@ const title = 'Private 3D viewer';
                     canvas.dataset.cameraLink = 'source-mismatch';
                     status.textContent = 'Kameralinkin lähdemalli ei vastaa nykyistä mallia. Kuvakulmaa ei palautettu.';
                   } else {
+                    // The URL may only select a role in the already-authenticated
+                    // mounted R187 scene family; never load a source from the hash.
+                    // Astro infers the legacy v1 shape from .mjs; v2 adds optional
+                    // verified scene fields. The mounted view switch is assigned
+                    // during asynchronous WORK_TEST load, not at its declaration.
+                    const bookmark = requestedCameraLink as typeof requestedCameraLink & {
+                      view?: string; sceneIndex?: number;
+                    };
+                    const mountedR187Views = r300ViewSwitch as
+                      Awaited<ReturnType<typeof createC80R31ViewSwitch>> | null;
+                    if (bookmark.view) {
+                      const selected = mountedR187Views?.select(bookmark.view) === true;
+                      syncR300WorkTestViews();
+                      if (!selected || mountedR187Views?.activeView() !== bookmark.view ||
+                          cameraSceneIndexForView(bookmark.view) !== bookmark.sceneIndex ||
+                          !pinnedR187CameraSourceReady()) {
+                        canvas.dataset.cameraLink = 'view-mismatch';
+                        status.textContent = 'Kameralinkin varmennettua R187-näkymää ei voitu palauttaa.';
+                        return;
+                      }
+                      refreshLayers();
+                    } else if (mountedR187Views?.activeView() !== 'dNormal') {
+                      // v1 has no scene identity: never infer a SERVICE/2F view.
+                      canvas.dataset.cameraLink = 'legacy-view-hold';
+                      status.textContent = 'Vanhan kameralinkin näkymää ei voitu varmentaa.';
+                      return;
+                    }
                     if (requestedCameraLink.kind === 'iso') activateIsometric(true);
                     const restored = deskApplyPose({
                       kind: requestedCameraLink.kind === 'iso' ? 'iso' : 'persp',
