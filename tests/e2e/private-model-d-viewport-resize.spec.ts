@@ -108,7 +108,7 @@ class TestFitVector {
 function createActualResizeHandler(mode: 'D' | 'WHOLE' | 'PLAN', applyMobile = false) {
   const source = readFileSync('src/pages/private-model/index.astro', 'utf8');
   const start = source.indexOf('const updateSize = () => {');
-  const end = source.indexOf('const fitModel = () => {', start);
+  const end = source.indexOf('const fitModel = (', start);
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const parsed = ts.createSourceFile('viewer-resize.ts', source.slice(start, end), ts.ScriptTarget.Latest, true);

@@ -37,7 +37,9 @@ test('viewer uses source-bound fetch-and-parse, selected scene, and no-current b
   expect(loadStart).toBeGreaterThan(0);
   expect(loadEnd).toBeGreaterThan(loadStart);
   const prefix = index.slice(loadStart, loadEnd);
-  const gltfChain = prefix.match(/const gltf = ([^]*?);/);
+  // R31-family candidates return early from their own exact-source branch.
+  // The fallback chain is the last gltf declaration before the review runtime.
+  const gltfChain = prefix.slice(prefix.lastIndexOf('const gltf = ')).match(/const gltf = ([^]*?);/);
   expect(gltfChain).not.toBeNull();
   const chain = gltfChain![1];
   const serviceAt = chain.indexOf('serviceModel?.gltf');

@@ -110,8 +110,12 @@ test('source-bound scene67 top plan shares the same viewer as wall-side review w
 
 
 test('P137E optional scene69 constructs verified source corners and measured I03 without replacing scene67/68', () => {
-  const reviewStart = runtime.indexOf('const loadWorkTestCandidate = async');
+  // Start after the R31-family branch, which applies its own model and returns.
+  const reviewStart = runtime.indexOf('const isExactP137EScene67Load =',
+    runtime.indexOf('const loadWorkTestCandidate = async'));
   const reviewEnd = runtime.indexOf("applyLoadedModel(gltf, 'work-test'", reviewStart);
+  expect(reviewStart).toBeGreaterThan(0);
+  expect(reviewEnd).toBeGreaterThan(reviewStart);
   const loaderBranch = runtime.slice(reviewStart, reviewEnd);
   expect(loaderBranch).toContain('fetchP137EScene67VerifiedGlb(candidate.path)');
   expect(loaderBranch).toContain('isP137EThreeCornerMeasuredReviewRequested()');
