@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v5 (korvaa sc18936): omistajan katselmus 26.12 klo 19.26 - karmin sivut suljettu koko syvyydelta
+// (ei sivureikia), saleikko rei'itetty metallilevy painetuin lipoin, vesipelti alkaa karmin reunasta. Itsetarkistus 8/8.
+// Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
+const R189F_D_WINDOW_MODULE_V5_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v5-df4f6b7a-sc18937-work-test',
+  label: 'R189f D-ikkunamoduuli v5: suljetut sivut, rei\'itetty saleikkolevy, pelti karmin reunasta (scene18937) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v5-df4f6b7a-sc18937-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v5-df4f6b7a-sc18937-work-test.glb',
+  expectedSize: 360_096,
+  expectedSha256: 'df4f6b7a2ea47673bffd6a28764b77ba985e5716d91fa784e039f74971109086',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v4 (korvaa sc18935): omistajan mitat 26.12 - terassi-ikkunan karmi 1170 mm, vesipellin
 // etureuna 60 mm karmin otsasta / 15 mm verhouksesta, taite 20 mm, ulkolasi 15 mm karmin otsan takana. Itsetarkistus 8/8.
 // Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
@@ -5725,6 +5737,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V5_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V4_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V3_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V2_WORK_TEST_CANDIDATE,

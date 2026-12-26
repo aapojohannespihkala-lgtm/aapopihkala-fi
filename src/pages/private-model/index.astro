@@ -15584,6 +15584,8 @@ const title = 'Private 3D viewer';
         layersState = withViewerLayerBranchVisibility(applyViewerLayerPreset(createViewerInteractionState(), 'whole-building'));
         layersAvailable = [];
         layersBoundIds = [];
+        // R31 exterior donors (fiber box etc.) follow the newly loaded source; fail-closed caps hide a previous model's leftovers.
+        queueMicrotask(() => r31SyncExteriorDonorsHook());
       };
       onLayersStandardPreset = preset => {
         if (layersSwitchingPreset) return;
