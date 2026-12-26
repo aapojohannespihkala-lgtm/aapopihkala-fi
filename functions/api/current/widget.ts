@@ -558,12 +558,18 @@ const loadPortfolio = async (now: Date, loadPortfolioResponse: () => Promise<Res
 };
 
 
-const loadRates = async (request: Request) => {
+// The Worker passes the markets feed through its last-known-good cache, so a
+// slow or holiday-empty Bank of Finland report does not drop the rates card.
+// The card always carries the source observation date.
+const loadRates = async (request: Request, loadMarketsResponse?: () => Promise<Response>) => {
   const marketsUrl = new URL('/api/current/markets', request.url);
   const marketRequest = new Request(marketsUrl, {
     headers: { Accept: 'application/json' },
   });
-  const data = await readJson<MarketsResponse>(await getMarketsResponse({ request: marketRequest }));
+  const response = loadMarketsResponse
+    ? await loadMarketsResponse()
+    : await getMarketsResponse({ request: marketRequest });
+  const data = await readJson<MarketsResponse>(response);
   if (!data) return null;
 
   const items = Array.isArray(data.items) ? data.items : [];
@@ -612,12 +618,13 @@ export const buildWidgetResponse = async (
   request: Request,
   now = new Date(),
   loadPortfolioResponse = getPortfolioPerformance,
+  loadMarketsResponse?: () => Promise<Response>,
 ) => {
   const [weather, electricity, markets, rates] = await Promise.all([
     safely(() => loadWeather(now)),
     safely(() => loadElectricity(now)),
     safely(() => loadPortfolio(now, loadPortfolioResponse)),
-    safely(() => loadRates(request)),
+    safely(() => loadRates(request, loadMarketsResponse)),
   ]);
 
   const body = {
@@ -635,4 +642,5 @@ export const buildWidgetResponse = async (
 export const onRequestGet = (context: {
   request: Request;
   loadPortfolioResponse?: () => Promise<Response>;
-}) => buildWidgetResponse(context.request, undefined, context.loadPortfolioResponse);
+  loadMarketsResponse?: () => Promise<Response>;
+}) => buildWidgetResponse(context.request, undefined, context.loadPortfolioResponse, context.loadMarketsResponse);
