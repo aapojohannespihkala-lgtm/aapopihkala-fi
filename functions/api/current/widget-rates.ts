@@ -103,7 +103,9 @@ export const widgetRatesLoader = (
         const saved = await store?.match(candidate);
         const payload = saved?.ok ? compactRates(await saved.json(), Date.now()) : null;
         if (payload) {
-          onFound(candidate === marketsKey, Date.parse(saved?.headers.get(RECEIVED_AT_HEADER) ?? ''));
+          const stamp = saved?.headers.get(candidate === marketsKey ? 'X-Current-Cached-At' : RECEIVED_AT_HEADER);
+          // Without its history a rate is shown but checked again at once.
+          onFound(candidate === marketsKey, payload.series.length ? Date.parse(stamp ?? '') : NaN);
           return payload;
         }
       } catch {
@@ -136,7 +138,7 @@ export const widgetRatesLoader = (
         });
         if (response.ok) payload = compactRates(await response.json(), Date.now());
         // Only a complete rate from the source itself postpones the next check.
-        confirmed = Boolean(payload?.series.length) && !response.headers.has('X-Current-Fallback');
+        confirmed = Boolean(payload?.series.length);
       } catch {
         // The directly received or saved observation can still be used.
       }
