@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
+// vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
+// luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
+const R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v9-aa9ae6f6-sc18941-work-test',
+  label: 'R189f D-ikkunamoduuli v9: moduulivertailu OK, jaykat helat ja lasilistat (scene18941) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v9-aa9ae6f6-sc18941-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v9-aa9ae6f6-sc18941-work-test.glb',
+  expectedSize: 369_632,
+  expectedSha256: 'aa9ae6f64729f1092db3a5f8a978b01c0850ba210afc4ad01adcbc8ce28fd445',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v8 (korvaa sc18939): omistajan katselmus 26.12 klo 20.57 - saleikkolevy kiinni karmissa kaikilta
 // reunoilta (v7: 5-22 mm irti), uusi kiinnitystesti: jokainen ikkuna yksi kappale. Reikatesti ja itsetarkistus 8/8.
 // Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
@@ -5762,6 +5774,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V8_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V7_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V6_WORK_TEST_CANDIDATE,
