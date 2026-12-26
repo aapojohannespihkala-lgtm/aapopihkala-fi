@@ -336,6 +336,8 @@ If v2 still fails, Android tries the legacy endpoint. When the v2 failure is tra
 
 Both v2 routes return private, non-cacheable responses. When another source is slow or fails, the Worker can combine a last-known-good widget with the same request's HSL observation. The fallback keeps its original generatedAt and X-Widget-Fallback. HSL freshness follows its own fetchedAt. The private cache key separates prod and dev, and live_smoke bypasses the HSL cache. X-Widget-HSL on a recomposed response indicates independent, snapshot or unavailable.
 
+The Worker saves the last verified 3M Euribor observation separately and reads it before asking the rates sources. It is shown with its own observedAt when no live rate arrives in time, for at most 10 days from the observation date. live_smoke bypasses it. X-Widget-Rates indicates live, observation (received, year-ago history missing), saved or unavailable; on a cached or fallback widget it describes that stored snapshot.
+
 Only future departures from observations under five minutes old can be LIVE. A valid result without upcoming departures shows NO DEPARTURES. If the source fails without usable data, the card shows STALE. The standalone web widget advances to the next departure locally, refreshes after four minutes and retries after a minute on failure. Check the HSL timestamp separately from the footer.
 
 The widget keeps the latest compatible payload in SharedPreferences.
