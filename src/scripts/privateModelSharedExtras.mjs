@@ -36,7 +36,9 @@ export const resolveSharedExtras = (json) => {
 
 export const sharedExtrasPlugin = (parser) => ({
   name: 'YLISRINNE_shared_extras',
+  // GLTFLoaderPlugin.beforeRoot returns Promise<void> | null.
   beforeRoot() {
     resolveSharedExtras(parser.json);
+    return null;
   },
 });
