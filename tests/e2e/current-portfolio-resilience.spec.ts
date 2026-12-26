@@ -202,7 +202,8 @@ test('portfolio feed recovers transient sources and enriches OP index 1D/1W from
     expect(body.source).toContain('Investing.com ISIN-matched OP NAV history');
     expect(body.version).toBeGreaterThanOrEqual(14);
     expect(nordnetFinlandYahooAttempts).toBeGreaterThanOrEqual(3);
-    expect(nordnetFinlandProfileAttempts).toBeGreaterThanOrEqual(2);
+    // The retry gets a complete Yahoo row, so the fallback is asked only when Yahoo failed.
+    expect(nordnetFinlandProfileAttempts).toBe(1);
 
     const nordnetFinland = body.items.find((candidate) => candidate.id === 'nordnet-finland');
     expect(nordnetFinland).toBeDefined();

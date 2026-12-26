@@ -139,7 +139,8 @@ const runWidget = async (options: {
   search?: string;
   savedRates?: { observedAt: string; value: number };
   savedMarkets?: { observedAt: string; value: number };
-  euribor: 'down' | 'slow-history';
+  euribor: 'down' | 'slow-history' | 'up';
+  receivedMinutesAgo?: number;
   // The request limit is used up by the time the source has timed out.
   cacheFailsAfterTimeout?: boolean;
 }) => {
@@ -169,7 +170,11 @@ const runWidget = async (options: {
     series: [{ id: 'euribor-3m', change1y: 0.9, points: [{ value: 2.05, observedAt: '2025-12-23' }] }],
   });
   if (options.savedRates) {
-    await cache.put(new Request(`${origin}/_widget-cache/rates-v1`), Response.json(marketsBody(options.savedRates)));
+    await cache.put(new Request(`${origin}/_widget-cache/rates-v1`), Response.json(marketsBody(options.savedRates), {
+      headers: options.receivedMinutesAgo === undefined ? {} : {
+        'X-Rates-Received-At': new Date(Date.now() - options.receivedMinutesAgo * 60_000).toISOString(),
+      },
+    }));
   }
   if (options.savedMarkets) {
     await cache.put(
@@ -181,6 +186,7 @@ const runWidget = async (options: {
   }
 
   let sourceTimedOut = false;
+  let ratesRequests = 0;
   const pending: Promise<unknown>[] = [];
   Object.defineProperty(scope, 'caches', { configurable: true, value: { default: {
     match: async (request: Request) => {
@@ -192,7 +198,11 @@ const runWidget = async (options: {
   globalThis.fetch = async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     if (/suomenpankki|ecb\.europa/.test(url)) {
-      if (options.euribor === 'slow-history' && url.startsWith('https://www.suomenpankki.fi/')) {
+      ratesRequests += 1;
+      if (options.euribor === 'up' && url.includes('ecb.europa')) {
+        return new Response(`TIME_PERIOD,OBS_VALUE\n${isoDay(-360)},2.05\n${isoDay(-30)},2.9`);
+      }
+      if (options.euribor === 'up' || (options.euribor === 'slow-history' && url.startsWith('https://www.suomenpankki.fi/'))) {
         const row = (date: string, value: number) => {
           const [d, m, y] = new Date(date).toUTCString().slice(5, 16).split(' ');
           return `<tr><td>${Number(d)} ${m} ${y}</td><td>1.9</td><td>2.0</td><td>${value}</td><td>2.2</td><td>2.3</td></tr>`;
@@ -245,7 +255,7 @@ const runWidget = async (options: {
     await Promise.all(pending);
     const section = (id: string) => body.sections.find((entry: { id: string }) => entry.id === id);
     const stored = await cache.match(new Request(`${origin}/_widget-cache/rates-v1`));
-    return { response, elapsed, rates: section('rates'), hsl: section('hsl'), stored: await stored?.json() };
+    return { response, elapsed, ratesRequests, rates: section('rates'), hsl: section('hsl'), stored: await stored?.json() };
   } finally {
     globalThis.fetch = originalFetch;
     if (originalCaches) Object.defineProperty(scope, 'caches', originalCaches);
@@ -311,4 +321,33 @@ test('live smoke still exposes a failing rates source', async () => {
     search: '&live_smoke=1', savedRates: { observedAt: isoDay(-2), value: 2.948 }, euribor: 'down',
   });
   expect(smoke.rates).toBeUndefined();
+});
+
+test('a rate received within three hours is reused, an older one is confirmed as live', async () => {
+  test.setTimeout(40_000);
+  const savedRates = { observedAt: isoDay(-3), value: 2.948 };
+  const recent = await runWidget({ savedRates, receivedMinutesAgo: 60, euribor: 'down' });
+  expect(recent.ratesRequests).toBe(0);
+  expect(recent.response.headers.get('x-widget-rates')).toBe('recent');
+  expect(recent.rates.observedAt).toContain(isoDay(-3));
+  expectFreshHsl(recent.hsl);
+
+  const checked = await runWidget({ savedRates, receivedMinutesAgo: 200, euribor: 'up' });
+  expect(checked.ratesRequests).toBeGreaterThan(0);
+  expect(checked.response.headers.get('x-widget-rates')).toBe('live');
+  expect(checked.rates).toMatchObject({ primary: '2.95%' });
+});
+
+test('widget reads each stored snapshot only once before it loads live data', async () => {
+  const cache = makeCache();
+  const reads: string[] = [];
+  const counted = { ...cache, match: (request: Request) => { reads.push(request.url); return cache.match(request); } };
+  const request = new Request('https://aapopihkala.fi/api/current/widget-v2?channel=prod');
+  await serveWidgetWithLastKnownGood(
+    request, async () => {
+      expect(new Set(reads).size).toBe(reads.length);
+      return Response.json({ error: 'upstream' }, { status: 500 });
+    }, counted, 4_000, undefined, true,
+  );
+  expect(reads).toHaveLength(2);
 });

@@ -164,18 +164,7 @@ const fetchTextWithReaderFallback = async (
   }
 };
 
-const fetchOfficialOpNav = async (spec: OpShortHistorySpec): Promise<NavPoint> => {
-  const body = await fetchTextWithReaderFallback(
-    spec.opUrl,
-    {
-      Accept: 'text/html',
-      'Accept-Language': 'en-US,en;q=0.9',
-      'User-Agent': 'Mozilla/5.0 (compatible; aapopihkala.fi/1.0)',
-    },
-    'en-US'
-  );
-
-  const text = htmlToText(body);
+const parseOfficialOpNav = (text: string, spec: OpShortHistorySpec): NavPoint => {
   if (!text.includes(spec.isin)) throw new Error(`OP NAV ISIN mismatch for ${spec.id}`);
 
   const match = text.match(/Unit value\s*\((\d{1,2})\.(\d{1,2})\.\)\s*([\d\s.,]+)\s*EUR/i);
@@ -187,6 +176,20 @@ const fetchOfficialOpNav = async (spec: OpShortHistorySpec): Promise<NavPoint> =
     observedAt: inferObservationDate(Number(match[1]), Number(match[2])),
     value,
   };
+};
+
+const fetchOfficialOpNav = async (spec: OpShortHistorySpec): Promise<NavPoint> => {
+  const body = await fetchTextWithReaderFallback(
+    spec.opUrl,
+    {
+      Accept: 'text/html',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'User-Agent': 'Mozilla/5.0 (compatible; aapopihkala.fi/1.0)',
+    },
+    'en-US'
+  );
+
+  return parseOfficialOpNav(htmlToText(body), spec);
 };
 
 const parseInvestingHistory = (body: string, isin: string): NavPoint[] => {
@@ -285,12 +288,16 @@ export const buildInvestingOnlyShortChanges = (history: NavPoint[], now = new Da
   };
 };
 
-const enrichOpShortHistory = async (item: PortfolioItem, spec: OpShortHistorySpec) => {
+const enrichOpShortHistory = async (
+  item: PortfolioItem,
+  spec: OpShortHistorySpec,
+  loadedNav?: NavPoint,
+) => {
   if (item.changes.today !== null && item.changes.week1 !== null) {
     return { item, enriched: false };
   }
   const [officialResult, historyResult] = await Promise.allSettled([
-    withTaskTimeout(fetchOfficialOpNav(spec), `${spec.id} OP NAV`),
+    loadedNav ?? withTaskTimeout(fetchOfficialOpNav(spec), `${spec.id} OP NAV`),
     withTaskTimeout(fetchInvestingHistory(spec), `${spec.id} Investing history`),
   ]);
   if (historyResult.status !== 'fulfilled') return { item, enriched: false };
@@ -328,7 +335,20 @@ const enrichOpShortHistory = async (item: PortfolioItem, spec: OpShortHistorySpe
 };
 
 export const onRequestGet = async () => {
-  const baseResponse = await getBasePortfolio();
+  const specById = new Map(OP_SHORT_HISTORY_SPECS.map((spec) => [spec.id, spec]));
+  // The base feed already loads each OP page; do not download it again for the NAV.
+  const loadedNavs = new Map<string, NavPoint>();
+  const baseResponse = await getBasePortfolio({
+    onOpText: (id, text) => {
+      const spec = specById.get(id as OpShortHistorySpec['id']);
+      if (!spec) return;
+      try {
+        loadedNavs.set(id, parseOfficialOpNav(text, spec));
+      } catch {
+        // The separate NAV request below remains available.
+      }
+    },
+  });
   if (!baseResponse.ok) return baseResponse;
 
   let body: PortfolioResponse;
@@ -339,11 +359,10 @@ export const onRequestGet = async () => {
   }
   if (!Array.isArray(body.items)) return baseResponse;
 
-  const specById = new Map(OP_SHORT_HISTORY_SPECS.map((spec) => [spec.id, spec]));
   const results = await Promise.all(
     body.items.map((item) => {
       const spec = specById.get(item.id as OpShortHistorySpec['id']);
-      return spec ? enrichOpShortHistory(item, spec) : Promise.resolve({ item, enriched: false });
+      return spec ? enrichOpShortHistory(item, spec, loadedNavs.get(item.id)) : Promise.resolve({ item, enriched: false });
     })
   );
   const enriched = results.some((result) => result.enriched);

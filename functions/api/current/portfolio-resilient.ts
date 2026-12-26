@@ -21,7 +21,8 @@ type MarketPerformanceId =
 
 type Observation = {
   value: number;
-  observedAt: string;
+  // UTC midnight. Ten years of daily rows must not go through date strings.
+  dayMs: number;
 };
 
 type YahooChartResponse = {
@@ -214,6 +215,29 @@ const withTaskTimeout = async <T>(promise: Promise<T>, id: string): Promise<T> =
   }
 };
 
+// Only two of the seven number columns are used, so parse just those two.
+// Any unexpected shape falls back to the complete JSON document.
+const readYahooChart = (body: string): YahooChartResponse => {
+  const column = (name: string): unknown => {
+    const start = body.indexOf(`"${name}":[`);
+    if (start < 0) return null;
+    const from = start + name.length + 3;
+    const end = body.indexOf(']', from);
+    return end < 0 ? null : JSON.parse(body.slice(from, end + 1));
+  };
+  try {
+    const timestamp = column('timestamp');
+    const close = column('close');
+    if (Array.isArray(timestamp) && Array.isArray(close) &&
+        timestamp.length > 0 && timestamp.length === close.length) {
+      return { chart: { result: [{ timestamp, indicators: { quote: [{ close }] } }] } };
+    }
+  } catch {
+    // Use the complete document below.
+  }
+  return JSON.parse(body) as YahooChartResponse;
+};
+
 const parseYahooObservations = (data: YahooChartResponse): Observation[] => {
   const result = data.chart?.result?.[0];
   const timestamps = result?.timestamp;
@@ -230,14 +254,11 @@ const parseYahooObservations = (data: YahooChartResponse): Observation[] => {
     const value = closes[index];
     if (typeof timestamp !== 'number' || !Number.isFinite(timestamp)) continue;
     if (typeof value !== 'number' || !Number.isFinite(value)) continue;
-    observations.push({
-      observedAt: new Date(timestamp * 1000).toISOString().slice(0, 10),
-      value,
-    });
+    observations.push({ dayMs: Math.floor((timestamp * 1000) / DAY_MS) * DAY_MS, value });
   }
 
   if (observations.length < 2) throw new Error('Yahoo Finance response has too few observations');
-  return observations.sort((a, b) => a.observedAt.localeCompare(b.observedAt));
+  return observations.sort((a, b) => a.dayMs - b.dayMs);
 };
 
 const fetchYahooObservations = async (symbol: string) => {
@@ -257,7 +278,7 @@ const fetchYahooObservations = async (symbol: string) => {
         },
       });
       if (!response.ok) throw new Error(`Yahoo Finance request failed: ${response.status}`);
-      return parseYahooObservations((await response.json()) as YahooChartResponse);
+      return parseYahooObservations(readYahooChart(await response.text()));
     } catch (error) {
       lastError = error;
     }
@@ -267,13 +288,15 @@ const fetchYahooObservations = async (symbol: string) => {
 };
 
 const findReference = (observations: Observation[], targetTime: number): Observation | null => {
-  let candidate: Observation | null = null;
-  for (const item of observations) {
-    const itemTime = Date.parse(`${item.observedAt}T00:00:00Z`);
-    if (itemTime > targetTime) break;
-    candidate = item;
+  // The rows are sorted: find the last one on or before the target.
+  let low = 0;
+  let high = observations.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (observations[middle].dayMs <= targetTime) low = middle + 1;
+    else high = middle;
   }
-  return candidate;
+  return observations[low - 1] ?? null;
 };
 
 const percentChange = (latest: number, reference: Observation | null) => {
@@ -295,14 +318,14 @@ const buildYahooPerformanceItem = (
   const previous = observations.at(-2);
   if (!latest || !previous) throw new Error(`${spec.id} observations are incomplete`);
 
-  const latestTime = Date.parse(`${latest.observedAt}T00:00:00Z`);
+  const latestTime = latest.dayMs;
   const latestDate = new Date(latestTime);
   const previousYearEnd = Date.UTC(latestDate.getUTCFullYear(), 0, 1) - DAY_MS;
 
   return {
     ...spec,
     price: latest.value,
-    observedAt: latest.observedAt,
+    observedAt: new Date(latest.dayMs).toISOString().slice(0, 10),
     changes: {
       today: (latest.value / previous.value - 1) * 100,
       week1: percentChange(latest.value, findReference(observations, latestTime - 7 * DAY_MS)),
@@ -385,7 +408,10 @@ const annualizedToCumulative = (value: number | null, years: number) => {
   return (Math.pow(1 + value / 100, years) - 1) * 100;
 };
 
-const fetchOpFund = async (spec: OpFundSpec): Promise<MarketPerformanceItem> => {
+const fetchOpFund = async (
+  spec: OpFundSpec,
+  onOpText?: PortfolioLoadOptions['onOpText'],
+): Promise<MarketPerformanceItem> => {
   const response = await fetchWithTimeout(spec.url, {
     headers: {
       Accept: 'text/html',
@@ -395,6 +421,7 @@ const fetchOpFund = async (spec: OpFundSpec): Promise<MarketPerformanceItem> => 
   if (!response.ok) throw new Error(`OP request failed: ${response.status}`);
 
   const text = htmlToText(await response.text());
+  onOpText?.(spec.id, text);
   const accumulated = extractFundRow(
     text,
     'Accumulated profit',
@@ -502,7 +529,8 @@ const loadYahooWithFallback = async (spec: PerformanceSpec): Promise<MarketPerfo
 
   try {
     const yahoo = buildYahooPerformanceItem(spec, await fetchYahooObservations(spec.symbol));
-    if (!fallback) return yahoo;
+    // The fallback only fills missing periods; a complete row needs no request.
+    if (!fallback || Object.values(yahoo.changes).every((change) => change !== null)) return yahoo;
 
     try {
       return mergeMissingChanges(yahoo, await fetchNordnetFund(fallback));
@@ -518,12 +546,14 @@ const loadYahooWithFallback = async (spec: PerformanceSpec): Promise<MarketPerfo
 type PortfolioLoadOptions = {
   only?: ReadonlySet<string>;
   publicFunds?: ReadonlyMap<string, Promise<Omit<MarketPerformanceItem, 'id'> | null>>;
+  // Lets the caller read the unit value from a page that is already loaded.
+  onOpText?: (id: string, text: string) => void;
 };
 
-export const onRequestGet = async ({ only, publicFunds }: PortfolioLoadOptions = {}) => {
+export const onRequestGet = async ({ only, publicFunds, onOpText }: PortfolioLoadOptions = {}) => {
   const tasks: Array<{ id: MarketPerformanceId; load: () => Promise<MarketPerformanceItem> }> = [
     ...YAHOO_SPECS.map((spec) => ({ id: spec.id, load: () => loadYahooWithFallback(spec) })),
-    ...OP_SPECS.map((spec) => ({ id: spec.id, load: () => fetchOpFund(spec) })),
+    ...OP_SPECS.map((spec) => ({ id: spec.id, load: () => fetchOpFund(spec, onOpText) })),
     { id: STOREBRAND_SPEC.id, load: () => fetchNordnetFund(STOREBRAND_SPEC) },
   ];
 
