@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import {
+import { CURRENT_HSL_QUERY } from '../../src/features/current/hsl-query';
+import worker, {
   serveCurrentFeedWithLastKnownGood,
   servePortfolioWithLastKnownGood,
   serveWidgetWithLastKnownGood,
@@ -127,4 +128,187 @@ test('widget waits longer for live data only when the cached fallback is stale',
   expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T07:55:00Z'), 4_000, now)).toBe(4_000);
   expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T06:20:00Z'), 4_000, now)).toBe(8_000);
   expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T06:20:00Z'), 50, now)).toBe(50);
+});
+
+// Full Worker requests with controlled sources. The first normal request must
+// already be right; no retry or cache warming is allowed to hide a failure.
+const isoDay = (offsetDays: number) =>
+  new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+
+const runWidget = async (options: {
+  search?: string;
+  savedRates?: { observedAt: string; value: number };
+  savedMarkets?: { observedAt: string; value: number };
+  euribor: 'down' | 'slow-history';
+  // The request limit is used up by the time the source has timed out.
+  cacheFailsAfterTimeout?: boolean;
+}) => {
+  const originalFetch = globalThis.fetch;
+  const scope = globalThis as typeof globalThis & { caches?: unknown };
+  const originalCaches = Object.getOwnPropertyDescriptor(scope, 'caches');
+  const cache = makeCache();
+  const origin = 'https://aapopihkala.fi';
+  const day = isoDay(0);
+  const hours = Array.from({ length: 24 }, (_, hour) => `${day}T${String(hour).padStart(2, '0')}:00`);
+  const portfolioIds = [
+    'ishares-world', 'ishares-europe', 'nordnet-sweden', 'spiltan-investmentbolag',
+    'franklin-sp500-climate', 'xact-norden', 'nordea', 'marimekko', 'remedy',
+    'op-asia-index-a', 'op-europe-index-a', 'op-world-index-a', 'op-forest-owner-b', 'btc', 'bnb', 'eth',
+  ];
+  await cache.put(
+    new Request(`${origin}/api/current/markets?portfolio=1&cache=partial-last-known-good-v1`),
+    Response.json({
+      expected: 19, unavailable: [], items: portfolioIds.map((id) => ({
+        id, label: id, observedAt: day, price: 10,
+        changes: { today: 1, week1: 2, month1: 3, month3: 4, month6: 5, ytd: 6, year1: 7, year3: 8, year5: 9 },
+      })),
+    }, { headers: { 'X-Portfolio-Cached-At': new Date().toISOString() } }),
+  );
+  const marketsBody = ({ observedAt, value }: { observedAt: string; value: number }) => ({
+    items: [{ id: 'euribor-3m', value, observedAt }],
+    series: [{ id: 'euribor-3m', change1y: 0.9, points: [{ value: 2.05, observedAt: '2025-12-23' }] }],
+  });
+  if (options.savedRates) {
+    await cache.put(new Request(`${origin}/_widget-cache/rates-v1`), Response.json(marketsBody(options.savedRates)));
+  }
+  if (options.savedMarkets) {
+    await cache.put(
+      new Request(`${origin}/api/current/markets?cache=last-known-good-v1`),
+      Response.json(marketsBody(options.savedMarkets), {
+        headers: { 'X-Current-Cached-At': new Date(Date.now() - 6 * 3_600_000).toISOString() },
+      }),
+    );
+  }
+
+  let sourceTimedOut = false;
+  const pending: Promise<unknown>[] = [];
+  Object.defineProperty(scope, 'caches', { configurable: true, value: { default: {
+    match: async (request: Request) => {
+      if (options.cacheFailsAfterTimeout && sourceTimedOut) throw new Error('Too many subrequests');
+      return cache.match(request);
+    },
+    put: (request: Request, response: Response) => cache.put(request, response),
+  } } });
+  globalThis.fetch = async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (/suomenpankki|ecb\.europa/.test(url)) {
+      if (options.euribor === 'slow-history' && url.startsWith('https://www.suomenpankki.fi/')) {
+        const row = (date: string, value: number) => {
+          const [d, m, y] = new Date(date).toUTCString().slice(5, 16).split(' ');
+          return `<tr><td>${Number(d)} ${m} ${y}</td><td>1.9</td><td>2.0</td><td>${value}</td><td>2.2</td><td>2.3</td></tr>`;
+        };
+        return new Response(`<table>${row(isoDay(-4), 2.94)}${row(isoDay(-3), 2.948)}</table>`);
+      }
+      return new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          sourceTimedOut = true;
+          reject(new DOMException('Aborted', 'AbortError'));
+        });
+      });
+    }
+    if (url.includes('api.porssisahko.net')) {
+      const start = Math.floor(Date.now() / 900_000) * 900_000;
+      return Response.json({ prices: Array.from({ length: 8 }, (_, index) => ({
+        price: 5, startDate: new Date(start + index * 900_000).toISOString(),
+        endDate: new Date(start + (index + 1) * 900_000).toISOString(),
+      })) });
+    }
+    if (url.includes('open-meteo')) {
+      return Response.json({
+        current: { time: hours[12], temperature_2m: 1, apparent_temperature: 0, weather_code: 1, wind_speed_10m: 2 },
+        hourly: { time: hours, temperature_2m: hours.map(() => 1), precipitation_probability: hours.map(() => 0) },
+        daily: { time: [day], temperature_2m_max: [2], temperature_2m_min: [0] },
+      });
+    }
+    if (url.includes('digitransit')) {
+      const departure = Math.floor(Date.now() / 1000) + 600;
+      return Response.json({ data: { stops: [{
+        name: CURRENT_HSL_QUERY.stopName, code: CURRENT_HSL_QUERY.stopCode,
+        stoptimesWithoutPatterns: CURRENT_HSL_QUERY.routes.map((route) => ({
+          serviceDay: departure - 36_000, scheduledDeparture: 36_000, realtimeDeparture: 36_000,
+          departureDelay: 0, realtime: true, realtimeState: 'UPDATED', headsign: 'Centre',
+          trip: { route: { shortName: route } },
+        })),
+      }] } });
+    }
+    return new Response('not found', { status: 404 });
+  };
+  try {
+    const started = Date.now();
+    const response = await worker.fetch(
+      new Request(`${origin}/api/current/widget-v2?channel=prod${options.search ?? ''}`),
+      { DIGITRANSIT_API_KEY: 'test-key' } as Parameters<typeof worker.fetch>[1],
+      { waitUntil: (promise) => { pending.push(promise); } },
+    );
+    const body = await response.json();
+    const elapsed = Date.now() - started;
+    await Promise.all(pending);
+    const section = (id: string) => body.sections.find((entry: { id: string }) => entry.id === id);
+    const stored = await cache.match(new Request(`${origin}/_widget-cache/rates-v1`));
+    return { response, elapsed, rates: section('rates'), hsl: section('hsl'), stored: await stored?.json() };
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalCaches) Object.defineProperty(scope, 'caches', originalCaches);
+    else Reflect.deleteProperty(scope, 'caches');
+  }
+};
+
+const expectFreshHsl = (hsl: { primary: string; fetchedAt: string }) => {
+  expect(hsl.primary).toMatch(/MIN$/);
+  expect(Date.now() - Date.parse(hsl.fetchedAt)).toBeLessThan(60_000);
+};
+
+for (const place of ['savedRates', 'savedMarkets'] as const) {
+  test(`first widget request keeps the verified rate when its source fails (${place})`, async () => {
+    const observedAt = isoDay(-2);
+    const result = await runWidget({
+      [place]: { observedAt, value: 2.948 }, euribor: 'down', cacheFailsAfterTimeout: true,
+    });
+    expect(result.response.status).toBe(200);
+    expect(result.response.headers.has('x-widget-fallback')).toBe(false);
+    expect(result.response.headers.get('x-widget-rates')).toBe('saved');
+    expect(result.rates).toMatchObject({ primary: '2.95%', detail: '1Y AGO 2.05%' });
+    expect(result.rates.observedAt).toContain(observedAt);
+    expect(result.stored.items[0]).toMatchObject({ value: 2.948, observedAt });
+    expectFreshHsl(result.hsl);
+    // A dead rates source must not use up the live aggregate's wait.
+    expect(result.elapsed).toBeLessThan(4_500);
+  });
+}
+
+test('cold widget request invents no rate and keeps live HSL when the source fails', async () => {
+  test.setTimeout(40_000);
+  const result = await runWidget({ euribor: 'down' });
+  expect(result.response.status).toBe(200);
+  expect(result.rates).toBeUndefined();
+  expect(result.response.headers.get('x-widget-rates')).toBe('unavailable');
+  expect(result.stored).toBeUndefined();
+  expectFreshHsl(result.hsl);
+});
+
+test('cold widget request keeps a received observation when its history is slow', async () => {
+  test.setTimeout(40_000);
+  const result = await runWidget({ euribor: 'slow-history' });
+  expect(result.response.status).toBe(200);
+  expect(result.response.headers.get('x-widget-rates')).toBe('observation');
+  expect(result.rates).toMatchObject({ primary: '2.95%', detail: '1Y AGO --' });
+  expect(result.rates.observedAt).toContain(isoDay(-3));
+  expect(result.stored.items[0]).toMatchObject({ value: 2.948, observedAt: isoDay(-3) });
+  expectFreshHsl(result.hsl);
+});
+
+test('saved rate survives a long holiday gap but not an unexplained outage', async () => {
+  test.setTimeout(40_000);
+  const holiday = await runWidget({ savedRates: { observedAt: isoDay(-6), value: 2.948 }, euribor: 'down' });
+  expect(holiday.rates.observedAt).toContain(isoDay(-6));
+  const outage = await runWidget({ savedRates: { observedAt: isoDay(-12), value: 2.948 }, euribor: 'down' });
+  expect(outage.rates).toBeUndefined();
+});
+
+test('live smoke still exposes a failing rates source', async () => {
+  test.setTimeout(40_000);
+  const smoke = await runWidget({
+    search: '&live_smoke=1', savedRates: { observedAt: isoDay(-2), value: 2.948 }, euribor: 'down',
+  });
+  expect(smoke.rates).toBeUndefined();
 });

@@ -1,4 +1,4 @@
-import { onRequestGet as getBaseMarketsResponse } from './markets';
+import { onRequestGet as getBaseMarketsResponse, type MarketsContext } from './markets';
 
 type Observation = {
   value: number;
@@ -324,7 +324,7 @@ const buildFallbackPayload = async () => {
   };
 };
 
-export const onRequestGet = async (context: { request: Request }) => {
+export const onRequestGet = async (context: MarketsContext) => {
   const baseResponse = await getBaseMarketsResponse(context);
 
   if (baseResponse.ok) {
