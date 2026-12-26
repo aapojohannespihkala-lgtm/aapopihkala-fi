@@ -95,6 +95,7 @@ type WidgetV2Context = {
   request: Request;
   loadHsl?: () => Promise<WidgetHslData | null>;
   loadPortfolioResponse?: () => Promise<Response>;
+  loadMarketsResponse?: () => Promise<Response>;
   env?: {
     DIGITRANSIT_API_KEY?: string;
   };
@@ -717,7 +718,11 @@ export const onRequestGet = async (context: WidgetV2Context) => {
   const url = new URL(context.request.url);
   const channel = url.searchParams.get('channel') === 'dev' ? 'dev' : 'prod';
   const [baseResponse, liigaResponse, solar, observation, electricityMonthResponse] = await Promise.all([
-    getWidgetResponse({ request: context.request, loadPortfolioResponse: context.loadPortfolioResponse }),
+    getWidgetResponse({
+      request: context.request,
+      loadPortfolioResponse: context.loadPortfolioResponse,
+      loadMarketsResponse: context.loadMarketsResponse,
+    }),
     fetchLiigaResponse(4_000),
     fetchSolarData(),
     context.loadHsl ? context.loadHsl() : fetchWidgetHslData({

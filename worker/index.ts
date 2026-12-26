@@ -730,6 +730,19 @@ const shareWidgetPortfolio = (request: Request) => {
   );
 };
 
+// Rates in the widget reuse the markets feed's recent / last-known-good cache.
+export const shareWidgetMarkets = (request: Request, cache?: ResponseCache) => {
+  const marketsUrl = new URL(MARKETS_PATH, request.url);
+  if (new URL(request.url).searchParams.has('live_smoke')) {
+    marketsUrl.searchParams.set('live_smoke', '1');
+  }
+  const marketsRequest = new Request(marketsUrl, { headers: { Accept: 'application/json' } });
+  return () => serveCurrentFeedWithLastKnownGood(
+    marketsRequest, 'markets', () => getMarketsResponse({ request: marketsRequest }),
+    cache ?? defaultResponseCache(), true,
+  );
+};
+
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx?: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -773,14 +786,15 @@ const worker = {
       if (request.method !== 'GET') return methodNotAllowed();
       const isV2 = isWidgetV2(url);
       const loadPortfolioResponse = shareWidgetPortfolio(request);
+      const loadMarketsResponse = shareWidgetMarkets(request);
       const loadHsl = isV2 ? widgetHslLoader(request, () => fetchWidgetHslData({
         request, apiKey: env.DIGITRANSIT_API_KEY,
       }), undefined, ctx) : undefined;
       return serveWidgetWithLastKnownGood(
         request,
         () => isV2
-          ? getWidgetV2Response({ request, env, loadPortfolioResponse, loadHsl })
-          : getWidgetResponse({ request, loadPortfolioResponse }),
+          ? getWidgetV2Response({ request, env, loadPortfolioResponse, loadMarketsResponse, loadHsl })
+          : getWidgetResponse({ request, loadPortfolioResponse, loadMarketsResponse }),
         undefined,
         WIDGET_LIVE_WAIT_MS,
         ctx?.waitUntil.bind(ctx),
