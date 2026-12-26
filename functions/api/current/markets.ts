@@ -325,7 +325,13 @@ const buildWorldSeries = (observations: Observation[]): MarketSeries => {
   };
 };
 
-export const onRequestGet = async (context: { request: Request }) => {
+export type MarketsContext = {
+  request: Request;
+  // Reports the current observation before the slower history sources finish.
+  onEuribor?: (observation: Observation) => void;
+};
+
+export const onRequestGet = async (context: MarketsContext) => {
   const url = new URL(context.request.url);
   if (url.searchParams.get('portfolio') === '1') {
     const response = await getPortfolioPerformance();
@@ -345,6 +351,7 @@ export const onRequestGet = async (context: { request: Request }) => {
 
   try {
     const euribor = await fetchEuribor3m();
+    context.onEuribor?.({ value: euribor.value, observedAt: euribor.observedAt });
     const [euriborMonthlyResult, euriborDailyResult, worldResult] = await Promise.allSettled([
       fetchEuriborMonthlyHistory(),
       fetchEuriborDailyHistory(),

@@ -1,3 +1,4 @@
+import type { MarketsContext } from './markets';
 import { onRequestGet as getResilientMarketsResponse } from './markets-resilient';
 
 type Observation = {
@@ -316,7 +317,7 @@ const buildStablePayload = async () => {
 };
 
 export const onRequestGetWithBaseTimeout = async (
-  context: { request: Request },
+  context: MarketsContext,
   baseResponseTimeoutMs = BASE_RESPONSE_TIMEOUT_MS
 ) => {
   let baseResponse: Response | null = null;
@@ -347,5 +348,5 @@ export const onRequestGetWithBaseTimeout = async (
   }
 };
 
-export const onRequestGet = async (context: { request: Request }) =>
+export const onRequestGet = async (context: MarketsContext) =>
   onRequestGetWithBaseTimeout(context);

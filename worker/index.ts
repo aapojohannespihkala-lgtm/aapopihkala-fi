@@ -7,6 +7,7 @@ import { onRequestGet as getPortfolioResponse } from '../functions/api/current/p
 import { diagnoseCurrentFundSource } from '../functions/api/current/portfolio-source-diagnostics';
 import { onRequestGet as getSnapshotPortfolioResponse } from '../functions/api/current/portfolio-snapshot';
 import { onRequestGet as getWidgetResponse } from '../functions/api/current/widget';
+import { RATES_SOURCE_HEADER, widgetRatesLoader } from '../functions/api/current/widget-rates';
 import { fetchWidgetHslData, freshHsl, HSL_MAX_AGE_SECONDS, type WidgetHslData } from '../functions/api/current/widget-hsl';
 import { buildHslSection, unavailableHsl, onRequestGet as getWidgetV2Response } from '../functions/api/current/widget-v2';
 import { fetchLiigaResponse, onRequestGet as getLiigaResponse } from '../functions/api/current/liiga';
@@ -652,6 +653,13 @@ const isUsableCurrentFeed = (kind: CachedCurrentFeed, body: Record<string, unkno
   );
 };
 
+const currentFeedCacheKey = (request: Request) => {
+  const url = new URL(request.url);
+  url.search = '';
+  url.searchParams.set('cache', 'last-known-good-v1');
+  return new Request(url.toString());
+};
+
 export const serveCurrentFeedWithLastKnownGood = async (
   request: Request,
   kind: CachedCurrentFeed,
@@ -659,10 +667,7 @@ export const serveCurrentFeedWithLastKnownGood = async (
   cache: ResponseCache | undefined = defaultResponseCache(),
   preferRecentCache = false,
 ) => {
-  const keyUrl = new URL(request.url);
-  keyUrl.search = '';
-  keyUrl.searchParams.set('cache', 'last-known-good-v1');
-  const key = new Request(keyUrl.toString());
+  const key = currentFeedCacheKey(request);
   if (kind === 'markets' && preferRecentCache && cache &&
       !new URL(request.url).searchParams.has('live_smoke')) {
     const recent = await recentCachedResponse(
@@ -731,16 +736,21 @@ const shareWidgetPortfolio = (request: Request) => {
 };
 
 // Rates in the widget reuse the markets feed's recent / last-known-good cache.
-export const shareWidgetMarkets = (request: Request, cache?: ResponseCache) => {
+// A separately saved observation covers failures of that whole chain.
+export const shareWidgetMarkets = (
+  request: Request,
+  cache = defaultResponseCache(),
+  ctx?: WorkerExecutionContext,
+) => {
   const marketsUrl = new URL(MARKETS_PATH, request.url);
   if (new URL(request.url).searchParams.has('live_smoke')) {
     marketsUrl.searchParams.set('live_smoke', '1');
   }
   const marketsRequest = new Request(marketsUrl, { headers: { Accept: 'application/json' } });
-  return () => serveCurrentFeedWithLastKnownGood(
-    marketsRequest, 'markets', () => getMarketsResponse({ request: marketsRequest }),
-    cache ?? defaultResponseCache(), true,
-  );
+  return widgetRatesLoader(request, (onEuribor) => serveCurrentFeedWithLastKnownGood(
+    marketsRequest, 'markets', () => getMarketsResponse({ request: marketsRequest, onEuribor }),
+    cache, true,
+  ), cache, ctx?.waitUntil.bind(ctx), currentFeedCacheKey(marketsRequest));
 };
 
 const worker = {
@@ -786,15 +796,26 @@ const worker = {
       if (request.method !== 'GET') return methodNotAllowed();
       const isV2 = isWidgetV2(url);
       const loadPortfolioResponse = shareWidgetPortfolio(request);
-      const loadMarketsResponse = shareWidgetMarkets(request);
+      const loadRates = shareWidgetMarkets(request, undefined, ctx);
+      let ratesSource = 'unavailable';
+      const loadMarketsResponse = async () => {
+        const response = await loadRates();
+        ratesSource = response.headers.get(RATES_SOURCE_HEADER) ?? ratesSource;
+        return response;
+      };
       const loadHsl = isV2 ? widgetHslLoader(request, () => fetchWidgetHslData({
         request, apiKey: env.DIGITRANSIT_API_KEY,
       }), undefined, ctx) : undefined;
       return serveWidgetWithLastKnownGood(
         request,
-        () => isV2
-          ? getWidgetV2Response({ request, env, loadPortfolioResponse, loadMarketsResponse, loadHsl })
-          : getWidgetResponse({ request, loadPortfolioResponse, loadMarketsResponse }),
+        async () => {
+          const response = await (isV2
+            ? getWidgetV2Response({ request, env, loadPortfolioResponse, loadMarketsResponse, loadHsl })
+            : getWidgetResponse({ request, loadPortfolioResponse, loadMarketsResponse }));
+          const headers = new Headers(response.headers);
+          headers.set(RATES_SOURCE_HEADER, ratesSource);
+          return new Response(response.body, { status: response.status, headers });
+        },
         undefined,
         WIDGET_LIVE_WAIT_MS,
         ctx?.waitUntil.bind(ctx),
