@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v4 (korvaa sc18935): omistajan mitat 26.12 - terassi-ikkunan karmi 1170 mm, vesipellin
+// etureuna 60 mm karmin otsasta / 15 mm verhouksesta, taite 20 mm, ulkolasi 15 mm karmin otsan takana. Itsetarkistus 8/8.
+// Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
+const R189F_D_WINDOW_MODULE_V4_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v4-e3361ad9-sc18936-work-test',
+  label: 'R189f D-ikkunamoduuli v4: omistajan mitat, terassi-ikkuna 1170 ja vesipelti 60 mm (scene18936) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v4-e3361ad9-sc18936-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v4-e3361ad9-sc18936-work-test.glb',
+  expectedSize: 336_036,
+  expectedSha256: 'e3361ad93e32e7302e95c82dcd7a0fc5fea0bf598bc909d0cc83e456db51bb8e',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v3 (korvaa sc18934): vain moduuli, ei vertailuryhmaa; Astran 26.12 mittataulukon mukaan saman
 // moduulin lasit samankokoiset, saleikko 185 mm, ei sisaikkunalautaa, taitettu vesipelti paatynostoin, saunan helat.
 // Itsetarkistus 8/8. Omistajan katselmus 26.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
@@ -5713,6 +5725,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V4_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V3_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V2_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_WORK_TEST_CANDIDATE,
