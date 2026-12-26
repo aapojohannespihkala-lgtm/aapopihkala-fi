@@ -5067,6 +5067,18 @@ const C80_R189F_FD08_WORK_TEST_CANDIDATE = {
   expectedSha256: 'fd08aa4275209d790d96a3f2d3b0ae26c70b426eac71e9852679887f249fa6b3',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v3 (korvaa sc18934): vain moduuli, ei vertailuryhmaa; Astran 26.12 mittataulukon mukaan saman
+// moduulin lasit samankokoiset, saleikko 185 mm, ei sisaikkunalautaa, taitettu vesipelti paatynostoin, saunan helat.
+// Itsetarkistus 8/8. Omistajan katselmus 26.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
+const R189F_D_WINDOW_MODULE_V3_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v3-364b1941-sc18935-work-test',
+  label: 'R189f D-ikkunamoduuli v3: vain moduuli, valokuvamitat ja vesipellit (scene18935) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v3-364b1941-sc18935-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v3-364b1941-sc18935-work-test.glb',
+  expectedSize: 335_924,
+  expectedSha256: '364b19416c70cf58d1076c6c98c93d0f80964bef793fab6517f671b6ac2741af',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v2 (korvaa sc18933-version): vertailupuoli = R189f oletusscenen kaikki aukon osat geometrisesti
 // valittuna (v1:sta puuttui 1F eteläikkunan kehykset), moduuliin ulkopellit, 1F etelän sisälauta, saunan tummat sisäosat.
 // Itsetarkistus 8/8 aukkoa OK. Omistajan pyyntö 24.12.2026; Claude. WORK_TEST/HOST_HOLD, ei CURRENT eikä päämalliin.
@@ -5701,6 +5713,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189D_990A_WORK_TEST_CANDIDATE,
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V3_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V2_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_WORK_TEST_CANDIDATE,
   C80_R35_74F2_WORK_TEST_CANDIDATE,
