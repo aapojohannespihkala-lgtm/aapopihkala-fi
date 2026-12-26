@@ -22,7 +22,9 @@ const mockWidget = async (page: Page, sunrise: string, sunset: string, daylight:
         secondary: 'OLARI / ESPOO', detail: `Overcast / 1° / 3°\n↑${sunrise} ↓${sunset} ☀${daylight}` },
       { id: 'electricity', index: '02', label: 'ELECTRICITY', primary: '3 c/kWh', bars: [0.5, 0.7] },
       { id: 'markets', index: '03', label: 'MARKETS', primary: '-1.02%' },
-      { id: 'hsl', index: '04', label: 'HSL', primary: '6 MIN' },
+      // Departures without a fresh fetch time are stale and make the page retry.
+      { id: 'hsl', index: '04', label: 'HSL', primary: '6 MIN',
+        fetchedAt: '2026-11-21T10:00:00.000Z', countdownTargetMs: Date.parse('2026-11-21T10:06:00.000Z') },
       { id: 'rates', index: '05', label: 'RATES', primary: '2.85%' },
       { id: 'liiga', index: '06', label: 'LIIGA', primary: '2/17' },
     ],

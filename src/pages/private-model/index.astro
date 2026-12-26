@@ -2188,6 +2188,7 @@ const title = 'Private 3D viewer';
     </main>
 
     <script>
+      import { installReversedDepthRenderOrder } from '../../scripts/privateModelReversedDepthRenderOrder.mjs';
       import { THREE, OrbitControls, GLTFLoader } from '../../scripts/threeRuntime';
       // @ts-ignore - source-locked scene extras, no GLB modification.
       import { createRoomLabelOverlay } from '../../scripts/privateModelRoomLabels.mjs';
@@ -3244,6 +3245,7 @@ const title = 'Private 3D viewer';
       renderer.setClearColor(0x202a34, 1);
 
       const scene = new THREE.Scene();
+      installReversedDepthRenderOrder(renderer, scene);
       const selectionHighlightController = createSelectionHighlightController({
         scene,
         BoxHelper: THREE.BoxHelper,

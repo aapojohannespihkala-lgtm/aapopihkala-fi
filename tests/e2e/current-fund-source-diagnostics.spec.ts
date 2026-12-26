@@ -1,10 +1,27 @@
 import { expect, test } from '@playwright/test';
 import { diagnoseCurrentFundSource } from '../../functions/api/current/portfolio-source-diagnostics';
 
+const isoDaysAgo = (days: number) =>
+  new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+const navPayload = (date: string) => '{"isin":"SE0013801479","currency":"EUR"},"navInfo":{' +
+  `"latestNav":{"date":"${date}","value":208.47},` +
+  '"returns":[{"development":43.39,"period":"YEAR_5"}]}';
+
+test('source probe never reports an outdated NAV as parsed', async () => {
+  const response = await diagnoseCurrentFundSource(
+    'storebrand-japan',
+    (async () => new Response(navPayload(isoDaysAgo(30)), { status: 200 })) as typeof fetch,
+    1000,
+  );
+  expect(await response.json()).toMatchObject({
+    httpStatus: 200, matchedIsin: true, parsed: false, observedAt: null, populatedPeriods: 0,
+  });
+});
+
 test('source probe reports only safe status and exact-ISIN parse coverage', async () => {
-  const payload = '{"isin":"SE0013801479","currency":"EUR"},"navInfo":{' +
-    '"latestNav":{"date":"2026-11-19","value":208.47},' +
-    '"returns":[{"development":43.39,"period":"YEAR_5"}]}';
+  // The parser refuses a NAV older than ten days, so the fixture must stay fresh.
+  const observedAt = isoDaysAgo(1);
+  const payload = navPayload(observedAt);
   const fakeFetch = async (_url: RequestInfo | URL, _init?: RequestInit) =>
     new Response(payload, { status: 200, headers: { 'Content-Length': String(payload.length) } });
   const result = await diagnoseCurrentFundSource(
@@ -14,7 +31,7 @@ test('source probe reports only safe status and exact-ISIN parse coverage', asyn
   const body = await result.json();
   expect(body).toMatchObject({
     id: 'storebrand-japan', source: 'www.nordnet.fi', httpStatus: 200,
-    parsed: true, observedAt: '2026-11-19', populatedPeriods: 1,
+    parsed: true, observedAt, populatedPeriods: 1,
   });
   expect(result.headers.get('cache-control')).toBe('no-store');
   expect(JSON.stringify(body)).not.toContain('208.47');

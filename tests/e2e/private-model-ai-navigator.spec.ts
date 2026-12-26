@@ -90,7 +90,10 @@ test('viewer route wires explicit navigation and selection mode plus visible AI 
 
   expect(source.match(/id="ai-navigator-readout"/g) ?? []).toHaveLength(0);
   expect(orientationSource.match(/readout\.id = 'ai-navigator-readout'/g) ?? []).toHaveLength(1);
-  expect(orientationSource).toContain("title.textContent = 'YLIS-G1-LOCAL · m'");
+  // The frame name moved from the removed gizmo title to the navigation cube
+  // caption (#2159); the readout keeps it for assistive technology and data.
+  expect(orientationSource).toContain("readout.setAttribute('aria-label', 'Kuvakaappauksen YLIS-G1-LOCAL katselutiedot')");
+  expect(orientationSource).toContain("root.dataset.frame = 'YLIS-G1-LOCAL'");
   expect(orientationSource).toContain("createReadoutRow('MODEL')");
   expect(orientationSource).toContain("createReadoutRow('VIEW')");
   expect(orientationSource).toContain("createReadoutRow('LOOK')");
