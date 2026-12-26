@@ -581,14 +581,10 @@ export const loadModelWithSourceCards = async <T extends GltfSource & object>(
     : loader;
   // Restore shared node extras before any review plugin reads parser.json.
   loader.register?.(sharedExtrasPlugin);
-  let gltf: T; let cards: Awaited<ReturnType<typeof getBundle>>;
-  try {
-    [gltf, cards] = await Promise.all([
-      modelLoader.parseAsync(bytes, new URL('.', url).href), getBundle(),
-    ]);
-  } finally {
-    loader.unregister?.(sharedExtrasPlugin);
-  }
+  const [gltf, cards] = await Promise.all([
+    modelLoader.parseAsync(bytes, new URL('.', url).href)
+      .finally(() => loader.unregister?.(sharedExtrasPlugin)), getBundle(),
+  ]);
   let identity: GltfSource = gltf;
   if (review) {
     // Bind the actual review graphs before building their source-card map.
