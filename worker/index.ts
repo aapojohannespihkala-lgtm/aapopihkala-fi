@@ -42,6 +42,10 @@ const SNAPSHOT_LIIGA_UPSTREAM_TIMEOUT_MS = 4_000;
 
 const WIDGET_LAST_KNOWN_GOOD_TTL_SECONDS = 24 * 60 * 60;
 const WIDGET_LIVE_WAIT_MS = 4_000;
+// When the only fallback is an old snapshot, a few extra seconds for the live
+// aggregate are worth more than an instant 60–100 min old view (owner 26.12.2026).
+const WIDGET_STALE_FALLBACK_WAIT_MS = 8_000;
+const WIDGET_STALE_FALLBACK_AGE_MS = 10 * 60_000;
 const WIDGET_FRESH_CACHE_MS = 90_000;
 const MARKETS_FRESH_CACHE_MS = 3 * 60_000;
 const PORTFOLIO_FRESH_CACHE_MS = 5 * 60_000;
@@ -278,6 +282,29 @@ const widgetGeneratedAtMs = async (response: Response): Promise<number | null> =
   }
 };
 
+// Wait longer for the live aggregate only when every cached fallback is old.
+// A missing cache keeps the normal wait: the late response is awaited anyway.
+export const widgetLiveWaitMs = async (
+  keys: Request[],
+  cache: ResponseCache,
+  liveWaitMs: number,
+  now = Date.now(),
+) => {
+  if (liveWaitMs !== WIDGET_LIVE_WAIT_MS) return liveWaitMs;
+  let newest = Number.NEGATIVE_INFINITY;
+  for (const key of keys) {
+    try {
+      const cached = await cache.match(key);
+      const stamp = Date.parse(cached?.headers.get('X-Widget-Cached-At') ?? '');
+      if (Number.isFinite(stamp)) newest = Math.max(newest, stamp);
+    } catch {
+      // Cache is a resilience layer only.
+    }
+  }
+  if (!Number.isFinite(newest)) return liveWaitMs;
+  return now - newest > WIDGET_STALE_FALLBACK_AGE_MS ? WIDGET_STALE_FALLBACK_WAIT_MS : liveWaitMs;
+};
+
 export const serveWidgetWithLastKnownGood = async (
   request: Request,
   load: () => Promise<Response>,
@@ -300,6 +327,7 @@ export const serveWidgetWithLastKnownGood = async (
   }
   const loadPromise = load();
   if (!cache) return loadPromise;
+  const effectiveWaitMs = await widgetLiveWaitMs(keys, cache, liveWaitMs);
 
   // A slow live refresh must not make the widget wait indefinitely when a
   // usable last-known-good payload is already available at the edge.
@@ -309,7 +337,7 @@ export const serveWidgetWithLastKnownGood = async (
     // A rejected upstream request should still allow a cached fallback.
     loadPromise.catch(() => null),
     new Promise<null>((resolve) => {
-      timeout = setTimeout(() => resolve(null), liveWaitMs);
+      timeout = setTimeout(() => resolve(null), effectiveWaitMs);
     }),
   ]);
   if (timeout !== undefined) clearTimeout(timeout);

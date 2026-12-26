@@ -3,6 +3,7 @@ import {
   serveCurrentFeedWithLastKnownGood,
   servePortfolioWithLastKnownGood,
   serveWidgetWithLastKnownGood,
+  widgetLiveWaitMs,
 } from '../../worker/index';
 
 const makeCache = () => {
@@ -112,4 +113,18 @@ test('incomplete real portfolio is cached separately and never portrayed as 19 o
   );
   expect(smoke.status).toBe(502);
   expect(loads).toBe(2);
+});
+
+test('widget waits longer for live data only when the cached fallback is stale', async () => {
+  const keys = [new Request('https://aapopihkala.fi/_widget-cache/api/current/widget-v2?channel=prod')];
+  const now = Date.parse('2026-12-26T08:00:00Z');
+  const withStamp = (iso: string) => {
+    const cache = makeCache();
+    void cache.put(keys[0], new Response('{}', { headers: { 'X-Widget-Cached-At': iso } }));
+    return cache;
+  };
+  expect(await widgetLiveWaitMs(keys, makeCache(), 4_000, now)).toBe(4_000);
+  expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T07:55:00Z'), 4_000, now)).toBe(4_000);
+  expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T06:20:00Z'), 4_000, now)).toBe(8_000);
+  expect(await widgetLiveWaitMs(keys, withStamp('2026-12-26T06:20:00Z'), 50, now)).toBe(50);
 });
