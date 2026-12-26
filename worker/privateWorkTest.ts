@@ -5079,6 +5079,18 @@ const R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE = {
   expectedSha256: 'aa9ae6f64729f1092db3a5f8a978b01c0850ba210afc4ad01adcbc8ce28fd445',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189f D-ikkunamoduuli v12 (korvaa sc18943): ylakerran ikkunoiden sijainti omistajan mittauksista 26.12 - keittion ikkuna
+// 680 mm tiskipoydan seinasta, etelaikkunoiden karmien vali 1285 mm; pohjoisikkunat kohdakkain etelan kanssa (ARK 103 2017).
+// QA, reika- ja kiinnitystesti 8/8, moduulivertailu OK. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT eika paamalliin.
+const R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE = {
+  id: 'ylisrinne-r189f-ikkunamoduuli-v12-2beb2716-sc18944-work-test',
+  label: 'R189f D-ikkunamoduuli v12: ylakerran ikkunat mitatuilla paikoilla, N ja S kohdakkain (scene18944) - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/ylisrinne-r189f-ikkunamoduuli-v12-2beb2716-sc18944-work-test.glb`,
+  objectKey: 'work-test/ylisrinne-r189f-ikkunamoduuli-v12-2beb2716-sc18944-work-test.glb',
+  expectedSize: 370_040,
+  expectedSha256: '2beb27166562a5fe826a92785dc9c9b4bb9872b0e796666d9372d7d8bc868019',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v11 (korvaa sc18940; v9-v10 jaivat julkaisematta): kaikki lasimitat omistajalta tai moduulista -
 // saunat 22.10 kenttamittauksesta (aukko 1075x560, lasi 925x430), terassi-ikkunan lasi 1265 kuten eteisessa, ylakerran
 // etelan iso ikkuna lasi 1525 samoin profiilein ilman luukkua; jaykat lasilistat ja luukun helat. QA, reika- ja kiinnitys-
@@ -5788,6 +5800,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189E_12AA_WORK_TEST_CANDIDATE,
   C80_R189F_FD08_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
+  R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V11_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V8_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V7_WORK_TEST_CANDIDATE,
