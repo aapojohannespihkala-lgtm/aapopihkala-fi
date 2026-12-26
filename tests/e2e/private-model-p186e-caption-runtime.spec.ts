@@ -6,7 +6,7 @@ test('hidden source-proof captions do no scene/camera/layout work and fully rest
   // The canvas metrics are a stub: this checks actual Three transforms and
   // unnecessary scene work, not rendered glyphs or authenticated source bytes.
   const context = {font: '', fillStyle: '', textAlign: '', textBaseline: '',
-    fillRect: () => {}, fillText: () => {}, measureText: (text: string) => ({width: text.length * 12})};
+    fillRect: () => {}, fillText: () => {}, strokeText: () => {}, measureText: (text: string) => ({width: text.length * 12})};
   const textureCanvas = {width: 640, height: 96, getContext: () => context};
   const root = new THREE.Group();
   // A nontrivial scene makes accidental hidden-frame traversal observable.

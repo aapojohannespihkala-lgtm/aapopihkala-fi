@@ -8,7 +8,7 @@ const reviewId=candidateId+'-review';
 
 // Execute the actual final viewer bootstrap, including its awaited call order.
 // Browser cases below also exercise the real URL predicate and page startup.
-async function sourceBootstrap(exactP186e:boolean,exactC70=false,exactC80=false,exactHi12=false,exactHi13=false,exactHi14=false,exactHi18=false,exactHi19=false,exactHi20=false){
+async function sourceBootstrap(exactP186e:boolean,exactC70=false,exactC80=false,exactHi12=false,exactHi13=false,exactHi14=false,exactHi18=false,exactHi19=false,exactHi20=false,start:'none'|'loads'|'fails'='none'){
   const source=readFileSync('src/pages/private-model/index.astro','utf8');
   const tail=source.slice(source.lastIndexOf('      void (async () => {'));
   const end='      })();';
@@ -17,10 +17,16 @@ async function sourceBootstrap(exactP186e:boolean,exactC70=false,exactC80=false,
   const jsProgram=ts.transpileModule(program,{
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None},
   }).outputText;
+  const startCandidate={id:'pinned-start'};
   const calls:string[]=[],canvas={dataset:{} as Record<string,string>};
   const candidate=exactP186e?{id:candidateId}:null;
   await runInNewContext(jsProgram,{
-    window:{location:{search:exactP186e?'?review='+reviewId:''}},
+    window:{location:{search:exactP186e?'?review='+reviewId:'',hash:''}},
+    DESKTOP_START_CANDIDATE_ID:startCandidate.id,
+    runDesktopStartupAttempt:async(_id:string,load:()=>Promise<boolean>)=>await load()?'loaded':'failed',
+    workTestSelect:{value:startCandidate.id},deskEnterWholeBuilding:()=>{},deskStartFrame:()=>{},
+    deskSync:()=>{},syncCameraLinkAvailability:()=>{},requestedCameraLink:null,
+    console:{warn:(name:string)=>{calls.push('WARN:'+name);}},
     hi20DirectRequested:exactHi20,
     hi19DirectRequested:exactHi19,
     hi18DirectRequested:exactHi18,
@@ -52,8 +58,12 @@ async function sourceBootstrap(exactP186e:boolean,exactC70=false,exactC80=false,
     loadCurrentModel:async()=>{calls.push('CURRENT');},
     importWorkTestCandidateFromFragment:async()=>false,
     loadWorkTestCatalog:async()=>{calls.push('CATALOG');},
-    workTestCandidates:new Map(candidate?[[candidate.id,candidate]]:[]),
-    loadWorkTestCandidate:async()=>{calls.push('P186E_WORK_TEST');return true;},
+    workTestCandidates:new Map([...(candidate?[candidate]:[]),...(start==='none'?[]:[startCandidate])]
+      .map(row=>[row.id,row])),
+    loadWorkTestCandidate:async(row:{id:string})=>{
+      if(row.id===startCandidate.id){calls.push('START_WORK_TEST');return start==='loads';}
+      calls.push('P186E_WORK_TEST');return true;
+    },
     setWorkTestUploadFallback:()=>{},status:{textContent:''},canvas,
   });
   return {calls,dataset:canvas.dataset};
@@ -65,10 +75,23 @@ test('source bootstrap directly loads exact P186E without CURRENT dependency',as
   expect(result.dataset.workTestReviewAutoload).toBe('true');
 });
 
-test('source bootstrap preserves ordinary CURRENT-first startup',async()=>{
-  const result=await sourceBootstrap(false);
-  expect(result.calls).toEqual(['CURRENT','CATALOG']);
+// The plain viewer opens the pinned WORK_TEST model. CURRENT stays the fallback.
+test('plain startup opens the pinned WORK_TEST without requesting CURRENT',async()=>{
+  const result=await sourceBootstrap(false,false,false,false,false,false,false,false,false,'loads');
+  expect(result.calls).toEqual(['CATALOG','START_WORK_TEST']);
+  expect(result.dataset.deskStartView).toBe('start-work-test-whole-building');
   expect(result.dataset.workTestReviewAutoload).toBeUndefined();
+});
+
+test('plain startup falls back to CURRENT when the pinned WORK_TEST is missing or fails',async()=>{
+  for(const [start,calls] of [
+    ['none',['CATALOG','CURRENT']],['fails',['CATALOG','START_WORK_TEST','CURRENT']],
+  ] as const){
+    const result=await sourceBootstrap(false,false,false,false,false,false,false,false,false,start);
+    expect(result.calls).toEqual(calls);
+    expect(result.dataset.deskStartView).toBe('current-fallback');
+    expect(result.dataset.workTestReviewAutoload).toBeUndefined();
+  }
 });
 
 test('source bootstrap isolates explicit C70 direct opening from CURRENT and generic reviews',async()=>{

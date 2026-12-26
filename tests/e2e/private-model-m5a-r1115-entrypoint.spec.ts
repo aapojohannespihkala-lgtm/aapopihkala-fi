@@ -12,9 +12,13 @@ test('R1115 exact scene64 review entrypoint uses the guarded selector before mod
     "candidate.id === m5aR1115CandidateId &&\n            isPrivateModelReviewRequested(window.location.search, m5aR1115ReviewId)",
   );
   const selectIndex = source.indexOf('const selectedReview = selectM5AR1115ReviewScene(gltf);');
-  const applyIndex = source.indexOf("applyLoadedModel(gltf, 'work-test'");
+  // R31-family candidates apply their model in an earlier branch that returns.
+  // Every shared-path apply must still come after the guarded R1115 selector.
+  const sharedPathIndex = source.indexOf('const isExactP137EScene67Load =');
+  const applyIndex = source.indexOf("applyLoadedModel(gltf, 'work-test'", sharedPathIndex);
 
-  expect(detectIndex).toBeGreaterThan(-1);
+  expect(sharedPathIndex).toBeGreaterThan(-1);
+  expect(detectIndex).toBeGreaterThan(sharedPathIndex);
   expect(selectIndex).toBeGreaterThan(detectIndex);
   expect(applyIndex).toBeGreaterThan(selectIndex);
 });
