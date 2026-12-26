@@ -50,6 +50,9 @@ const WIDGET_STALE_FALLBACK_AGE_MS = 10 * 60_000;
 const WIDGET_FRESH_CACHE_MS = 90_000;
 const MARKETS_FRESH_CACHE_MS = 3 * 60_000;
 const PORTFOLIO_FRESH_CACHE_MS = 5 * 60_000;
+// The widget shows market changes, not trading prices. A portfolio refresh is its
+// most expensive part, so clients that ask within a quarter of an hour share one.
+const WIDGET_PORTFOLIO_FRESH_MS = 15 * 60_000;
 const PORTFOLIO_LAST_KNOWN_GOOD_TTL_SECONDS = 24 * 60 * 60;
 const PORTFOLIO_PERIODS = [
   'today',
@@ -318,17 +321,27 @@ export const serveWidgetWithLastKnownGood = async (
   const url = new URL(request.url);
   const isV2 = isWidgetV2(url);
   const keys = widgetCacheKeys(request);
-  if (preferRecentCache && cache && !url.searchParams.has('live_smoke')) {
+  // Cache reads count towards the Worker's request limit: read each entry once
+  // for both the recent-response check and the wait decision.
+  const firstReads = new Map<Request, Response | undefined>();
+  const readOnce: ResponseCache | undefined = cache && {
+    match: async (key) => {
+      if (!firstReads.has(key)) firstReads.set(key, await cache.match(key));
+      return firstReads.get(key);
+    },
+    put: (key, response) => cache.put(key, response),
+  };
+  if (preferRecentCache && readOnce && !url.searchParams.has('live_smoke')) {
     for (const key of keys) {
       const recent = await recentCachedResponse(
-        cache, key, 'X-Widget-Cached-At', WIDGET_FRESH_CACHE_MS, 'X-Widget-Cache',
+        readOnce, key, 'X-Widget-Cached-At', WIDGET_FRESH_CACHE_MS, 'X-Widget-Cache',
       );
       if (recent) return isV2 ? guardCachedWidgetHsl(recent, loadHsl) : recent;
     }
   }
   const loadPromise = load();
-  if (!cache) return loadPromise;
-  const effectiveWaitMs = await widgetLiveWaitMs(keys, cache, liveWaitMs);
+  if (!cache || !readOnce) return loadPromise;
+  const effectiveWaitMs = await widgetLiveWaitMs(keys, readOnce, liveWaitMs);
 
   // A slow live refresh must not make the widget wait indefinitely when a
   // usable last-known-good payload is already available at the edge.
@@ -525,6 +538,7 @@ export const servePortfolioWithLastKnownGood = async (
   load: () => Promise<Response>,
   cache: ResponseCache | undefined = defaultResponseCache(),
   preferRecentCache = false,
+  freshMs = PORTFOLIO_FRESH_CACHE_MS,
 ) => {
   const key = portfolioCacheKey(request);
   const partialKey = portfolioCacheKey(request, 'partial-last-known-good-v1');
@@ -533,7 +547,7 @@ export const servePortfolioWithLastKnownGood = async (
     for (const candidate of [key, partialKey]) {
       const recent = await recentCachedResponse(
         cache, candidate, 'X-Portfolio-Cached-At',
-        PORTFOLIO_FRESH_CACHE_MS, 'X-Portfolio-Cache',
+        freshMs, 'X-Portfolio-Cache',
       );
       if (recent) return recent;
     }
@@ -731,7 +745,7 @@ const shareWidgetPortfolio = (request: Request) => {
     portfolioUrl.searchParams.set('live_smoke', '1');
   }
   return () => servePortfolioWithLastKnownGood(
-    new Request(portfolioUrl), getPortfolioResponse, undefined, true,
+    new Request(portfolioUrl), () => getPortfolioResponse(), undefined, true, WIDGET_PORTFOLIO_FRESH_MS,
   );
 };
 

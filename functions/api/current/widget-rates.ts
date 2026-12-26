@@ -10,7 +10,8 @@ type RatesCache = {
   put(request: Request, response: Response): Promise<void>;
 };
 
-// Tells where the rate came from: live, observation (no history yet), saved or unavailable.
+// Tells where the rate came from: live, recent (received within three hours),
+// observation (no history yet), saved (source failed) or unavailable.
 export const RATES_SOURCE_HEADER = 'X-Widget-Rates';
 
 export type EuriborObservation = { value: number; observedAt: string };
@@ -30,6 +31,11 @@ export const RATES_WAIT_WITH_SAVED_MS = 3_500;
 // With nothing saved, wait this long for the year-ago history before showing the
 // already received observation alone.
 export const RATES_WAIT_WITH_OBSERVATION_MS = 5_500;
+
+// Euribor changes once per TARGET day. A rate received from its source this
+// recently is not requested again, which leaves room for the other sources.
+export const RATES_RECHECK_MS = 3 * 60 * 60 * 1000;
+const RECEIVED_AT_HEADER = 'X-Rates-Received-At';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -91,13 +97,13 @@ export const widgetRatesLoader = (
   const store = url.searchParams.has('live_smoke') ? undefined : cache;
   const key = new Request(new URL('/_widget-cache/rates-v1', url));
 
-  const readSaved = async (onFound: (fromMarkets: boolean) => void): Promise<RatesPayload | null> => {
+  const readSaved = async (onFound: (fromMarkets: boolean, receivedAt: number) => void): Promise<RatesPayload | null> => {
     for (const candidate of marketsKey ? [key, marketsKey] : [key]) {
       try {
         const saved = await store?.match(candidate);
         const payload = saved?.ok ? compactRates(await saved.json(), Date.now()) : null;
         if (payload) {
-          onFound(candidate === marketsKey);
+          onFound(candidate === marketsKey, Date.parse(saved?.headers.get(RECEIVED_AT_HEADER) ?? ''));
           return payload;
         }
       } catch {
@@ -110,8 +116,18 @@ export const widgetRatesLoader = (
   return async (): Promise<Response> => {
     let observed: RatesPayload | null = null;
     let copyNeeded = false;
-    // Start the read before any source request can use up the shared limits.
-    const savedPromise = readSaved((fromMarkets) => { copyNeeded = fromMarkets; });
+    let receivedAt = NaN;
+    let confirmed = false;
+    // Read before any source request can use up the shared limits.
+    const saved = await readSaved((fromMarkets, stamp) => {
+      copyNeeded = fromMarkets;
+      receivedAt = stamp;
+    });
+    const sinceReceived = Date.now() - receivedAt;
+    if (saved && sinceReceived >= 0 && sinceReceived < RATES_RECHECK_MS) {
+      return Response.json(saved, { headers: { [RATES_SOURCE_HEADER]: 'recent' } });
+    }
+
     const live = (async (): Promise<RatesPayload | null> => {
       let payload: RatesPayload | null = null;
       try {
@@ -119,18 +135,20 @@ export const widgetRatesLoader = (
           if (isUsableObservation(observation, Date.now())) observed = fromObservation(observation);
         });
         if (response.ok) payload = compactRates(await response.json(), Date.now());
+        // Only a complete rate from the source itself postpones the next check.
+        confirmed = Boolean(payload?.series.length) && !response.headers.has('X-Current-Fallback');
       } catch {
         // The directly received or saved observation can still be used.
       }
       return payload ?? observed;
     })();
     const saving = live.then(async (payload) => {
-      const previous = await savedPromise;
-      const next = payload && improves(payload, previous) ? payload : previous;
+      const next = payload && improves(payload, saved) ? payload : saved;
       // Copy an observation found in the markets entry too: that one expires sooner.
-      if (!store || !next || (next === previous && !copyNeeded)) return;
+      if (!store || !next || (next === saved && !copyNeeded && !confirmed)) return;
       await store.put(key, Response.json(next, { headers: {
         'Cache-Control': `public, max-age=${RATES_MAX_OBSERVATION_AGE_DAYS * DAY_MS / 1000}`,
+        ...(confirmed ? { [RECEIVED_AT_HEADER]: new Date().toISOString() } : {}),
       } }));
     }).catch(() => undefined);
     waitUntil?.(saving);
@@ -147,17 +165,18 @@ export const widgetRatesLoader = (
       }
     };
 
-    const saved = await savedPromise;
     let result: RatesPayload | null;
+    // An unchanged rate that the source has just confirmed is live, not a fallback.
+    let source = 'live';
     if (saved) {
       const fresh = await within(waits.saved) ?? observed;
       result = fresh && improves(fresh, saved) ? fresh : saved;
+      if (!fresh || observedAtMs(fresh) < observedAtMs(saved)) source = 'saved';
     } else {
       result = await within(waits.observation) ?? observed ?? await live;
     }
-    const source = !result ? 'unavailable'
-      : result === saved ? 'saved'
-        : result === observed ? 'observation' : 'live';
+    if (!result) source = 'unavailable';
+    else if (result === observed) source = 'observation';
     return Response.json(result ?? { error: 'market_data_unavailable' }, {
       status: result ? 200 : 502,
       headers: { [RATES_SOURCE_HEADER]: source },

@@ -56,13 +56,6 @@ const PERFORMANCE_PERIODS = [
   'year3',
   'year5',
 ] as const;
-const NORDNET_FULL_PERIOD_IDS = new Set([
-  'handelsbanken-usa',
-  'nordnet-finland',
-  'nordnet-sweden',
-  'spiltan-investmentbolag',
-  'storebrand-japan',
-]);
 
 const OP_RECOVERY_SPECS: OpRecoverySpec[] = [
   {
@@ -319,17 +312,16 @@ const mergePortfolioItem = (current: PortfolioItem | undefined, incoming: Portfo
   };
 };
 
+// Retry only rows that are missing. Repeating the same request cannot add
+// periods to a received row; those come from the exact-ISIN recovery later.
 const findRetryIds = (byId: ReadonlyMap<string, PortfolioItem>) =>
-  new Set(PORTFOLIO_ORDER.filter((id) => {
-    const item = byId.get(id);
-    if (!item) return true;
-    return NORDNET_FULL_PERIOD_IDS.has(id) &&
-      PERFORMANCE_PERIODS.some((period) => item.changes[period] === null);
-  }));
+  new Set(PORTFOLIO_ORDER.filter((id) => !byId.has(id)));
 
 type PublicFundRecovery = ReturnType<typeof startPublicFundRecovery>;
 
-const loadResilientPortfolio = async (publicFunds: PublicFundRecovery) => {
+type OpTextListener = (id: string, text: string) => void;
+
+const loadResilientPortfolio = async (publicFunds: PublicFundRecovery, onOpText?: OpTextListener) => {
   let firstResponse: Response | null = null;
   let firstBody: PortfolioResponse | null = null;
   const byId = new Map<string, PortfolioItem>();
@@ -343,6 +335,7 @@ const loadResilientPortfolio = async (publicFunds: PublicFundRecovery) => {
     const response = await getResilientPortfolio({
       only,
       publicFunds: attempt === 0 ? publicFunds : undefined,
+      onOpText,
     });
     if (!firstResponse) firstResponse = response;
     if (!response.ok) {
@@ -406,11 +399,11 @@ const loadResilientPortfolio = async (publicFunds: PublicFundRecovery) => {
   };
 };
 
-export const onRequestGet = async () => {
+export const onRequestGet = async (options: { onOpText?: OpTextListener } = {}) => {
   // Start the verified fund recovery before the larger Yahoo/OP wave.
   // One exhausted legacy request budget must not prevent these known-good sources.
   const publicFunds = startPublicFundRecovery();
-  const { response, body } = await loadResilientPortfolio(publicFunds);
+  const { response, body } = await loadResilientPortfolio(publicFunds, options.onOpText);
   if (!response.ok || !body) return response;
 
   const byId = new Map(body.items.map((item) => [item.id, item] as const));
