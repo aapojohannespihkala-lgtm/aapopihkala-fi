@@ -1,4 +1,5 @@
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { sharedExtrasPlugin } from './privateModelSharedExtras.mjs';
 import {C80_437_GLB_SHA256,C80_437_SCENES,isC80437SourceScene,resolveC80437CardNode} from './privateModelC80437SourceProfile.mjs';
 import { TATE4_MJ6263_SOURCE_SHA256, resolveM6263CardNode } from './privateModelM6263ViewerReceipt.mjs';
 import { TATE4_MJ6263_SCENES, isTate4Mj62Mj63SourceScene } from './privateModelTate4Mj62Mj63SourceProfile.mjs';
@@ -578,9 +579,16 @@ export const loadModelWithSourceCards = async <T extends GltfSource & object>(
   const modelLoader: typeof loader = review
     ? withSelectedGltfScenes(loader, (json: unknown) => c80R32HViewerSceneIndices(json, digest))
     : loader;
-  const [gltf, cards] = await Promise.all([
-    modelLoader.parseAsync(bytes, new URL('.', url).href), getBundle(),
-  ]);
+  // Restore shared node extras before any review plugin reads parser.json.
+  loader.register?.(sharedExtrasPlugin);
+  let gltf: T; let cards: Awaited<ReturnType<typeof getBundle>>;
+  try {
+    [gltf, cards] = await Promise.all([
+      modelLoader.parseAsync(bytes, new URL('.', url).href), getBundle(),
+    ]);
+  } finally {
+    loader.unregister?.(sharedExtrasPlugin);
+  }
   let identity: GltfSource = gltf;
   if (review) {
     // Bind the actual review graphs before building their source-card map.

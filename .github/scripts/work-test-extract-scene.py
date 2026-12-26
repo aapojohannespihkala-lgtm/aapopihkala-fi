@@ -17,13 +17,41 @@ import sys
 UNSUPPORTED = ("textures", "images", "samplers", "skins", "animations")
 
 
+SHARED_EXTRAS_KEY = "ylisSharedExtras"
+SHARED_EXTRAS_REF = "$ylisShared"
+
+
+def resolve_shared_extras(gltf):
+    """Restore node extras stored once in the root table (see
+    src/scripts/privateModelSharedExtras.mjs). Lossless; fails closed."""
+    root = gltf.get("extras")
+    if not isinstance(root, dict) or SHARED_EXTRAS_KEY not in root:
+        return gltf
+    shared = root[SHARED_EXTRAS_KEY]
+    assert isinstance(shared, dict) and shared.get("v") == 1 and isinstance(shared.get("table"), list), "shared extras table"
+    table = shared["table"]
+    for node in gltf.get("nodes", []):
+        extras = node.get("extras")
+        if not isinstance(extras, dict):
+            continue
+        for key, value in list(extras.items()):
+            if isinstance(value, dict) and len(value) == 1 and isinstance(value.get(SHARED_EXTRAS_REF), int) and not isinstance(value.get(SHARED_EXTRAS_REF), bool):
+                index = value[SHARED_EXTRAS_REF]
+                assert 0 <= index < len(table), "shared extras ref"
+                extras[key] = json.loads(json.dumps(table[index]))
+    del root[SHARED_EXTRAS_KEY]
+    if not root:
+        del gltf["extras"]
+    return gltf
+
+
 def read_glb(path):
     data = open(path, "rb").read()
     magic, version, length = struct.unpack_from("<4sII", data, 0)
     assert magic == b"glTF" and version == 2 and length == len(data)
     jlen, jtype = struct.unpack_from("<II", data, 12)
     assert jtype == 0x4E4F534A
-    gltf = json.loads(data[20 : 20 + jlen])
+    gltf = resolve_shared_extras(json.loads(data[20 : 20 + jlen]))
     off = 20 + jlen
     blen, btype = struct.unpack_from("<II", data, off)
     assert btype == 0x004E4942
