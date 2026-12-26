@@ -368,13 +368,18 @@ export const serveWidgetWithLastKnownGood = async (
       statusText: liveResponse.statusText,
       headers,
     });
+    // Both aliases are always written together, so one read is enough for the guard.
+    if (liveGeneratedAt !== null) {
+      try {
+        const previous = await cache.match(keys[0]);
+        const previousGeneratedAt = previous ? await widgetGeneratedAtMs(previous) : null;
+        if (previousGeneratedAt !== null && previousGeneratedAt > liveGeneratedAt) return;
+      } catch {
+        // An unreadable entry must not prevent a healthy write.
+      }
+    }
     for (const key of keys) {
       try {
-        if (liveGeneratedAt !== null) {
-          const previous = await cache.match(key);
-          const previousGeneratedAt = previous ? await widgetGeneratedAtMs(previous) : null;
-          if (previousGeneratedAt !== null && previousGeneratedAt > liveGeneratedAt) continue;
-        }
         await cache.put(key, cached.clone());
       } catch {
         // Cache is a resilience layer only; one alias failing must not fail a healthy feed.
@@ -535,7 +540,7 @@ const portfolioFallbackResponse = (
 
 export const servePortfolioWithLastKnownGood = async (
   request: Request,
-  load: () => Promise<Response>,
+  load: (previous: Record<string, unknown> | null) => Promise<Response>,
   cache: ResponseCache | undefined = defaultResponseCache(),
   preferRecentCache = false,
   freshMs = PORTFOLIO_FRESH_CACHE_MS,
@@ -543,16 +548,25 @@ export const servePortfolioWithLastKnownGood = async (
   const key = portfolioCacheKey(request);
   const partialKey = portfolioCacheKey(request, 'partial-last-known-good-v1');
   const isSmoke = new URL(request.url).searchParams.has('live_smoke');
+  let stored: Response | undefined;
   if (cache && preferRecentCache && !isSmoke) {
     for (const candidate of [key, partialKey]) {
+      const readOnce: ResponseCache = {
+        match: async (request) => {
+          const found = await cache.match(request);
+          if (candidate === key) stored = found;
+          return found;
+        },
+        put: (request, response) => cache.put(request, response),
+      };
       const recent = await recentCachedResponse(
-        cache, candidate, 'X-Portfolio-Cached-At',
+        readOnce, candidate, 'X-Portfolio-Cached-At',
         freshMs, 'X-Portfolio-Cache',
       );
       if (recent) return recent;
     }
   }
-  const response = await load();
+  const response = await load(stored ? await parsePortfolioBody(stored) : null);
   if (!cache) return response;
 
   const liveBody = response.ok ? await parsePortfolioBody(response) : null;
@@ -745,12 +759,12 @@ const shareWidgetPortfolio = (request: Request) => {
     portfolioUrl.searchParams.set('live_smoke', '1');
   }
   return () => servePortfolioWithLastKnownGood(
-    new Request(portfolioUrl), () => getPortfolioResponse(), undefined, true, WIDGET_PORTFOLIO_FRESH_MS,
+    new Request(portfolioUrl), (previous) => getPortfolioResponse({ previous }), undefined, true, WIDGET_PORTFOLIO_FRESH_MS,
   );
 };
 
-// Rates in the widget reuse the markets feed's recent / last-known-good cache.
-// A separately saved observation covers failures of that whole chain.
+// The widget keeps its own small rates entry and falls back to the markets
+// feed's entry. It does not write that entry: its request has no world series.
 export const shareWidgetMarkets = (
   request: Request,
   cache = defaultResponseCache(),
@@ -761,10 +775,9 @@ export const shareWidgetMarkets = (
     marketsUrl.searchParams.set('live_smoke', '1');
   }
   const marketsRequest = new Request(marketsUrl, { headers: { Accept: 'application/json' } });
-  return widgetRatesLoader(request, (onEuribor) => serveCurrentFeedWithLastKnownGood(
-    marketsRequest, 'markets', () => getMarketsResponse({ request: marketsRequest, onEuribor }),
-    cache, true,
-  ), cache, ctx?.waitUntil.bind(ctx), currentFeedCacheKey(marketsRequest));
+  return widgetRatesLoader(request, (onEuribor) => getMarketsResponse({
+    request: marketsRequest, onEuribor, euriborOnly: true,
+  }), cache, ctx?.waitUntil.bind(ctx), currentFeedCacheKey(marketsRequest));
 };
 
 const worker = {
@@ -802,7 +815,7 @@ const worker = {
           return diagnoseCurrentFundSource(url.searchParams.get('source_probe') ?? '');
         }
         if (snapshotRequest) return getSnapshotPortfolioResponse();
-        return servePortfolioWithLastKnownGood(request, getPortfolioResponse, undefined, true);
+        return servePortfolioWithLastKnownGood(request, (previous) => getPortfolioResponse({ previous }), undefined, true);
       }
       return serveCurrentFeedWithLastKnownGood(request, 'markets', () => getMarketsResponse({ request }), undefined, true);
     }

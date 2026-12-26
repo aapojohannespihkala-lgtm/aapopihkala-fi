@@ -329,6 +329,8 @@ export type MarketsContext = {
   request: Request;
   // Reports the current observation before the slower history sources finish.
   onEuribor?: (observation: Observation) => void;
+  // The widget shows no world chart, so it does not request that series.
+  euriborOnly?: boolean;
 };
 
 export const onRequestGet = async (context: MarketsContext) => {
@@ -355,7 +357,7 @@ export const onRequestGet = async (context: MarketsContext) => {
     const [euriborMonthlyResult, euriborDailyResult, worldResult] = await Promise.allSettled([
       fetchEuriborMonthlyHistory(),
       fetchEuriborDailyHistory(),
-      fetchWorldObservations(),
+      context.euriborOnly ? Promise.reject(new Error('World series not requested')) : fetchWorldObservations(),
     ]);
     const series: MarketSeries[] = [];
     const euriborHistories: Observation[][] = [];

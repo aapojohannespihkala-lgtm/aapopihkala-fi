@@ -149,8 +149,10 @@ test('OP pages are downloaded once and still give the unit value for 1D and 1W',
   const isins = { 'op-asia': ['FI4000029491', 'OP-Asia Index A'], 'op-europe': ['FI4000029301', 'OP-Europe Index A'], 'op-world': ['FI4000261128', 'OP-World Index A'], 'op-forest': ['FI4000108436', 'OP-Forest Owner B'] };
   const investing = { 'op-aasia': 'FI4000029491', 'op-eurooppa': 'FI4000029301', 'fi4000261128': 'FI4000261128' };
   const opRequests: string[] = [];
+  const requested: string[] = [];
   globalThis.fetch = async (input) => {
     const url = new URL(String(input));
+    requested.push(decodeURIComponent(url.href));
     if (url.hostname === 'www.op.fi') {
       opRequests.push(url.pathname);
       const [isin, label] = Object.entries(isins).find(([slug]) => url.pathname.includes(slug))![1];
@@ -170,6 +172,30 @@ test('OP pages are downloaded once and still give the unit value for 1D and 1W',
     expect(world.changes.week1).toBeCloseTo((121 / 110 - 1) * 100, 8);
     expect(new Set(opRequests).size).toBe(4);
     expect(opRequests).toHaveLength(4);
+
+    // The same unit value needs no new history request for six hours.
+    const historyRequests = () => requested.filter((url) =>
+      /op-aasia-indeksi|op-eurooppa-indeksi|fi4000261128/.test(url)).length;
+    const loadAgain = async (previous: Record<string, unknown>) => {
+      requested.length = 0;
+      const again = await (await getCompletePortfolio({ previous })).json();
+      return again.items.find(({ id }: { id: string }) => id === 'op-world-index-a');
+    };
+    expect((await loadAgain(data)).changes).toEqual(world.changes);
+    expect(historyRequests()).toBe(0);
+
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+    await loadAgain({ ...data, opShortCheckedAt: hoursAgo(7) });
+    expect(historyRequests()).toBeGreaterThanOrEqual(3);
+
+    // A different unit value or an estimated return is never reused.
+    const altered = (change: Record<string, unknown>) => ({ ...data, items: data.items.map(
+      (item: { id: string }) => (item.id.startsWith('op-') ? { ...item, ...change } : item),
+    ) });
+    await loadAgain(altered({ price: 100 }));
+    expect(historyRequests()).toBeGreaterThanOrEqual(3);
+    await loadAgain(altered({ estimatedPeriods: ['today'] }));
+    expect(historyRequests()).toBeGreaterThanOrEqual(3);
   } finally {
     globalThis.fetch = originalFetch;
   }
