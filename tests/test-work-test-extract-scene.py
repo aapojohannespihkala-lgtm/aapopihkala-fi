@@ -83,6 +83,26 @@ class ExtractSceneTests(unittest.TestCase):
         bad = subprocess.run(verify + ["0", str(out)], capture_output=True, text=True)
         self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
 
+    def test_shared_extras_are_restored_in_extracted_scene(self):
+        gltf, binary = make_glb()
+        plain_root = {"sourceLinks": [{"docId": "d", "role": "r"}]}
+        gltf["nodes"][1]["extras"] = {"sourceLinks": {"$ylisShared": 0}, "stage": "WORK_TEST"}
+        gltf["nodes"][2]["extras"] = {"sourceLinks": {"$ylisShared": 0}}
+        gltf["extras"] = {"ylisSharedExtras": {"v": 1, "table": [plain_root["sourceLinks"]]}}
+        src = self.root / "shared.glb"
+        module.write_glb(src, gltf, binary)
+        out = self.root / "shared_out.glb"
+        module.main(str(src), 1, str(out))
+        g, _ = module.read_glb(out)
+        self.assertEqual(g["nodes"][0]["extras"], {"sourceLinks": [{"docId": "d", "role": "r"}], "stage": "WORK_TEST"})
+        self.assertEqual(g["nodes"][1]["extras"], {"sourceLinks": [{"docId": "d", "role": "r"}]})
+        self.assertNotIn("extras", g)
+        bad = make_glb()[0]
+        bad["nodes"][1]["extras"] = {"x": {"$ylisShared": 3}}
+        bad["extras"] = {"ylisSharedExtras": {"v": 1, "table": []}}
+        with self.assertRaises(AssertionError):
+            module.resolve_shared_extras(bad)
+
     def test_unsupported_features_are_refused(self):
         module.write_glb(self.src, *make_glb({"animations": [{"channels": [], "samplers": []}]}))
         with self.assertRaises(AssertionError):
