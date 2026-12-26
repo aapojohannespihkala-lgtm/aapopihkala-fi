@@ -279,7 +279,7 @@ const buildWorldSeries = (observations: Observation[]): MarketSeries => {
   };
 };
 
-const hasCompleteFeed = (payload: MarketsPayload) => {
+const hasCompleteFeed = (payload: MarketsPayload, euriborOnly = false) => {
   const items = Array.isArray(payload.items) ? payload.items : [];
   const series = Array.isArray(payload.series) ? payload.series : [];
   const hasEuriborItem = items.some(
@@ -292,14 +292,14 @@ const hasCompleteFeed = (payload: MarketsPayload) => {
         : []
     )
   );
-  return hasEuriborItem && seriesIds.has('euribor-3m') && seriesIds.has('world');
+  return hasEuriborItem && seriesIds.has('euribor-3m') && (euriborOnly || seriesIds.has('world'));
 };
 
-const buildFallbackPayload = async () => {
+const buildFallbackPayload = async (euriborOnly = false) => {
   const [dailyHtml, monthlyCsv, worldResult] = await Promise.all([
     fetchText(EURIBOR_DAILY_HISTORY_URL, 'text/html'),
     fetchText(EURIBOR_MONTHLY_HISTORY_URL, 'text/csv'),
-    fetchWorld().then(
+    (euriborOnly ? Promise.reject(new Error('World series not requested')) : fetchWorld()).then(
       (value) => ({ status: 'fulfilled' as const, value }),
       (reason) => ({ status: 'rejected' as const, reason })
     ),
@@ -330,14 +330,14 @@ export const onRequestGet = async (context: MarketsContext) => {
   if (baseResponse.ok) {
     try {
       const payload = (await baseResponse.clone().json()) as MarketsPayload;
-      if (hasCompleteFeed(payload)) return baseResponse;
+      if (hasCompleteFeed(payload, context.euriborOnly)) return baseResponse;
     } catch {
       // Fall through to the independent recovery path.
     }
   }
 
   try {
-    return jsonResponse(await buildFallbackPayload());
+    return jsonResponse(await buildFallbackPayload(context.euriborOnly));
   } catch {
     return baseResponse.ok ? baseResponse : jsonResponse({ error: 'market_data_unavailable' }, 502);
   }

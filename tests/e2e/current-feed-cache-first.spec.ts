@@ -187,6 +187,7 @@ const runWidget = async (options: {
 
   let sourceTimedOut = false;
   let ratesRequests = 0;
+  const requested: string[] = [];
   const pending: Promise<unknown>[] = [];
   Object.defineProperty(scope, 'caches', { configurable: true, value: { default: {
     match: async (request: Request) => {
@@ -197,6 +198,7 @@ const runWidget = async (options: {
   } } });
   globalThis.fetch = async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
+    requested.push(url);
     if (/suomenpankki|ecb\.europa/.test(url)) {
       ratesRequests += 1;
       if (options.euribor === 'up' && url.includes('ecb.europa')) {
@@ -255,7 +257,7 @@ const runWidget = async (options: {
     await Promise.all(pending);
     const section = (id: string) => body.sections.find((entry: { id: string }) => entry.id === id);
     const stored = await cache.match(new Request(`${origin}/_widget-cache/rates-v1`));
-    return { response, elapsed, ratesRequests, rates: section('rates'), hsl: section('hsl'), stored: await stored?.json() };
+    return { response, elapsed, ratesRequests, requested, marketsStored: await cache.match(new Request(`${origin}/api/current/markets?cache=last-known-good-v1`)), rates: section('rates'), hsl: section('hsl'), stored: await stored?.json() };
   } finally {
     globalThis.fetch = originalFetch;
     if (originalCaches) Object.defineProperty(scope, 'caches', originalCaches);
@@ -350,4 +352,16 @@ test('widget reads each stored snapshot only once before it loads live data', as
     }, counted, 4_000, undefined, true,
   );
   expect(reads).toHaveLength(2);
+});
+
+test('widget asks only for the rate and leaves the markets feed entry alone', async () => {
+  test.setTimeout(40_000);
+  const result = await runWidget({ euribor: 'up' });
+  expect(result.rates).toMatchObject({ primary: '2.95%' });
+  expect(result.rates.detail).not.toContain('--');
+  expect(result.response.headers.get('x-widget-rates')).toBe('live');
+  // The world series belongs to the markets page. A feed without it must not be stored there.
+  expect(result.requested.filter((url) => url.includes('URTH'))).toEqual([]);
+  expect(result.marketsStored).toBeUndefined();
+  expect(result.stored.items[0]).toMatchObject({ value: 2.948 });
 });

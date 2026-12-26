@@ -288,13 +288,51 @@ export const buildInvestingOnlyShortChanges = (history: NavPoint[], now = new Da
   };
 };
 
+// OP publishes one unit value per day. While it is unchanged, the 1D and 1W
+// returns computed from it can be reused. The limit lets a late history row in.
+const OP_SHORT_REUSE_MS = 6 * 60 * 60 * 1000;
+type PreviousPortfolio = Record<string, unknown> | null;
+
+const readReusableOpItems = (previous: PreviousPortfolio, now: number) => {
+  const items = new Map<string, PortfolioItem>();
+  const checkedAt = typeof previous?.opShortCheckedAt === 'string' ? previous.opShortCheckedAt : null;
+  const age = now - Date.parse(checkedAt ?? '');
+  if (!checkedAt || !(age >= 0 && age < OP_SHORT_REUSE_MS) || !Array.isArray(previous?.items)) {
+    return { items, checkedAt: null };
+  }
+  for (const item of previous.items as Array<PortfolioItem & { estimatedPeriods?: string[] }>) {
+    const estimated = item?.estimatedPeriods ?? [];
+    if (typeof item?.changes?.today === 'number' && typeof item.changes.week1 === 'number' &&
+        !estimated.includes('today') && !estimated.includes('week1')) items.set(item.id, item);
+  }
+  return { items, checkedAt };
+};
+
 const enrichOpShortHistory = async (
   item: PortfolioItem,
   spec: OpShortHistorySpec,
   loadedNav?: NavPoint,
-) => {
+  previous?: PortfolioItem,
+): Promise<{ item: PortfolioItem; enriched: boolean; reused?: boolean }> => {
   if (item.changes.today !== null && item.changes.week1 !== null) {
     return { item, enriched: false };
+  }
+  if (loadedNav && previous && item.price === null &&
+      previous.observedAt === loadedNav.observedAt && previous.price === loadedNav.value) {
+    return {
+      item: {
+        ...item,
+        price: loadedNav.value,
+        observedAt: loadedNav.observedAt > item.observedAt ? loadedNav.observedAt : item.observedAt,
+        changes: {
+          ...item.changes,
+          today: item.changes.today ?? previous.changes.today,
+          week1: item.changes.week1 ?? previous.changes.week1,
+        },
+      },
+      enriched: true,
+      reused: true,
+    };
   }
   const [officialResult, historyResult] = await Promise.allSettled([
     loadedNav ?? withTaskTimeout(fetchOfficialOpNav(spec), `${spec.id} OP NAV`),
@@ -334,7 +372,8 @@ const enrichOpShortHistory = async (
   };
 };
 
-export const onRequestGet = async () => {
+export const onRequestGet = async ({ previous = null }: { previous?: PreviousPortfolio } = {}) => {
+  const reusable = readReusableOpItems(previous, Date.now());
   const specById = new Map(OP_SHORT_HISTORY_SPECS.map((spec) => [spec.id, spec]));
   // The base feed already loads each OP page; do not download it again for the NAV.
   const loadedNavs = new Map<string, NavPoint>();
@@ -362,10 +401,13 @@ export const onRequestGet = async () => {
   const results = await Promise.all(
     body.items.map((item) => {
       const spec = specById.get(item.id as OpShortHistorySpec['id']);
-      return spec ? enrichOpShortHistory(item, spec, loadedNavs.get(item.id)) : Promise.resolve({ item, enriched: false });
+      return spec ? enrichOpShortHistory(item, spec, loadedNavs.get(item.id), reusable.items.get(item.id))
+        : Promise.resolve({ item, enriched: false, reused: false });
     })
   );
   const enriched = results.some((result) => result.enriched);
+  const opShortCheckedAt = results.some((result) => result.reused)
+    ? reusable.checkedAt : new Date().toISOString();
   // The old screening API drops Nordnet Sverige and Spiltan 5Y returns.
   // Fill null periods from the same exact ISIN's public structured fund
   // payload, without changing previously sourced values.
@@ -392,6 +434,7 @@ export const onRequestGet = async () => {
         ...(nordicEnriched ? ['Nordnet ISIN-matched historical returns'] : []),
       ].join(' + '),
       version: Math.max(body.version ?? 0, 16),
+      ...(enriched ? { opShortCheckedAt } : {}),
     }),
     {
       status: baseResponse.status,

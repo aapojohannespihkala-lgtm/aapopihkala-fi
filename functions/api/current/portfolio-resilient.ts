@@ -528,15 +528,9 @@ const loadYahooWithFallback = async (spec: PerformanceSpec): Promise<MarketPerfo
   const fallback = NORDNET_FALLBACK_BY_ID.get(spec.id);
 
   try {
-    const yahoo = buildYahooPerformanceItem(spec, await fetchYahooObservations(spec.symbol));
-    // The fallback only fills missing periods; a complete row needs no request.
-    if (!fallback || Object.values(yahoo.changes).every((change) => change !== null)) return yahoo;
-
-    try {
-      return mergeMissingChanges(yahoo, await fetchNordnetFund(fallback));
-    } catch {
-      return yahoo;
-    }
+    // Missing periods are filled later from the exact-ISIN fund page. The old
+    // screening API returns 404, so it is asked only when Yahoo gives no row.
+    return buildYahooPerformanceItem(spec, await fetchYahooObservations(spec.symbol));
   } catch (error) {
     if (!fallback) throw error;
     return fetchNordnetFund(fallback);
