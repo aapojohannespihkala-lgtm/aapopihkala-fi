@@ -160,11 +160,11 @@ export function initializeMovies(){
       li.append(bookmark('+','List','Add '+movie.title+' to shortlist',()=>{void update({action:'gizmo-personal',id:movie.id,command:'shortlist'});},'shortlist','empty'));
     }
     const panel=el('div','gizmo-card-panel');
-    const score=el('div','gizmo-score','Julia '+movie.compatibility+'/100');
-    const labels=el('div','gizmo-meta',(movie.feedback==='favorite'||movie.source==='confirmed'?'Julia favourite · '+(movie.gizmoOrigin==='watchlist'?'Watchlist':'Discovery'):movie.gizmoOrigin==='watchlist'?'From your Watchlist':'New discovery')+' · '+(movie.watched?'Watched':'Not marked watched'));
+    const score=el('div','gizmo-score','Gizmo Score '+movie.compatibility+'/100');
+    const labels=el('div','gizmo-meta',(movie.feedback==='favorite'||movie.source==='confirmed'?'Gizmo favourite · '+(movie.gizmoOrigin==='watchlist'?'Watchlist':'Discovery'):movie.gizmoOrigin==='watchlist'?'From your Watchlist':'New discovery')+' · '+(movie.watched?'Watched':'Not marked watched'));
     const categories=el('div','gizmo-categories',movie.categories.join(' · '));
     panel.append(score,labels,categories);
-    const details=el('details','gizmo-details');details.append(el('summary','','Why Julia Will Love It'),el('p','',movie.description),el('p','',movie.why),el('p','','Similar to: '+movie.similar.join(' · ')),el('p','','Genre: '+(movie.genres||'—')));
+    const details=el('details','gizmo-details');details.append(el('summary','','Why It Fits Gizmo'),el('p','',movie.description),el('p','',movie.why),el('p','','Similar to: '+movie.similar.join(' · ')),el('p','','Genre: '+(movie.genres||'—')));
     details.append(el('p','gizmo-score-note','Estimated fit, not a user rating: genres '+movie.scores.alignment+' · engagement '+movie.scores.entertainment+' · story '+movie.scores.story+' · rewatch '+movie.scores.rewatch+' · atmosphere '+movie.scores.atmosphere));
     panel.append(details);
     const actions=el('div','gizmo-feedback');
@@ -174,7 +174,7 @@ export function initializeMovies(){
     const reject=button(movie.feedback==='rejected'?'Restore':'Reject','Gizmo '+(movie.feedback==='rejected'?'restore: ':'reject: ')+movie.title,()=>feedback('feedback',movie.feedback==='rejected'?'none':'rejected'),'text-action');
     const watched=button(movie.watched?'✓ Watched':'Watched','Gizmo watched: '+movie.title,()=>feedback('watched',!movie.watched),'text-action');
     watched.setAttribute('aria-pressed',String(movie.watched));
-    const rating=el('select','gizmo-rating');rating.setAttribute('aria-label','Julia rating: '+movie.title);rating.disabled=busy||gizmoBusy;
+    const rating=el('select','gizmo-rating');rating.setAttribute('aria-label','Gizmo rating: '+movie.title);rating.disabled=busy||gizmoBusy;
     for(const n of [0,1,2,3,4,5]){const opt=el('option','',n===0?'Rate…':n+'/5');opt.value=String(n);rating.append(opt);}
     rating.value=String(movie.userRating??0);rating.addEventListener('change',()=>feedback('userRating',Number(rating.value)||null));
     actions.append(fav,watched,reject,rating);panel.append(actions);li.append(panel);
@@ -261,11 +261,12 @@ export function initializeMovies(){
       visiblePosterIds=displayed.map(m=>m.id);
       if(gizmos.length){
         const displayedIds=new Set(displayed.map(m=>m.id));
-        const pool=gizmos.filter(m=>gMatch(m)&&!displayedIds.has(m.id));
+        const unavailable=new Set(movies.filter(m=>m.status==='watched'||m.status==='dismissed').map(m=>m.id));
+        const pool=gizmos.filter(m=>gMatch(m)&&!displayedIds.has(m.id)&&!unavailable.has(m.id));
         const picks=rotateGizmo(pool,6,previousGizmoIds,gizmoRandom);
         const header=el('li','recommendation-heading');header.dataset.recommendationGroup='gizmo';
         const title=el('h2','','♡ Gizmo');title.append(el('span','recommendation-count',String(picks.length)));
-        header.append(title,el('p','','The Best Movies in the World: Julia Edition · refresh for new picks'));
+        header.append(title,el('p','','The Best Movies in the World: Gizmo Edition · refresh for new picks'));
         header.append(button('View Gizmo collection','Open Gizmo collection',()=>{root.querySelector<HTMLButtonElement>('[data-view="gizmo"]')?.click();},'text-action'));
         children.push(header,...picks.map(gizmoCard));
         if(!picks.length)children.push(el('li','recommendation-empty','No matching unwatched Gizmo picks.'));

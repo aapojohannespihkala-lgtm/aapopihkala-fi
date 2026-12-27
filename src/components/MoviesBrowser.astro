@@ -37,18 +37,18 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     <label><select id="title-type" aria-label="Title type"><option value="all">All titles</option><option value="movies">Movies only</option></select></label>
   </div>}
   {manage&&<section id="gizmo-panel" class="gizmo-panel" hidden>
-    <p class="eyebrow">♡ GIZMO / JULIA EDITION</p>
-    <h2>The Best Movies in the World: Julia Edition</h2>
+    <p class="eyebrow">♡ GIZMO / GIZMO EDITION</p>
+    <h2>The Best Movies in the World: Gizmo Edition</h2>
     <p>Saving the world. Solving ancient mysteries. Falling in love. Occasionally all three.</p>
-    <p class="gizmo-score-note">Shared movie-night discoveries, with Julia's taste leading. The compatibility score is an estimate, not an IMDb rating or confirmed favourite.</p>
+    <p class="gizmo-score-note">Shared movie-night discoveries, with the Gizmo taste profile leading. The compatibility score is an estimate, not an IMDb rating or confirmed favourite.</p>
     <div class="gizmo-filters">
       <select id="gizmo-category" aria-label="Gizmo subcategory"><option value="">All subcategories</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
       <select id="gizmo-origin" aria-label="Gizmo source"><option value="">Watchlist &amp; discoveries</option><option value="watchlist">From your Watchlist</option><option value="discovery">New discoveries</option></select>
       <input id="gizmo-year" type="number" min="1870" max="2100" placeholder="Release year" aria-label="Gizmo release year" />
       <select id="gizmo-audience" aria-label="Minimum IMDb rating"><option value="">Any IMDb rating</option>{[5,6,7,8,9].map(n=><option value={n}>{n}+ IMDb</option>)}</select>
-      <select id="gizmo-score" aria-label="Minimum Julia score"><option value="">Any Julia score</option>{[60,70,80,90].map(n=><option value={n}>{n}+ Julia</option>)}</select>
+      <select id="gizmo-score" aria-label="Minimum Gizmo score"><option value="">Any Gizmo score</option>{[60,70,80,90].map(n=><option value={n}>{n}+ Gizmo</option>)}</select>
       <select id="gizmo-state" aria-label="Gizmo feedback filter"><option value="">All active</option><option value="unwatched">Not marked watched</option><option value="watched">Watched</option><option value="favorite">Favourites</option><option value="rejected">Rejected</option></select>
-      <select id="gizmo-order" aria-label="Sort Gizmo"><option value="score">Julia score</option><option value="year">Newest release</option><option value="audience">IMDb rating</option><option value="category">Subcategory</option><option value="title">Title</option></select>
+      <select id="gizmo-order" aria-label="Sort Gizmo"><option value="score">Gizmo score</option><option value="year">Newest release</option><option value="audience">IMDb rating</option><option value="category">Subcategory</option><option value="title">Title</option></select>
     </div>
   </section>}
   {manage&&<details class="import-panel">
@@ -56,7 +56,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     <div class="poster-sync-panel"><button id="poster-sync" type="button" class="action-button" disabled>Fill missing posters</button><span id="poster-sync-status" role="status" aria-live="polite"></span></div>
     <form id="movie-import">
       <input id="movie-file" type="file" accept=".csv,.json" aria-label="Import file" required />
-      <select id="movie-import-kind" aria-label="Import as"><option value="library">Library</option><option value="suggested">From Your Watchlist</option><option value="discovery">Top Picks (new discoveries)</option><option value="gizmo">Gizmo (Julia Edition JSON)</option></select>
+      <select id="movie-import-kind" aria-label="Import as"><option value="library">Library</option><option value="suggested">From Your Watchlist</option><option value="discovery">Top Picks (new discoveries)</option><option value="gizmo">Gizmo (Gizmo Edition JSON)</option></select>
       <button type="submit">Import</button>
     </form>
     <p>Imports add or update titles by IMDb ID without deleting anything. Watched and dismissed decisions are preserved. Choose Top Picks for new discoveries outside your IMDb lists. Private notes and personal ratings in the original CSV are not imported.</p>

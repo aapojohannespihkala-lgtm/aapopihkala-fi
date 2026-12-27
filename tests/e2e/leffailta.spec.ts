@@ -458,7 +458,7 @@ test('Gizmo uses weighted compatibility and independent private storage and feed
   expect((await handleMoviesRequest(new Request(pub),env,deny).then(r=>r.json())).movies).toHaveLength(15);
   expect((await handleMoviesRequest(new Request(gp),env,allow).then(r=>r.json())).catalog.movies[0].watched).toBe(true);
 });
-test('Gizmo rotates six picks, displays compatibility and saves only Julia feedback',async({page})=>{
+test('Gizmo rotates six picks, displays compatibility and saves only Gizmo feedback',async({page})=>{
   const rows=Array.from({length:15},(_,i)=>gizmoFixture(i));
   let g=mergeGizmo(initialGizmo(),rows)!;const personal=initialCatalog();
   let writes=0, personalWrites=0;
@@ -477,14 +477,14 @@ test('Gizmo rotates six picks, displays compatibility and saves only Julia feedb
   const first=await ids();await page.reload();await expect(cards).toHaveCount(6);
   expect((await ids()).every(id=>!first.includes(id))).toBe(true);
   await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'The Best Movies in the World: Julia Edition',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'The Best Movies in the World: Gizmo Edition',exact:true})).toBeVisible();
   await expect(cards).toHaveCount(15);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('');
   await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');
   await cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'}).click();await expect(cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'})).toHaveAttribute('aria-pressed','true');
-  await cards.first().getByRole('combobox',{name:'Julia rating: Gizmo film 14'}).selectOption('5');
-  await expect(cards.first().getByRole('combobox',{name:'Julia rating: Gizmo film 14'})).toHaveValue('5');
+  await cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'}).selectOption('5');
+  await expect(cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'})).toHaveValue('5');
   expect(writes).toBe(2);expect(personalWrites).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
