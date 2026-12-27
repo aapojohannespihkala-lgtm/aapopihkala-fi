@@ -1,5 +1,5 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
-import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,cleanMovie,cleanPoster,needsPosterLookup,type Catalog,type Movie} from '../src/features/movies/catalog';
+import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,type Catalog,type Movie} from '../src/features/movies/catalog';
 
 type ObjectBody={size:number;httpEtag:string;text():Promise<string>};
 type MoviesBucket={
@@ -121,6 +121,8 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     let posterLookup:{checked:number;found:number;notFound:number;retry:number}|undefined;
     if(body.action==='status'&&typeof body.id==='string'&&isMovieStatus(body.status)){
       next=setMovieStatus(current.catalog,body.id,body.status);
+    }else if(body.action==='imdb-watchlist'&&typeof body.id==='string'&&(body.command==='queue'||body.command==='cancel'||body.command==='confirm')){
+      next=setImdbWatchlist(current.catalog,body.id,body.command);
     }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested'||body.kind==='discovery')){
       next=mergeImport(current.catalog,body.movies,body.kind);
     }else if(body.action==='poster'&&typeof body.id==='string'){
