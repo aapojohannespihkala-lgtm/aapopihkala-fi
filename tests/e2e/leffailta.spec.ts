@@ -5,7 +5,7 @@ import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/m
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
   await page.route('**/api/current/movies', route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
   await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>'}));
-  await page.goto('/current/movies/');
+  await page.goto('/current/movies/shortlist/');
   const cards=page.locator('.films > li');
   await expect(cards).toHaveCount(15);
   await expect(page.locator('html')).toHaveAttribute('lang','en');
@@ -52,7 +52,7 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
 test('previous shortlist URL redirects to Movies',async({page})=>{
  await page.route('**/api/current/movies',route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
  await page.goto('/current/leffailta/',{waitUntil:'domcontentloaded'});
- await expect(page).toHaveURL(/\/current\/movies\/$/);
+ await expect(page).toHaveURL(/\/current\/movies\/shortlist\/$/);
  await expect(page.getByRole('heading',{name:'Movies',exact:true})).toBeVisible();
 });
 
@@ -333,6 +333,32 @@ test('owner can queue, cancel and confirm IMDb discoveries without changing shor
   await page.getByRole('button',{name:'Confirm New discovery was saved on IMDb'}).click();
   await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  await expect(page.getByText('✓ On IMDb Watchlist',{exact:true})).toBeVisible();
+  await expect(page.getByRole('img',{name:'On IMDb Watchlist: New discovery',exact:true})).toBeVisible();
   expect(publicShortlist(catalog)).toHaveLength(15);
+});
+
+test('Movies entry opens private management directly, with public shortlist on its own URL',async({page})=>{
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog:initialCatalog(),revision:'"version"'}}));
+  await page.goto('/current/movies/');
+  await expect(page).toHaveURL(/\/current\/movies\/manage\/$/);
+  await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Public shortlist'})).toHaveAttribute('href','/current/movies/shortlist/');
+});
+test('Two labeled corner bookmarks replace bulky card actions and poster editor',async({page})=>{
+  const catalog=mergeImport(initialCatalog(),[{id:'tt91001002',title:'Discovery film',year:2002,type:'Movie'}],'discovery')!;
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'"version"'}}));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  const card=page.locator('li[data-id="tt91001002"]');
+  const imdb=card.getByRole('button',{name:'Queue Discovery film for IMDb Watchlist'});
+  const list=card.getByRole('button',{name:'Add Discovery film to shortlist'});
+  await expect(imdb).toBeVisible();await expect(list).toBeVisible();
+  const a=await imdb.boundingBox(),b=await list.boundingBox();
+  expect(a).not.toBeNull();expect(b).not.toBeNull();
+  expect(a!.x+a!.width).toBeLessThan(b!.x+1);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
+  await expect(card.getByRole('button',{name:'Edit poster for Discovery film'})).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

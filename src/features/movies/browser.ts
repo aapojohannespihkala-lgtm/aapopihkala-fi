@@ -25,10 +25,9 @@ export function initializeMovies(){
   const search=root.querySelector<HTMLInputElement>('#movie-search');
   const type=root.querySelector<HTMLSelectElement>('#title-type');
   const more=root.querySelector<HTMLButtonElement>('#movies-more');
-  const dialog=root.querySelector<HTMLDialogElement>('#poster-editor');
   const posterSync=root.querySelector<HTMLButtonElement>('#poster-sync');
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
-  let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false,posterId='';
+  let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false;
   let randomIds:string[]=[],lastRandomSize=0,priorFilters:{search:string;type:string}|null=null;
   let posterLookupEnabled=false,posterRunning=false,posterPaused=false,posterTimer:ReturnType<typeof setTimeout>|undefined,visiblePosterIds:string[]=[];
   const tell=(text:string,error=false)=>{notice.textContent=text;notice.dataset.error=String(error);};
@@ -38,6 +37,14 @@ export function initializeMovies(){
   function button(text:string,label:string,callback:()=>void,classname='action-button'){
     const node=el('button',classname,text);node.type='button';node.title=label;node.setAttribute('aria-label',label);
     node.disabled=busy;node.addEventListener('click',callback);return node;
+  }
+  // Overlay buttons stay separate from the poster's link. Text labels and symbols distinguish the two lists.
+  function bookmark(symbol:string,name:string,label:string,callback:(()=>void)|null,side:'imdb'|'shortlist',state:'empty'|'selected'|'pending'){
+    const node=callback?button('',label,callback,'movie-bookmark') : el('span','movie-bookmark');
+    node.classList.add('bookmark-'+side);node.dataset.state=state;
+    if(!callback){node.setAttribute('aria-label',label);node.title=label;node.setAttribute('role','img');}
+    node.append(el('span','bookmark-symbol',symbol),el('span','bookmark-label',name));
+    return node;
   }
   function card(movie:Movie,index:number){
     const li=el('li',manage?'has-actions':'');li.dataset.id=movie.id;
@@ -60,27 +67,34 @@ export function initializeMovies(){
     if(manage&&movie.type!=='Movie')info.append(el('div','entry-type',movie.type));
     const meta=el('div','metadata');const rating=el('span','','IMDb ');rating.append(el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)+'/10'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));info.append(meta);link.append(art,info);li.append(link);
     if(manage){
-      if(movie.status==='shortlist')li.append(button('×','Remove '+movie.title+' from shortlist',()=>{void update({action:'status',id:movie.id,status:'library'});},'remove-film'));
-      if(movie.status==='suggested')li.append(button('×','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'remove-film'));
-      const actions=el('div','card-actions');
-      if(movie.status!=='shortlist'&&movie.status!=='watched')actions.append(button('+ Shortlist','Add '+movie.title+' to shortlist',()=>{void update({action:'status',id:movie.id,status:'shortlist'});}));
-      if(movie.status!=='watched')actions.append(button('✓ Watched','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});}));
-      else actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});}));
-      if(movie.status==='dismissed')actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});}));
+      // Left: separate IMDb queue, visibly pending until the actual IMDb addition is confirmed.
       if(movie.origin==='discovery'){
         if(movie.imdbWatchlist==='queued'){
-          actions.append(button('× Queued','Cancel IMDb Watchlist request for '+movie.title,()=>{void update({action:'imdb-watchlist',id:movie.id,command:'cancel'});},'action-button imdb-queued'));
-          if(view==='imdb-queue')actions.append(button('Confirm saved','Confirm '+movie.title+' was saved on IMDb',()=>{
-            if(window.confirm('Only confirm after IMDb shows the title on your Watchlist. Confirm saved?'))void update({action:'imdb-watchlist',id:movie.id,command:'confirm'});
-          },'action-button imdb-confirm'));
+          li.append(bookmark('…','IMDb','Cancel IMDb Watchlist request for '+movie.title,()=>{void update({action:'imdb-watchlist',id:movie.id,command:'cancel'});},'imdb','pending'));
         }else if(movie.imdbWatchlist==='saved'){
-          actions.append(el('span','imdb-saved','✓ On IMDb Watchlist'));
+          li.append(bookmark('✓','IMDb','On IMDb Watchlist: '+movie.title,null,'imdb','selected'));
         }else if(movie.status!=='watched'&&movie.status!=='dismissed'){
-          actions.append(button('+ IMDb Watchlist','Queue '+movie.title+' for IMDb Watchlist',()=>{void update({action:'imdb-watchlist',id:movie.id,command:'queue'});},'action-button imdb-add'));
+          li.append(bookmark('+','IMDb','Queue '+movie.title+' for IMDb Watchlist',()=>{void update({action:'imdb-watchlist',id:movie.id,command:'queue'});},'imdb','empty'));
         }
+      }else{
+        // Non-discovery titles come from the imported watchlist, not a new unverified save.
+        li.append(bookmark('✓','IMDb','From your imported IMDb Watchlist: '+movie.title,null,'imdb','selected'));
       }
-      if(dialog)actions.append(button(movie.poster?'Edit poster':'Set poster','Edit poster for '+movie.title,()=>{posterId=movie.id;root.querySelector<HTMLInputElement>('#poster-url')!.value=movie.poster??'';dialog.showModal();},'poster-button'));
-      li.append(actions);
+      // Right: own shortlist, fully independent of the IMDb state.
+      if(movie.status==='shortlist'){
+        li.append(bookmark('✓','List','Remove '+movie.title+' from shortlist',()=>{void update({action:'status',id:movie.id,status:'library'});},'shortlist','selected'));
+      }else if(movie.status!=='watched'){
+        li.append(bookmark('+','List','Add '+movie.title+' to shortlist',()=>{void update({action:'status',id:movie.id,status:'shortlist'});},'shortlist','empty'));
+      }
+      // Less frequent actions are unobtrusive text below the title, not a third bookmark.
+      const actions=el('div','card-actions');
+      if(movie.status!=='watched')actions.append(button('Watched','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});},'text-action'));
+      if(movie.status==='suggested')actions.append(button('Dismiss','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'text-action'));
+      if(movie.status==='watched'||movie.status==='dismissed')actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});},'text-action'));
+      if(view==='imdb-queue'&&movie.imdbWatchlist==='queued')actions.append(button('Confirm saved','Confirm '+movie.title+' was saved on IMDb',()=>{
+        if(window.confirm('Only confirm after IMDb shows the title on your Watchlist. Confirm saved?'))void update({action:'imdb-watchlist',id:movie.id,command:'confirm'});
+      },'text-action imdb-confirm'));
+      if(actions.childElementCount)li.append(actions);
     }
     return li;
   }
@@ -269,10 +283,6 @@ export function initializeMovies(){
       }
       await update({action:'import',kind,movies:entries});
     }catch(error){tell(error instanceof Error?error.message:'Invalid import file.',true);}
-  });
-  root.querySelector<HTMLButtonElement>('#poster-cancel')?.addEventListener('click',()=>dialog?.close());
-  root.querySelector<HTMLFormElement>('#poster-form')?.addEventListener('submit',e=>{
-    e.preventDefault();const url=root.querySelector<HTMLInputElement>('#poster-url')!.value;dialog?.close();void update({action:'poster',id:posterId,poster:url});
   });
   tell('Loading…');void load().then(()=>tell('')).catch(error=>{count.textContent='Unavailable';tell(error instanceof Error?error.message:'Unable to load movies.',true);});
 }
