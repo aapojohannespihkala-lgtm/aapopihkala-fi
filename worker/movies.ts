@@ -121,7 +121,7 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     let posterLookup:{checked:number;found:number;notFound:number;retry:number}|undefined;
     if(body.action==='status'&&typeof body.id==='string'&&isMovieStatus(body.status)){
       next=setMovieStatus(current.catalog,body.id,body.status);
-    }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested')){
+    }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested'||body.kind==='discovery')){
       next=mergeImport(current.catalog,body.movies,body.kind);
     }else if(body.action==='poster'&&typeof body.id==='string'){
       const poster=cleanPoster(body.poster);
