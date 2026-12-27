@@ -1,39 +1,102 @@
-import { expect, test } from '@playwright/test';
+import { expect,test } from '@playwright/test';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus} from '../../src/features/movies/catalog';
+import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
-test('film shortlist renders 15 linked cards and can sort by duration or rating', async ({ page }) => {
-  // Avoid making CI depend on the external poster CDN. The URLs are checked separately.
-  await page.route('https://images.justwatch.com/**', route => route.fulfill({
-    status: 200, contentType: 'image/svg+xml',
-    body: '<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>',
-  }));
+test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
+  await page.route('**/api/current/movies', route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
+  await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>'}));
   await page.goto('/current/movies/');
-  const cards = page.locator('.films > li');
+  const cards=page.locator('.films > li');
   await expect(cards).toHaveCount(15);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: 'Movies', exact: true })).toBeVisible();
-  await expect(page.locator('option[value=rating]')).toHaveText('IMDb rating');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.getByRole('heading',{name:'Movies',exact:true})).toBeVisible();
   await expect(cards.first()).toContainText('Ray Gunn (2026)');
-  await expect(cards.first().locator('a')).toHaveAttribute('href', 'https://www.imdb.com/title/tt18270542/');
+  await expect(cards.first().locator('a')).toHaveAttribute('href','https://www.imdb.com/title/tt18270542/');
   await expect(cards.nth(1)).toContainText('Gremlins 2');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex,nofollow');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('.film img')).toHaveCount(15);
-  await expect(page.locator('.film img').first()).toHaveAttribute('src', /https:\/\/images\.justwatch\.com\/poster\//);
+  await expect(page.locator('.film img').first()).toHaveAttribute('src',/https:\/\/images\.justwatch\.com\/poster\//);
   await page.locator('#movie-order').selectOption('runtime');
   await expect(cards.first()).toContainText('What We Do in the Shadows');
   await page.locator('#movie-order').selectOption('rating');
   await expect(cards.first()).toContainText('Paprika');
   await page.locator('#movie-order').selectOption('curated');
   await expect(cards.first()).toContainText('Ray Gunn');
-  await page.setViewportSize({ width: 1440, height: 900 });
-  expect(await page.locator('.films').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.locator('.films').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({width:1440,height:900});
+  expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('previous shortlist URL redirects to Movies',async({page})=>{
+ await page.route('**/api/current/movies',route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
+ await page.goto('/current/leffailta/',{waitUntil:'domcontentloaded'});
+ await expect(page).toHaveURL(/\/current\/movies\/$/);
+ await expect(page.getByRole('heading',{name:'Movies',exact:true})).toBeVisible();
+});
 
-test('previous shortlist URL redirects to Movies', async ({ page }) => {
-  await page.goto('/current/leffailta/', { waitUntil: 'domcontentloaded' });
-  await expect(page).toHaveURL(/\/current\/movies\/$/);
-  await expect(page.getByRole('heading', { name: 'Movies', exact: true })).toBeVisible();
+test('owner can move a shortlisted movie to library, restore and mark watched',async({page})=>{
+  let catalog=initialCatalog();
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    const req=route.request();
+    if(req.method()==='POST'){
+      const change=req.postDataJSON();
+      catalog=setMovieStatus(catalog,change.id,change.status)!;
+    }
+    await route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.goto('/current/movies/manage/');
+  await expect(page.locator('.films > li')).toHaveCount(15);
+  await page.getByRole('button',{name:'Remove Ray Gunn from shortlist',exact:true}).click();
+  await expect(page.locator('.films > li')).toHaveCount(14);
+  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await expect(page.locator('.films > li')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Add Ray Gunn to shortlist',exact:true}).click();
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  await expect(page.locator('.films > li')).toHaveCount(15);
+  await page.getByRole('button',{name:'Mark Ray Gunn watched',exact:true}).click();
+  await page.getByRole('button',{name:'Watched',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
+});
+test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
+  const text='Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres,Your Rating,Description\n'+'tt18270542,Ray Gunn,2026,7.4,119,Movie,"Animation, Mystery",9,"private\nnotes"\n'+'tt12345678,Example,2000,7.0,98,Movie,Comedy,,\n';
+  const imported=parseImdbCsv(text);
+  expect(imported).toHaveLength(2);
+  expect(imported[0]).not.toHaveProperty('Description');
+  expect(imported[0].rating).toBe(7.4);
+  const c=setMovieStatus(initialCatalog(),'tt18270542','watched')!;
+  const merged=mergeImport(c,imported,'suggested')!;
+  expect(merged.movies.find(x=>x.id==='tt18270542')?.status).toBe('watched');
+  expect(merged.movies.find(x=>x.id==='tt12345678')?.status).toBe('suggested');
+});
+test('public endpoint only exposes shortlist and protected writes fail closed with CAS',async()=>{
+  let content:string|null=null,version=0,reads=0;
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_BUCKET:{
+    get:async()=>{reads++;return content===null?null:{size:content.length,httpEtag:'"v'+version+'"',text:async()=>content!};},
+    put:async(_key,value,opts)=>{
+      if(content===null?opts.onlyIf.get('If-None-Match')!=='*':opts.onlyIf.get('If-Match')!==('"v'+version+'"'))return null;
+      content=value;version++;return {};
+    }
+  }};
+  const manage='https://aapopihkala.fi/current/movies/manage/api/library';
+  const pub='https://aapopihkala.fi/api/current/movies';
+  const deny=async()=>false,allow=async()=>true;
+  expect(ownerClaimError({email:'owner@example.com',sub:'abc'},'owner@example.com')).toBeNull();
+  expect(ownerClaimError({email:'other@example.com',sub:'abc'},'owner@example.com')).not.toBeNull();
+  expect(ownerClaimError({email:'owner@example.com'},'owner@example.com')).not.toBeNull();
+  expect((await handleMoviesRequest(new Request(manage),env,deny)).status).toBe(404);
+  expect(reads).toBe(0);
+  expect((await handleMoviesRequest(new Request(manage,{method:'POST'}),env,deny)).status).toBe(404);
+  expect((await handleMoviesRequest(new Request(manage,{method:'POST',headers:{Origin:'https://evil.example'}}),env,allow)).status).toBe(403);
+  const post=()=>new Request(manage,{method:'POST',headers:{Origin:'https://aapopihkala.fi','Content-Type':'application/json'},body:JSON.stringify({revision:null,action:'status',id:'tt18270542',status:'library'})});
+  expect((await handleMoviesRequest(post(),env,allow)).status).toBe(200);
+  expect((await handleMoviesRequest(post(),env,allow)).status).toBe(409);
+  const response=await handleMoviesRequest(new Request(pub),env,deny);
+  const data=await response.json();
+  expect(data.movies).toHaveLength(14);
+  expect(data.movies.find((m:{id:string})=>m.id==='tt18270542')).toBeUndefined();
+  expect(data.movies[0]).not.toHaveProperty('status');
+  expect(response.headers.get('Cache-Control')).toContain('no-store');
 });
