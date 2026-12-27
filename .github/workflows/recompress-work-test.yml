@@ -1,0 +1,129 @@
+name: Recompress WORK_TEST storage
+run-name: "Recompress WORK_TEST storage (${{ inputs.count }} largest)"
+
+# Owner 27.12.2026 (vaihe 2): replace exact-GLB R2 objects with one proven gzip member of the same GLB.
+# Source is the stored object itself (several Drive ZIPs no longer exist). Nothing is deleted: the
+# Worker overwrites the object only after decoding the gzip and matching the candidate's pinned size
+# and SHA-256; this job then reads the object back decoded and compares the SHA-256 again.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many of the largest identity-stored candidates to convert in this run
+        required: true
+        default: '20'
+        type: string
+      min_bytes:
+        description: Skip objects smaller than this many bytes
+        required: true
+        default: '10000000'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-work-test
+  cancel-in-progress: false
+
+jobs:
+  recompress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Require trusted main dispatch
+        shell: bash
+        env:
+          COUNT: ${{ inputs.count }}
+          MIN_BYTES: ${{ inputs.min_bytes }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]
+          [[ "$GITHUB_REF" == "refs/heads/main" ]]
+          [[ "$GITHUB_REPOSITORY" == "aapojohannespihkala-lgtm/aapopihkala-fi" ]]
+          [[ "$COUNT" =~ ^[0-9]{1,3}$ ]] && (( COUNT >= 1 && COUNT <= 60 ))
+          [[ "$MIN_BYTES" =~ ^[0-9]{1,10}$ ]]
+
+      - name: Checkout exact main release registry
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Plan identity-stored candidates (read-only HEAD)
+        shell: bash
+        env:
+          CF_ACCESS_READBACK_CLIENT_ID: ${{ secrets.CF_ACCESS_READBACK_CLIENT_ID }}
+          CF_ACCESS_READBACK_CLIENT_SECRET: ${{ secrets.CF_ACCESS_READBACK_CLIENT_SECRET }}
+          COUNT: ${{ inputs.count }}
+          MIN_BYTES: ${{ inputs.min_bytes }}
+        run: |
+          set -euo pipefail
+          python3 -I .github/scripts/work-test-recompress-plan.py .github/work-test-candidates.json "$RUNNER_TEMP/batch.json" "$MIN_BYTES" "$COUNT" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Convert one candidate at a time with decoded SHA-256 proof
+        shell: bash
+        env:
+          CF_ACCESS_READBACK_CLIENT_ID: ${{ secrets.CF_ACCESS_READBACK_CLIENT_ID }}
+          CF_ACCESS_READBACK_CLIENT_SECRET: ${{ secrets.CF_ACCESS_READBACK_CLIENT_SECRET }}
+          CF_ACCESS_PUBLISHER_CLIENT_ID: ${{ secrets.CF_ACCESS_PUBLISHER_CLIENT_ID }}
+          CF_ACCESS_PUBLISHER_CLIENT_SECRET: ${{ secrets.CF_ACCESS_PUBLISHER_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          glb="$RUNNER_TEMP/recompress.glb"
+          gz="$RUNNER_TEMP/recompress.glb.gz"
+          back="$RUNNER_TEMP/recompress-readback.glb"
+          response="$RUNNER_TEMP/recompress-response.json"
+          echo "| candidate | GLB B | stored gzip B | result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for id in $(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/batch.json"); do
+            [[ "$id" =~ ^[a-z0-9][a-z0-9-]{0,127}$ ]] || { echo "invalid candidate id" >&2; exit 1; }
+            verify="https://aapopihkala.fi/private-model/work-test/verify/$id.glb"
+            # 1) exact stored bytes (identity object, no Accept-Encoding)
+            curl --silent --show-error --fail --connect-timeout 10 --max-time 180 \
+              --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
+              --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
+              --output "$glb" "$verify"
+            [[ "$(head -c 4 "$glb")" == "glTF" ]] || { echo "$id: not a GLB" >&2; exit 1; }
+            size="$(stat -c '%s' "$glb")"
+            sha="$(sha256sum "$glb" | awk '{print $1}')"
+            # 2) one deterministic gzip member, lossless round trip proven locally
+            gzip -9 -n -c "$glb" > "$gz"
+            [[ "$(gzip -dc "$gz" | sha256sum | awk '{print $1}')" == "$sha" ]] || { echo "$id: gzip round trip SHA-256 mismatch" >&2; exit 1; }
+            stored="$(stat -c '%s' "$gz")"
+            if (( stored >= size )); then
+              echo "| $id | $size | $stored | skipped (no gain) |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            # 3) Worker decodes, matches pinned size/SHA-256, then overwrites the same key
+            curl --silent --show-error --fail --connect-timeout 10 --max-time 180 \
+              --request PUT \
+              --header "CF-Access-Client-Id: $CF_ACCESS_PUBLISHER_CLIENT_ID" \
+              --header "CF-Access-Client-Secret: $CF_ACCESS_PUBLISHER_CLIENT_SECRET" \
+              --header "Content-Type: application/gzip" \
+              --header "X-Private-Work-Test-Stored-Encoding: gzip" \
+              --header "Content-Length: $stored" \
+              --data-binary "@$gz" \
+              --output "$response" \
+              "https://aapopihkala.fi/private-model/work-test/publish/$id.glb"
+            python3 - "$response" "$id" <<'PY'
+          import json, sys
+          payload = json.load(open(sys.argv[1], encoding="utf-8"))
+          if payload.get("ready") is not True or (payload.get("candidate") or {}).get("id") != sys.argv[2]:
+              raise SystemExit("recompress publish response not ready")
+          PY
+            # 4) decoded readback through the browser transfer path must give the same SHA-256
+            curl --silent --show-error --fail --compressed --connect-timeout 10 --max-time 180 \
+              --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
+              --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
+              --output "$back" "$verify"
+            [[ "$(stat -c '%s' "$back")" == "$size" ]] || { echo "$id: decoded readback size mismatch" >&2; exit 1; }
+            [[ "$(sha256sum "$back" | awk '{print $1}')" == "$sha" ]] || { echo "$id: decoded readback SHA-256 mismatch" >&2; exit 1; }
+            echo "| $id | $size | $stored | gzip ${sha:0:8} PASS |" >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$glb" "$gz" "$back" "$response"
+          done
+
+      - name: Remove private temporary files
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/recompress.glb" "$RUNNER_TEMP/recompress.glb.gz" "$RUNNER_TEMP/recompress-readback.glb" "$RUNNER_TEMP/recompress-response.json" "$RUNNER_TEMP/batch.json"
