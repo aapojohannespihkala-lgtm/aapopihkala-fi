@@ -168,22 +168,13 @@ export function initializeMovies(){
       li.append(bookmark('+','List','Add '+movie.title+' to shortlist',()=>{void update({action:'gizmo-personal',id:movie.id,command:'shortlist'});},'shortlist','empty'));
     }
     const panel=el('div','gizmo-card-panel');
-    const labels=el('div','gizmo-meta',(movie.feedback==='favorite'||movie.source==='confirmed'?'Gizmo favourite · '+(movie.gizmoOrigin==='watchlist'?'Watchlist':'Discovery'):movie.gizmoOrigin==='watchlist'?'From your Watchlist':'New discovery')+' · '+(movie.watched?'Watched':'Not marked watched'));
-    const categories=el('div','gizmo-categories',movie.categories.join(' · '));
-    panel.append(labels,categories);
-    const details=el('div','gizmo-details');details.append(el('strong','','Why It Fits Gizmo'),el('p','',movie.description),el('p','',movie.why),el('p','','Similar to: '+movie.similar.join(' · ')));
-    panel.append(details);
-    const actions=el('div','gizmo-feedback');
-    const feedback=(field:string,value:unknown)=>{void updateGizmo({action:'feedback',id:movie.id,field,value});};
-    const fav=button(movie.feedback==='favorite'?'♥ Favourite':'♡ Favourite','Gizmo favourite: '+movie.title,()=>feedback('feedback',movie.feedback==='favorite'?'none':'favorite'),'text-action');
-    fav.setAttribute('aria-pressed',String(movie.feedback==='favorite'));
-    const reject=button(movie.feedback==='rejected'?'Restore':'Reject','Gizmo '+(movie.feedback==='rejected'?'restore: ':'reject: ')+movie.title,()=>feedback('feedback',movie.feedback==='rejected'?'none':'rejected'),'text-action');
-    const watched=button(movie.watched?'✓ Watched':'Watched','Gizmo watched: '+movie.title,()=>feedback('watched',!movie.watched),'text-action');
-    watched.setAttribute('aria-pressed',String(movie.watched));
-    const rating=el('select','gizmo-rating');rating.setAttribute('aria-label','Gizmo rating: '+movie.title);rating.disabled=busy||gizmoBusy;
-    for(const n of [0,1,2,3,4,5]){const opt=el('option','',n===0?'Rate…':n+'/5');opt.value=String(n);rating.append(opt);}
-    rating.value=String(movie.userRating??0);rating.addEventListener('change',()=>feedback('userRating',Number(rating.value)||null));
-    actions.append(fav,watched,reject,rating);panel.append(actions);li.append(actionMenu(movie.title,panel));
+    const genres=movie.genres.trim();
+    if(genres)panel.append(el('div','gizmo-categories',genres));
+    // Keep a single, very short spoiler-free synopsis. The full data stays private and unchanged.
+    const firstSentence=movie.description.trim().split(/(?<=[.!?])\s+/)[0]??'';
+    const shortSynopsis=firstSentence.length<=140?firstSentence:firstSentence.slice(0,137).replace(/\s+\S*$/,'')+'…';
+    panel.append(el('p','gizmo-synopsis',shortSynopsis));
+    li.append(actionMenu(movie.title,panel));
     return li;
   }
   function filteredGizmo(){
