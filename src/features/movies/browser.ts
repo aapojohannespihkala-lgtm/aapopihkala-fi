@@ -41,6 +41,7 @@ export function initializeMovies(){
   }
   function card(movie:Movie,index:number){
     const li=el('li',manage?'has-actions':'');li.dataset.id=movie.id;
+    if(manage)li.dataset.origin=movie.origin==='discovery'?'discovery':'watchlist';
     const link=el('a','film');link.href=imdbUrl(movie.id);link.target='_blank';link.rel='noopener noreferrer';
     const title=movie.title+(movie.year?' ('+movie.year+')':'');
     link.setAttribute('aria-label',title+', IMDb '+(movie.rating?.toFixed(1)??'unrated')+(movie.runtime?', '+movie.runtime+' minutes':'')+' (opens in a new tab)');
@@ -104,11 +105,37 @@ export function initializeMovies(){
     count.textContent=random?filtered.length+' random '+(type?.value==='movies'?'movies':'titles')+' · '+eligible.length+' eligible · '+movies.length+' titles total':
       filtered.length+' '+(view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
     order.closest('.sorting')?.toggleAttribute('hidden',random);
-    const displayed=random?filtered:filtered.slice(0,limit);
-    visiblePosterIds=displayed.map(m=>m.id);
-    grid.replaceChildren(...displayed.map(card));
-    if(!filtered.length)grid.append(el('li','placeholder','No titles in this view.'));
-    if(more)more.hidden=random||filtered.length<=limit;
+    if(manage&&view==='suggested'){
+      const discoveries=filtered.filter(m=>m.origin==='discovery');
+      const watchlist=filtered.filter(m=>m.origin!=='discovery');
+      const groups=[
+        {key:'discovery',title:'Top Picks',description:'New discoveries beyond your IMDb lists',movies:discoveries},
+        {key:'watchlist',title:'From Your Watchlist',description:'Recommendations from your existing collection',movies:watchlist},
+      ];
+      const children:HTMLElement[]=[];
+      const displayed:Movie[]=[];
+      for(const group of groups){
+        const header=el('li','recommendation-heading');
+        header.dataset.recommendationGroup=group.key;
+        const heading=el('h2','',group.title);
+        heading.append(el('span','recommendation-count',String(group.movies.length)));
+        header.append(heading,el('p','',group.description));
+        children.push(header);
+        const selection=group.movies.slice(0,limit);
+        displayed.push(...selection);
+        children.push(...selection.map(card));
+        if(!selection.length)children.push(el('li','recommendation-empty','No titles in this section.'));
+      }
+      visiblePosterIds=displayed.map(m=>m.id);
+      grid.replaceChildren(...children);
+      if(more)more.hidden=groups.every(g=>g.movies.length<=limit);
+    }else{
+      const displayed=random?filtered:filtered.slice(0,limit);
+      visiblePosterIds=displayed.map(m=>m.id);
+      grid.replaceChildren(...displayed.map(card));
+      if(!filtered.length)grid.append(el('li','placeholder','No titles in this view.'));
+      if(more)more.hidden=random||filtered.length<=limit;
+    }
     root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(node=>{
       node.setAttribute('aria-pressed',String(node.dataset.view===view));
       if(node.dataset.view==='random')node.textContent=random?'Shuffle again':'Shuffle';

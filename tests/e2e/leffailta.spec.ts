@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,cleanPoster,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,cleanPoster,cleanMovie,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -153,6 +153,12 @@ test('public endpoint only exposes shortlist and protected writes fail closed wi
   expect(data.movies.find((m:{id:string})=>m.id==='tt18270542')).toBeUndefined();
   expect(data.movies[0]).not.toHaveProperty('status');
   expect(response.headers.get('Cache-Control')).toContain('no-store');
+  const importRequest=new Request(manage,{method:'POST',headers:{Origin:'https://aapopihkala.fi','Content-Type':'application/json'},body:JSON.stringify({revision:'"v1"',action:'import',kind:'discovery',movies:[{id:'tt91001002',title:'Private discovery'}]})});
+  const imported=await handleMoviesRequest(importRequest,env,allow);
+  expect(imported.status).toBe(200);
+  expect((await imported.json()).catalog.movies.find((m:Movie)=>m.id==='tt91001002')).toMatchObject({status:'suggested',origin:'discovery'});
+  const publicAgain=await handleMoviesRequest(new Request(pub),env,deny).then(r=>r.json());
+  expect(publicAgain.movies.find((m:Movie)=>m.id==='tt91001002')).toBeUndefined();
 });
 
 test('TMDB lookup is owner-only, bounded, preserves current posters and caches only definitive misses',async()=>{
@@ -222,4 +228,47 @@ test('visible missing posters are fetched automatically and the saved image appe
   await expect(page.locator('.artwork img')).toHaveAttribute('src',poster);
   expect(lookups).toBe(1);
   await expect(page.locator('#poster-sync-status')).toContainText('16 of 16 titles have posters');
+});
+
+test('discovery origin is explicit, persistent and never exposed publicly',()=>{
+  const existing=initialCatalog();
+  const id=existing.movies[0].id;
+  const newId='tt91812345';
+  const base=setMovieStatus(existing,id,'watched')!;
+  const oldPoster=base.movies.find(m=>m.id===id)!.poster;
+  const merged=mergeImport(base,[{id,title:'Existing title'},{id:newId,title:'New discovery',year:2000}],'discovery')!;
+  const old=merged.movies.find(m=>m.id===id)!;
+  const added=merged.movies.find(m=>m.id===newId)!;
+  expect(old.status).toBe('watched');expect(old.poster).toBe(oldPoster);
+  expect(added.status).toBe('suggested');expect(added.origin).toBe('discovery');
+  expect(cleanMovie(added,added.status,true)?.origin).toBe('discovery');
+  expect(cleanMovie(added)?.origin).toBeUndefined();
+  const ordinary=mergeImport(merged,[{id:newId,title:'New discovery'}],'library')!;
+  expect(ordinary.movies.find(m=>m.id===newId)?.origin).toBe('discovery');
+  const shortlisted=setMovieStatus(merged,newId,'shortlist')!;
+  expect(publicShortlist(shortlisted).find(m=>m.id===newId)).not.toHaveProperty('origin');
+});
+
+test('Suggestions separates Top Picks from watchlist without changing the controls',async({page})=>{
+  const catalog:Catalog={version:1,movies:[
+    {id:'tt91001001',title:'Watchlist film',year:2001,rating:9,runtime:90,type:'Movie',genres:'Comedy',poster:null,status:'suggested'},
+    {id:'tt91001002',title:'Discovery film',year:2002,rating:7,runtime:100,type:'Movie',genres:'Drama',poster:null,status:'suggested',origin:'discovery'},
+  ]};
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'"version"'}}));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await expect(page.getByRole('heading',{name:/Top Picks/})).toBeVisible();
+  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
+  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
+  await page.locator('#movie-order').selectOption('rating');
+  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
+  await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
+  await page.getByRole('searchbox',{name:'Search movies'}).fill('watchlist');
+  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await expect(page.getByRole('heading',{name:/Top Picks/})).toHaveCount(0);
 });

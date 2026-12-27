@@ -1,5 +1,5 @@
 export type MovieStatus = 'library' | 'shortlist' | 'suggested' | 'watched' | 'dismissed';
-export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number };
+export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number; origin?: 'discovery' };
 export type Catalog = { version: 1; movies: Movie[] };
 export const seedMovies: Movie[] = [
   {
@@ -185,9 +185,10 @@ export function cleanMovie(row: unknown, status: MovieStatus = 'library', persis
   const title=text(row.title,300);
   if (!title) return null;
   const checkedAt=persisted?num(row.posterCheckedAt,1,4102444800000):null;
-  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{})};
+  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{}),...(persisted&&row.origin==='discovery'?{origin:'discovery' as const}:{})};
 }
-export function mergeImport(current: Catalog, source: unknown[], newStatus: 'library' | 'suggested'): Catalog | null {
+export function mergeImport(current: Catalog, source: unknown[], kind: 'library' | 'suggested' | 'discovery'): Catalog | null {
+  const newStatus=kind==='discovery'?'suggested':kind;
   if (!Array.isArray(source) || source.length === 0 || source.length > 2000) return null;
   const next = new Map(current.movies.map(m => [m.id,m]));
   for (const raw of source) {
@@ -196,9 +197,9 @@ export function mergeImport(current: Catalog, source: unknown[], newStatus: 'lib
     const existing = next.get(incoming.id);
     // Keep an owner's previous decisions. New suggestions can promote existing library entries,
     // but never resurrect watched, dismissed or already shortlisted titles.
-    const status = existing && newStatus === 'suggested' && existing.status === 'library'
+    const status = existing && kind === 'suggested' && existing.status === 'library'
       ? 'suggested' : existing?.status ?? newStatus;
-    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{})});
+    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const}:{})});
   }
   return next.size <= 3000 ? {version:1,movies:[...next.values()]} : null;
 }
