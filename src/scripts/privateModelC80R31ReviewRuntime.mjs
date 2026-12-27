@@ -2985,6 +2985,41 @@ export const C80_R189I_VIEWS = Object.freeze({
     name: 'Ylisrinne_R189i_IKKUNASOVITUS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18957' }),
 });
 
+// R189j: R189i-pohja (sama ketju) + ikkunamoduuli v16: ruskean karmin otsa 45 mm verhouslaudan takana kaikissa isoissa ikkunoissa ja saunoissa (omistajan terassimitta 26.12.), aukon reunat valkoisella lautapinnalla; 2F ikkunat 45,5 mm itaan (omistaja 27.12.: valkoisesta seinasta keittion ikkunalistaan 62 cm, laatat 60, poyta 59); luukun L-kahva ja kaksi lukkolevya puitteessa (omistajan kuvat 1.11.2026); terassi-ikkunan alle jatkuva verhous; terassi-ikkunan sisalista seinaan (Y 220); keittion paluuseinan laatat 60 cm; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const R189J_ROOT_RECEIPT = Object.freeze({"5835":23556,"5836":23557,"6517":23562,"6848":23729,"6958":20560,"6959":20561,"7594":23730,"8758":23731,"9257":21194,"11339":23592,"11340":23593,"11341":23594,"11342":23595,"11343":23596,"11344":23597,"11345":23598,"11346":23599,"11347":23600,"11348":23601,"11604":21092,"11662":23619,"11677":23626,"11907":23643,"12098":22703,"12135":22949,"12165":23212,"12166":23213,"12167":23214,"12168":23215,"12264":23607,"12265":23608,"12266":23609,"12267":23610,"12268":23611,"12269":23612,"12270":23613,"12271":23614,"12419":21320,"12421":20930,"12439":20931,"12505":23662,"12695":21826,"13227":23602,"13228":23603,"13229":23604,"13230":23605,"13231":23606,"14507":21534,"15307":23907,"15308":24052,"15328":22914,"16066":23495,"16067":23496,"16134":23904,"16299":23309,"16300":23310,"16301":23311,"16302":23312,"16303":23313,"16304":23314,"16305":23315,"16306":23316,"16307":23171,"16308":23172,"16309":23173,"16310":23174,"16311":23175,"16411":22967,"16470":23493,"16535":23642,"17088":22264,"17089":23663,"17118":21829,"17133":23664,"17134":24056,"17438":23727,"17439":20932,"17440":20933,"17441":20934,"17442":20935,"17443":20936,"17444":20937,"17445":20938,"17446":20939,"17447":20940,"17448":20941,"17449":20942,"17450":20943,"17451":20944,"17452":20945,"17453":20946,"17454":20947,"18141":23937,"18702":23718,"18768":21265,"18781":24047,"18884":21316,"18885":20562,"18929":23176,"18930":23177,"18931":23178,"18932":23179,"18933":23180,"18934":23181,"18953":23308,"19020":23661,"19028":23466,"19030":24053,"19045":23063,"19050":23464,"19120":22912,"19129":23903,"19172":21193,"19179":23211,"19182":23660,"19189":23492,"19191":23685,"19207":24054,"19208":23494,"19220":24055,"19229":23361,"19232":22741,"19299":22804,"19300":22805,"19301":22806,"19302":22807,"19303":22808,"19304":22809,"19556":22789,"19558":22791,"19564":22797,"19607":22450,"19752":22942,"19753":22737,"19754":22738,"19756":22739,"19757":22740,"19801":22779,"19804":22782,"19806":22784,"19915":23905,"19921":23906,"19930":23908,"20072":22444,"20074":22448,"20075":22449,"20077":23728,"20079":22451,"20080":23538,"20081":21980,"20082":21981,"20083":21982,"20084":21983,"20143":23871,"20165":20970,"20169":23877,"20203":22911,"20206":22694,"20217":23879,"20226":22243,"20227":21085,"20228":22695,"20268":22263,"20269":22704,"20270":22266,"20273":22269,"20337":22373,"20377":22941,"20378":22735,"20412":23536,"20414":21859,"20415":22742,"20416":22743,"20417":22744,"20418":22745,"20419":22746,"20420":22747,"20421":22748,"20422":22749,"20423":22750,"20424":22751,"20425":22752,"20426":22753,"20427":22754,"20428":22755,"20429":22756,"20430":22757,"20431":22758,"20432":22759,"20433":22760,"20434":22761,"20435":22762,"20436":22763,"20437":22764,"20438":22765,"20439":22766,"20440":22767,"20441":22768,"20442":22769,"20443":22770,"20444":22771,"20445":22772,"20446":22773,"20447":22774,"20448":22775,"20449":22776,"20450":22777,"20451":21896,"20452":21897,"20453":21898,"20454":21899,"20456":22778,"20457":22780,"20458":22781,"20459":22783,"20460":22786,"20461":22787,"20462":22788,"20463":22790,"20464":22792,"20465":22793,"20469":22798,"20473":21903,"20475":22398,"20477":22950,"20478":22268,"20486":22730,"20488":24051,"20489":22943,"20490":22794,"20491":22795,"20492":22796});
+const r189jRoot = id => (id in R189J_ROOT_RECEIPT ? R189J_ROOT_RECEIPT[id] : id);
+export const C80_R189J_WORK_TEST_ID = 'c80-r189j-83a620c6-astrakorjaus-sc18958-sc18961-work-test';
+const R189J_SERVICE_ONLY_ROOTS = Object.freeze([23685, 23536, 16373, 17365, 17366]); // R189f 19191 -> 23685 and 20412 -> 23536 (re-cloned by D-PERUSNAKYMA-2612 and D-TATE-SOVITUS-2612)
+// ZZNOTE: YYNOTE-pohja (sama ketju) + Astra D-Y-2612..2712-E korjaukset: parvekeovi karmi 1055 / vapaa aukko 855 (omistaja 27.12.), seina- ja verhousaukko oven mukaan; KIV-100 kolme etelaista sisakantta putkien kohdalle (X -170); yla-WC:n poistoventtiili kahden kerroksen nakymissa paneelin alle (Z -180) ja O125-liitos; terassilasin lapi kulkeva taytepala pois D:n osalta; sisalistat mitattuihin reunoihin (eteinen X 3905-5625, terassi 635 mm lansiseinasta); saunan ovilehti laatan ylle ja vedin lehteen, PH:n ja WC:n lehdet yläkarmin alle; ILP-kotelo listan ylle; SW03-kehys pois SW05:n kohdalta; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const R189J_REMOVED_ROOTS = Object.freeze([20413]);
+export const C80_R189J_SOURCE = Object.freeze({
+  ...C80_R188R_SOURCE,
+  glbSha256: '83a620c686ef5049ca23e2b7430f5f281c50a4391ec763ac8c105eef198e47b7',
+  glbBytes: 82_286_084,
+  baseGlbSha256: C80_R188R_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
+  sceneCount: 1546, nodeCount: 24059, meshCount: 9672, materialCount: 1078, accessorCount: 17805, bufferViewCount: 17812,
+  defaultScene: 1422,
+  envelopeRoot: r189jRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r189jRoot(C80_R188R_SOURCE.p6Root),
+  p6GutterRoot: r189jRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r189jRoot(C80_R188R_SOURCE.plexi),
+  // Normal views drop the concealed MEP roots (owner 22.12.2026); they stay in the service views. The exact root list
+  // (rootCount + rootFnv32 per view) still pins every view, so they are not required roots here.
+  extraRoots: Object.freeze(C80_R188R_SOURCE.extraRoots.map(r189jRoot).filter(x => !R189J_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsBoth: Object.freeze(C80_R188R_SOURCE.extraRootsBoth.map(r189jRoot).filter(x => !R189J_SERVICE_ONLY_ROOTS.includes(x) && !R189J_REMOVED_ROOTS.includes(x))),
+  extraRootsUpper: Object.freeze((C80_R188R_SOURCE.extraRootsUpper ?? []).map(r189jRoot)),
+  sw04: r189jRoot(C80_R188R_SOURCE.sw04), sw05: r189jRoot(C80_R188R_SOURCE.sw05),
+});
+export const C80_R189J_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R189J_D_NORMAL', sceneIndex: 1542, rootCount: 755, rootFnv32: '9129cbf7',
+    name: 'Ylisrinne_R189j_ASTRAKORJAUS_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18958' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R189J_D_SERVICE', sceneIndex: 1543, rootCount: 770, rootFnv32: '3cebf36f',
+    name: 'Ylisrinne_R189j_ASTRAKORJAUS_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18959' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R189J_2F_NORMAL', sceneIndex: 1544, rootCount: 233, rootFnv32: '90d16954',
+    name: 'Ylisrinne_R189j_ASTRAKORJAUS_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18960' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R189J_2F_SERVICE', sceneIndex: 1545, rootCount: 233, rootFnv32: '4eff8068',
+    name: 'Ylisrinne_R189j_ASTRAKORJAUS_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18961' }),
+});
+
 
 
 
@@ -3107,6 +3142,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R189G_SOURCE,views:C80_R189G_VIEWS}),
  Object.freeze({source:C80_R189H_SOURCE,views:C80_R189H_VIEWS}),
  Object.freeze({source:C80_R189I_SOURCE,views:C80_R189I_VIEWS}),
+ Object.freeze({source:C80_R189J_SOURCE,views:C80_R189J_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -3429,6 +3465,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R189H_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189h ikkunaprofiili'},
   [C80_R189I_WORK_TEST_ID]:{source:C80_R189I_SOURCE,views:C80_R189I_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R189I_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189i ikkunasovitus'},
+  [C80_R189J_WORK_TEST_ID]:{source:C80_R189J_SOURCE,views:C80_R189J_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R189J_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189j astrakorjaus'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -3565,6 +3603,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R189G_VIEWS).map(v=>[v.role,r32hView(v,C80_R189G_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189H_VIEWS).map(v=>[v.role,r32hView(v,C80_R189H_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189I_VIEWS).map(v=>[v.role,r32hView(v,C80_R189I_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R189J_VIEWS).map(v=>[v.role,r32hView(v,C80_R189J_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
