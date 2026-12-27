@@ -37,7 +37,8 @@ REG=[
  ('SAUNA_BENCH_730','BOTH',730,2,'R61 register #16 owner 730 (R75 fix)',
    lambda g:g.hi('R75_K11_730_SOURCE_NODE_12476',2)-g.hi('K12_SAUNA_FLOOR_100x100',2)),
  ('SAUNA_WINDOW_SILL_1410','BOTH',1410,3,'R61 register #18 derived 730+680',
-   lambda g:g.lo('K11_XMIRROR_SAUNA_WINDOW_1_FRAME_BOTTOM',2)-g.hi('K12_SAUNA_FLOOR_100x100',2)),
+   lambda g:(g.lo('K11_XMIRROR_SAUNA_WINDOW_1_FRAME_BOTTOM',2) if g.has('K11_XMIRROR_SAUNA_WINDOW_1_FRAME_BOTTOM')
+             else g.opening('IKKUNAMODUULI v18 | D 1F etela sauna 1')[2])-g.hi('K12_SAUNA_FLOOR_100x100',2)),  # R189g+: window module opening
  ('SAUNA_DRAIN_EDGE_330','BOTH',330,2,'R61 Liite 9 owner 24.10.2026',
    lambda g:g.hi('K12_SAUNA_FLOOR_100x100',1)-g.hi('C80R2_DR01_K11E_SAUNA_DRAIN_EAST',1)),
  ('SAUNA_DRAIN_EDGE_685','BOTH',685,2,'R61 Liite 9 owner 24.10.2026',
@@ -53,7 +54,14 @@ REG=[
    lambda g:g.lo('HI09_R5_FRAME_HEAD_SCENE1_WHITE',2)-g.hi('K12_KPH_FLOOR_100x100',2)),
 ]
 class G:
-    def __init__(s,R): s.R=R
+    def __init__(s,R,X=None): s.R=R; s.X=X or {}
+    def has(s,p): return any(x['name'].startswith(p) for x in s.R)
+    def opening(s,p):
+        # window module node extras carry the exact frame opening [X0, X1, Z0, Z1] in mm (D-ikkunamoduuli, R189g+)
+        for x in s.ents(p):
+            o=(s.X.get(x['node']) or {}).get('IKK2612COW',{}).get('opening_mm')
+            if o: return o
+        raise KeyError(p)
     def ents(s,p):
         e=[x for x in s.R if x['name'].startswith(p)]
         if not e: raise KeyError(p)
@@ -64,11 +72,12 @@ class G:
 if __name__=='__main__':
     glb,scs,out=sys.argv[1],[int(x) for x in sys.argv[2].split(',')],sys.argv[3]
     sha=hashlib.sha256(open(glb,'rb').read()).hexdigest()
+    raw=open(glb,'rb').read(); jl=int.from_bytes(raw[12:16],'little'); X={i:n.get('extras',{}) for i,n in enumerate(json.loads(raw[20:20+jl])['nodes'])}
     res={'glbSha256':sha,'register':[{'id':r[0],'floors':r[1],'owner':r[2],'tolMm':r[3],'source':r[4]} for r in REG],'views':{}}
     for sc in scs:
         pk='/tmp/om_%s_%d.pkl'%(sha[:8],sc)
         if not os.path.exists(pk): subprocess.run(['python3','-I','/home/claude/r121/rlist.py',glb,str(sc),pk],check=True,capture_output=True)
-        g=G(pickle.load(open(pk,'rb'))); v={}
+        g=G(pickle.load(open(pk,'rb')),X); v={}
         for rid,fl,own,tol,src,f in REG:
             try: v[rid]=round(f(g),2)
             except KeyError as e: v[rid]=None
