@@ -162,19 +162,29 @@ export function initializeMovies(){
     const personal=movies.find(m=>m.id===movie.id);
     // The usual bookmarks remain available without inventing personal Watchlist membership.
     const li=card(personal?{...personal,poster:personal.poster??movie.poster}:movie,index,!!personal,false);
-    delete li.dataset.origin;delete li.dataset.id;li.dataset.gizmoId=movie.id;li.classList.add('gizmo-card');
+    delete li.dataset.origin;delete li.dataset.id;li.dataset.gizmoId=movie.id;li.dataset.gizmoWatched=String(movie.watched);li.classList.add('gizmo-card');
     if(!personal&&movie.feedback!=='rejected'){
       li.append(bookmark('+','IMDb','Queue '+movie.title+' for IMDb Watchlist',()=>{void update({action:'gizmo-personal',id:movie.id,command:'queue'});},'imdb','empty'));
       li.append(bookmark('+','List','Add '+movie.title+' to shortlist',()=>{void update({action:'gizmo-personal',id:movie.id,command:'shortlist'});},'shortlist','empty'));
     }
     const panel=el('div','gizmo-card-panel');
-    const genres=movie.genres.trim();
+    const genres=movie.genres.split(',').map(g=>g.trim()).filter(Boolean).join(', ');
     if(genres)panel.append(el('div','gizmo-categories',genres));
     // Keep a single, very short spoiler-free synopsis. The full data stays private and unchanged.
     const firstSentence=movie.description.trim().split(/(?<=[.!?])\s+/)[0]??'';
     const shortSynopsis=firstSentence.length<=140?firstSentence:firstSentence.slice(0,137).replace(/\s+\S*$/,'')+'…';
     panel.append(el('p','gizmo-synopsis',shortSynopsis));
-    li.append(actionMenu(movie.title,panel));
+    const footer=el('div','gizmo-footer');
+    const setFeedback=(field:string,value:unknown)=>{void updateGizmo({action:'feedback',id:movie.id,field,value});};
+    if(movie.feedback==='rejected'){
+      footer.append(button('Restore','Restore '+movie.title+' to Gizmo',()=>setFeedback('feedback',movie.watched?'favorite':'none'),'text-action'));
+    }else{
+      footer.append(
+        button('Remove','Remove '+movie.title+' from Gizmo',()=>setFeedback('feedback','rejected'),'text-action gizmo-remove'),
+        button(movie.watched?'Undo Watched':'Gizmo Watched',movie.watched?'Undo Gizmo Watched: '+movie.title:'Gizmo Watched: '+movie.title,()=>setFeedback('watchedLiked',!movie.watched),'text-action gizmo-watched')
+      );
+    }
+    footer.append(actionMenu(movie.title,panel));li.append(footer);
     return li;
   }
   function filteredGizmo(){
@@ -275,9 +285,17 @@ export function initializeMovies(){
     }else if(view==='gizmo'){
       const rows=filteredGizmo();visiblePosterIds=[];
       count.textContent=rows.length+' Gizmo movies';
-      grid.replaceChildren(...rows.slice(0,limit).map(gizmoCard));
+      const rejected=gFilter('state')==='rejected';
+      const upcoming=rejected?rows:rows.filter(m=>!m.watched);
+      const watched=rejected?[]:rows.filter(m=>m.watched);
+      grid.replaceChildren(...upcoming.slice(0,limit).map(gizmoCard));
+      if(watched.length){
+        const header=el('li','recommendation-heading');header.dataset.recommendationGroup='gizmo-watched';
+        const title=el('h2','','♥ Gizmo Watched');title.append(el('span','recommendation-count',String(watched.length)));
+        header.append(title);grid.append(header,...watched.slice(0,limit).map(gizmoCard));
+      }
       if(!rows.length)grid.append(el('li','recommendation-empty',gizmoUnavailable?'Gizmo is unavailable. Try refreshing.':gizmoReady?'No matching Gizmo movies.':'Loading Gizmo…'));
-      if(more)more.hidden=rows.length<=limit;
+      if(more)more.hidden=upcoming.length<=limit&&watched.length<=limit;
     }else{
       const displayed=random?filtered:filtered.slice(0,limit);
       visiblePosterIds=displayed.map(m=>m.id);

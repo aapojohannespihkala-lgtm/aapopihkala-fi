@@ -263,7 +263,11 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .card-menu .card-actions {padding:0 8px 6px;border:0;background:transparent;}
   /* Float synopsis above its trigger; opening a card must not resize either card in the row. */
   .gizmo-card:has(.card-menu[open]) {z-index:5;}
-  .gizmo-card .card-menu {position:relative;}
+  .gizmo-footer {position:relative;display:flex;align-items:center;gap:2px;min-height:34px;padding:0 5px;background:#1b1b1b;border:1px solid #3b3b3b;border-top:0;border-radius:0 0 15px 15px;}
+  .gizmo-footer .text-action {min-height:36px;font-size:11px;line-height:1.15;padding:6px 3px;white-space:normal;}
+  .gizmo-footer .gizmo-watched {color:#efb0c1;}
+  .gizmo-card .gizmo-footer .card-menu {position:static;margin-left:auto;border:0;background:transparent;}
+  .gizmo-footer .card-menu > summary {padding:0 3px;min-width:24px;text-align:right;}
   .gizmo-card .card-menu .gizmo-card-panel {position:absolute;bottom:calc(100% + 4px);left:0;right:0;z-index:6;padding:10px 12px;background:#1e1e1e;border:1px solid #555;border-radius:10px;box-shadow:0 6px 20px #000b;color:#e3e3e3;font-size:12px;}
   .gizmo-card .gizmo-categories {margin:0 0 5px;color:#b4b4b4;font-size:11px;}
   .gizmo-card .gizmo-synopsis {margin:0;line-height:1.45;overflow-wrap:anywhere;}
