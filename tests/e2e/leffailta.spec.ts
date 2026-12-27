@@ -363,6 +363,7 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   const a=await imdb.boundingBox(),b=await list.boundingBox();
   expect(a).not.toBeNull();expect(b).not.toBeNull();
   expect(a!.x+a!.width).toBeLessThan(b!.x+1);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
+  expect(a!.width).toBeLessThanOrEqual(36);expect(b!.width).toBeLessThanOrEqual(36);
   await expect(card.getByRole('button',{name:'Edit poster for Discovery film'})).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(card.locator('.card-menu')).not.toHaveAttribute('open','');await openActions(card);await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
@@ -485,7 +486,16 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(page.getByRole('button',{name:'♡ Gizmo',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#movie-filters')).not.toHaveAttribute('open','');
   await expect(page.locator('.gizmo-score')).toHaveCount(0);
-  await expect(cards.first().locator('.gizmo-chip')).toContainText('Gizmo');
+  await expect(cards.first().locator('.film-info .gizmo-chip')).toHaveCount(0);
+  await expect(cards.first().locator('.gizmo-footer .gizmo-chip')).toHaveText('♡ Gizmo');
+  await expect(cards.first().locator('.gizmo-footer .gizmo-chip')).toHaveAttribute('aria-pressed','false');
+  await expect(cards.first().locator('.gizmo-footer .gizmo-remove')).toHaveText('×');
+  await expect(cards.first().locator('.gizmo-footer summary')).toHaveText('ⓘ');
+  await expect(cards.first().locator('.gizmo-footer summary')).toHaveAttribute('aria-label',/Movie information for/);
+  const footerBoxes=await cards.first().locator('.gizmo-footer > *').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
+  expect(footerBoxes).toHaveLength(3);expect(footerBoxes.every(b=>b.w>=24&&b.h>=36)).toBe(true);
+  expect(footerBoxes[0].x+footerBoxes[0].w).toBeLessThanOrEqual(footerBoxes[1].x+1);
+  expect(footerBoxes[1].x+footerBoxes[1].w).toBeLessThanOrEqual(footerBoxes[2].x+1);
   await openFilters(page);
   await expect(cards).toHaveCount(15);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
@@ -509,6 +519,7 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');
   await expect(page.locator('[data-recommendation-group="gizmo-watched"]')).toContainText('Gizmo Watched');
   await expect(liked.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
+  await expect(liked.locator('.gizmo-chip')).toHaveAttribute('aria-pressed','true');
   await expect(cards.last()).toHaveAttribute('data-gizmo-id',rows[14].id);
   expect(g.movies.find(m=>m.id===rows[14].id)).toMatchObject({watched:true,feedback:'favorite'});
   await page.reload();await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();

@@ -88,9 +88,10 @@ export function initializeMovies(){
     const node=el('button',classname,text);node.type='button';node.title=label;node.setAttribute('aria-label',label);
     node.disabled=busy||gizmoBusy;node.addEventListener('click',callback);return node;
   }
-  function actionMenu(title:string,content:HTMLElement){
-    const details=el('details','card-menu'),summary=el('summary','','⋯');
-    summary.setAttribute('aria-label','More actions for '+title);summary.title='More actions';
+  function actionMenu(title:string,content:HTMLElement,icon='⋯'){
+    const details=el('details','card-menu'),summary=el('summary','',icon);
+    const label=icon==='ⓘ'?'Movie information':'More actions';
+    summary.setAttribute('aria-label',label+' for '+title);summary.title=label;
     details.append(summary,content);return details;
   }
   // Overlay buttons stay separate from the poster's link. Text labels and symbols distinguish the two lists.
@@ -121,7 +122,7 @@ export function initializeMovies(){
     const info=el('div','film-info');info.append(el('h2','',title));
     if(manage&&movie.type!=='Movie')info.append(el('div','entry-type',movie.type));
     const gizmo=manage?gizmos.find(g=>g.id===movie.id&&g.feedback!=='rejected'):undefined;
-    if(gizmo)info.append(el('span','gizmo-chip',(gizmo.feedback==='favorite'?'♥':'♡')+' Gizmo'));
+    if(gizmo&&showPersonalText)info.append(el('span','gizmo-chip',(gizmo.feedback==='favorite'?'♥':'♡')+' Gizmo'));
     const meta=el('div','metadata');const rating=el('span','','IMDb ');rating.append(el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)+'/10'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));info.append(meta);link.append(art,info);li.append(link);
     if(ownerActions){
       // Left: separate IMDb queue, visibly pending until the actual IMDb addition is confirmed.
@@ -177,14 +178,14 @@ export function initializeMovies(){
     const footer=el('div','gizmo-footer');
     const setFeedback=(field:string,value:unknown)=>{void updateGizmo({action:'feedback',id:movie.id,field,value});};
     if(movie.feedback==='rejected'){
-      footer.append(button('Restore','Restore '+movie.title+' to Gizmo',()=>setFeedback('feedback',movie.watched?'favorite':'none'),'text-action'));
+      footer.append(button('↶','Restore '+movie.title+' to Gizmo',()=>setFeedback('feedback',movie.watched?'favorite':'none'),'text-action gizmo-remove'));
     }else{
-      footer.append(
-        button('Remove','Remove '+movie.title+' from Gizmo',()=>setFeedback('feedback','rejected'),'text-action gizmo-remove'),
-        button(movie.watched?'Undo Watched':'Gizmo Watched',movie.watched?'Undo Gizmo Watched: '+movie.title:'Gizmo Watched: '+movie.title,()=>setFeedback('watchedLiked',!movie.watched),'text-action gizmo-watched')
-      );
+      const heart=button('',movie.watched?'Undo Gizmo Watched: '+movie.title:'Gizmo Watched: '+movie.title,()=>setFeedback('watchedLiked',!movie.watched),'text-action gizmo-watched gizmo-chip');
+      const symbol=el('span','gizmo-heart',movie.watched?'♥':'♡');symbol.setAttribute('aria-hidden','true');
+      heart.append(symbol,el('span','gizmo-label',' Gizmo'));heart.setAttribute('aria-pressed',String(movie.watched));
+      footer.append(button('×','Remove '+movie.title+' from Gizmo',()=>setFeedback('feedback','rejected'),'text-action gizmo-remove'),heart);
     }
-    footer.append(actionMenu(movie.title,panel));li.append(footer);
+    footer.append(actionMenu(movie.title,panel,'ⓘ'));li.append(footer);
     return li;
   }
   function filteredGizmo(){
