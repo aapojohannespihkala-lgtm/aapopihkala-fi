@@ -32,7 +32,16 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   };
   await page.setViewportSize({width:1440,height:900});
   await expectFullPoster();
+  expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(6);
+  await page.setViewportSize({width:1280,height:900});
+  await expectFullPoster();
+  expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(5);
+  await page.setViewportSize({width:1024,height:768});
+  await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+  await page.setViewportSize({width:800,height:720});
+  await expectFullPoster();
+  expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
   await page.setViewportSize({width:390,height:844});
   await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
