@@ -463,7 +463,7 @@ test('Gizmo uses weighted compatibility and independent private storage and feed
   expect((await handleMoviesRequest(new Request(pub),env,deny).then(r=>r.json())).movies).toHaveLength(15);
   expect((await handleMoviesRequest(new Request(gp),env,allow).then(r=>r.json())).catalog.movies[0].watched).toBe(true);
 });
-test('Gizmo rotates six picks, displays compatibility and saves only Gizmo feedback',async({page})=>{
+test('Gizmo rotates six picks and opens a compact, non-resizing genre and synopsis panel',async({page})=>{
   const rows=Array.from({length:15},(_,i)=>gizmoFixture(i));
   let g=mergeGizmo(initialGizmo(),rows)!;const personal=initialCatalog();
   let writes=0, personalWrites=0;
@@ -491,9 +491,17 @@ test('Gizmo rotates six picks, displays compatibility and saves only Gizmo feedb
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('');
   await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');await page.locator('#movie-filters > summary').click();
-  await openActions(cards.first());await cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'}).click();await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');await openActions(cards.first());await expect(cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'})).toHaveAttribute('aria-pressed','true');
-  await cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'}).selectOption('5');
-  await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');await openActions(cards.first());await expect(cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'})).toHaveValue('5');
-  expect(writes).toBe(2);expect(personalWrites).toBe(0);
+  const firstHeight=(await cards.first().boundingBox())!.height;
+  const secondHeight=(await cards.nth(1).boundingBox())!.height;
+  await openActions(cards.first());
+  const panel=cards.first().locator('.gizmo-card-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.gizmo-categories')).toHaveText('Adventure, Comedy');
+  await expect(panel.locator('.gizmo-synopsis')).toHaveText('An adventure begins.');
+  await expect(panel).not.toContainText('Why It Fits Gizmo');
+  await expect(panel.locator('button,select')).toHaveCount(0);
+  expect((await cards.first().boundingBox())!.height).toBeCloseTo(firstHeight,0);
+  expect((await cards.nth(1).boundingBox())!.height).toBeCloseTo(secondHeight,0);
+  expect(writes).toBe(0);expect(personalWrites).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
