@@ -258,8 +258,8 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await page.setViewportSize({width:390,height:844});
   await page.goto('/current/movies/manage/');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  await expect(page.getByRole('heading',{name:/Top Picks/})).toBeVisible();
-  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  await expect(page.locator('[data-recommendation-group="discovery"] h2')).toBeVisible();
+  await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await page.locator('#movie-order').selectOption('rating');
@@ -267,10 +267,10 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
   await page.getByRole('searchbox',{name:'Search movies'}).fill('watchlist');
   await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
-  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:'Library',exact:true}).click();
-  await expect(page.getByRole('heading',{name:/Top Picks/})).toHaveCount(0);
+  await expect(page.locator('[data-recommendation-group="discovery"] h2')).toHaveCount(0);
 });
 
 test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
@@ -383,10 +383,46 @@ test('Newest six discoveries expand and collapse independently of Watchlist sort
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
   await page.locator('#movie-order').selectOption('rating');
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
-  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   await page.getByRole('button',{name:'Show all 9 Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(9);
   await page.getByRole('button',{name:'Show latest 6 Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(6);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('Watchlist picks draw six from the entire eligible movie library and refresh without repeats',async({page})=>{
+  const movies:Movie[]=Array.from({length:42},(_,i)=>({
+    id:'tt'+String(91100000+i),title:'Eligible '+i,year:2000,rating:7.8,runtime:95,type:'Movie',genres:['Comedy','Animation','Mystery','Drama'][i%4],poster:null,
+    status:i===0?'suggested':'library'
+  }));
+  const invalid:Movie[]=[
+    {...movies[0],id:'tt91200001',title:'Watched title',status:'watched'},
+    {...movies[0],id:'tt91200002',title:'Dismissed title',status:'dismissed'},
+    {...movies[0],id:'tt91200003',title:'Shortlisted title',status:'shortlist'},
+    {...movies[0],id:'tt91200004',title:'Show',type:'TV Series',status:'library'},
+    {...movies[0],id:'tt91200005',title:'Outside discovery',origin:'discovery',status:'suggested'}
+  ];
+  const catalog:Catalog={version:1,movies:[...movies,...invalid]};let writes=0;
+  await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  const picks=page.locator('li[data-origin="watchlist"]');
+  const ids=()=>picks.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  await expect(picks).toHaveCount(6);
+  await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
+  const first=await ids();expect(first.every(id=>movies.some(m=>m.id===id))).toBe(true);
+  expect(first.some(id=>id!==movies[0].id)).toBe(true);
+  await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
+  expect(new Set(first).size).toBe(6);
+  await page.locator('#movie-order').selectOption('rating');
+  expect(await ids()).toEqual(first);
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(picks).toHaveCount(6);
+  const second=await ids();expect(second.every(id=>!first.includes(id))).toBe(true);
+  await expect(page.getByRole('button',{name:'Show more',exact:true})).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(writes).toBe(0);
 });
