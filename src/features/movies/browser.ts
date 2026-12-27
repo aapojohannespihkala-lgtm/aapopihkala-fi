@@ -1,4 +1,4 @@
-import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord} from './catalog';
+import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup} from './catalog';
 type View='shortlist'|'library'|'suggested'|'watched'|'random';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
 // Sample without replacement from the whole eligible pool. Prefer fresh titles on reroll.
@@ -26,8 +26,11 @@ export function initializeMovies(){
   const type=root.querySelector<HTMLSelectElement>('#title-type');
   const more=root.querySelector<HTMLButtonElement>('#movies-more');
   const dialog=root.querySelector<HTMLDialogElement>('#poster-editor');
+  const posterSync=root.querySelector<HTMLButtonElement>('#poster-sync');
+  const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
   let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false,posterId='';
   let randomIds:string[]=[],lastRandomSize=0,priorFilters:{search:string;type:string}|null=null;
+  let posterLookupEnabled=false,posterRunning=false,posterPaused=false,posterTimer:ReturnType<typeof setTimeout>|undefined,visiblePosterIds:string[]=[];
   const tell=(text:string,error=false)=>{notice.textContent=text;notice.dataset.error=String(error);};
   function el<K extends keyof HTMLElementTagNameMap>(tag:K,classname?:string,text?:string){
     const node=document.createElement(tag);if(classname)node.className=classname;if(text)node.textContent=text;return node;
@@ -101,19 +104,70 @@ export function initializeMovies(){
     count.textContent=random?filtered.length+' random '+(type?.value==='movies'?'movies':'titles')+' · '+eligible.length+' eligible · '+movies.length+' titles total':
       filtered.length+' '+(view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
     order.closest('.sorting')?.toggleAttribute('hidden',random);
-    grid.replaceChildren(...(random?filtered:filtered.slice(0,limit)).map(card));
+    const displayed=random?filtered:filtered.slice(0,limit);
+    visiblePosterIds=displayed.map(m=>m.id);
+    grid.replaceChildren(...displayed.map(card));
     if(!filtered.length)grid.append(el('li','placeholder','No titles in this view.'));
     if(more)more.hidden=random||filtered.length<=limit;
     root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(node=>{
       node.setAttribute('aria-pressed',String(node.dataset.view===view));
       if(node.dataset.view==='random')node.textContent=random?'Shuffle again':'Shuffle';
     });
+    refreshPosterButton();
+    queueVisiblePosters();
+  }
+  function refreshPosterButton(){
+    if(!posterSync)return;
+    const pending=movies.filter(m=>needsPosterLookup(m)).length;
+    posterSync.textContent=posterRunning?'Stop poster lookup':'Fill missing posters ('+pending+')';
+    posterSync.disabled=!posterLookupEnabled||(!posterRunning&&pending===0);
+    if(posterStatus&&!posterRunning&&!posterPaused)posterStatus.textContent=posterLookupEnabled?
+      movies.filter(m=>!!m.poster).length+' of '+movies.length+' titles have posters'+(pending?' · '+pending+' left to look up':' · lookup complete'):'TMDB poster lookup is not configured.';
+  }
+  function queueVisiblePosters(){
+    clearTimeout(posterTimer);
+    if(!manage||!posterLookupEnabled||posterRunning||posterPaused||busy||!movies.some(m=>visiblePosterIds.includes(m.id)&&needsPosterLookup(m)))return;
+    posterTimer=setTimeout(()=>{if(!busy&&!posterRunning&&!posterPaused)void fillPosters(false);},350);
+  }
+  const pause=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
+  async function fillPosters(all:boolean){
+    if(!manage||!posterLookupEnabled||posterRunning)return;
+    posterRunning=true;posterPaused=false;refreshPosterButton();
+    let found=0,notFound=0;
+    try{
+      while(!posterPaused){
+        if(busy){await pause(400);continue;}
+        const pool=all?movies:movies.filter(m=>visiblePosterIds.includes(m.id));
+        const ids=pool.filter(m=>needsPosterLookup(m)).slice(0,8).map(m=>m.id);
+        if(!ids.length)break;
+        busy=true;render();
+        if(posterStatus)posterStatus.textContent='Looking up posters… '+found+' found, '+notFound+' unavailable; '+movies.filter(m=>!!m.poster).length+' / '+movies.length+' with images.';
+        try{
+          const res=await fetch(api,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'lookup-posters',ids,revision})});
+          if(res.status===409){await load();throw new Error('Library changed in another tab. Resume poster lookup to continue.');}
+          if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Poster lookup unavailable. Try again later.');}
+          const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean;posterLookup?:{checked:number;found:number;notFound:number;retry:number}};
+          movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;
+          found+=data.posterLookup?.found??0;notFound+=data.posterLookup?.notFound??0;
+          if(data.posterLookup?.retry)throw new Error('Some TMDB lookups temporarily unavailable. Resume later; completed work was saved.');
+        }finally{busy=false;render();}
+        // Keep the batch throughput below the upstream limit and leave a gap for editing.
+        await pause(450);
+      }
+    }catch(error){
+      posterPaused=true;
+      if(posterStatus)posterStatus.textContent=error instanceof Error?error.message:'Poster lookup paused.';
+    }finally{
+      posterRunning=false;busy=false;render();
+      if(posterStatus&&!posterPaused)posterStatus.textContent=movies.filter(m=>!!m.poster).length+' of '+movies.length+' titles have posters · '+found+' new'+(notFound?', '+notFound+' unavailable':'')+'.';
+      else if(posterStatus&&posterStatus.textContent?.startsWith('Pausing'))posterStatus.textContent='Poster lookup paused. Completed posters are saved.';
+    }
   }
   async function load(){
     const res=await fetch(api,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
     if(!res.ok)throw new Error('Could not load movies ('+res.status+').');
     const data=await res.json();
-    if(manage){movies=data.catalog.movies as Movie[];revision=data.revision as string|null;}
+    if(manage){movies=data.catalog.movies as Movie[];revision=data.revision as string|null;posterLookupEnabled=data.posterLookupEnabled===true;}
     else movies=(data.movies as PublicMovie[]).map(movie=>({...movie,type:'Movie',genres:'',status:'shortlist'}));
     render();
   }
@@ -124,8 +178,9 @@ export function initializeMovies(){
       const res=await fetch(api,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...change,revision})});
       if(res.status===409){await load();tell('The library changed in another tab. Please retry.',true);return;}
       if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Could not save changes.');}
-      const data=await res.json() as {catalog:Catalog;revision:string|null};
-      movies=data.catalog.movies;revision=data.revision;tell('Saved.');
+      const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean};
+      movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;tell('Saved.');
+      if(change.action==='import'&&posterLookupEnabled&&!posterPaused)setTimeout(()=>{if(!posterRunning&&!busy&&!posterPaused)void fillPosters(true);},150);
     }catch(error){tell(error instanceof Error?error.message:'Could not save changes.',true);}
     finally{busy=false;render();}
   }
@@ -154,6 +209,7 @@ export function initializeMovies(){
   type?.addEventListener('change',()=>{limit=48;if(view==='random')drawRandom();render()});
   window.addEventListener('resize',()=>{if(view==='random'&&randomSize()!==lastRandomSize)render()});
   more?.addEventListener('click',()=>{limit+=48;render()});
+  posterSync?.addEventListener('click',()=>{if(posterRunning){posterPaused=true;if(posterStatus)posterStatus.textContent='Pausing after the current batch…';}else{posterPaused=false;void fillPosters(true);}});
   root.querySelector<HTMLFormElement>('#movie-import')?.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;
     const file=root.querySelector<HTMLInputElement>('#movie-file')?.files?.[0];
