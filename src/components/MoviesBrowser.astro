@@ -27,6 +27,7 @@ const {manage=false}=Astro.props;
       <button type="button" data-view="shortlist" aria-pressed="true">Shortlist</button>
       <button type="button" data-view="library" aria-pressed="false">Library</button>
       <button type="button" data-view="suggested" aria-pressed="false">Suggestions</button>
+      <button type="button" data-view="imdb-queue" aria-pressed="false">IMDb Queue (0)</button>
       <button type="button" data-view="watched" aria-pressed="false">Watched</button>
       <button type="button" data-view="random" aria-pressed="false" title="Random picks from the entire unwatched collection">Shuffle</button>
     </nav>
@@ -43,6 +44,7 @@ const {manage=false}=Astro.props;
     </form>
     <p>Imports add or update titles by IMDb ID without deleting anything. Watched and dismissed decisions are preserved. Choose Top Picks for new discoveries outside your IMDb lists. Private notes and personal ratings in the original CSV are not imported.</p>
   </details>}
+  {manage&&<p class="queue-help" id="imdb-queue-help" hidden>These requests are pending, not yet on IMDb. Open a movie to save it on IMDb, then confirm saved here only after IMDb shows the Watchlist checkmark. You can also leave the queue for Simpanssi to process.</p>}
   <p class="notice" id="movies-notice" aria-live="polite"></p>
   <ul class="films" aria-label="Movie night candidates" id="movie-grid"></ul>
   {manage&&<button class="more" id="movies-more" type="button" hidden>Show more</button>}
@@ -140,6 +142,11 @@ const {manage=false}=Astro.props;
   .poster-placeholder-year { color:#b5b5b5; font-size:13px; }
   .entry-type { font-size:12px;color:#b1b1b1; }
   .poster-button { font-size:11px; }
+  .imdb-add { border-color:#dfb742; color:#f5cd70; }
+  .imdb-queued { border-color:#876f40; color:#f5cd70; }
+  .imdb-confirm { border-color:#759c77; color:#a0e2a2; }
+  .imdb-saved { font-size:12px; color:#a0e2a2; padding:8px 0; }
+  .queue-help { font-size:13px; color:#bbb; margin:0 0 12px; }
   .poster-sync-panel { display:flex; flex-wrap:wrap; align-items:center; gap:9px 14px; margin:0 0 16px; }
   #poster-sync-status { color:#b5b5b5; font-size:13px; }
   #poster-sync:disabled { opacity:.55; cursor:default; }

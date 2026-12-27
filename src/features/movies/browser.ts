@@ -1,5 +1,5 @@
 import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup} from './catalog';
-type View='shortlist'|'library'|'suggested'|'watched'|'random';
+type View='shortlist'|'library'|'suggested'|'watched'|'random'|'imdb-queue';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
 // Sample without replacement from the whole eligible pool. Prefer fresh titles on reroll.
 export function sampleMovieIds(pool:readonly Movie[],size:number,previous:readonly string[]=[]):string[]{
@@ -67,6 +67,18 @@ export function initializeMovies(){
       if(movie.status!=='watched')actions.append(button('✓ Watched','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});}));
       else actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});}));
       if(movie.status==='dismissed')actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});}));
+      if(movie.origin==='discovery'){
+        if(movie.imdbWatchlist==='queued'){
+          actions.append(button('× Queued','Cancel IMDb Watchlist request for '+movie.title,()=>{void update({action:'imdb-watchlist',id:movie.id,command:'cancel'});},'action-button imdb-queued'));
+          if(view==='imdb-queue')actions.append(button('Confirm saved','Confirm '+movie.title+' was saved on IMDb',()=>{
+            if(window.confirm('Only confirm after IMDb shows the title on your Watchlist. Confirm saved?'))void update({action:'imdb-watchlist',id:movie.id,command:'confirm'});
+          },'action-button imdb-confirm'));
+        }else if(movie.imdbWatchlist==='saved'){
+          actions.append(el('span','imdb-saved','✓ On IMDb Watchlist'));
+        }else if(movie.status!=='watched'&&movie.status!=='dismissed'){
+          actions.append(button('+ IMDb Watchlist','Queue '+movie.title+' for IMDb Watchlist',()=>{void update({action:'imdb-watchlist',id:movie.id,command:'queue'});},'action-button imdb-add'));
+        }
+      }
       if(dialog)actions.append(button(movie.poster?'Edit poster':'Set poster','Edit poster for '+movie.title,()=>{posterId=movie.id;root.querySelector<HTMLInputElement>('#poster-url')!.value=movie.poster??'';dialog.showModal();},'poster-button'));
       li.append(actions);
     }
@@ -75,8 +87,8 @@ export function initializeMovies(){
   function matchingMovies(){
     const term=search?.value.trim().toLowerCase()??'';
     return movies.filter(m=>{
-      const matchView=view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed':m.status===view;
-      const matchType=type?.value!=='movies'||m.type==='Movie'||m.type==='TV Movie';
+      const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed':m.status===view;
+      const matchType=view==='imdb-queue'||type?.value!=='movies'||m.type==='Movie'||m.type==='TV Movie';
       return matchView&&matchType&&(!term||[m.title,m.genres,m.year??''].join(' ').toLowerCase().includes(term));
     });
   }
@@ -103,8 +115,10 @@ export function initializeMovies(){
     }
     const lengths=filtered.flatMap(m=>m.runtime===null?[]:[m.runtime]);
     count.textContent=random?filtered.length+' random '+(type?.value==='movies'?'movies':'titles')+' · '+eligible.length+' eligible · '+movies.length+' titles total':
-      filtered.length+' '+(view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
+      filtered.length+' '+(view==='imdb-queue'?'pending IMDb Watchlist requests':view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
     order.closest('.sorting')?.toggleAttribute('hidden',random);
+    const queueHelp=root.querySelector<HTMLElement>('#imdb-queue-help');
+    if(queueHelp)queueHelp.hidden=view!=='imdb-queue';
     if(manage&&view==='suggested'){
       const discoveries=filtered.filter(m=>m.origin==='discovery');
       const watchlist=filtered.filter(m=>m.origin!=='discovery');
@@ -133,12 +147,13 @@ export function initializeMovies(){
       const displayed=random?filtered:filtered.slice(0,limit);
       visiblePosterIds=displayed.map(m=>m.id);
       grid.replaceChildren(...displayed.map(card));
-      if(!filtered.length)grid.append(el('li','placeholder','No titles in this view.'));
+      if(!filtered.length)grid.append(el('li','placeholder',view==='imdb-queue'?'No pending IMDb Watchlist requests.':'No titles in this view.'));
       if(more)more.hidden=random||filtered.length<=limit;
     }
     root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(node=>{
       node.setAttribute('aria-pressed',String(node.dataset.view===view));
       if(node.dataset.view==='random')node.textContent=random?'Shuffle again':'Shuffle';
+      if(node.dataset.view==='imdb-queue')node.textContent='IMDb Queue ('+movies.filter(m=>m.imdbWatchlist==='queued').length+')';
     });
     refreshPosterButton();
     queueVisiblePosters();
@@ -206,7 +221,7 @@ export function initializeMovies(){
       if(res.status===409){await load();tell('The library changed in another tab. Please retry.',true);return;}
       if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Could not save changes.');}
       const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean};
-      movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;tell('Saved.');
+      movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;tell(change.action==='imdb-watchlist'?(change.command==='queue'?'Queued for IMDb. Not added yet.':change.command==='cancel'?'IMDb request cancelled.':'IMDb save confirmed.'):'Saved.');
       if(change.action==='import'&&posterLookupEnabled&&!posterPaused)setTimeout(()=>{if(!posterRunning&&!busy&&!posterPaused)void fillPosters(true);},150);
     }catch(error){tell(error instanceof Error?error.message:'Could not save changes.',true);}
     finally{busy=false;render();}
@@ -228,6 +243,7 @@ export function initializeMovies(){
         priorFilters=null;
       }
       view=next;
+      if(next==='imdb-queue'&&search)search.value='';
     }
     limit=48;render();
   }));

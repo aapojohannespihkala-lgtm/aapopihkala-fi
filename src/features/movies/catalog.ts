@@ -1,5 +1,7 @@
 export type MovieStatus = 'library' | 'shortlist' | 'suggested' | 'watched' | 'dismissed';
-export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number; origin?: 'discovery' };
+export type ImdbWatchlistState = 'queued' | 'saved';
+export type ImdbWatchlistAction = 'queue' | 'cancel' | 'confirm';
+export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number; origin?: 'discovery'; imdbWatchlist?: ImdbWatchlistState };
 export type Catalog = { version: 1; movies: Movie[] };
 export const seedMovies: Movie[] = [
   {
@@ -185,7 +187,7 @@ export function cleanMovie(row: unknown, status: MovieStatus = 'library', persis
   const title=text(row.title,300);
   if (!title) return null;
   const checkedAt=persisted?num(row.posterCheckedAt,1,4102444800000):null;
-  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{}),...(persisted&&row.origin==='discovery'?{origin:'discovery' as const}:{})};
+  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{}),...(persisted&&row.origin==='discovery'?{origin:'discovery' as const,...(row.imdbWatchlist==='queued'||row.imdbWatchlist==='saved'?{imdbWatchlist:row.imdbWatchlist}:{})}:{})};
 }
 export function mergeImport(current: Catalog, source: unknown[], kind: 'library' | 'suggested' | 'discovery'): Catalog | null {
   const newStatus=kind==='discovery'?'suggested':kind;
@@ -199,7 +201,7 @@ export function mergeImport(current: Catalog, source: unknown[], kind: 'library'
     // but never resurrect watched, dismissed or already shortlisted titles.
     const status = existing && kind === 'suggested' && existing.status === 'library'
       ? 'suggested' : existing?.status ?? newStatus;
-    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const}:{})});
+    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const}:{}),...(existing?.imdbWatchlist?{imdbWatchlist:existing.imdbWatchlist}:{})});
   }
   return next.size <= 3000 ? {version:1,movies:[...next.values()]} : null;
 }
@@ -208,6 +210,27 @@ export function setMovieStatus(catalog: Catalog,id: string,status: MovieStatus):
   if (!match) return null;
   if(match.status===status) return catalog;
   return {version:1,movies:[...catalog.movies.filter(m=>m.id!==id),{...match,status}]};
+}
+// Queue state is separate from shortlist/watched decisions. It is not a claim that IMDb changed.
+export function setImdbWatchlist(catalog:Catalog,id:string,action:ImdbWatchlistAction):Catalog|null {
+  const match=catalog.movies.find(m=>m.id===id);
+  if(!match||match.origin!=='discovery')return null;
+  let imdbWatchlist:ImdbWatchlistState|undefined;
+  if(action==='queue'){
+    if(match.imdbWatchlist==='saved'||match.status==='watched'||match.status==='dismissed')return null;
+    imdbWatchlist='queued';
+  }else if(action==='cancel'){
+    if(match.imdbWatchlist!=='queued')return null;
+    imdbWatchlist=undefined;
+  }else if(action==='confirm'){
+    if(match.imdbWatchlist!=='queued')return null;
+    imdbWatchlist='saved';
+  }else return null;
+  return {version:1,movies:catalog.movies.map(m=>{
+    if(m.id!==id)return m;
+    const {imdbWatchlist:prior,...rest}=m;
+    return imdbWatchlist?{...rest,imdbWatchlist}:rest;
+  })};
 }
 export function publicShortlist(catalog: Catalog) {
   return catalog.movies.filter(m=>m.status==='shortlist').map(({id,title,year,rating,runtime,poster})=>({id,title,year,rating,runtime,poster}));

@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,cleanPoster,cleanMovie,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -271,4 +271,68 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:'Library',exact:true}).click();
   await expect(page.getByRole('heading',{name:/Top Picks/})).toHaveCount(0);
+});
+
+test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
+  const id='tt91001002';
+  let catalog=mergeImport(initialCatalog(),[{id,title:'New discovery'}],'discovery')!;
+  expect(setImdbWatchlist(catalog,catalog.movies[0].id,'queue')).toBeNull();
+  expect(setImdbWatchlist(catalog,id,'confirm')).toBeNull();
+  const queued=setImdbWatchlist(catalog,id,'queue')!;
+  expect(queued.movies.find(m=>m.id===id)).toMatchObject({status:'suggested',imdbWatchlist:'queued'});
+  expect(cleanMovie(queued.movies.find(m=>m.id===id),'suggested',true)?.imdbWatchlist).toBe('queued');
+  expect(cleanMovie(queued.movies.find(m=>m.id===id))?.imdbWatchlist).toBeUndefined();
+  expect(mergeImport(queued,[{id,title:'New discovery'}],'discovery')!.movies.find(m=>m.id===id)?.imdbWatchlist).toBe('queued');
+  const shortlisted=setMovieStatus(queued,id,'shortlist')!;
+  expect(publicShortlist(shortlisted).find(m=>m.id===id)).not.toHaveProperty('imdbWatchlist');
+  expect(setImdbWatchlist(shortlisted,id,'cancel')!.movies.find(m=>m.id===id)?.imdbWatchlist).toBeUndefined();
+  let content=JSON.stringify(shortlisted),version=1;
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_BUCKET:{
+    get:async()=>({size:content.length,httpEtag:'"v'+version+'"',text:async()=>content}),
+    put:async(_key,value,opts)=>{if(opts.onlyIf.get('If-Match')!=='"v'+version+'"')return null;content=value;version++;return {};}
+  }};
+  const manage='https://aapopihkala.fi/current/movies/manage/api/library';
+  const post=()=>new Request(manage,{method:'POST',headers:{Origin:'https://aapopihkala.fi','Content-Type':'application/json'},body:JSON.stringify({revision:'"v1"',action:'imdb-watchlist',id,command:'confirm'})});
+  expect(await handleMoviesRequest(post(),env,async()=>false).then(r=>r.status)).toBe(404);
+  const saved=await handleMoviesRequest(post(),env,async()=>true);
+  expect(saved.status).toBe(200);
+  catalog=(await saved.json()).catalog;
+  expect(catalog.movies.find(m=>m.id===id)).toMatchObject({status:'shortlist',imdbWatchlist:'saved'});
+  expect(setImdbWatchlist(catalog,id,'queue')).toBeNull();
+  expect(await handleMoviesRequest(post(),env,async()=>true).then(r=>r.status)).toBe(409);
+  expect(publicShortlist(catalog).find(m=>m.id===id)).not.toHaveProperty('imdbWatchlist');
+});
+
+test('owner can queue, cancel and confirm IMDb discoveries without changing shortlist',async({page})=>{
+  const id='tt91001002';
+  let catalog=mergeImport(initialCatalog(),[{id,title:'New discovery',year:2002,type:'Movie'}],'discovery')!;
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();expect(change.action).toBe('imdb-watchlist');
+      catalog=setImdbWatchlist(catalog,change.id,change.command)!;
+    }
+    await route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await page.getByRole('button',{name:'Queue New discovery for IMDb Watchlist'}).click();
+  await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
+  await expect(page.locator('#movies-notice')).toHaveText('Queued for IMDb. Not added yet.');
+  await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
+  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button',{name:'Cancel IMDb Watchlist request for New discovery'}).click();
+  await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await page.getByRole('button',{name:'Queue New discovery for IMDb Watchlist'}).click();
+  await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
+  await page.reload();
+  await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Confirm New discovery was saved on IMDb'}).click();
+  await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await expect(page.getByText('✓ On IMDb Watchlist',{exact:true})).toBeVisible();
+  expect(publicShortlist(catalog)).toHaveLength(15);
 });
