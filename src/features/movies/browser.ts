@@ -12,6 +12,42 @@ export function sampleMovieIds(pool:readonly Movie[],size:number,previous:readon
   }
   return candidates.slice(0,n).map(m=>m.id);
 }
+// A rotating, weighted selection from the entire original unwatched movie pool.
+const watchlistCandidate=(m:Movie)=>m.origin!=='discovery'&&(m.status==='library'||m.status==='suggested')&&(m.type==='Movie'||m.type==='TV Movie');
+const movieGenres=(m:Movie)=>m.genres.toLowerCase().split(',').map(g=>g.trim()).filter(Boolean);
+const preferredGenres=new Set(['animation','comedy','crime','fantasy','mystery','sci-fi','science fiction','thriller']);
+export function curateWatchlist(pool:readonly Movie[],size=6,previous:readonly string[]=[],randomFor:(id:string)=>number=()=>Math.random()):Movie[]{
+  const old=new Set(previous);
+  const ranked=pool.filter(watchlistCandidate).map(movie=>{
+    const genres=movieGenres(movie);
+    const rating=movie.rating??0,runtime=movie.runtime??0;
+    const preferred=rating>=6.5&&runtime>=70&&runtime<=125;
+    // Favor strong ratings, manageable runtime and distinctive genres, but no hard genre filter.
+    const weight=(1+Math.max(0,rating-6.5)*.8)*(runtime>=75&&runtime<=115?1.35:1)*(genres.some(g=>preferredGenres.has(g))?1.8:1);
+    const key=-Math.log(Math.max(Number.EPSILON,Math.min(1,randomFor(movie.id))))/weight;
+    return {movie,genre:genres[0]??'',tier:preferred?0:1,repeat:old.has(movie.id)?1:0,key};
+  }).sort((a,b)=>a.tier-b.tier||a.repeat-b.repeat||a.key-b.key);
+  const picks:Movie[]=[],selected=new Set<string>(),genres=new Map<string,number>();
+  // Soft diversity cap; relax it before settling for something outside the preferred tier.
+  for(const tier of [0,1])for(const repeat of [0,1])for(const relax of [false,true]){
+    for(const entry of ranked){
+      if(picks.length>=size)return picks;
+      if(entry.tier!==tier||entry.repeat!==repeat||selected.has(entry.movie.id))continue;
+      if(!relax&&entry.genre&&(genres.get(entry.genre)??0)>=2)continue;
+      picks.push(entry.movie);selected.add(entry.movie.id);
+      if(entry.genre)genres.set(entry.genre,(genres.get(entry.genre)??0)+1);
+    }
+  }
+  return picks;
+}
+const recentPicksKey='movies-recent-watchlist-picks';
+const suggestionViewKey='movies-suggestions-view';
+function restoreRecentPicks():string[]{
+  try{const value:unknown=JSON.parse(sessionStorage.getItem(recentPicksKey)??'[]');return Array.isArray(value)?value.filter((v):v is string=>typeof v==='string'):[];}catch{return [];}
+}
+function restoreSuggestionsOnReload(){
+  try{return performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload')&&sessionStorage.getItem(suggestionViewKey)==='yes';}catch{return false;}
+}
 export function initializeMovies(){
   const found=document.querySelector<HTMLElement>('.cinema[data-manage]');
   if(!found)return;
@@ -29,6 +65,9 @@ export function initializeMovies(){
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
   let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false;
   let showAllDiscoveries=false;
+  const previousWatchlistIds=manage?restoreRecentPicks():[],watchlistRandom=new Map<string,number>();
+  const stableRandom=(id:string)=>{let value=watchlistRandom.get(id);if(value===undefined){value=Math.random();watchlistRandom.set(id,value);}return value;};
+  if(manage&&restoreSuggestionsOnReload())view='suggested';
   let randomIds:string[]=[],lastRandomSize=0,priorFilters:{search:string;type:string}|null=null;
   let posterLookupEnabled=false,posterRunning=false,posterPaused=false,posterTimer:ReturnType<typeof setTimeout>|undefined,visiblePosterIds:string[]=[];
   const tell=(text:string,error=false)=>{notice.textContent=text;notice.dataset.error=String(error);};
@@ -102,7 +141,7 @@ export function initializeMovies(){
   function matchingMovies(){
     const term=search?.value.trim().toLowerCase()??'';
     return movies.filter(m=>{
-      const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed':m.status===view;
+      const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed'||(m.origin!=='discovery'&&m.status==='suggested'):view==='suggested'?(m.origin==='discovery'&&m.status==='suggested')||watchlistCandidate(m):m.status===view;
       const matchType=view==='imdb-queue'||type?.value!=='movies'||m.type==='Movie'||m.type==='TV Movie';
       return matchView&&matchType&&(!term||[m.title,m.genres,m.year??''].join(' ').toLowerCase().includes(term));
     });
@@ -138,10 +177,13 @@ export function initializeMovies(){
       // Use catalog insertion order for legacy discoveries, independent of the general sort menu.
       const eligibleIds=new Set(eligible.map(m=>m.id));
       const discoveries=newestDiscoveries(movies).filter(m=>eligibleIds.has(m.id));
-      const watchlist=filtered.filter(m=>m.origin!=='discovery');
+      const watchlist=curateWatchlist(eligible,6,previousWatchlistIds,stableRandom);
+      // Search affects only the current view; remember the full roster so a reload draws fresh choices.
+      if(!search?.value.trim())try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.map(m=>m.id)));}catch{}
+      count.textContent=discoveries.length+' new discoveries · '+watchlist.length+' Watchlist picks';
       const groups=[
         {key:'discovery',title:'Top Picks',description:'Latest additions beyond your IMDb lists · newest first',movies:discoveries},
-        {key:'watchlist',title:'From Your Watchlist',description:'Recommendations from your existing collection',movies:watchlist},
+        {key:'watchlist',title:'Top Picks from Your Watchlist',description:'A curated selection from your unwatched movies · refresh for new picks',movies:watchlist},
       ];
       const children:HTMLElement[]=[];
       const displayed:Movie[]=[];
@@ -152,7 +194,7 @@ export function initializeMovies(){
         heading.append(el('span','recommendation-count',String(group.movies.length)));
         header.append(heading,el('p','',group.description));
         children.push(header);
-        const selection=group.key==='discovery'?(showAllDiscoveries?group.movies:group.movies.slice(0,6)):group.movies.slice(0,limit);
+        const selection=group.key==='discovery'?(showAllDiscoveries?group.movies:group.movies.slice(0,6)):group.movies;
         displayed.push(...selection);
         children.push(...selection.map(card));
         if(!selection.length)children.push(el('li','recommendation-empty','No titles in this section.'));
@@ -168,7 +210,7 @@ export function initializeMovies(){
       }
       visiblePosterIds=displayed.map(m=>m.id);
       grid.replaceChildren(...children);
-      if(more)more.hidden=watchlist.length<=limit;
+      if(more)more.hidden=true;
     }else{
       const displayed=random?filtered:filtered.slice(0,limit);
       visiblePosterIds=displayed.map(m=>m.id);
@@ -272,6 +314,7 @@ export function initializeMovies(){
       view=next;
       if(next==='imdb-queue'&&search)search.value='';
     }
+    if(manage)try{sessionStorage.setItem(suggestionViewKey,view==='suggested'?'yes':'no');}catch{}
     limit=48;render();
   }));
   order.addEventListener('change',()=>{limit=48;render()});
