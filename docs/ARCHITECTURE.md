@@ -211,3 +211,12 @@ Sitä ei tarvitse päivittää esimerkiksi silloin, kun:
 - refaktoroidaan toteutusta muuttamatta omistajuutta tai julkista sopimusta
 
 Näissä tapauksissa koodi ja testit ovat ensisijainen dokumentaatio.
+
+
+## Movies shortlist and owner library
+
+`/current/movies/` displays the public shortlist only through the same-origin `GET /api/current/movies` endpoint. `/current/movies/manage/` and its library API are separately Access-gated and verify the signed JWT audience and exact owner email at the Worker. Neither the full CSV nor imported private notes/personal ratings belong in the repository or public assets.
+
+The dedicated private R2 binding `MOVIES_BUCKET` stores a versioned catalog at `library-v1.json`. Updates require the owner's same-origin POST and the last read R2 ETag; conditional writes prevent concurrent edits from overwriting one another. Only shortlist entries and their public display properties are exposed publicly. CSV imports merge by IMDb ID and preserve shortlist/watched/dismissed state; recommendation JSON can add or promote library entries to Suggestions. Removing a shortlist entry returns it to Library, and dismissing a suggestion does not mark it watched. Poster URLs are restricted to the verified CDN format; a missing poster remains a placeholder until one is supplied.
+
+Deployment prerequisites: private Standard R2 bucket `movies-library`; Access app covering management path and all descendants; existing `CF_ACCESS_TEAM_DOMAIN` plus server-only `CF_MOVIES_ACCESS_AUD` and `MOVIES_OWNER_EMAIL`. Do not enable public bucket access, reuse a private-model service-token audience, or add owner identity to browser content. Verify unauthorized management/API requests fail before importing real data. Public shortlist is intentionally noindex, not an access boundary.

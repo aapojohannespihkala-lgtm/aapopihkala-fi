@@ -23,6 +23,7 @@ const workerFirstPaths = [
   '/api/current/liiga-schedule',
 ];
 
+const moviesWorkerFirstPaths = ['/api/current/movies', '/current/movies/manage', '/current/movies/manage/*'];
 const privateWorkerFirstPaths = ['/private-model', '/private-model/*'];
 
 const getOnlyWorkerPaths = workerFirstPaths.filter((path) => path !== '/api/current/hsl');
@@ -103,8 +104,19 @@ test('Wrangler sends every Current API route through the Worker first', () => {
 
   expect(config.assets?.run_worker_first).toEqual([
     ...workerFirstPaths,
+    ...moviesWorkerFirstPaths,
     ...privateWorkerFirstPaths,
   ]);
+});
+
+test('Movies management paths fail closed before static fallback without Access identity', async () => {
+  let assetReads = 0;
+  const env = { ASSETS: { fetch: async () => { assetReads++; return new Response('private preview'); } } };
+  for (const path of ['/current/movies/manage', '/current/movies/manage/', '/current/movies/manage/index.html', '/current/movies/manage/api/library']) {
+    const response = await worker.fetch(new Request('https://preview.example.workers.dev' + path), env);
+    expect(response.status).toBe(404);
+  }
+  expect(assetReads).toBe(0);
 });
 
 test('Widget and Current reuse the same verified portfolio response', async () => {

@@ -19,6 +19,9 @@
       "/api/current/widget-v2",
       "/api/current/liiga",
       "/api/current/liiga-schedule",
+      "/api/current/movies",
+      "/current/movies/manage",
+      "/current/movies/manage/*",
       "/private-model",
       "/private-model/*"
     ]
@@ -27,6 +30,10 @@
     {
       "binding": "PRIVATE_MODEL_BUCKET",
       "bucket_name": "private-model-assets"
+    },
+    {
+      "binding": "MOVIES_BUCKET",
+      "bucket_name": "movies-library"
     }
   ],
   "observability": {

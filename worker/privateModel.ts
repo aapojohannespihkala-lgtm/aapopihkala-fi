@@ -64,6 +64,7 @@ type JwtPayload = {
   iss?: string;
   sub?: string;
   common_name?: string;
+  email?: string;
 };
 
 type CachedJwks = {
@@ -155,7 +156,7 @@ const denyAccess = (reason: string) => {
   return false;
 };
 
-const verifyPrivateModelAccessToken = async (
+export const verifyPrivateModelAccessToken = async (
   request: Request,
   teamDomain: string | undefined,
   audienceValue: string | undefined,

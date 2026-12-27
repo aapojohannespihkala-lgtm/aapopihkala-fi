@@ -23,7 +23,9 @@ import { handlePrivateWorkTestRequest, isPrivateWorkTestPath } from './privateWo
 import { handlePrivateSourceReferenceRequest, isPrivateSourceReferencePath } from './privateSourceReference';
 import { handlePrivatePlacementReviewRequest, isPrivatePlacementReviewPath } from './privateReviewPlacement';
 
-type WorkerEnv = PrivateModelEnv & { DIGITRANSIT_API_KEY?: string };
+import { handleMoviesRequest, isMoviesPath, type MoviesEnv } from './movies';
+
+type WorkerEnv = PrivateModelEnv & MoviesEnv & { DIGITRANSIT_API_KEY?: string };
 type ResponseCache = {
   match(request: Request): Promise<Response | undefined>;
   put(request: Request, response: Response): Promise<void>;
@@ -783,6 +785,7 @@ export const shareWidgetMarkets = (
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx?: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (isMoviesPath(url.pathname)) return handleMoviesRequest(request, env);
     const snapshotRequest = isSnapshotRequest(request);
     if (isPrivateAiStatusPath(url.pathname)) {
       return handlePrivateAiStatusRequest(request, env);
