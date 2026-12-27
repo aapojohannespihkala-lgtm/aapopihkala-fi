@@ -76,24 +76,25 @@ jobs:
           response="$RUNNER_TEMP/recompress-response.json"
           echo "| candidate | GLB B | stored gzip B | result |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          for id in $(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/batch.json"); do
-            [[ "$id" =~ ^[a-z0-9][a-z0-9-]{0,127}$ ]] || { echo "invalid candidate id" >&2; exit 1; }
+          convert() {
+            local id="$1"
+            [[ "$id" =~ ^[a-z0-9][a-z0-9-]{0,127}$ ]] || { echo "invalid candidate id" >&2; return 1; }
             verify="https://aapopihkala.fi/private-model/work-test/verify/$id.glb"
             # 1) exact stored bytes (identity object, no Accept-Encoding)
             curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 10 --max-time 180 \
               --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
               --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
-              --output "$glb" "$verify"
-            [[ "$(head -c 4 "$glb")" == "glTF" ]] || { echo "$id: not a GLB" >&2; exit 1; }
+              --output "$glb" "$verify" || return 1
+            [[ "$(head -c 4 "$glb")" == "glTF" ]] || { echo "$id: not a GLB" >&2; return 1; }
             size="$(stat -c '%s' "$glb")"
             sha="$(sha256sum "$glb" | awk '{print $1}')"
             # 2) one deterministic gzip member, lossless round trip proven locally
-            gzip -9 -n -c "$glb" > "$gz"
-            [[ "$(gzip -dc "$gz" | sha256sum | awk '{print $1}')" == "$sha" ]] || { echo "$id: gzip round trip SHA-256 mismatch" >&2; exit 1; }
+            gzip -9 -n -c "$glb" > "$gz" || return 1
+            [[ "$(gzip -dc "$gz" | sha256sum | awk '{print $1}')" == "$sha" ]] || { echo "$id: gzip round trip SHA-256 mismatch" >&2; return 1; }
             stored="$(stat -c '%s' "$gz")"
             if (( stored >= size )); then
               echo "| $id | $size | $stored | skipped (no gain) |" >> "$GITHUB_STEP_SUMMARY"
-              continue
+              return 0
             fi
             # 3) Worker decodes, matches pinned size/SHA-256, then overwrites the same key
             curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 10 --max-time 180 \
@@ -105,8 +106,8 @@ jobs:
               --header "Content-Length: $stored" \
               --data-binary "@$gz" \
               --output "$response" \
-              "https://aapopihkala.fi/private-model/work-test/publish/$id.glb"
-            python3 - "$response" "$id" <<'PY'
+              "https://aapopihkala.fi/private-model/work-test/publish/$id.glb" || return 1
+            python3 - "$response" "$id" <<'PY' || return 1
           import json, sys
           payload = json.load(open(sys.argv[1], encoding="utf-8"))
           if payload.get("ready") is not True or (payload.get("candidate") or {}).get("id") != sys.argv[2]:
@@ -116,12 +117,22 @@ jobs:
             curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --compressed --connect-timeout 10 --max-time 180 \
               --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
               --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
-              --output "$back" "$verify"
-            [[ "$(stat -c '%s' "$back")" == "$size" ]] || { echo "$id: decoded readback size mismatch" >&2; exit 1; }
-            [[ "$(sha256sum "$back" | awk '{print $1}')" == "$sha" ]] || { echo "$id: decoded readback SHA-256 mismatch" >&2; exit 1; }
+              --output "$back" "$verify" || return 1
+            [[ "$(stat -c '%s' "$back")" == "$size" ]] || { echo "$id: decoded readback size mismatch" >&2; return 1; }
+            [[ "$(sha256sum "$back" | awk '{print $1}')" == "$sha" ]] || { echo "$id: decoded readback SHA-256 mismatch" >&2; return 1; }
             echo "| $id | $size | $stored | gzip ${sha:0:8} PASS |" >> "$GITHUB_STEP_SUMMARY"
             rm -f "$glb" "$gz" "$back" "$response"
+          }
+          failed=0
+          for id in $(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/batch.json"); do
+            if ! convert "$id"; then
+              failed=$((failed + 1))
+              echo "| $id | - | - | FAILED, stored object left unchanged |" >> "$GITHUB_STEP_SUMMARY"
+              rm -f "$glb" "$gz" "$back" "$response"
+            fi
           done
+          echo "failed: $failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          (( failed == 0 ))
 
       - name: Remove private temporary files
         if: always()
