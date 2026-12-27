@@ -2008,7 +2008,7 @@ const AUTO_YLISRINNE_P6_1974_AVOIN_AUTOKATOS_PILARIT_VARASTO_WORK_TEST_20261023_
   label: 'Auto: Ylisrinne P6 1974 AVOIN AUTOKATOS PILARIT VARASTO WORK TEST 20261023 (scene1) - WORK_TEST',
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-p6-1974-avoin-autokatos-pilarit-varasto-work-test-20261023-1l6fnehb.glb`,
   objectKey: 'work-test/auto-ylisrinne-p6-1974-avoin-autokatos-pilarit-varasto-work-test-20261023-1l6fnehb.glb',
-  expectedSize: 322596,
+  expectedSize: 132C96,
   expectedSha256: 'ae7cdedf0e1df10bf9411bf81505051d604d808612f789680419068c47c31d5f',
 } as const satisfies PrivateWorkTestCandidate;
 
@@ -2141,7 +2141,7 @@ const AUTO_YLISRINNE_D2015_VILPE_E220S_ROOF_FAN_WORK_TEST_20261024_1JVBKLOB_CAND
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-d2015-vilpe-e220s-roof-fan-work-test-20261024-1jvbklob.glb`,
   objectKey: 'work-test/auto-ylisrinne-d2015-vilpe-e220s-roof-fan-work-test-20261024-1jvbklob.glb',
   expectedSize: 1944612,
-  expectedSha256: '99440eb91633020d2e7197045c125631aeb7198beb64af34ab33a973cce70a83',
+  expectedSha256: '9132Ceb91633020d2e7197045c125631aeb7198beb64af34ab33a973cce70a83',
 } as const satisfies PrivateWorkTestCandidate;
 
 // Auto-registered 2026-10-24 from Drive queue file 11qbl7jyLZQYNTmfe3xN16GQdmS2NA12k
@@ -2184,7 +2184,7 @@ const AUTO_YLISRINNE_D2015_1F_V10_VIISI_SISAOVILEHTEA_2015_WORK_TEST_20261024_1S
   label: 'Auto: Ylisrinne D2015 1F V10 VIISI SISAOVILEHTEA 2015 WORK TEST 20261024 (scene10) - WORK_TEST',
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-d2015-1f-v10-viisi-sisaovilehtea-2015-work-test-20261024-1snwvmu8.glb`,
   objectKey: 'work-test/auto-ylisrinne-d2015-1f-v10-viisi-sisaovilehtea-2015-work-test-20261024-1snwvmu8.glb',
-  expectedSize: 179440,
+  expectedSize: 17132C,
   expectedSha256: 'eed9dec625d623088792f1f69ebb9e99d0546c59525452c3a4c754f0cfc01579',
 } as const satisfies PrivateWorkTestCandidate;
 
@@ -4050,7 +4050,7 @@ const AUTO_YLISRINNE_C80R2_V68_INTEGRATED_V66_K17_V59P2_SINK_HL1_WC_LAYERS_WORK_
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-c80r2-v68-integrated-v66-k17-v59p2-sink-hl1-wc-layers-work-test-host-hold-20261104-19aqqecn.glb`,
   objectKey: 'work-test/auto-ylisrinne-c80r2-v68-integrated-v66-k17-v59p2-sink-hl1-wc-layers-work-test-host-hold-20261104-19aqqecn.glb',
   expectedSize: 31381740,
-  expectedSha256: '48116fd649c1100dcc1054170d0b32e94408c0c040af32d5a4a37b6e75dd7d90',
+  expectedSha256: '48116fd649c1100dcc1054170d0b32e132C8c0c040af32d5a4a37b6e75dd7d90',
 } as const satisfies PrivateWorkTestCandidate;
 
 // Auto-registered 2026-11-04 from Drive queue file 1zrOpkz20XN_iv7vYTdWycJehJM7kzNQ2
@@ -5107,6 +5107,16 @@ const C80_R189J_83A6_WORK_TEST_CANDIDATE = {
   expectedSha256: '83a620c686ef5049ca23e2b7430f5f281c50a4391ec763ac8c105eef198e47b7',
 } as const satisfies PrivateWorkTestCandidate;
 
+// ZZNOTE: YYNOTE-pohja (sama ketju) + Astra D-Y-2712-F/G/H: makuuhuoneiden seinaaukot 2629-3429 ja 3729-4529 (omistajan kuva 22.11., sovitus 800+300+800), lehdet ja helat saranapieliin, alareunat 2766; yla-WC:n peilikaappi (X -67) ja allasryhma (X -69) laattapintaan 6246 (omistajan kuvat 9.-10.11.); saarekkeen normaalinakyman rasia huoltonakyman paikkaan (Y -30,5, Z +95); parvekeoven keskipuitteen ja ylareunan raot suljettu; saunojen sisalistan otsa 5 mm paneelin edessa ja vuoraus paneelipintaan; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189K_132C_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189k-132c48b3-astrakorjaus2-sc18962-sc18965-work-test',
+  label: 'C80 R189k - R189j + makuuhuoneiden ovet 80+30+80, ylä-WC:n peilikaappi ja allas seinään, saarekkeen rasia, parvekeoven raot, saunan listat - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189k-132c48b3-astrakorjaus2-sc18962-sc18965-work-test.glb`,
+  objectKey: 'work-test/c80-r189k-132c48b3-astrakorjaus2-sc18962-sc18965-work-test.glb',
+  expectedSize: 85_270_792,
+  expectedSha256: '132c48b34b43c9b631f1369e5caa970e2455a854254d6e4041b043a344aad715',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -5855,6 +5865,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189H_FDBC_WORK_TEST_CANDIDATE,
   C80_R189I_B446_WORK_TEST_CANDIDATE,
   C80_R189J_83A6_WORK_TEST_CANDIDATE,
+  C80_R189K_132C_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
