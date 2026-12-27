@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { C80_R31_R300_SOURCE } from '../../src/scripts/privateModelC80R31Scene752SourceReceipt.mjs';
 import { C80_R31_R300_WORK_TEST_ID, C80_R31_9E0B_WORK_TEST_ID, C80_R31_9E0B_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
@@ -23,6 +24,10 @@ import {
   isPrivateWorkTestPath,
   isTrustedPrivateWorkTestResolvedSourceUrl,
   isTrustedPrivateWorkTestSourceUrl,
+  privateWorkTestAcceptsGzip,
+  privateWorkTestGzipDecodedIdentity,
+  privateWorkTestStoredEncoding,
+  validatePrivateWorkTestGzipUploadBytes,
   validatePrivateWorkTestUploadBytes,
   writePrivateWorkTestCandidateFromRequest,
 } from '../../worker/privateWorkTest';
@@ -1657,4 +1662,102 @@ test('readback Access JWT requires readback audience and exact service-token cli
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test('gzip storage: decoded identity is proven before the write and valid objects keep the decoded contract', async () => {
+  const glb = new Uint8Array(4096);
+  glb.set([0x67, 0x6c, 0x54, 0x46]);
+  for (let i = 4; i < glb.length; i += 1) glb[i] = i % 7;
+  const gz = gzipSync(glb, { level: 9 });
+  const candidate = {
+    id: 'unit-gzip-candidate',
+    label: 'Unit gzip candidate',
+    path: '/private-model/work-test/unit-gzip-candidate.glb',
+    objectKey: 'work-test/unit-gzip-candidate.glb',
+    expectedSize: glb.byteLength,
+    expectedSha256: createHash('sha256').update(glb).digest('hex'),
+  };
+  const gzBuffer = gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.byteLength);
+
+  await expect(privateWorkTestGzipDecodedIdentity(gzBuffer)).resolves.toEqual({
+    size: candidate.expectedSize,
+    sha256: candidate.expectedSha256,
+  });
+  await expect(validatePrivateWorkTestGzipUploadBytes(gzBuffer, candidate)).resolves.toBeNull();
+  await expect(validatePrivateWorkTestGzipUploadBytes(glb.buffer, candidate)).resolves.toBe('upload-encoding-invalid');
+  await expect(
+    validatePrivateWorkTestGzipUploadBytes(gzBuffer, { ...candidate, expectedSha256: '00'.repeat(32) }),
+  ).resolves.toBe('upload-sha256-mismatch');
+  await expect(
+    validatePrivateWorkTestGzipUploadBytes(gzBuffer, { ...candidate, expectedSize: candidate.expectedSize + 1 }),
+  ).resolves.toBe('upload-size-mismatch');
+
+  type Stored = { body: ReadableStream<Uint8Array>; size: number; customMetadata: Record<string, string> };
+  let object: Stored | null = {
+    body: new ReadableStream<Uint8Array>(),
+    size: candidate.expectedSize,
+    customMetadata: { sha256: candidate.expectedSha256 },
+  };
+  const puts: Array<{ size: number; options: Record<string, unknown> }> = [];
+  const bucket = {
+    get: async () => object,
+    put: async (_key: string, value: ArrayBuffer, options: { customMetadata: Record<string, string> }) => {
+      puts.push({ size: value.byteLength, options });
+      object = { body: new ReadableStream<Uint8Array>(), size: value.byteLength, customMetadata: options.customMetadata };
+      return object;
+    },
+  };
+  const gzipRequest = () =>
+    new Request('https://example.test/private-model/work-test/publish/unit-gzip-candidate.glb', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/gzip', 'X-Private-Work-Test-Stored-Encoding': 'gzip' },
+      body: gz,
+    });
+
+  // A valid identity object is replaced by the proven gzip member of the same GLB, once.
+  await expect(writePrivateWorkTestCandidateFromRequest(gzipRequest(), bucket, candidate)).resolves.toEqual({ ok: true, alreadyReady: false });
+  await expect(writePrivateWorkTestCandidateFromRequest(gzipRequest(), bucket, candidate)).resolves.toEqual({ ok: true, alreadyReady: true });
+  expect(puts).toHaveLength(1);
+  expect(puts[0].size).toBe(gz.byteLength);
+  expect(puts[0].options).toMatchObject({
+    httpMetadata: { contentType: 'model/gltf-binary', contentEncoding: 'gzip' },
+    customMetadata: {
+      sha256: candidate.expectedSha256,
+      encoding: 'gzip',
+      decodedSize: String(candidate.expectedSize),
+      storedSha256: createHash('sha256').update(gz).digest('hex'),
+    },
+  });
+  expect(privateWorkTestStoredEncoding(object!)).toBe('gzip');
+  expect(isPrivateWorkTestObjectValid(object!, candidate)).toBe(true);
+  expect(isPrivateWorkTestObjectValid({ ...object!, customMetadata: { ...object!.customMetadata, decodedSize: '1' } }, candidate)).toBe(false);
+  expect(isPrivateWorkTestObjectValid({ ...object!, size: candidate.expectedSize }, candidate)).toBe(false);
+  expect(isPrivateWorkTestObjectValid({ size: gz.byteLength, customMetadata: { sha256: candidate.expectedSha256 } }, candidate)).toBe(false);
+
+  // gzip bytes must declare the gzip encoding; an undeclared gzip body stays an identity upload and fails.
+  await expect(
+    writePrivateWorkTestCandidateFromRequest(
+      new Request('https://example.test/x.glb', { method: 'PUT', headers: { 'Content-Type': 'application/gzip' }, body: gz }),
+      bucket,
+      candidate,
+    ),
+  ).resolves.toMatchObject({ ok: false, error: 'upload-content-type', status: 415 });
+  await expect(
+    writePrivateWorkTestCandidateFromRequest(
+      new Request('https://example.test/x.glb', { method: 'PUT', headers: { 'Content-Type': 'application/gzip', 'X-Private-Work-Test-Stored-Encoding': 'br' }, body: gz }),
+      bucket,
+      candidate,
+    ),
+  ).resolves.toMatchObject({ ok: false, error: 'upload-encoding-invalid', status: 415 });
+});
+
+test('gzip storage: Accept-Encoding negotiation honours q=0', () => {
+  const req = (value?: string) => new Request('https://example.test/', value === undefined ? {} : { headers: { 'Accept-Encoding': value } });
+  expect(privateWorkTestAcceptsGzip(req('gzip, deflate, br'))).toBe(true);
+  expect(privateWorkTestAcceptsGzip(req('br;q=1.0, gzip;q=0.8'))).toBe(true);
+  expect(privateWorkTestAcceptsGzip(req('*'))).toBe(true);
+  expect(privateWorkTestAcceptsGzip(req('gzip;q=0'))).toBe(false);
+  expect(privateWorkTestAcceptsGzip(req('identity'))).toBe(false);
+  expect(privateWorkTestAcceptsGzip(req())).toBe(false);
 });

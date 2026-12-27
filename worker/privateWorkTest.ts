@@ -6275,6 +6275,7 @@ type PrivateWorkTestBucket = {
         contentType: string;
         contentDisposition: string;
         cacheControl: string;
+        contentEncoding?: string;
       };
       customMetadata: Record<string, string>;
     },
@@ -6542,12 +6543,89 @@ export const validatePrivateWorkTestUploadBytes = async (
   return null;
 };
 
+// Storage encoding (R2 free-tier space, owner 27.12.2026): a WORK_TEST object is either the exact GLB
+// ("identity", legacy) or one gzip member of it. expectedSize/expectedSha256 always describe the decoded
+// GLB; for gzip the decoded identity is proven by the Worker before the write and again by the
+// publisher's readback. Browsers decode Content-Encoding: gzip themselves and the viewer hashes the
+// decoded bytes, so the client contract is unchanged.
+export const PRIVATE_WORK_TEST_GZIP_ENCODING = 'gzip';
+export const PRIVATE_WORK_TEST_STORED_ENCODING_HEADER = 'X-Private-Work-Test-Stored-Encoding';
+
+export const privateWorkTestStoredEncoding = (object: { customMetadata?: Record<string, string> }) =>
+  object.customMetadata?.encoding?.trim().toLowerCase() === PRIVATE_WORK_TEST_GZIP_ENCODING
+    ? PRIVATE_WORK_TEST_GZIP_ENCODING
+    : 'identity';
+
 export const isPrivateWorkTestObjectValid = (
   object: { size?: number; customMetadata?: Record<string, string> },
   candidate: PrivateWorkTestCandidate,
-) =>
-  object.size === candidate.expectedSize &&
-  object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256;
+) => {
+  const shaMatches = object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256;
+  if (!shaMatches) return false;
+  if (privateWorkTestStoredEncoding(object) === PRIVATE_WORK_TEST_GZIP_ENCODING) {
+    return (
+      object.customMetadata?.decodedSize === String(candidate.expectedSize) &&
+      typeof object.size === 'number' &&
+      object.size > 0 &&
+      object.size < candidate.expectedSize
+    );
+  }
+  return object.size === candidate.expectedSize;
+};
+
+/** RFC 9110 Accept-Encoding: gzip (or *) with a non-zero q value. */
+export const privateWorkTestAcceptsGzip = (request: Request) =>
+  (request.headers.get('Accept-Encoding') ?? '').split(',').some((part) => {
+    const [coding, ...params] = part.split(';').map((value) => value.trim().toLowerCase());
+    if (coding !== 'gzip' && coding !== 'x-gzip' && coding !== '*') return false;
+    const q = params.find((param) => param.startsWith('q='));
+    return q === undefined || Number(q.slice(2)) > 0;
+  });
+
+const hexOf = (digest: ArrayBuffer) =>
+  Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+/** Decode one gzip member as a stream and hash it without holding the decoded GLB (Workers DigestStream). */
+export const privateWorkTestGzipDecodedIdentity = async (
+  gzipBytes: ArrayBuffer,
+): Promise<{ size: number; sha256: string } | null> => {
+  try {
+    const decoded = new Blob([gzipBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    let size = 0;
+    const counted = decoded.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          size += chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+      }),
+    );
+    const DigestStream = (crypto as unknown as { DigestStream?: new (algorithm: string) => WritableStream<Uint8Array> & { digest: Promise<ArrayBuffer> } }).DigestStream;
+    if (DigestStream) {
+      const sink = new DigestStream('SHA-256');
+      await counted.pipeTo(sink);
+      return { size, sha256: hexOf(await sink.digest) };
+    }
+    const whole = await new Response(counted).arrayBuffer();
+    return { size, sha256: hexOf(await crypto.subtle.digest('SHA-256', whole)) };
+  } catch {
+    return null;
+  }
+};
+
+export const validatePrivateWorkTestGzipUploadBytes = async (
+  gzipBytes: ArrayBuffer,
+  expected: Pick<PrivateWorkTestCandidate, 'expectedSize' | 'expectedSha256'>,
+) => {
+  const view = new Uint8Array(gzipBytes, 0, Math.min(2, gzipBytes.byteLength));
+  if (view.length < 2 || view[0] !== 0x1f || view[1] !== 0x8b) return 'upload-encoding-invalid' as const;
+  if (gzipBytes.byteLength >= expected.expectedSize) return 'upload-encoding-invalid' as const;
+  const decoded = await privateWorkTestGzipDecodedIdentity(gzipBytes);
+  if (!decoded) return 'upload-encoding-invalid' as const;
+  if (decoded.size !== expected.expectedSize) return 'upload-size-mismatch' as const;
+  if (decoded.sha256 !== expected.expectedSha256) return 'upload-sha256-mismatch' as const;
+  return null;
+};
 
 type PrivateWorkTestBinaryWriteResult =
   | { ok: true; alreadyReady: boolean }
@@ -6555,6 +6633,7 @@ type PrivateWorkTestBinaryWriteResult =
       ok: false;
       error:
         | 'upload-content-type'
+        | 'upload-encoding-invalid'
         | 'upload-size-mismatch'
         | 'upload-sha256-mismatch'
         | 'upload-body-read-failed'
@@ -6569,12 +6648,18 @@ export const writePrivateWorkTestCandidateFromRequest = async (
   candidate: PrivateWorkTestCandidate,
 ): Promise<PrivateWorkTestBinaryWriteResult> => {
   const contentType = request.headers.get('Content-Type')?.split(';', 1)[0]?.trim().toLowerCase();
-  if (contentType !== 'model/gltf-binary' && contentType !== 'application/octet-stream') {
+  const requestedEncoding = request.headers.get(PRIVATE_WORK_TEST_STORED_ENCODING_HEADER)?.trim().toLowerCase() || 'identity';
+  if (requestedEncoding !== 'identity' && requestedEncoding !== PRIVATE_WORK_TEST_GZIP_ENCODING) {
+    return { ok: false, error: 'upload-encoding-invalid', status: 415 };
+  }
+  const gzip = requestedEncoding === PRIVATE_WORK_TEST_GZIP_ENCODING;
+  if (gzip ? contentType !== 'application/gzip' : contentType !== 'model/gltf-binary' && contentType !== 'application/octet-stream') {
     return { ok: false, error: 'upload-content-type', status: 415 };
   }
 
   const declaredLength = request.headers.get('Content-Length');
   if (
+    !gzip &&
     declaredLength &&
     Number.isFinite(Number(declaredLength)) &&
     Number(declaredLength) !== candidate.expectedSize
@@ -6589,7 +6674,9 @@ export const writePrivateWorkTestCandidateFromRequest = async (
     return { ok: false, error: 'upload-body-read-failed', status: 400 };
   }
 
-  const validationError = await validatePrivateWorkTestUploadBytes(bytes, candidate);
+  const validationError = gzip
+    ? await validatePrivateWorkTestGzipUploadBytes(bytes, candidate)
+    : await validatePrivateWorkTestUploadBytes(bytes, candidate);
   if (validationError) return { ok: false, error: validationError, status: 422 };
 
   let existing: PrivateWorkTestStoredObject | null;
@@ -6598,7 +6685,10 @@ export const writePrivateWorkTestCandidateFromRequest = async (
   } catch {
     return { ok: false, error: 'r2-readback-failed', status: 500 };
   }
-  if (existing && isPrivateWorkTestObjectValid(existing, candidate)) {
+  if (existing?.body) void existing.body.cancel().catch(() => undefined);
+  // Same decoded GLB already stored in the requested encoding: nothing to do. A valid object in the
+  // other encoding may be replaced, because the new bytes were just proven to decode to the same GLB.
+  if (existing && isPrivateWorkTestObjectValid(existing, candidate) && privateWorkTestStoredEncoding(existing) === requestedEncoding) {
     return { ok: true, alreadyReady: true };
   }
 
@@ -6608,10 +6698,18 @@ export const writePrivateWorkTestCandidateFromRequest = async (
         contentType: 'model/gltf-binary',
         contentDisposition: 'inline',
         cacheControl: 'private, no-store',
+        ...(gzip ? { contentEncoding: PRIVATE_WORK_TEST_GZIP_ENCODING } : {}),
       },
-      customMetadata: {
-        sha256: candidate.expectedSha256,
-      },
+      customMetadata: gzip
+        ? {
+            sha256: candidate.expectedSha256,
+            encoding: PRIVATE_WORK_TEST_GZIP_ENCODING,
+            decodedSize: String(candidate.expectedSize),
+            storedSha256: await sha256Hex(bytes),
+          }
+        : {
+            sha256: candidate.expectedSha256,
+          },
     });
   } catch {
     return { ok: false, error: 'r2-write-failed', status: 500 };
@@ -6765,6 +6863,7 @@ const privateWorkTestCandidateResponse = async (
 
   const headers = privateHeaders();
   object.writeHttpMetadata?.(headers);
+  headers.delete('Content-Encoding');
   // Viewer route only: the SHA-pinned candidate is a strong validator, so the
   // signed-in browser may keep a private copy and revalidate it (304).
   const etag = revalidate ? privateGlbEtag(candidate.expectedSha256) : null;
@@ -6776,9 +6875,32 @@ const privateWorkTestCandidateResponse = async (
   }
   headers.set('Content-Type', 'model/gltf-binary');
   headers.set('Content-Disposition', 'inline');
-  headers.set('Content-Length', String(candidate.expectedSize));
   if (!etag && object.etag) headers.set('ETag', object.etag);
 
+  if (privateWorkTestStoredEncoding(object) === PRIVATE_WORK_TEST_GZIP_ENCODING) {
+    headers.set('Vary', 'Accept-Encoding');
+    const acceptsGzip = privateWorkTestAcceptsGzip(request);
+    if (acceptsGzip) {
+      // Stored gzip bytes go out unchanged (no Worker CPU); the client decodes them.
+      headers.set('Content-Encoding', PRIVATE_WORK_TEST_GZIP_ENCODING);
+      headers.set('Content-Length', String(object.size));
+      if (request.method === 'HEAD' && object.body) void object.body.cancel().catch(() => undefined);
+      return new Response(request.method === 'HEAD' ? null : object.body, {
+        status: 200,
+        headers,
+        encodeBody: 'manual',
+      } as ResponseInit);
+    }
+    // Clients without gzip support (e.g. plain curl readback) get the decoded GLB.
+    headers.set('Content-Length', String(candidate.expectedSize));
+    if (request.method === 'HEAD' || !object.body) {
+      if (object.body) void object.body.cancel().catch(() => undefined);
+      return new Response(null, { status: 200, headers });
+    }
+    return new Response(object.body.pipeThrough(new DecompressionStream('gzip') as unknown as TransformStream<Uint8Array, Uint8Array>), { status: 200, headers });
+  }
+
+  headers.set('Content-Length', String(candidate.expectedSize));
   return new Response(request.method === 'HEAD' ? null : object.body, {
     status: 200,
     headers,
