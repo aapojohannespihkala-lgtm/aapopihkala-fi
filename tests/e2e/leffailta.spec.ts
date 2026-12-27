@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,cleanPoster,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -153,4 +153,73 @@ test('public endpoint only exposes shortlist and protected writes fail closed wi
   expect(data.movies.find((m:{id:string})=>m.id==='tt18270542')).toBeUndefined();
   expect(data.movies[0]).not.toHaveProperty('status');
   expect(response.headers.get('Cache-Control')).toContain('no-store');
+});
+
+test('TMDB lookup is owner-only, bounded, preserves current posters and caches only definitive misses',async()=>{
+  const rows=[
+    {id:'tt91000001',title:'Found',year:2000,type:'Movie'},
+    {id:'tt91000002',title:'Missing',year:2001,type:'Movie'},
+    {id:'tt91000003',title:'Retry',year:2002,type:'Movie'},
+  ];
+  const initial=mergeImport(initialCatalog(),rows,'library')!;
+  let content=JSON.stringify(initial),version=1,calls:string[]=[];
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_TMDB_READ_TOKEN:'test-token',MOVIES_BUCKET:{
+    get:async()=>({size:content.length,httpEtag:'"v'+version+'"',text:async()=>content}),
+    put:async(_key,value,opts)=>{if(opts.onlyIf.get('If-Match')!=='"v'+version+'"')return null;content=value;version++;return {};}
+  }};
+  const manage='https://aapopihkala.fi/current/movies/manage/api/library';
+  const pub='https://aapopihkala.fi/api/current/movies';
+  const deny=async()=>false,allow=async()=>true;
+  const fetcher=async(input:string,init:RequestInit)=>{
+    const u=new URL(input);expect(u.hostname).toBe('api.themoviedb.org');expect(u.searchParams.get('external_source')).toBe('imdb_id');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
+    const id=u.pathname.split('/').at(-1)!;calls.push(id);
+    return id==='tt91000003'?new Response('',{status:429}):Response.json({movie_results:id==='tt91000001'?[{poster_path:'/TestPoster123.jpg'}]:[],tv_results:[]});
+  };
+  const post=(ids:string[])=>new Request(manage,{method:'POST',headers:{Origin:'https://aapopihkala.fi','Content-Type':'application/json'},body:JSON.stringify({revision:'"v'+version+'"',action:'lookup-posters',ids})});
+  expect(await handleMoviesRequest(post(['tt91000001']),env,deny,fetcher).then(r=>r.status)).toBe(404);
+  expect(await handleMoviesRequest(post(['tt99999999']),env,allow,fetcher).then(r=>r.status)).toBe(400);
+  expect(calls).toHaveLength(0);
+  const oldPoster=initial.movies[0].poster;
+  const res=await handleMoviesRequest(post(['tt18270542',...rows.map(m=>m.id)]),env,allow,fetcher);
+  expect(res.status).toBe(200);
+  const data=await res.json() as {catalog:Catalog;posterLookup:{checked:number;found:number;notFound:number;retry:number}};
+  expect(data.posterLookup).toEqual({checked:2,found:1,notFound:1,retry:1});
+  expect(calls.sort()).toEqual(rows.map(m=>m.id).sort());
+  expect(data.catalog.movies.find(m=>m.id==='tt18270542')!.poster).toBe(oldPoster);
+  const result=(id:string)=>data.catalog.movies.find(m=>m.id===id)!;
+  expect(result('tt91000001').poster).toBe('https://image.tmdb.org/t/p/w500/TestPoster123.jpg');
+  expect(result('tt91000001').status).toBe('library');
+  expect(needsPosterLookup(result('tt91000002'))).toBe(false);
+  expect(needsPosterLookup(result('tt91000003'))).toBe(true);
+  calls=[];
+  await handleMoviesRequest(post(['tt91000001','tt91000002']),env,allow,fetcher);
+  expect(calls).toHaveLength(0);
+  expect(cleanPoster('https://image.tmdb.org/t/p/w500/TestPoster123.jpg?tracking=bad')).toBeNull();
+  expect(cleanPoster('https://evil.example/t/p/w500/TestPoster123.jpg')).toBeNull();
+  const publicData=await handleMoviesRequest(new Request(pub),env,deny,fetcher).then(r=>r.json());
+  expect(publicData).not.toHaveProperty('posterLookupEnabled');expect(publicData.movies).toHaveLength(15);
+  expect(publicData.movies[0]).not.toHaveProperty('posterCheckedAt');
+});
+
+test('visible missing posters are fetched automatically and the saved image appears',async({page})=>{
+  const id='tt91000001',poster='https://image.tmdb.org/t/p/w500/TestPoster123.jpg';
+  let catalog=mergeImport(initialCatalog(),[{id,title:'New title',year:2000,type:'Movie'}],'library')!;
+  let lookups=0;
+  await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%"/></svg>'}));
+  await page.route('https://image.tmdb.org/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%"/></svg>'}));
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();expect(change.action).toBe('lookup-posters');expect(change.ids).toEqual([id]);lookups++;
+      catalog={version:1,movies:catalog.movies.map(m=>m.id===id?{...m,poster}:m)};
+      await route.fulfill({json:{catalog,revision:'"v2"',posterLookupEnabled:true,posterLookup:{checked:1,found:1,notFound:0,retry:0}}});return;
+    }
+    await route.fulfill({json:{catalog,revision:'"v1"',posterLookupEnabled:true}});
+  });
+  await page.goto('/current/movies/manage/');
+  await expect(page.locator('#movie-count')).toContainText('15 movies');
+  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await expect(page.locator('.artwork img')).toHaveAttribute('src',poster);
+  expect(lookups).toBe(1);
+  await expect(page.locator('#poster-sync-status')).toContainText('16 of 16 titles have posters');
 });

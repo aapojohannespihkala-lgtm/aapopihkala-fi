@@ -1,5 +1,5 @@
 export type MovieStatus = 'library' | 'shortlist' | 'suggested' | 'watched' | 'dismissed';
-export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus };
+export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number };
 export type Catalog = { version: 1; movies: Movie[] };
 export const seedMovies: Movie[] = [
   {
@@ -174,13 +174,18 @@ export const initialCatalog = (): Catalog => ({version:1,movies:seedMovies.map(m
 export const isRecord = (x: unknown): x is Record<string,unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x: unknown, limit: number) => typeof x === 'string' ? x.trim().slice(0,limit) : '';
 const num = (x: unknown, min: number, max: number, integer = true) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max && (!integer || Number.isInteger(x)) ? x : null;
-export const cleanPoster = (value: unknown) => typeof value === 'string' &&
-  /^https:\/\/images\.justwatch\.com\/poster\/\d+\/s(?:166|332|592)\/[a-z0-9-]+\.jpg$/.test(value) ? value : null;
-export function cleanMovie(row: unknown, status: MovieStatus = 'library'): Movie | null {
+export const cleanPoster = (value: unknown) => typeof value === 'string' && (
+  /^https:\/\/images\.justwatch\.com\/poster\/\d+\/s(?:166|332|592)\/[a-z0-9-]+\.jpg$/.test(value) ||
+  /^https:\/\/image\.tmdb\.org\/t\/p\/w(?:342|500|780)\/[A-Za-z0-9_-]{8,100}\.(?:jpg|png|webp)$/.test(value)
+) ? value : null;
+const POSTER_RETRY_MS=30*24*60*60*1000;
+export const needsPosterLookup=(movie:Movie,now=Date.now())=>!movie.poster&&(!movie.posterCheckedAt||movie.posterCheckedAt>now||now-movie.posterCheckedAt>=POSTER_RETRY_MS);
+export function cleanMovie(row: unknown, status: MovieStatus = 'library', persisted=false): Movie | null {
   if (!isRecord(row) || typeof row.id !== 'string' || !/^tt\d{7,12}$/.test(row.id)) return null;
   const title=text(row.title,300);
   if (!title) return null;
-  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status};
+  const checkedAt=persisted?num(row.posterCheckedAt,1,4102444800000):null;
+  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{})};
 }
 export function mergeImport(current: Catalog, source: unknown[], newStatus: 'library' | 'suggested'): Catalog | null {
   if (!Array.isArray(source) || source.length === 0 || source.length > 2000) return null;
@@ -193,7 +198,7 @@ export function mergeImport(current: Catalog, source: unknown[], newStatus: 'lib
     // but never resurrect watched, dismissed or already shortlisted titles.
     const status = existing && newStatus === 'suggested' && existing.status === 'library'
       ? 'suggested' : existing?.status ?? newStatus;
-    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status});
+    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{})});
   }
   return next.size <= 3000 ? {version:1,movies:[...next.values()]} : null;
 }
