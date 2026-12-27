@@ -2008,7 +2008,7 @@ const AUTO_YLISRINNE_P6_1974_AVOIN_AUTOKATOS_PILARIT_VARASTO_WORK_TEST_20261023_
   label: 'Auto: Ylisrinne P6 1974 AVOIN AUTOKATOS PILARIT VARASTO WORK TEST 20261023 (scene1) - WORK_TEST',
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-p6-1974-avoin-autokatos-pilarit-varasto-work-test-20261023-1l6fnehb.glb`,
   objectKey: 'work-test/auto-ylisrinne-p6-1974-avoin-autokatos-pilarit-varasto-work-test-20261023-1l6fnehb.glb',
-  expectedSize: 132C96,
+  expectedSize: 322596,
   expectedSha256: 'ae7cdedf0e1df10bf9411bf81505051d604d808612f789680419068c47c31d5f',
 } as const satisfies PrivateWorkTestCandidate;
 
@@ -2141,7 +2141,7 @@ const AUTO_YLISRINNE_D2015_VILPE_E220S_ROOF_FAN_WORK_TEST_20261024_1JVBKLOB_CAND
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-d2015-vilpe-e220s-roof-fan-work-test-20261024-1jvbklob.glb`,
   objectKey: 'work-test/auto-ylisrinne-d2015-vilpe-e220s-roof-fan-work-test-20261024-1jvbklob.glb',
   expectedSize: 1944612,
-  expectedSha256: '9132Ceb91633020d2e7197045c125631aeb7198beb64af34ab33a973cce70a83',
+  expectedSha256: '99440eb91633020d2e7197045c125631aeb7198beb64af34ab33a973cce70a83',
 } as const satisfies PrivateWorkTestCandidate;
 
 // Auto-registered 2026-10-24 from Drive queue file 11qbl7jyLZQYNTmfe3xN16GQdmS2NA12k
@@ -2184,7 +2184,7 @@ const AUTO_YLISRINNE_D2015_1F_V10_VIISI_SISAOVILEHTEA_2015_WORK_TEST_20261024_1S
   label: 'Auto: Ylisrinne D2015 1F V10 VIISI SISAOVILEHTEA 2015 WORK TEST 20261024 (scene10) - WORK_TEST',
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-d2015-1f-v10-viisi-sisaovilehtea-2015-work-test-20261024-1snwvmu8.glb`,
   objectKey: 'work-test/auto-ylisrinne-d2015-1f-v10-viisi-sisaovilehtea-2015-work-test-20261024-1snwvmu8.glb',
-  expectedSize: 17132C,
+  expectedSize: 179440,
   expectedSha256: 'eed9dec625d623088792f1f69ebb9e99d0546c59525452c3a4c754f0cfc01579',
 } as const satisfies PrivateWorkTestCandidate;
 
@@ -4050,7 +4050,7 @@ const AUTO_YLISRINNE_C80R2_V68_INTEGRATED_V66_K17_V59P2_SINK_HL1_WC_LAYERS_WORK_
   path: `${PRIVATE_WORK_TEST_PREFIX}/auto-ylisrinne-c80r2-v68-integrated-v66-k17-v59p2-sink-hl1-wc-layers-work-test-host-hold-20261104-19aqqecn.glb`,
   objectKey: 'work-test/auto-ylisrinne-c80r2-v68-integrated-v66-k17-v59p2-sink-hl1-wc-layers-work-test-host-hold-20261104-19aqqecn.glb',
   expectedSize: 31381740,
-  expectedSha256: '48116fd649c1100dcc1054170d0b32e132C8c0c040af32d5a4a37b6e75dd7d90',
+  expectedSha256: '48116fd649c1100dcc1054170d0b32e94408c0c040af32d5a4a37b6e75dd7d90',
 } as const satisfies PrivateWorkTestCandidate;
 
 // Auto-registered 2026-11-04 from Drive queue file 1zrOpkz20XN_iv7vYTdWycJehJM7kzNQ2
