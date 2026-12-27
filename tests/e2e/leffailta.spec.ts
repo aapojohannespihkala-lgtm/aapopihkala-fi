@@ -258,7 +258,7 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await page.setViewportSize({width:390,height:844});
   await page.goto('/current/movies/manage/');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  await expect(page.getByRole('heading',{name:/Top Picks/})).toBeVisible();
+  await expect(page.locator('[data-recommendation-group="discovery"] h2')).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
@@ -270,7 +270,7 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:'Library',exact:true}).click();
-  await expect(page.getByRole('heading',{name:/Top Picks/})).toHaveCount(0);
+  await expect(page.locator('[data-recommendation-group="discovery"] h2')).toHaveCount(0);
 });
 
 test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
