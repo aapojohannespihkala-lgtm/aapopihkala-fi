@@ -18,6 +18,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
  <main class="cinema" data-manage={manage||guest?'yes':'no'} data-gizmo-guest={guest?'yes':'no'}>
   <header class="heading">
     <div>{!manage&&!guest&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>{guest?'♡ Gizmo':'Movies'}</h1><p class="intro" id="movie-count">Loading…</p></div>
+    {manage&&<button type="button" class="shuffle-control" data-view="random" aria-label="Shuffle" aria-pressed="false" title="Shuffle the entire unwatched movie collection" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4-4 4 4-4 4"/></svg></button>}
     {guest?null:manage?<details class="utility-panel" id="movies-utility">
       <summary aria-label="More options">⋯ <span id="queue-badge" hidden></span></summary>
       <div class="utility-menu">
@@ -47,7 +48,6 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
           <div class="gizmo-filters">
             <select id="guest-category" aria-label="Gizmo genre"><option value="">All genres</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
             <select id="guest-state" aria-label="Gizmo status"><option value="">All active</option><option value="unwatched">Unwatched</option><option value="watched">Watched</option><option value="removed">Removed</option></select>
-            <select id="guest-order" aria-label="Sort Gizmo"><option value="fit">Best fit</option><option value="year">Newest release</option><option value="rating">Audience rating</option><option value="title">Title</option></select>
           </div>
         </div>
       </details>
@@ -59,22 +59,20 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       <button type="button" data-view="library" aria-pressed="false">Library</button>
       <button type="button" data-view="suggested" aria-pressed="false">Suggestions</button>
       <button type="button" data-view="gizmo" aria-pressed="false">♡ Gizmo</button>
-      <button type="button" data-view="random" aria-pressed="false" title="Random picks from the entire unwatched collection">Shuffle</button>
     </nav>
     <div class="search-filter-row">
       <input class="control-search" id="movie-search" type="search" placeholder="Search movies" aria-label="Search movies" />
       <details class="filter-panel" id="movie-filters">
         <summary>Filters</summary>
         <div class="filter-options">
-          <label class="sorting"><span>Sort by</span><select id="movie-order"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label>
-          <label class="normal-type"><select id="title-type" aria-label="Title type"><option value="all">All titles</option><option value="movies">Movies only</option></select></label>
+          <div class="library-filters" id="library-panel">
+            <select id="library-genre" aria-label="Genre"><option value="">All genres</option></select>
+            <select id="library-runtime" aria-label="Maximum runtime"><option value="">Any length</option><option value="90">Up to 90 min</option><option value="120">Up to 120 min</option><option value="150">Up to 150 min</option></select>
+            <label class="sorting"><select id="movie-order" aria-label="Sort movies"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label>
+          </div>
           <div id="gizmo-panel" class="gizmo-filters" hidden>
             <select id="gizmo-category" aria-label="Gizmo subcategory"><option value="">All genres</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
-            <select id="gizmo-origin" aria-label="Gizmo source"><option value="">Watchlist &amp; discoveries</option><option value="watchlist">From your Watchlist</option><option value="discovery">New discoveries</option></select>
-            <input id="gizmo-year" type="number" min="1870" max="2100" placeholder="Release year" aria-label="Gizmo release year" />
-            <select id="gizmo-audience" aria-label="Minimum IMDb rating"><option value="">Any IMDb rating</option>{[5,6,7,8,9].map(n=><option value={n}>{n}+ IMDb</option>)}</select>
-            <select id="gizmo-state" aria-label="Gizmo feedback filter"><option value="">All active</option><option value="unwatched">Unwatched</option><option value="watched">Watched</option><option value="favorite">Favourites</option><option value="rejected">Rejected</option></select>
-            <select id="gizmo-order" aria-label="Sort Gizmo"><option value="score">Best fit</option><option value="year">Newest release</option><option value="audience">IMDb rating</option><option value="category">Genre</option><option value="title">Title</option></select>
+            <select id="gizmo-state" aria-label="Gizmo feedback filter"><option value="">All active</option><option value="unwatched">Unwatched</option><option value="watched">Watched</option><option value="rejected">Removed</option></select>
           </div>
         </div>
       </details>
@@ -131,7 +129,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   h2 { font-size: clamp(16px, 1.25vw, 21px); line-height: 1.25; letter-spacing: -.025em; font-weight: 620; margin: 0; overflow-wrap: anywhere; }
   .metadata { color: #c2c2c2; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: auto; font-size: clamp(12px, 1vw, 15px); font-variant-numeric: tabular-nums; }
   .metadata strong { color: #f0f0f0; font-weight: 600; }
-  .runtime { margin-left: auto; white-space: nowrap; color: #b0b0b0; }
+  .runtime { margin-left: 0; white-space: nowrap; color: #b0b0b0; }
   footer { margin-top: 32px; color: #aaa; font-size: 12px; }
   footer a { color: inherit; text-underline-offset: 2px; }
   @media (max-width: 1320px) { .films { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -168,12 +166,12 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .text-action:hover { color:white;text-decoration:underline; }
   .text-action:focus-visible,.movie-bookmark:focus-visible { outline:3px solid #f5cd70; outline-offset:3px; }
   .text-action:disabled,.movie-bookmark:disabled { opacity:.55;cursor:default; }
-  .movie-bookmark { position:absolute;z-index:2;top:0;box-sizing:border-box;width:36px;min-height:46px;padding:3px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;border:1px solid #747474;background:#161616e8;color:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);font:inherit; }
+  .movie-bookmark { position:absolute;z-index:2;top:0;box-sizing:border-box;width:32px;min-height:39px;padding:2px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;border:1px solid #747474;background:#161616e8;color:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);font:inherit; }
   button.movie-bookmark { cursor:pointer; }
   .bookmark-imdb { left:0;border-radius:20px 0 0 0; }
   .bookmark-shortlist { right:0;border-radius:0 20px 0 0; }
-  .bookmark-symbol { font-size:21px;line-height:1;font-weight:600; }
-  .bookmark-label { font-size:9px;font-weight:700;line-height:1.5;letter-spacing:.015em; }
+  .bookmark-symbol { font-size:17px;line-height:1;font-weight:600; }
+  .bookmark-label { font-size:8px;font-weight:700;line-height:1.5;letter-spacing:.015em; }
   .bookmark-imdb[data-state=selected] { background:#f5c518;color:#0b0b0b;border-color:#f5c518; }
   .bookmark-imdb[data-state=pending] { background:#5a4720;color:#ffe0a2;border-color:#f5c518; }
   .bookmark-shortlist[data-state=selected] { background:#65b5f2;color:#041521;border-color:#65b5f2; }
@@ -253,13 +251,19 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .utility-menu .poster-sync-panel {margin:6px 0;}
   .utility-menu .import-panel p {font-size:11px;}
   .controls {display:block;margin-bottom:13px;}
-  .control-tabs {display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
-  .control-tabs button {padding:7px 10px;font-size:13px;}
+  .control-tabs {display:flex;gap:4px;flex-wrap:nowrap;margin-bottom:8px;align-items:center;}
+  .control-tabs button {padding:8px 10px;font-size:13px;white-space:nowrap;min-width:0;}
+  .shuffle-control {margin-left:auto;display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #494949;border-radius:8px;background:#1a1a1a;color:#ddd;font:24px/1 system-ui;cursor:pointer;}
+  .shuffle-control:focus-visible {outline:2px solid #f5cd70;}
+  .shuffle-control[aria-pressed=true] {color:#f5cd70;border-color:#f5cd70;}
   .search-filter-row {display:flex;gap:7px;align-items:center;}
   .control-search {flex:1;max-width:none;min-width:0;}
   .filter-options .sorting {justify-content:space-between;}
+  .search-filter-row:has(.filter-panel[open]) {position:relative;padding-bottom:0;}
+  .search-filter-row .filter-panel {flex:0 0 auto;}
+  .filter-panel[open] .filter-options {right:0;top:calc(100% + 6px);}
   .filter-options select,.filter-options input {width:100%;min-width:0;font-size:13px;background:#222;color:#eee;border:1px solid #4b4b4b;border-radius:8px;padding:9px;}
-  .filter-options .gizmo-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;}
+  .filter-options .gizmo-filters,.filter-options .library-filters {display:grid;grid-template-columns:1fr;gap:7px;margin:0;}
   .filter-options .gizmo-filters[hidden] {display:none;}
   .filter-options .sorting {align-items:center;gap:8px;}
   .filter-options .sorting span {white-space:nowrap;}
@@ -272,25 +276,32 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
   .films li.has-actions {align-self:stretch;}
   .cinema[data-manage=yes] .film-info {min-height:80px;padding:10px 12px;gap:5px;}
-  .cinema[data-manage=yes] .metadata {gap:3px 7px;font-size:12px;}
+  .cinema[data-manage=yes] .metadata {gap:3px 5px;font-size:12px;white-space:nowrap;}
+  .metadata .rating-star {color:#f5cd70;}
+  .metadata .runtime::before {content:"·";margin-right:5px;color:#777;}
   .card-menu {background:#1b1b1b;border:1px solid #3b3b3b;border-top:0;border-radius:0 0 15px 15px;}
   .card-menu > summary {min-height:34px;padding:1px 10px;text-align:right;font-size:22px;line-height:30px;background:none;border:0;}
   .card-menu > summary:focus-visible {outline:2px solid #f5cd70;outline-offset:-2px;}
   .card-menu .card-actions {padding:0 8px 6px;border:0;background:transparent;}
   /* Float synopsis above its trigger; opening a card must not resize either card in the row. */
-  .gizmo-card:has(.card-menu[open]) {z-index:5;}
+  .films li:has(.card-menu[open]) {z-index:5;}
   .gizmo-footer {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:0;min-height:42px;padding:0 3px;background:#1b1b1b;border:1px solid #3b3b3b;border-top:0;border-radius:0 0 15px 15px;}
   .gizmo-footer .text-action {min-height:42px;line-height:1;padding:3px 2px;display:flex;align-items:center;justify-content:center;text-decoration:none;}
   .gizmo-footer .gizmo-remove {grid-column:1;font-size:23px;font-weight:400;}
   .gizmo-footer .gizmo-watched {grid-column:2;width:100%;gap:3px;color:#efb0c1;font-size:11px;font-weight:650;white-space:nowrap;}
   .gizmo-footer .gizmo-heart {font-size:20px;line-height:1;}
   .gizmo-footer .gizmo-watched:hover,.gizmo-footer .gizmo-remove:hover {background:#292929;}
-  .gizmo-card .gizmo-footer .card-menu {position:static;grid-column:3;margin:0;border:0;background:transparent;}
+  .gizmo-footer .card-menu {position:static;grid-column:3;margin:0;border:0;background:transparent;}
+  .personal-footer {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .personal-footer > * {grid-row:1;}
+  .personal-footer .personal-watched {grid-column:2;font-size:20px;}
+  .personal-footer .personal-dismiss {grid-column:1;font-size:22px;}
+  .personal-footer .personal-restore {grid-column:1;font-size:22px;}
   .gizmo-footer .card-menu > summary {display:flex;min-height:42px;padding:0 3px;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#b8b8b8;}
   .gizmo-footer .card-menu > summary:hover,.gizmo-footer .card-menu[open] > summary {color:#f0f0f0;background:#292929;}
-  .gizmo-card .card-menu .gizmo-card-panel {position:absolute;bottom:calc(100% + 4px);left:0;right:0;z-index:6;padding:10px 12px;background:#1e1e1e;border:1px solid #555;border-radius:10px;box-shadow:0 6px 20px #000b;color:#e3e3e3;font-size:12px;}
-  .gizmo-card .gizmo-categories {margin:0 0 5px;color:#b4b4b4;font-size:11px;}
-  .gizmo-card .gizmo-synopsis {margin:0;line-height:1.45;overflow-wrap:anywhere;}
+  .films li .card-menu .gizmo-card-panel {position:absolute;bottom:calc(100% + 4px);left:0;right:0;z-index:6;padding:10px 12px;background:#1e1e1e;border:1px solid #555;border-radius:10px;box-shadow:0 6px 20px #000b;color:#e3e3e3;font-size:12px;}
+  .films li .gizmo-categories {margin:0 0 5px;color:#b4b4b4;font-size:11px;}
+  .films li .gizmo-synopsis {margin:0;line-height:1.45;overflow-wrap:anywhere;}
   .gizmo-card .film {flex:1!important;}
   .gizmo-card .film-info {min-height:80px;}
   .gizmo-score {display:none;}
@@ -300,7 +311,10 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-manage=yes] {padding:16px 12px;}
     .cinema[data-manage=yes] .heading{flex-wrap:nowrap;}
     .control-tabs{gap:4px;}
-    .control-tabs button{font-size:12px;padding:6px 8px;}
+    .control-tabs button{font-size:clamp(10px,3.05vw,12px);padding:7px 5px;flex:1;min-height:38px;}
+    .control-tabs button[data-view="suggested"]{flex:1.28;}
+    .control-tabs button[data-view="gizmo"]{flex:.9;}
+    .control-tabs:has(+ .search-filter-row[hidden]){margin-bottom:0;}
     .control-search,.filter-panel > summary{font-size:12px;}
     .cinema[data-manage=yes] .film-info{padding:9px 10px;min-height:77px;gap:5px;}
     .gizmo-card .film-info{min-height:77px;}

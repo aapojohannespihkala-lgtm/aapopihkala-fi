@@ -13,7 +13,6 @@ export function initializeSharedGizmo(){
   const filter=root.querySelector<HTMLDetailsElement>('#guest-filters')!;
   const category=root.querySelector<HTMLSelectElement>('#guest-category')!;
   const state=root.querySelector<HTMLSelectElement>('#guest-state')!;
-  const order=root.querySelector<HTMLSelectElement>('#guest-order')!;
   let movies:SharedMovie[]=[],revision:string|null=null,busy=false,loaded=false;
   function el<K extends keyof HTMLElementTagNameMap>(tag:K,classname='',text=''){
     const node=document.createElement(tag);if(classname)node.className=classname;if(text)node.textContent=text;return node;
@@ -37,7 +36,7 @@ export function initializeSharedGizmo(){
       img.addEventListener('error',placeholder,{once:true});img.src=movie.poster;art.append(img);
     }else placeholder();
     const info=el('div','film-info');info.append(el('h2','',movie.title+(movie.year?' ('+movie.year+')':'')));
-    const meta=el('div','metadata');const rating=el('span','','IMDb ');rating.append(el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)+'/10'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));info.append(meta);film.append(art,info);li.append(film);
+    const meta=el('div','metadata');const rating=el('span','','');const star=el('span','rating-star','★ ');star.setAttribute('aria-hidden','true');rating.append(star,el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)));rating.setAttribute('aria-label','IMDb '+(movie.rating?.toFixed(1)??'unrated'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));info.append(meta);film.append(art,info);li.append(film);
     const footer=el('div','gizmo-footer');
     if(movie.removed)footer.append(action('↶','Restore '+movie.title+' to Gizmo',()=>void update({action:'restore',id:movie.id}),'text-action gizmo-remove'));
     else{
@@ -57,10 +56,6 @@ export function initializeSharedGizmo(){
   function render(){
     const term=search.value.trim().toLowerCase();
     const selected=movies.filter(m=>(state.value==='removed'?m.removed:!m.removed&&(state.value==='watched'?m.watched:state.value==='unwatched'?!m.watched:true))&&(!category.value||m.categories.includes(category.value as GizmoCategory))&&(!term||[m.title,m.genres,m.year??''].join(' ').toLowerCase().includes(term)));
-    const sort=order.value;
-    if(sort==='year')selected.sort((a,b)=>(b.year??0)-(a.year??0));
-    if(sort==='rating')selected.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
-    if(sort==='title')selected.sort((a,b)=>a.title.localeCompare(b.title));
     const upcoming=selected.filter(m=>!m.watched||m.removed),watched=selected.filter(m=>m.watched&&!m.removed);
     count.textContent=loaded?state.value==='removed'?selected.length+' removed':upcoming.length+' unwatched · '+watched.length+' watched':'Loading…';
     grid.replaceChildren(...upcoming.map(card));
@@ -83,7 +78,7 @@ export function initializeSharedGizmo(){
     }catch(error){tell(error instanceof Error?error.message:'Could not save Gizmo.',true);}
     finally{busy=false;render();}
   }
-  search.addEventListener('input',render);[category,state,order].forEach(e=>e.addEventListener('change',render));
+  search.addEventListener('input',render);[category,state].forEach(e=>e.addEventListener('change',render));
   root.addEventListener('click',event=>{if(event.target instanceof Node&&!filter.contains(event.target))filter.open=false;});
   void load().then(render).catch(()=>{count.textContent='Gizmo unavailable';tell('Could not load Gizmo. Refresh to sign in again.',true);});
 }
