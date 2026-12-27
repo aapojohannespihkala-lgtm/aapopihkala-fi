@@ -83,10 +83,10 @@ test('R188h keeps the R188g concealed network, the 22/8 sockets and the technica
     {...r31ViewerSourceCapabilities(C80_R188G_SOURCE.glbSha256), label: 'R188h a1188e36 (scene18833)'});
 });
 
-test('R188h identity is the same in viewer and Worker and is not the desktop default (R188d stays)', () => {
+test('R188h identity is the same in viewer and Worker and is not the desktop default', () => {
   const id = C80_R188H_WORK_TEST_ID;
   assert.equal(r31WorkTestReview({id, path: `/private-model/work-test/${id}.glb`}).source, C80_R188H_SOURCE);
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R188D_WORK_TEST_ID);
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, C80_R188D_WORK_TEST_ID); // default R189m since 27.12.2026
   const worker = readFileSync(new URL('../../worker/privateWorkTest.ts', import.meta.url), 'utf8');
   const declaration = worker.split('const C80_R188H_A118_WORK_TEST_CANDIDATE = {')[1].split('} as const')[0];
   assert.ok(declaration.includes(`id: '${id}'`));
