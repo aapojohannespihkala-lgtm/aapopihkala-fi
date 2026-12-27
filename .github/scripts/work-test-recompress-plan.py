@@ -34,7 +34,7 @@ def head(url):
 with open(registry_path, encoding="utf-8") as handle:
     candidates = sorted(json.load(handle)["candidates"])
 
-identity, gzip_done, missing, small = [], 0, 0, 0
+identity, gzip_done, missing, small, errors = [], 0, 0, 0, []
 for candidate_id in candidates:
     url = f"https://aapopihkala.fi/private-model/work-test/verify/{candidate_id}.glb"
     status, fields = head(url)
@@ -42,7 +42,8 @@ for candidate_id in candidates:
         missing += 1
         continue
     if status != 200:
-        raise SystemExit(f"unexpected HEAD status {status} for {candidate_id}")
+        errors.append(f"{candidate_id}:{status}")  # transient Worker error: skip, try again next run
+        continue
     encoding = fields.get("content-encoding", "").lower()
     length = int(fields.get("content-length") or "0")
     if encoding == "gzip":
@@ -58,5 +59,5 @@ with open(out_path, "w", encoding="utf-8") as handle:
     json.dump(batch, handle)
 print(
     f"registry {len(candidates)}; gzip {gzip_done}; identity >= {min_bytes} B: {len(identity)} "
-    f"({sum(size for size, _ in identity)} B); below threshold {small}; not in R2 {missing}; this batch {len(batch)}"
+    f"({sum(size for size, _ in identity)} B); below threshold {small}; not in R2 {missing}; this batch {len(batch)}; HEAD errors {len(errors)} {' '.join(errors[:5])}"
 )
