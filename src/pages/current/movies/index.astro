@@ -1,4 +1,4 @@
 ---
-import MoviesBrowser from '../../../components/MoviesBrowser.astro';
+// Open the owner's management view directly; sharing uses /shortlist/.
+return Astro.redirect('/current/movies/manage/', 302);
 ---
-<MoviesBrowser />
