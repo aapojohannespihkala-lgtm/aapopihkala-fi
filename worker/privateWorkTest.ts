@@ -6897,7 +6897,7 @@ const privateWorkTestCandidateResponse = async (
       if (object.body) void object.body.cancel().catch(() => undefined);
       return new Response(null, { status: 200, headers });
     }
-    return new Response(object.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers });
+    return new Response(object.body.pipeThrough(new DecompressionStream('gzip') as unknown as TransformStream<Uint8Array, Uint8Array>), { status: 200, headers });
   }
 
   headers.set('Content-Length', String(candidate.expectedSize));
