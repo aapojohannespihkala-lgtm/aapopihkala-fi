@@ -6,9 +6,12 @@ test('film shortlist renders 15 linked cards and can sort by duration or rating'
     status: 200, contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>',
   }));
-  await page.goto('/current/leffailta/');
+  await page.goto('/current/movies/');
   const cards = page.locator('.films > li');
   await expect(cards).toHaveCount(15);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { name: 'Movies', exact: true })).toBeVisible();
+  await expect(page.locator('option[value=rating]')).toHaveText('IMDb rating');
   await expect(cards.first()).toContainText('Ray Gunn (2026)');
   await expect(cards.first().locator('a')).toHaveAttribute('href', 'https://www.imdb.com/title/tt18270542/');
   await expect(cards.nth(1)).toContainText('Gremlins 2');
@@ -28,3 +31,9 @@ test('film shortlist renders 15 linked cards and can sort by duration or rating'
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+
+test('previous shortlist URL redirects to Movies', async ({ page }) => {
+  await page.goto('/current/leffailta/', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/current\/movies\/$/);
+  await expect(page.getByRole('heading', { name: 'Movies', exact: true })).toBeVisible();
+});

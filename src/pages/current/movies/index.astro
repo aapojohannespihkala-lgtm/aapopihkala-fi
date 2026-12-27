@@ -1,0 +1,253 @@
+---
+const films = [
+  {
+    "title": "Ray Gunn",
+    "year": 2026,
+    "rating": 7.4,
+    "runtime": 119,
+    "imdb": "https://www.imdb.com/title/tt18270542/",
+    "poster": "https://images.justwatch.com/poster/345465159/s592/ray-gunn.jpg"
+  },
+  {
+    "title": "Gremlins 2: The New Batch",
+    "year": 1990,
+    "rating": 6.5,
+    "runtime": 106,
+    "imdb": "https://www.imdb.com/title/tt0099700/",
+    "poster": "https://images.justwatch.com/poster/283536685/s592/gremlins-2.jpg"
+  },
+  {
+    "title": "Hundreds of Beavers",
+    "year": 2022,
+    "rating": 7.5,
+    "runtime": 108,
+    "imdb": "https://www.imdb.com/title/tt12818328/",
+    "poster": "https://images.justwatch.com/poster/332544148/s592/hundreds-of-beavers.jpg"
+  },
+  {
+    "title": "Mars Express",
+    "year": 2023,
+    "rating": 7.5,
+    "runtime": 88,
+    "imdb": "https://www.imdb.com/title/tt26915336/",
+    "poster": "https://images.justwatch.com/poster/350644220/s592/mars-express.jpg"
+  },
+  {
+    "title": "Big Trouble in Little China",
+    "year": 1986,
+    "rating": 7.2,
+    "runtime": 99,
+    "imdb": "https://www.imdb.com/title/tt0090728/",
+    "poster": "https://images.justwatch.com/poster/39219147/s592/big-trouble-in-little-china.jpg"
+  },
+  {
+    "title": "Death Becomes Her",
+    "year": 1992,
+    "rating": 6.7,
+    "runtime": 104,
+    "imdb": "https://www.imdb.com/title/tt0104070/",
+    "poster": "https://images.justwatch.com/poster/321071225/s592/death-becomes-her.jpg"
+  },
+  {
+    "title": "Galaxy Quest",
+    "year": 1999,
+    "rating": 7.4,
+    "runtime": 102,
+    "imdb": "https://www.imdb.com/title/tt0177789/",
+    "poster": "https://images.justwatch.com/poster/155393649/s592/galaxy-quest.jpg"
+  },
+  {
+    "title": "Coyote vs. Acme",
+    "year": 2026,
+    "rating": 7.2,
+    "runtime": 103,
+    "imdb": "https://www.imdb.com/title/tt1756855/",
+    "poster": "https://images.justwatch.com/poster/348247945/s592/coyote-vs-acme.jpg"
+  },
+  {
+    "title": "Ruben Brandt, Collector",
+    "year": 2018,
+    "rating": 7.4,
+    "runtime": 96,
+    "imdb": "https://www.imdb.com/title/tt6241872/",
+    "poster": "https://images.justwatch.com/poster/77360545/s592/ruben-brandt-collector.jpg"
+  },
+  {
+    "title": "Junk Head",
+    "year": 2017,
+    "rating": 7.3,
+    "runtime": 100,
+    "imdb": "https://www.imdb.com/title/tt6848928/",
+    "poster": "https://images.justwatch.com/poster/254428196/s592/junk-head.jpg"
+  },
+  {
+    "title": "Paprika",
+    "year": 2006,
+    "rating": 7.7,
+    "runtime": 90,
+    "imdb": "https://www.imdb.com/title/tt0851578/",
+    "poster": "https://images.justwatch.com/poster/129329756/s592/paprika.jpg"
+  },
+  {
+    "title": "One Cut of the Dead",
+    "year": 2017,
+    "rating": 7.6,
+    "runtime": 96,
+    "imdb": "https://www.imdb.com/title/tt7914416/",
+    "poster": "https://images.justwatch.com/poster/130307095/s592/one-cut-of-the-dead.jpg"
+  },
+  {
+    "title": "What We Do in the Shadows",
+    "year": 2014,
+    "rating": 7.6,
+    "runtime": 86,
+    "imdb": "https://www.imdb.com/title/tt3416742/",
+    "poster": "https://images.justwatch.com/poster/9330660/s592/what-we-do-in-the-shadows.jpg"
+  },
+  {
+    "title": "The Return of the Living Dead",
+    "year": 1985,
+    "rating": 7.3,
+    "runtime": 91,
+    "imdb": "https://www.imdb.com/title/tt0089907/",
+    "poster": "https://images.justwatch.com/poster/312406119/s592/the-return-of-the-living-dead.jpg"
+  },
+  {
+    "title": "After Hours",
+    "year": 1985,
+    "rating": 7.6,
+    "runtime": 97,
+    "imdb": "https://www.imdb.com/title/tt0088680/",
+    "poster": "https://images.justwatch.com/poster/212136058/s592/after-hours-1985.jpg"
+  }
+];
+const formatRating = (rating: number) => rating.toFixed(1);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="A curated selection of movies for a movie night, with IMDb ratings and runtimes." />
+    <title>Movies | Aapo Pihkala</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main class="cinema">
+      <header class="heading">
+        <div>
+          <p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>
+          <h1>Movies</h1>
+          <p class="intro">{films.length} movies · 86–119 min</p>
+        </div>
+        <label class="sorting" hidden>
+          <span>Sort by</span>
+          <select id="movie-order">
+            <option value="curated">Curated order</option>
+            <option value="rating">IMDb rating</option>
+            <option value="runtime">Shortest first</option>
+          </select>
+        </label>
+      </header>
+      <ul class="films" aria-label="Movie night candidates">
+        {films.map((film, index) => (
+          <li data-order={index} data-rating={film.rating} data-runtime={film.runtime}>
+            <a class="film" href={film.imdb} target="_blank" rel="noopener noreferrer"
+              aria-label={`${film.title} (${film.year}), IMDb ${formatRating(film.rating)}, ${film.runtime} minutes (opens in a new tab)`}>
+              <div class="artwork">
+                <img src={film.poster} alt={`${film.title} – movie poster`} width="592" height="841"
+                  loading={index < 4 ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="film-info">
+                <h2>{film.title} ({film.year})</h2>
+                <div class="metadata">
+                  <span>IMDb <strong>{formatRating(film.rating)}/10</strong></span>
+                  <span class="runtime">{film.runtime} min</span>
+                </div>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <footer>
+        Click a poster to open IMDb. IMDb ratings as recorded on 27 December 2026; Ray Gunn via <a href="https://www.justwatch.com/us/movie/ray-gunn" rel="noopener noreferrer">JustWatch</a>.
+        Posters: <a href="https://www.justwatch.com/" rel="noopener noreferrer">JustWatch</a>.
+      </footer>
+    </main>
+    <script>
+      const grid = document.querySelector<HTMLUListElement>('.films');
+      const select = document.querySelector<HTMLSelectElement>('#movie-order');
+      const sorting = document.querySelector<HTMLElement>('.sorting');
+      if (grid && select && sorting) {
+        sorting.hidden = false;
+        select.addEventListener('change', () => {
+          const cards = Array.from(grid.querySelectorAll<HTMLLIElement>(':scope > li'));
+          cards.sort((a, b) => {
+            const original = Number(a.dataset.order) - Number(b.dataset.order);
+            if (select.value === 'rating') return Number(b.dataset.rating) - Number(a.dataset.rating) || original;
+            if (select.value === 'runtime') return Number(a.dataset.runtime) - Number(b.dataset.runtime) || original;
+            return original;
+          });
+          grid.append(...cards);
+        });
+      }
+      document.querySelectorAll<HTMLImageElement>('.artwork img').forEach(image => {
+        const markUnavailable = () => { image.hidden = true; };
+        image.addEventListener('error', markUnavailable);
+        if (image.complete && !image.naturalWidth) markUnavailable();
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(html) { color-scheme: dark; background: #070707; }
+  :global(body) {
+    margin: 0;
+    background: #070707;
+    color: #f0f0f0;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  .cinema { max-width: 1800px; margin: auto; padding: 46px clamp(16px, 3.2vw, 56px) 40px; }
+  .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+  .eyebrow { color: #aaa; font-size: 11px; letter-spacing: .18em; font-weight: 650; margin: 0 0 5px; }
+  h1 { font-size: clamp(32px, 4vw, 52px); font-weight: 650; line-height: 1.15; letter-spacing: -.045em; margin: 0; }
+  .intro { font-size: 15px; color: #aaa; margin: 9px 0 0; }
+  .sorting { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #bcbcbc; }
+  .sorting[hidden] { display: none; }
+  select { border: 1px solid #444; padding: 10px 12px; border-radius: 10px; font: inherit; background: #1b1b1b; color: #f0f0f0; }
+  .films { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; list-style: none; margin: 0; padding: 0; }
+  .films li { min-width: 0; }
+  .film { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; overflow: hidden; border-radius: 22px; background: #1b1b1b; border: 1px solid #3b3b3b; transition: background .15s, border-color .15s; }
+  .film:hover { border-color: #9c9c9c; background: #242424; }
+  .film:focus-visible, select:focus-visible, footer a:focus-visible { outline: 3px solid #f5cd70; outline-offset: 3px; }
+  .artwork { aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(135deg,#313131,#181818); }
+  .artwork img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 42%; }
+  .artwork img[hidden] { display: none; }
+  .film-info { padding: clamp(15px, 1.6vw, 25px); min-height: 125px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: clamp(17px, 1.65vw, 28px); line-height: 1.25; letter-spacing: -.025em; font-weight: 620; margin: 0; overflow-wrap: anywhere; }
+  .metadata { color: #c2c2c2; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: auto; font-size: clamp(13px, 1.2vw, 18px); font-variant-numeric: tabular-nums; }
+  .metadata strong { color: #f0f0f0; font-weight: 600; }
+  .runtime { margin-left: auto; white-space: nowrap; color: #b0b0b0; }
+  footer { margin-top: 32px; color: #aaa; font-size: 12px; }
+  footer a { color: inherit; text-underline-offset: 2px; }
+  @media (max-width: 1000px) { .films { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) {
+    .cinema { padding: 26px 14px; }
+    .heading { align-items: flex-start; flex-wrap: wrap; margin-bottom: 20px; gap: 12px; }
+    .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .film { border-radius: 15px; }
+    .film-info { padding: 13px 11px; min-height: 109px; gap: 9px; }
+    .metadata { font-size: 12px; }
+    .runtime { margin-left: 0; }
+    h2 { font-size: 16px; }
+  }
+  @media (max-width: 330px) { .films { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .film { transition: none; } }
+</style>
+
