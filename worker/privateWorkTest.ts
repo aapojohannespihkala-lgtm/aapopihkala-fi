@@ -5117,6 +5117,16 @@ const C80_R189K_132C_WORK_TEST_CANDIDATE = {
   expectedSha256: '132c48b34b43c9b631f1369e5caa970e2455a854254d6e4041b043a344aad715',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189l: R189k-pohja (sama ketju) + Astra D-Y-2712-F/G/H: makuuhuoneiden seinaaukot 2629-3429 ja 3729-4529 (omistajan kuva 22.11., sovitus 800+300+800), lehdet ja helat saranapieliin, alareunat 2766; yla-WC:n peilikaappi (X -67) ja allasryhma (X -69) laattapintaan 6246 (omistajan kuvat 9.-10.11.); saarekkeen normaalinakyman rasia huoltonakyman paikkaan (Y -30,5, Z +95); parvekeoven keskipuitteen ja ylareunan raot suljettu; saunojen sisalistan otsa 5 mm paneelin edessa ja vuoraus paneelipintaan; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189L_0AA7_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189l-0aa7ba31-katselmus-sc18966-sc18969-work-test',
+  label: 'C80 R189l - R189k + omistajan katselmus: keittiön laatat seinään, laudat ikkunapeltien alle, pystylaudat suoriksi, varaston pääty valkoinen - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189l-0aa7ba31-katselmus-sc18966-sc18969-work-test.glb`,
+  objectKey: 'work-test/c80-r189l-0aa7ba31-katselmus-sc18966-sc18969-work-test.glb',
+  expectedSize: 85_289_056,
+  expectedSha256: '0aa7ba313b2725cdb8101cd31abcd8e2365eb2370ea3ba08db77d62474c77a3f',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -5866,6 +5876,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189I_B446_WORK_TEST_CANDIDATE,
   C80_R189J_83A6_WORK_TEST_CANDIDATE,
   C80_R189K_132C_WORK_TEST_CANDIDATE,
+  C80_R189L_0AA7_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
