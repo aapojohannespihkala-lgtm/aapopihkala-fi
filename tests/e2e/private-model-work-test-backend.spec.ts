@@ -1724,7 +1724,7 @@ test('gzip storage: decoded identity is proven before the write and valid object
         'X-Private-Work-Test-Stored-Sha256': storedSha,
         ...extra,
       },
-      body,
+      body: body as unknown as BodyInit,
     });
 
   // Declared decoded identity must equal the pinned candidate; no decoding happens in the Worker.
