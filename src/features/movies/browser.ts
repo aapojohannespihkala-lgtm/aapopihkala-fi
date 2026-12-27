@@ -1,4 +1,4 @@
-import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup} from './catalog';
+import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries} from './catalog';
 type View='shortlist'|'library'|'suggested'|'watched'|'random'|'imdb-queue';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
 // Sample without replacement from the whole eligible pool. Prefer fresh titles on reroll.
@@ -28,6 +28,7 @@ export function initializeMovies(){
   const posterSync=root.querySelector<HTMLButtonElement>('#poster-sync');
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
   let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false;
+  let showAllDiscoveries=false;
   let randomIds:string[]=[],lastRandomSize=0,priorFilters:{search:string;type:string}|null=null;
   let posterLookupEnabled=false,posterRunning=false,posterPaused=false,posterTimer:ReturnType<typeof setTimeout>|undefined,visiblePosterIds:string[]=[];
   const tell=(text:string,error=false)=>{notice.textContent=text;notice.dataset.error=String(error);};
@@ -134,10 +135,12 @@ export function initializeMovies(){
     const queueHelp=root.querySelector<HTMLElement>('#imdb-queue-help');
     if(queueHelp)queueHelp.hidden=view!=='imdb-queue';
     if(manage&&view==='suggested'){
-      const discoveries=filtered.filter(m=>m.origin==='discovery');
+      // Use catalog insertion order for legacy discoveries, independent of the general sort menu.
+      const eligibleIds=new Set(eligible.map(m=>m.id));
+      const discoveries=newestDiscoveries(movies).filter(m=>eligibleIds.has(m.id));
       const watchlist=filtered.filter(m=>m.origin!=='discovery');
       const groups=[
-        {key:'discovery',title:'Top Picks',description:'New discoveries beyond your IMDb lists',movies:discoveries},
+        {key:'discovery',title:'Top Picks',description:'Latest additions beyond your IMDb lists · newest first',movies:discoveries},
         {key:'watchlist',title:'From Your Watchlist',description:'Recommendations from your existing collection',movies:watchlist},
       ];
       const children:HTMLElement[]=[];
@@ -149,14 +152,23 @@ export function initializeMovies(){
         heading.append(el('span','recommendation-count',String(group.movies.length)));
         header.append(heading,el('p','',group.description));
         children.push(header);
-        const selection=group.movies.slice(0,limit);
+        const selection=group.key==='discovery'?(showAllDiscoveries?group.movies:group.movies.slice(0,6)):group.movies.slice(0,limit);
         displayed.push(...selection);
         children.push(...selection.map(card));
         if(!selection.length)children.push(el('li','recommendation-empty','No titles in this section.'));
+        if(group.key==='discovery'&&group.movies.length>6){
+          const row=el('li','recommendation-expand');
+          const toggle=button(showAllDiscoveries?'↑ Show latest 6':'↓ Show all '+group.movies.length+' Top Picks',showAllDiscoveries?'Show latest 6 Top Picks':'Show all '+group.movies.length+' Top Picks',()=>{
+            showAllDiscoveries=!showAllDiscoveries;render();
+            root.querySelector<HTMLButtonElement>('.recommendation-expand button')?.focus({preventScroll:true});
+            if(!showAllDiscoveries)root.querySelector('[data-recommendation-group="discovery"]')?.scrollIntoView({block:'start'});
+          },'more');
+          toggle.setAttribute('aria-expanded',String(showAllDiscoveries));row.append(toggle);children.push(row);
+        }
       }
       visiblePosterIds=displayed.map(m=>m.id);
       grid.replaceChildren(...children);
-      if(more)more.hidden=groups.every(g=>g.movies.length<=limit);
+      if(more)more.hidden=watchlist.length<=limit;
     }else{
       const displayed=random?filtered:filtered.slice(0,limit);
       visiblePosterIds=displayed.map(m=>m.id);
@@ -256,6 +268,7 @@ export function initializeMovies(){
         if(type)type.value=priorFilters.type;
         priorFilters=null;
       }
+      if(next!==view)showAllDiscoveries=false;
       view=next;
       if(next==='imdb-queue'&&search)search.value='';
     }

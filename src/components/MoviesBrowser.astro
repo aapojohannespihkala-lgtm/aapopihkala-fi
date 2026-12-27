@@ -82,6 +82,8 @@ const {manage=false}=Astro.props;
   .recommendation-heading p, .recommendation-empty { color: #aaa; font-size: 13px; margin: 4px 0 0; }
   .recommendation-count { color: #aaa; font-size: 13px; font-weight: 500; margin-left: 10px; }
   .recommendation-empty { grid-column: 1 / -1; }
+  .recommendation-expand { grid-column: 1 / -1; display:flex; justify-content:center; }
+  .recommendation-expand .more { margin-top:0; min-height:44px; padding:9px 22px; }
   .film { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; overflow: hidden; border-radius: 22px; background: #1b1b1b; border: 1px solid #3b3b3b; transition: background .15s, border-color .15s; }
   .film:hover { border-color: #9c9c9c; background: #242424; }
   .film:focus-visible, select:focus-visible, footer a:focus-visible { outline: 3px solid #f5cd70; outline-offset: 3px; }

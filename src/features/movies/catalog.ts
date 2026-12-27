@@ -1,7 +1,7 @@
 export type MovieStatus = 'library' | 'shortlist' | 'suggested' | 'watched' | 'dismissed';
 export type ImdbWatchlistState = 'queued' | 'saved';
 export type ImdbWatchlistAction = 'queue' | 'cancel' | 'confirm';
-export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number; origin?: 'discovery'; imdbWatchlist?: ImdbWatchlistState };
+export type Movie = { id: string; title: string; year: number | null; rating: number | null; runtime: number | null; type: string; genres: string; poster: string | null; status: MovieStatus; posterCheckedAt?: number; origin?: 'discovery'; discoveryOrder?: number; imdbWatchlist?: ImdbWatchlistState };
 export type Catalog = { version: 1; movies: Movie[] };
 export const seedMovies: Movie[] = [
   {
@@ -187,12 +187,21 @@ export function cleanMovie(row: unknown, status: MovieStatus = 'library', persis
   const title=text(row.title,300);
   if (!title) return null;
   const checkedAt=persisted?num(row.posterCheckedAt,1,4102444800000):null;
-  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{}),...(persisted&&row.origin==='discovery'?{origin:'discovery' as const,...(row.imdbWatchlist==='queued'||row.imdbWatchlist==='saved'?{imdbWatchlist:row.imdbWatchlist}:{})}:{})};
+  const discoveryOrder=persisted?num(row.discoveryOrder,1,4102444800000):null;
+  return {id:row.id,title,year:num(row.year,1870,2100),rating:num(row.rating,0,10,false),runtime:num(row.runtime,1,10000),type:text(row.type,40)||'Movie',genres:text(row.genres,180),poster:cleanPoster(row.poster),status,...(checkedAt?{posterCheckedAt:checkedAt}:{}),...(persisted&&row.origin==='discovery'?{origin:'discovery' as const,...(discoveryOrder?{discoveryOrder}:{}),...(row.imdbWatchlist==='queued'||row.imdbWatchlist==='saved'?{imdbWatchlist:row.imdbWatchlist}:{})}:{})};
+}
+// Preserve the original insertion order of previously imported discoveries even when status changes move cards.
+function stabilizeDiscoveryOrder(movies: readonly Movie[]): Movie[] {
+  return movies.map((movie,index)=>movie.origin==='discovery'&&!movie.discoveryOrder?{...movie,discoveryOrder:index+1}:movie);
+}
+export function newestDiscoveries(movies: readonly Movie[]): Movie[] {
+  return stabilizeDiscoveryOrder(movies).filter(m=>m.origin==='discovery').sort((a,b)=>(b.discoveryOrder??0)-(a.discoveryOrder??0));
 }
 export function mergeImport(current: Catalog, source: unknown[], kind: 'library' | 'suggested' | 'discovery'): Catalog | null {
   const newStatus=kind==='discovery'?'suggested':kind;
   if (!Array.isArray(source) || source.length === 0 || source.length > 2000) return null;
-  const next = new Map(current.movies.map(m => [m.id,m]));
+  const next = new Map(stabilizeDiscoveryOrder(current.movies).map(m => [m.id,m]));
+  let discoveryOrder=Math.max(current.movies.length,...[...next.values()].map(m=>m.discoveryOrder??0));
   for (const raw of source) {
     const incoming = cleanMovie(raw,newStatus);
     if (!incoming) return null;
@@ -201,15 +210,16 @@ export function mergeImport(current: Catalog, source: unknown[], kind: 'library'
     // but never resurrect watched, dismissed or already shortlisted titles.
     const status = existing && kind === 'suggested' && existing.status === 'library'
       ? 'suggested' : existing?.status ?? newStatus;
-    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const}:{}),...(existing?.imdbWatchlist?{imdbWatchlist:existing.imdbWatchlist}:{})});
+    next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const,discoveryOrder:existing?.discoveryOrder??++discoveryOrder}:{}),...(existing?.imdbWatchlist?{imdbWatchlist:existing.imdbWatchlist}:{})});
   }
   return next.size <= 3000 ? {version:1,movies:[...next.values()]} : null;
 }
 export function setMovieStatus(catalog: Catalog,id: string,status: MovieStatus): Catalog | null {
-  const match=catalog.movies.find(m=>m.id===id);
+  const movies=stabilizeDiscoveryOrder(catalog.movies);
+  const match=movies.find(m=>m.id===id);
   if (!match) return null;
   if(match.status===status) return catalog;
-  return {version:1,movies:[...catalog.movies.filter(m=>m.id!==id),{...match,status}]};
+  return {version:1,movies:[...movies.filter(m=>m.id!==id),{...match,status}]};
 }
 // Queue state is separate from shortlist/watched decisions. It is not a claim that IMDb changed.
 export function setImdbWatchlist(catalog:Catalog,id:string,action:ImdbWatchlistAction):Catalog|null {

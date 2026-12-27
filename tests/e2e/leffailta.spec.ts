@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -360,5 +360,33 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   await expect(card.getByRole('button',{name:'Edit poster for Discovery film'})).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('Newest six discoveries expand and collapse independently of Watchlist sort',async({page})=>{
+  const rows=Array.from({length:9},(_,i)=>({id:'tt9100200'+i,title:'Discovery '+i,year:2000,rating:9-i/10,type:'Movie',runtime:100}));
+  let catalog=mergeImport(initialCatalog(),rows,'discovery')!;
+  catalog=mergeImport(catalog,[{id:'tt91003001',title:'Watchlist suggestion',rating:10}],'suggested')!;
+  // Reimport and move a prior discovery away and back without changing its discovery order.
+  catalog=setMovieStatus(catalog,rows[0].id,'shortlist')!;
+  catalog=setMovieStatus(catalog,rows[0].id,'suggested')!;
+  catalog=mergeImport(catalog,[rows[0]],'discovery')!;
+  expect(newestDiscoveries(catalog.movies).map(m=>m.id)).toEqual(rows.map(m=>m.id).reverse());
+  expect(cleanMovie(catalog.movies.find(m=>m.id===rows[0].id),'suggested',true)?.discoveryOrder).toBeDefined();
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'"version"'}}));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  const picks=page.locator('li[data-origin="discovery"]');
+  const ids=()=>picks.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  await expect(picks).toHaveCount(6);
+  expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
+  await page.locator('#movie-order').selectOption('rating');
+  expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
+  await expect(page.getByRole('heading',{name:/From Your Watchlist/})).toBeVisible();
+  await page.getByRole('button',{name:'Show all 9 Top Picks',exact:true}).click();
+  await expect(picks).toHaveCount(9);
+  await page.getByRole('button',{name:'Show latest 6 Top Picks',exact:true}).click();
+  await expect(picks).toHaveCount(6);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
