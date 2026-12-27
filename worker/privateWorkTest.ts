@@ -6560,7 +6560,8 @@ export const isPrivateWorkTestObjectValid = (
   object: { size?: number; customMetadata?: Record<string, string> },
   candidate: PrivateWorkTestCandidate,
 ) => {
-  if (object.customMetadata?.sha256?.trim().toLowerCase() !== candidate.expectedSha256) return false;
+  const shaMatches = object.customMetadata?.sha256?.trim().toLowerCase() === candidate.expectedSha256;
+  if (!shaMatches) return false;
   if (privateWorkTestStoredEncoding(object) === PRIVATE_WORK_TEST_GZIP_ENCODING) {
     return (
       object.customMetadata?.decodedSize === String(candidate.expectedSize) &&
