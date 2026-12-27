@@ -261,10 +261,12 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .card-menu > summary {min-height:34px;padding:1px 10px;text-align:right;font-size:22px;line-height:30px;background:none;border:0;}
   .card-menu > summary:focus-visible {outline:2px solid #f5cd70;outline-offset:-2px;}
   .card-menu .card-actions {padding:0 8px 6px;border:0;background:transparent;}
-  .card-menu .gizmo-card-panel {padding:5px 9px 10px;background:transparent;border:0;color:#ddd;}
-  .card-menu .gizmo-feedback {border-top:1px solid #393939;}
-  .card-menu .gizmo-details {font-size:12px;}
-  .card-menu .gizmo-meta,.card-menu .gizmo-categories {color:#b4b4b4;}
+  /* Float synopsis above its trigger; opening a card must not resize either card in the row. */
+  .gizmo-card:has(.card-menu[open]) {z-index:5;}
+  .gizmo-card .card-menu {position:relative;}
+  .gizmo-card .card-menu .gizmo-card-panel {position:absolute;bottom:calc(100% + 4px);left:0;right:0;z-index:6;padding:10px 12px;background:#1e1e1e;border:1px solid #555;border-radius:10px;box-shadow:0 6px 20px #000b;color:#e3e3e3;font-size:12px;}
+  .gizmo-card .gizmo-categories {margin:0 0 5px;color:#b4b4b4;font-size:11px;}
+  .gizmo-card .gizmo-synopsis {margin:0;line-height:1.45;overflow-wrap:anywhere;}
   .gizmo-card .film {flex:1!important;}
   .gizmo-card .film-info {min-height:80px;}
   .gizmo-score {display:none;}
