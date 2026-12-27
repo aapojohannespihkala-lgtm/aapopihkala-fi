@@ -45,6 +45,8 @@ export function mergeGizmo(current:GizmoCatalog,source:unknown[]):GizmoCatalog|n
 }
 export function changeGizmo(current:GizmoCatalog,id:string,field:unknown,value:unknown):GizmoCatalog|null{
   if(!current.movies.some(m=>m.id===id))return null;
+  // A single CAS-backed update records both watched and liked; undo restores recommendation status.
+  if(field==='watchedLiked'&&typeof value==='boolean')return {version:1,movies:current.movies.map(m=>m.id===id?{...m,watched:value,feedback:value?'favorite':'none'}:m)};
   if(field==='watched'&&typeof value==='boolean')return {version:1,movies:current.movies.map(m=>m.id===id?{...m,watched:value}:m)};
   if(field==='feedback'&&(value==='none'||value==='favorite'||value==='rejected'))return {version:1,movies:current.movies.map(m=>m.id===id?{...m,feedback:value}:m)};
   if(field==='userRating'&&(value===null||typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=5))return {version:1,movies:current.movies.map(m=>m.id===id?{...m,userRating:value as number|null}:m)};
