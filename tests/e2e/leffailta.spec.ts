@@ -83,7 +83,7 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
   await page.getByRole('button',{name:'Add Ray Gunn to shortlist',exact:true}).click();
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(15);
-  await openActions(page.locator('li[data-id="tt18270542"]'));await page.getByRole('button',{name:'Mark Ray Gunn watched',exact:true}).click();
+  await page.getByRole('button',{name:'Mark Ray Gunn watched',exact:true}).click();
   await openOptions(page);await page.getByRole('button',{name:'Watched',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
 });
@@ -111,8 +111,8 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   const next=await ids();expect(next).toHaveLength(12);expect(next.every(id=>!first.includes(id))).toBe(true);
   await page.setViewportSize({width:390,height:844});
   await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
-  await openFilters(page);await page.getByRole('combobox',{name:'Title type'}).selectOption('all');
-  await expect(page.locator('#movie-count')).toHaveText('4 random titles · 999 eligible · 1001 titles total');
+  await expect(page.locator('#movie-filters')).toBeHidden();
+  await expect(page.locator('#movie-count')).toHaveText('4 random movies · 918 eligible · 1001 titles total');
   await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(cards).toHaveCount(8);expect(writes).toBe(0);
@@ -253,7 +253,7 @@ test('discovery origin is explicit, persistent and never exposed publicly',()=>{
   expect(publicShortlist(shortlisted).find(m=>m.id===newId)).not.toHaveProperty('origin');
 });
 
-test('Suggestions separates Top Picks from watchlist without changing the controls',async({page})=>{
+test('Suggestions keeps a dedicated clean layout and Library filters only Library',async({page})=>{
   const catalog:Catalog={version:1,movies:[
     {id:'tt91001001',title:'Watchlist film',year:2001,rating:9,runtime:90,type:'Movie',genres:'Comedy',poster:null,status:'suggested'},
     {id:'tt91001002',title:'Discovery film',year:2002,rating:7,runtime:100,type:'Movie',genres:'Drama',poster:null,status:'suggested',origin:'discovery'},
@@ -266,15 +266,26 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
-  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
+  await expect(page.locator('#movie-filters')).toBeHidden();
+  await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeHidden();
+  await expect(page.locator('.control-tabs button')).toHaveCount(4);
+  expect(new Set(await page.locator('.control-tabs button').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
-  await page.getByRole('searchbox',{name:'Search movies'}).fill('watchlist');
-  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:'Library',exact:true}).click();
   await expect(page.locator('[data-recommendation-group="discovery"] h2')).toHaveCount(0);
+  await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeVisible();
+  await openFilters(page);
+  await expect(page.getByRole('combobox',{name:'Genre',exact:true})).toBeVisible();
+  await page.getByRole('combobox',{name:'Genre',exact:true}).selectOption('Drama');
+  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(0);
+  await page.getByRole('combobox',{name:'Genre',exact:true}).selectOption('Comedy');
+  await page.getByRole('combobox',{name:'Maximum runtime'}).selectOption('90');
+  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
 });
 
 test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
@@ -366,7 +377,9 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   expect(a!.width).toBeLessThanOrEqual(36);expect(b!.width).toBeLessThanOrEqual(36);
   await expect(card.getByRole('button',{name:'Edit poster for Discovery film'})).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(card.locator('.card-menu')).not.toHaveAttribute('open','');await openActions(card);await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
+  await expect(card.locator('.card-menu summary')).toHaveText('ⓘ');
+  await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
+  await expect(card.getByRole('button',{name:'Mark Discovery film watched'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -388,7 +401,7 @@ test('Newest six discoveries expand and collapse independently of Watchlist sort
   const ids=()=>picks.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   await expect(picks).toHaveCount(6);
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
-  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
+  await expect(page.locator('#movie-filters')).toBeHidden();
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   await page.getByRole('button',{name:'Show all 9 Top Picks',exact:true}).click();
@@ -421,9 +434,9 @@ test('Watchlist picks draw six from the entire eligible movie library and refres
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const first=await ids();expect(first.every(id=>movies.some(m=>m.id===id))).toBe(true);
   expect(first.some(id=>id!==movies[0].id)).toBe(true);
-  await openActions(picks.first());await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
+  await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
   expect(new Set(first).size).toBe(6);
-  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
+  await expect(page.locator('#movie-filters')).toBeHidden();
   expect(await ids()).toEqual(first);
   await page.reload();
   await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -498,9 +511,12 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   expect(footerBoxes[1].x+footerBoxes[1].w).toBeLessThanOrEqual(footerBoxes[2].x+1);
   await openFilters(page);
   await expect(cards).toHaveCount(15);
-  await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
-  await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('');
-  await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');await page.locator('#movie-filters > summary').click();
+  await expect(page.locator('#gizmo-panel select')).toHaveCount(2);
+  const category=GIZMO_CATEGORIES[0];
+  await page.getByRole('combobox',{name:'Gizmo subcategory'}).selectOption(category);
+  await expect(cards).toHaveCount(rows.filter(m=>m.categories.includes(category)).length);
+  await page.getByRole('combobox',{name:'Gizmo subcategory'}).selectOption('');
+  await page.locator('#movie-filters > summary').click();
   const firstHeight=(await cards.first().boundingBox())!.height;
   const secondHeight=(await cards.nth(1).boundingBox())!.height;
   await openActions(cards.first());
@@ -615,7 +631,7 @@ test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no per
   await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
   await page.reload();await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
   const second=page.locator('li[data-gizmo-id="'+rows[1].id+'"]');await second.getByRole('button',{name:'Remove Gizmo film 1 from Gizmo'}).click();await expect(second).toHaveCount(0);
-  await page.locator('#guest-filters summary').click();await page.getByRole('combobox',{name:'Gizmo status'}).selectOption('removed');
+  await page.locator('#guest-filters summary').click();await expect(page.locator('#guest-filters select')).toHaveCount(2);await page.getByRole('combobox',{name:'Gizmo status'}).selectOption('removed');
   await expect(second).toHaveCount(1);await second.getByRole('button',{name:'Restore Gizmo film 1 to Gizmo'}).click();await expect(second).toHaveCount(0);
   expect(privateCalls).toBe(0);expect(writes).toBe(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
