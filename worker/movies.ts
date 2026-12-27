@@ -1,6 +1,8 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
 import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,type Catalog,type Movie} from '../src/features/movies/catalog';
 
+import {initialGizmo,cleanGizmo,mergeGizmo,changeGizmo,type GizmoCatalog,type GizmoMovie} from '../src/features/movies/gizmo';
+
 type ObjectBody={size:number;httpEtag:string;text():Promise<string>};
 type MoviesBucket={
   get(key:string):Promise<ObjectBody|null>;
@@ -18,6 +20,8 @@ const PUBLIC='/api/current/movies';
 const MANAGE='/current/movies/manage';
 const API=MANAGE+'/api/library';
 const KEY='library-v1.json';
+const GIZMO_API=MANAGE+'/api/gizmo';
+const GIZMO_KEY='gizmo-v1.json';
 const MAX_BYTES=900_000;
 const POSTER_BATCH=8;
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer'};
@@ -89,11 +93,66 @@ async function lookupPoster(movie:Movie,token:string,fetcher:PosterFetch):Promis
     return {id:movie.id,poster,retry:false};
   }catch{return {id:movie.id,poster:null,retry:true};}
 }
+async function readGizmo(bucket:MoviesBucket):Promise<{catalog:GizmoCatalog;revision:string|null}>{
+  const object=await bucket.get(GIZMO_KEY);
+  if(!object)return {catalog:initialGizmo(),revision:null};
+  if(object.size>MAX_BYTES)throw new Error('size');
+  const raw:unknown=JSON.parse(await object.text());
+  if(!isRecord(raw)||raw.version!==1||!Array.isArray(raw.movies)||raw.movies.length>1000)throw new Error('shape');
+  const movies:GizmoMovie[]=[],ids=new Set<string>();
+  for(const entry of raw.movies){
+    const movie=cleanGizmo(entry,true);
+    if(!movie||ids.has(movie.id))throw new Error('gizmo movie');
+    movies.push(movie);ids.add(movie.id);
+  }
+  return {catalog:{version:1,movies},revision:object.httpEtag};
+}
+// This handler is reached only after the same Movies owner JWT check. Separate R2 key, revision and feedback.
+async function handleGizmo(request:Request,env:MoviesEnv,fetcher:PosterFetch):Promise<Response>{
+  const bucket=env.MOVIES_BUCKET;if(!bucket)return reply({error:'Movies storage is not configured'},503);
+  const token=env.MOVIES_TMDB_READ_TOKEN?.trim(),posterLookupEnabled=!!token;
+  try{
+    if(request.method==='GET')return reply({...await readGizmo(bucket),posterLookupEnabled});
+    if(request.method!=='POST')return reply({error:'Method not allowed'},405);
+    if(request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'Forbidden'},403);
+    let body:unknown;
+    try{body=await readJson(request);}catch{return reply({error:'Invalid request'},400);}
+    if(!isRecord(body)||!(body.revision===null||typeof body.revision==='string'))return reply({error:'Invalid revision'},400);
+    const current=await readGizmo(bucket);
+    if(body.revision!==current.revision)return reply({error:'Gizmo changed. Refresh and retry.'},409);
+    let next:GizmoCatalog|null=null,posterLookup:{checked:number;found:number;notFound:number;retry:number}|undefined;
+    if(body.action==='import'&&Array.isArray(body.movies))next=mergeGizmo(current.catalog,body.movies);
+    else if(body.action==='feedback'&&typeof body.id==='string')next=changeGizmo(current.catalog,body.id,body.field,body.value);
+    else if(body.action==='lookup-posters'){
+      if(!token)return reply({error:'TMDB poster lookup is not configured'},503);
+      const ids=body.ids;
+      if(!Array.isArray(ids)||!ids.length||ids.length>POSTER_BATCH||ids.some(id=>typeof id!=='string'||!/^tt\d{7,12}$/.test(id)))return reply({error:'Invalid poster batch'},400);
+      const requested=new Set(ids as string[]);
+      if([...requested].some(id=>!current.catalog.movies.some(m=>m.id===id)))return reply({error:'Unknown movie ID'},400);
+      const candidates=current.catalog.movies.filter(m=>requested.has(m.id)&&needsPosterLookup(m));
+      if(!candidates.length)return reply({...current,posterLookupEnabled,posterLookup:{checked:0,found:0,notFound:0,retry:0}});
+      const results=await Promise.all(candidates.map(m=>lookupPoster(m,token,fetcher)));
+      const successful=results.filter(r=>!r.retry),found=successful.filter(r=>!!r.poster).length;
+      posterLookup={checked:successful.length,found,notFound:successful.length-found,retry:results.length-successful.length};
+      if(!successful.length)return reply({error:'TMDB lookup temporarily unavailable; retry later'},502);
+      const resolved=new Map(successful.map(r=>[r.id,r]));
+      next={version:1,movies:current.catalog.movies.map(m=>{const result=resolved.get(m.id);return result?{...m,poster:result.poster,posterCheckedAt:Date.now()}:m;})};
+    }
+    if(!next)return reply({error:'Invalid Gizmo update'},400);
+    const serialized=JSON.stringify(next);
+    if(new TextEncoder().encode(serialized).byteLength>MAX_BYTES)return reply({error:'Gizmo size limit reached'},413);
+    const onlyIf=new Headers(current.revision?{'If-Match':current.revision}:{'If-None-Match':'*'});
+    const saved=await bucket.put(GIZMO_KEY,serialized,{onlyIf,httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+    if(saved===null)return reply({error:'Gizmo changed. Refresh and retry.'},409);
+    return reply({...await readGizmo(bucket),posterLookupEnabled,...(posterLookup?{posterLookup}:{})});
+  }catch{return reply({error:'Gizmo storage is unavailable'},503);}
+}
 // Injection points are used only by local tests; production always uses the verified JWT guard and fetch.
 export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=verifyMoviesOwner,fetcher:PosterFetch=fetch):Promise<Response> {
   const url=new URL(request.url);
   const isPublic=url.pathname===PUBLIC;
   if(!isPublic && !await verify(request,env))return notFound();
+  if(url.pathname===GIZMO_API)return handleGizmo(request,env,fetcher);
   if(!isPublic&&url.pathname!==API){
     if(url.pathname!==MANAGE&&url.pathname!==MANAGE+'/'&&url.pathname!==MANAGE+'/index.html')return notFound();
     if(request.method!=='GET'&&request.method!=='HEAD')return reply({error:'Method not allowed'},405);
@@ -123,6 +182,17 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
       next=setMovieStatus(current.catalog,body.id,body.status);
     }else if(body.action==='imdb-watchlist'&&typeof body.id==='string'&&(body.command==='queue'||body.command==='cancel'||body.command==='confirm')){
       next=setImdbWatchlist(current.catalog,body.id,body.command);
+    }else if(body.action==='gizmo-personal'&&typeof body.id==='string'&&(body.command==='shortlist'||body.command==='queue')){
+      // An explicit corner bookmark adds exactly the requested Gizmo film to the owner's own list.
+      const source=(await readGizmo(bucket)).catalog.movies.find(m=>m.id===body.id);
+      if(!source||source.feedback==='rejected')return reply({error:'Unknown or rejected Gizmo title'},400);
+      const existing=current.catalog.movies.find(m=>m.id===source.id);
+      if(existing)return reply({error:'Already in your library. Refresh to use its controls.'},409);
+      const merged=mergeImport(current.catalog,[source],'discovery');
+      if(merged){
+        const moved=setMovieStatus(merged,source.id,body.command==='shortlist'?'shortlist':'library');
+        next=moved&&body.command==='queue'?setImdbWatchlist(moved,source.id,'queue'):moved;
+      }
     }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested'||body.kind==='discovery')){
       next=mergeImport(current.catalog,body.movies,body.kind);
     }else if(body.action==='poster'&&typeof body.id==='string'){

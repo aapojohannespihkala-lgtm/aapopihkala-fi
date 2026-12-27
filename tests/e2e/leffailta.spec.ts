@@ -1,5 +1,6 @@
 import { expect,test } from '@playwright/test';
 import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {cleanGizmo,mergeGizmo,changeGizmo,initialGizmo,GIZMO_CATEGORIES,type GizmoCatalog} from '../../src/features/movies/gizmo';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -425,4 +426,65 @@ test('Watchlist picks draw six from the entire eligible movie library and refres
   await expect(page.getByRole('button',{name:'Show more',exact:true})).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(writes).toBe(0);
+});
+
+const gizmoFixture=(i:number)=>({id:'tt'+String(93000000+i),title:'Gizmo film '+i,year:1990+i,rating:6+i/10,runtime:100,type:'Movie',genres:'Adventure, Comedy',gizmoOrigin:i%2?'watchlist':'discovery',source:'ai',categories:[GIZMO_CATEGORIES[i%GIZMO_CATEGORIES.length],GIZMO_CATEGORIES[(i+1)%GIZMO_CATEGORIES.length]],scores:{alignment:90,entertainment:80,story:85,rewatch:70,atmosphere:95},description:'An adventure begins.',why:'A funny high-stakes story.',similar:['Example adventure']});
+test('Gizmo uses weighted compatibility and independent private storage and feedback',async()=>{
+  const row=gizmoFixture(0),parsed=cleanGizmo(row)!;
+  expect(parsed.compatibility).toBe(85);expect(parsed.feedback).toBe('none');expect(parsed.watched).toBe(false);
+  expect(cleanGizmo({...row,scores:{...row.scores,alignment:120}})).toBeNull();
+  const saved=changeGizmo(mergeGizmo(initialGizmo(),[row])!,row.id,'feedback','favorite')!;
+  expect(mergeGizmo(saved,[row])!.movies[0].feedback).toBe('favorite');
+  const records=new Map<string,{text:string;etag:string}>();let counter=0;
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_BUCKET:{
+    get:async(key)=>{const entry=records.get(key);return entry?{size:entry.text.length,httpEtag:entry.etag,text:async()=>entry.text}:null;},
+    put:async(key,value,opts)=>{const old=records.get(key);if(old?opts.onlyIf.get('If-Match')!==old.etag:opts.onlyIf.get('If-None-Match')!=='*')return null;records.set(key,{text:value,etag:'"v'+(++counter)+'"'});return {};}
+  }};
+  const gp='https://aapopihkala.fi/current/movies/manage/api/gizmo',lp='https://aapopihkala.fi/current/movies/manage/api/library',pub='https://aapopihkala.fi/api/current/movies';
+  const allow=async()=>true,deny=async()=>false;
+  expect((await handleMoviesRequest(new Request(gp),env,deny)).status).toBe(404);
+  const post=(path:string,body:unknown,origin='https://aapopihkala.fi')=>new Request(path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  expect((await handleMoviesRequest(post(gp,{action:'import',revision:null,movies:[row]},'https://evil.example'),env,allow)).status).toBe(403);
+  const response=await handleMoviesRequest(post(gp,{action:'import',revision:null,movies:[row,gizmoFixture(1)]}),env,allow);
+  expect(response.status).toBe(200);
+  const data=await response.json();expect(data.catalog.movies).toHaveLength(2);expect(records.has('library-v1.json')).toBe(false);
+  expect((await handleMoviesRequest(post(gp,{action:'feedback',revision:null,id:row.id,field:'watched',value:true}),env,allow)).status).toBe(409);
+  expect((await handleMoviesRequest(post(gp,{action:'feedback',revision:data.revision,id:row.id,field:'watched',value:true}),env,allow)).status).toBe(200);
+  expect((await handleMoviesRequest(new Request(pub),env,deny).then(r=>r.json())).movies).toHaveLength(15);
+  const added=await handleMoviesRequest(post(lp,{action:'gizmo-personal',revision:null,id:row.id,command:'queue'}),env,allow);
+  expect(added.status).toBe(200);const personal=(await added.json()).catalog.movies.find((m:Movie)=>m.id===row.id);
+  expect(personal).toMatchObject({status:'library',origin:'discovery',imdbWatchlist:'queued'});
+  expect(personal).not.toHaveProperty('compatibility');
+  expect((await handleMoviesRequest(new Request(pub),env,deny).then(r=>r.json())).movies).toHaveLength(15);
+  expect((await handleMoviesRequest(new Request(gp),env,allow).then(r=>r.json())).catalog.movies[0].watched).toBe(true);
+});
+test('Gizmo rotates six picks, displays compatibility and saves only Julia feedback',async({page})=>{
+  const rows=Array.from({length:15},(_,i)=>gizmoFixture(i));
+  let g=mergeGizmo(initialGizmo(),rows)!;const personal=initialCatalog();
+  let writes=0, personalWrites=0;
+  await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')personalWrites++;return route.fulfill({json:{catalog:personal,revision:'"version"'}});});
+  await page.route('**/current/movies/manage/api/gizmo',route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();expect(change.action).toBe('feedback');g=changeGizmo(g,change.id,change.field,change.value)!;writes++;
+    }
+    return route.fulfill({json:{catalog:g,revision:'"gizmo"'}});
+  });
+  await page.setViewportSize({width:390,height:844});await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  const cards=page.locator('li[data-gizmo-id]');
+  await expect(cards).toHaveCount(6);
+  const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-gizmo-id')));
+  const first=await ids();await page.reload();await expect(cards).toHaveCount(6);
+  expect((await ids()).every(id=>!first.includes(id))).toBe(true);
+  await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'The Best Movies in the World: Julia Edition',exact:true})).toBeVisible();
+  await expect(cards).toHaveCount(15);
+  await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
+  await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('');
+  await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');
+  await cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'}).click();await expect(cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'})).toHaveAttribute('aria-pressed','true');
+  await cards.first().getByRole('combobox',{name:'Julia rating: Gizmo film 14'}).selectOption('5');
+  await expect(cards.first().getByRole('combobox',{name:'Julia rating: Gizmo film 14'})).toHaveValue('5');
+  expect(writes).toBe(2);expect(personalWrites).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
