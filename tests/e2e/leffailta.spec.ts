@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
@@ -9,6 +9,7 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   const cards=page.locator('.films > li');
   await expect(cards).toHaveCount(15);
   await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.getByRole('button',{name:'Shuffle',exact:true})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Movies',exact:true})).toBeVisible();
   await expect(cards.first()).toContainText('Ray Gunn (2026)');
   await expect(cards.first().locator('a')).toHaveAttribute('href','https://www.imdb.com/title/tt18270542/');
@@ -82,6 +83,37 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
   await page.getByRole('button',{name:'Watched',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
 });
+test('Shuffle samples the entire private catalog without repeats or writes',async({page})=>{
+  const movies:Movie[]=Array.from({length:1001},(_,i)=>({
+    id:'tt'+String(20000000+i),title:'Title '+i,year:2000,rating:7,runtime:100,type:i<920?'Movie':'TV Series',genres:'Comedy',poster:null,
+    status:i===0?'watched':i===1?'dismissed':i<10?'shortlist':i<20?'suggested':'library'
+  }));
+  const catalog:Catalog={version:1,movies};let writes=0;
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    if(route.request().method()==='POST')writes++;
+    await route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/current/movies/manage/');
+  await expect(page.locator('#movie-count')).toContainText('8 movies');
+  await page.getByRole('button',{name:'Shuffle',exact:true}).click();
+  await expect(page.locator('#movie-count')).toHaveText('12 random movies · 918 eligible · 1001 titles total');
+  const cards=page.locator('.films > li[data-id]');
+  await expect(cards).toHaveCount(12);
+  const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
+  const first=await ids();expect(new Set(first).size).toBe(12);
+  expect(first.every(id=>movies.some(m=>m.id===id&&m.type==='Movie'&&m.status!=='watched'&&m.status!=='dismissed'))).toBe(true);
+  await page.getByRole('button',{name:'Shuffle again',exact:true}).click();
+  const next=await ids();expect(next).toHaveLength(12);expect(next.every(id=>!first.includes(id))).toBe(true);
+  await page.setViewportSize({width:390,height:844});
+  await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
+  await page.getByRole('combobox',{name:'Title type'}).selectOption('all');
+  await expect(page.locator('#movie-count')).toHaveText('4 random titles · 999 eligible · 1001 titles total');
+  await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  await expect(cards).toHaveCount(8);expect(writes).toBe(0);
+});
+
 test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
   const text='Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres,Your Rating,Description\n'+'tt18270542,Ray Gunn,2026,7.4,119,Movie,"Animation, Mystery",9,"private\nnotes"\n'+'tt12345678,Example,2000,7.0,98,Movie,Comedy,,\n';
   const imported=parseImdbCsv(text);
