@@ -1,8 +1,11 @@
-import { expect,test } from '@playwright/test';
+import { expect,test,type Page,type Locator } from '@playwright/test';
 import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {cleanGizmo,mergeGizmo,changeGizmo,initialGizmo,GIZMO_CATEGORIES,type GizmoCatalog} from '../../src/features/movies/gizmo';
 import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
 
+const openFilters=async(page:Page)=>{const d=page.locator('#movie-filters');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').click();};
+const openOptions=async(page:Page)=>{const d=page.locator('#movies-utility');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').first().click();};
+const openActions=async(card:Locator)=>{const d=card.locator('.card-menu');if(await d.getAttribute('open')===null)await d.locator('summary').click();};
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
   await page.route('**/api/current/movies', route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
   await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>'}));
@@ -18,11 +21,11 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('.film img')).toHaveCount(15);
   await expect(page.locator('.film img').first()).toHaveAttribute('src',/https:\/\/images\.justwatch\.com\/poster\//);
-  await page.locator('#movie-order').selectOption('runtime');
+  await openFilters(page);await page.locator('#movie-order').selectOption('runtime');
   await expect(cards.first()).toContainText('What We Do in the Shadows');
-  await page.locator('#movie-order').selectOption('rating');
+  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
   await expect(cards.first()).toContainText('Paprika');
-  await page.locator('#movie-order').selectOption('curated');
+  await openFilters(page);await page.locator('#movie-order').selectOption('curated');
   await expect(cards.first()).toContainText('Ray Gunn');
   const artwork=page.locator('.artwork').first();
   const poster=artwork.locator('img');
@@ -80,8 +83,8 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
   await page.getByRole('button',{name:'Add Ray Gunn to shortlist',exact:true}).click();
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(15);
-  await page.getByRole('button',{name:'Mark Ray Gunn watched',exact:true}).click();
-  await page.getByRole('button',{name:'Watched',exact:true}).click();
+  await openActions(page.locator('li[data-id="tt18270542"]'));await page.getByRole('button',{name:'Mark Ray Gunn watched',exact:true}).click();
+  await openOptions(page);await page.getByRole('button',{name:'Watched',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
 });
 test('Shuffle samples the entire private catalog without repeats or writes',async({page})=>{
@@ -108,7 +111,7 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   const next=await ids();expect(next).toHaveLength(12);expect(next.every(id=>!first.includes(id))).toBe(true);
   await page.setViewportSize({width:390,height:844});
   await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
-  await page.getByRole('combobox',{name:'Title type'}).selectOption('all');
+  await openFilters(page);await page.getByRole('combobox',{name:'Title type'}).selectOption('all');
   await expect(page.locator('#movie-count')).toHaveText('4 random titles · 999 eligible · 1001 titles total');
   await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
@@ -263,7 +266,7 @@ test('Suggestions separates Top Picks from watchlist without changing the contro
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
-  await page.locator('#movie-order').selectOption('rating');
+  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
   await page.getByRole('searchbox',{name:'Search movies'}).fill('watchlist');
@@ -318,21 +321,23 @@ test('owner can queue, cancel and confirm IMDb discoveries without changing shor
   await page.goto('/current/movies/manage/');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   await page.getByRole('button',{name:'Queue New discovery for IMDb Watchlist'}).click();
-  await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
+  await openOptions(page);await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
   await expect(page.locator('#movies-notice')).toHaveText('Queued for IMDb. Not added yet.');
-  await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
+  await openOptions(page);await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
   await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:'Cancel IMDb Watchlist request for New discovery'}).click();
-  await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await openOptions(page);await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await page.locator('#movies-utility > summary').click();
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   await page.getByRole('button',{name:'Queue New discovery for IMDb Watchlist'}).click();
-  await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
+  await openOptions(page);await expect(page.getByRole('button',{name:'IMDb Queue (1)',exact:true})).toBeVisible();
   await page.reload();
-  await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
+  await openOptions(page);await page.getByRole('button',{name:'IMDb Queue (1)',exact:true}).click();
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Confirm New discovery was saved on IMDb'}).click();
-  await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await openOptions(page);await expect(page.getByRole('button',{name:'IMDb Queue (0)',exact:true})).toBeVisible();
+  await page.locator('#movies-utility > summary').click();
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   await expect(page.getByRole('img',{name:'On IMDb Watchlist: New discovery',exact:true})).toBeVisible();
   expect(publicShortlist(catalog)).toHaveLength(15);
@@ -343,7 +348,7 @@ test('Movies entry opens private management directly, with public shortlist on i
   await page.goto('/current/movies/');
   await expect(page).toHaveURL(/\/current\/movies\/manage\/$/);
   await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Public shortlist'})).toHaveAttribute('href','/current/movies/shortlist/');
+  await openOptions(page);await expect(page.getByRole('link',{name:'Public shortlist'})).toHaveAttribute('href','/current/movies/shortlist/');
 });
 test('Two labeled corner bookmarks replace bulky card actions and poster editor',async({page})=>{
   const catalog=mergeImport(initialCatalog(),[{id:'tt91001002',title:'Discovery film',year:2002,type:'Movie'}],'discovery')!;
@@ -360,7 +365,7 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   expect(a!.x+a!.width).toBeLessThan(b!.x+1);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
   await expect(card.getByRole('button',{name:'Edit poster for Discovery film'})).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
+  await expect(card.locator('.card-menu')).not.toHaveAttribute('open','');await openActions(card);await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -382,7 +387,7 @@ test('Newest six discoveries expand and collapse independently of Watchlist sort
   const ids=()=>picks.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   await expect(picks).toHaveCount(6);
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
-  await page.locator('#movie-order').selectOption('rating');
+  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   await page.getByRole('button',{name:'Show all 9 Top Picks',exact:true}).click();
@@ -415,9 +420,9 @@ test('Watchlist picks draw six from the entire eligible movie library and refres
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const first=await ids();expect(first.every(id=>movies.some(m=>m.id===id))).toBe(true);
   expect(first.some(id=>id!==movies[0].id)).toBe(true);
-  await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
+  await openActions(picks.first());await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
   expect(new Set(first).size).toBe(6);
-  await page.locator('#movie-order').selectOption('rating');
+  await openFilters(page);await page.locator('#movie-order').selectOption('rating');
   expect(await ids()).toEqual(first);
   await page.reload();
   await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -477,14 +482,18 @@ test('Gizmo rotates six picks, displays compatibility and saves only Gizmo feedb
   const first=await ids();await page.reload();await expect(cards).toHaveCount(6);
   expect((await ids()).every(id=>!first.includes(id))).toBe(true);
   await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'The Best Movies in the World: Gizmo Edition',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'♡ Gizmo',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#movie-filters')).not.toHaveAttribute('open','');
+  await expect(page.locator('.gizmo-score')).toHaveCount(0);
+  await expect(cards.first().locator('.gizmo-chip')).toContainText('Gizmo');
+  await openFilters(page);
   await expect(cards).toHaveCount(15);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('discovery');await expect(cards).toHaveCount(8);
   await page.getByRole('combobox',{name:'Gizmo source'}).selectOption('');
-  await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');
-  await cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'}).click();await expect(cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('combobox',{name:'Sort Gizmo'}).selectOption('year');await expect(cards.first()).toContainText('Gizmo film 14');await page.locator('#movie-filters > summary').click();
+  await openActions(cards.first());await cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'}).click();await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');await openActions(cards.first());await expect(cards.first().getByRole('button',{name:'Gizmo favourite: Gizmo film 14'})).toHaveAttribute('aria-pressed','true');
   await cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'}).selectOption('5');
-  await expect(cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'})).toHaveValue('5');
+  await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');await openActions(cards.first());await expect(cards.first().getByRole('combobox',{name:'Gizmo rating: Gizmo film 14'})).toHaveValue('5');
   expect(writes).toBe(2);expect(personalWrites).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

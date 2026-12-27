@@ -17,41 +17,14 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
 <body>
  <main class="cinema" data-manage={manage?'yes':'no'}>
   <header class="heading">
-    <div><p class="eyebrow">{manage?'MOVIES / COLLECTION':'MOVIE NIGHT / SHORTLIST'}</p><h1>Movies</h1><p class="intro" id="movie-count">Loading…</p></div>
-    <div class="heading-tools">
-      <label class="sorting"><span>Sort by</span><select id="movie-order"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label>
-      <a class="manage-link" href={manage?'/current/movies/shortlist/':'/current/movies/manage/'}>{manage?'Public shortlist':'Manage'}</a>
-    </div>
-  </header>
-  {manage&&<div class="controls">
-    <nav class="control-tabs" aria-label="Movie collection">
-      <button type="button" data-view="shortlist" aria-pressed="true">Shortlist</button>
-      <button type="button" data-view="library" aria-pressed="false">Library</button>
-      <button type="button" data-view="suggested" aria-pressed="false">Suggestions</button>
-      <button type="button" data-view="gizmo" aria-pressed="false">♡ Gizmo</button>
-      <button type="button" data-view="imdb-queue" aria-pressed="false">IMDb Queue (0)</button>
-      <button type="button" data-view="watched" aria-pressed="false">Watched</button>
-      <button type="button" data-view="random" aria-pressed="false" title="Random picks from the entire unwatched collection">Shuffle</button>
-    </nav>
-    <input class="control-search" id="movie-search" type="search" placeholder="Search title, genre or year" aria-label="Search movies" />
-    <label><select id="title-type" aria-label="Title type"><option value="all">All titles</option><option value="movies">Movies only</option></select></label>
-  </div>}
-  {manage&&<section id="gizmo-panel" class="gizmo-panel" hidden>
-    <p class="eyebrow">♡ GIZMO / GIZMO EDITION</p>
-    <h2>The Best Movies in the World: Gizmo Edition</h2>
-    <p>Saving the world. Solving ancient mysteries. Falling in love. Occasionally all three.</p>
-    <p class="gizmo-score-note">Shared movie-night discoveries, with the Gizmo taste profile leading. The compatibility score is an estimate, not an IMDb rating or confirmed favourite.</p>
-    <div class="gizmo-filters">
-      <select id="gizmo-category" aria-label="Gizmo subcategory"><option value="">All subcategories</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
-      <select id="gizmo-origin" aria-label="Gizmo source"><option value="">Watchlist &amp; discoveries</option><option value="watchlist">From your Watchlist</option><option value="discovery">New discoveries</option></select>
-      <input id="gizmo-year" type="number" min="1870" max="2100" placeholder="Release year" aria-label="Gizmo release year" />
-      <select id="gizmo-audience" aria-label="Minimum IMDb rating"><option value="">Any IMDb rating</option>{[5,6,7,8,9].map(n=><option value={n}>{n}+ IMDb</option>)}</select>
-      <select id="gizmo-score" aria-label="Minimum Gizmo score"><option value="">Any Gizmo score</option>{[60,70,80,90].map(n=><option value={n}>{n}+ Gizmo</option>)}</select>
-      <select id="gizmo-state" aria-label="Gizmo feedback filter"><option value="">All active</option><option value="unwatched">Not marked watched</option><option value="watched">Watched</option><option value="favorite">Favourites</option><option value="rejected">Rejected</option></select>
-      <select id="gizmo-order" aria-label="Sort Gizmo"><option value="score">Gizmo score</option><option value="year">Newest release</option><option value="audience">IMDb rating</option><option value="category">Subcategory</option><option value="title">Title</option></select>
-    </div>
-  </section>}
-  {manage&&<details class="import-panel">
+    <div>{!manage&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>Movies</h1><p class="intro" id="movie-count">Loading…</p></div>
+    {manage?<details class="utility-panel" id="movies-utility">
+      <summary aria-label="More options">⋯ <span id="queue-badge" hidden></span></summary>
+      <div class="utility-menu">
+        <a class="manage-link" href="/current/movies/shortlist/">Public shortlist</a>
+        <button type="button" class="action-button" data-view="watched" aria-pressed="false">Watched</button>
+        <button type="button" class="action-button" data-view="imdb-queue" aria-pressed="false">IMDb Queue (0)</button>
+        <details class="import-panel">
     <summary>Library tools</summary>
     <div class="poster-sync-panel"><button id="poster-sync" type="button" class="action-button" disabled>Fill missing posters</button><span id="poster-sync-status" role="status" aria-live="polite"></span></div>
     <form id="movie-import">
@@ -59,10 +32,40 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       <select id="movie-import-kind" aria-label="Import as"><option value="library">Library</option><option value="suggested">From Your Watchlist</option><option value="discovery">Top Picks (new discoveries)</option><option value="gizmo">Gizmo (Gizmo Edition JSON)</option></select>
       <button type="submit">Import</button>
     </form>
-    <p>Imports add or update titles by IMDb ID without deleting anything. Watched and dismissed decisions are preserved. Choose Top Picks for new discoveries outside your IMDb lists. Private notes and personal ratings in the original CSV are not imported.</p>
-  </details>}
-  {manage&&<p class="bookmark-legend"><span>IMDb</span> Watchlist <span class="legend-list">List</span> Shortlist <span class="legend-pending">…</span> queued</p>}
-  {manage&&<p class="queue-help" id="imdb-queue-help" hidden>These requests are pending, not yet on IMDb. Open a movie to save it on IMDb, then confirm saved here only after IMDb shows the Watchlist checkmark. You can also leave the queue for Simpanssi to process.</p>}
+    <p>Private imports preserve existing decisions.</p>
+  </details>
+
+      </div>
+    </details>:<div class="heading-tools"><label class="sorting"><span>Sort by</span><select id="movie-order"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label><a class="manage-link" href="/current/movies/manage/">Manage</a></div>}
+  </header>
+  {manage&&<div class="controls">
+    <nav class="control-tabs" aria-label="Movie collection">
+      <button type="button" data-view="shortlist" aria-pressed="true">Shortlist</button>
+      <button type="button" data-view="library" aria-pressed="false">Library</button>
+      <button type="button" data-view="suggested" aria-pressed="false">Suggestions</button>
+      <button type="button" data-view="gizmo" aria-pressed="false">♡ Gizmo</button>
+      <button type="button" data-view="random" aria-pressed="false" title="Random picks from the entire unwatched collection">Shuffle</button>
+    </nav>
+    <div class="search-filter-row">
+      <input class="control-search" id="movie-search" type="search" placeholder="Search movies" aria-label="Search movies" />
+      <details class="filter-panel" id="movie-filters">
+        <summary>Filters</summary>
+        <div class="filter-options">
+          <label class="sorting"><span>Sort by</span><select id="movie-order"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label>
+          <label class="normal-type"><select id="title-type" aria-label="Title type"><option value="all">All titles</option><option value="movies">Movies only</option></select></label>
+          <div id="gizmo-panel" class="gizmo-filters" hidden>
+            <select id="gizmo-category" aria-label="Gizmo subcategory"><option value="">All genres</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
+            <select id="gizmo-origin" aria-label="Gizmo source"><option value="">Watchlist &amp; discoveries</option><option value="watchlist">From your Watchlist</option><option value="discovery">New discoveries</option></select>
+            <input id="gizmo-year" type="number" min="1870" max="2100" placeholder="Release year" aria-label="Gizmo release year" />
+            <select id="gizmo-audience" aria-label="Minimum IMDb rating"><option value="">Any IMDb rating</option>{[5,6,7,8,9].map(n=><option value={n}>{n}+ IMDb</option>)}</select>
+            <select id="gizmo-state" aria-label="Gizmo feedback filter"><option value="">All active</option><option value="unwatched">Unwatched</option><option value="watched">Watched</option><option value="favorite">Favourites</option><option value="rejected">Rejected</option></select>
+            <select id="gizmo-order" aria-label="Sort Gizmo"><option value="score">Best fit</option><option value="year">Newest release</option><option value="audience">IMDb rating</option><option value="category">Genre</option><option value="title">Title</option></select>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>}
+  {manage&&<p class="queue-help" id="imdb-queue-help" hidden>Pending IMDb saves. Simpanssi processes this queue.</p>}
   <p class="notice" id="movies-notice" aria-live="polite"></p>
   <ul class="films" aria-label="Movie night candidates" id="movie-grid"></ul>
   {manage&&<button class="more" id="movies-more" type="button" hidden>Show more</button>}
@@ -214,4 +217,69 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   dialog::backdrop {background:#000a;}
   [hidden] {display:none!important;}
   @media(max-width:700px){.card-actions {padding:2px 7px;border-radius:0 0 15px 15px;}.films li.has-actions .film {border-radius:15px 15px 0 0;}.bookmark-imdb {border-radius:14px 0 0 0;}.bookmark-shortlist {border-radius:0 14px 0 0;}.heading-tools {justify-content:flex-start;}.controls {gap:7px;margin-bottom:10px;}.control-tabs button {padding:7px 10px;}.text-action {padding:6px 3px;}.film-info {min-height:90px;}}
+
+  /* Compact owner UI: keep the posters first. Advanced tools stay in two small disclosures. */
+  .cinema[data-manage=yes] .heading {align-items:center;margin-bottom:12px;gap:8px;position:relative;}
+  .cinema[data-manage=yes] h1 {font-size:clamp(28px,3vw,40px);}
+  .cinema[data-manage=yes] .intro {font-size:12px;line-height:1.2;margin:3px 0 0;color:#a8a8a8;}
+  .utility-panel,.filter-panel {position:relative;}
+  .utility-panel > summary,.filter-panel > summary,.card-menu > summary {
+    list-style:none;cursor:pointer;min-height:40px;padding:8px 12px;border:1px solid #494949;border-radius:8px;background:#1a1a1a;color:#ddd;font-size:13px;
+  }
+  .utility-panel > summary::-webkit-details-marker,.filter-panel > summary::-webkit-details-marker,.card-menu > summary::-webkit-details-marker {display:none;}
+  .utility-panel > summary {font-size:23px;line-height:1;padding:7px 12px;}
+  #queue-badge {font-size:12px;color:#f5cd70;}
+  .utility-menu,.filter-options {position:absolute;z-index:20;background:#1b1b1b;border:1px solid #555;border-radius:12px;padding:12px;box-shadow:0 12px 30px #000b;right:0;top:calc(100% + 6px);width:min(350px,calc(100vw - 32px));display:flex;flex-direction:column;gap:8px;}
+  .utility-panel:not([open]) .utility-menu,.filter-panel:not([open]) .filter-options {display:none;}
+  .utility-menu .manage-link,.utility-menu > button {width:100%;text-align:left;}
+  .utility-menu .import-panel {margin:0;padding:8px;background:none;border-color:#393939;}
+  .utility-menu #movie-file,.utility-menu #movie-import-kind {max-width:100%;}
+  .utility-menu .poster-sync-panel {margin:6px 0;}
+  .utility-menu .import-panel p {font-size:11px;}
+  .controls {display:block;margin-bottom:13px;}
+  .control-tabs {display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+  .control-tabs button {padding:7px 10px;font-size:13px;}
+  .search-filter-row {display:flex;gap:7px;align-items:center;}
+  .control-search {flex:1;max-width:none;min-width:0;}
+  .filter-options .sorting {justify-content:space-between;}
+  .filter-options select,.filter-options input {width:100%;min-width:0;font-size:13px;background:#222;color:#eee;border:1px solid #4b4b4b;border-radius:8px;padding:9px;}
+  .filter-options .gizmo-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;}
+  .filter-options .gizmo-filters[hidden] {display:none;}
+  .filter-options .sorting {align-items:center;gap:8px;}
+  .filter-options .sorting span {white-space:nowrap;}
+  .recommendation-heading {margin-top:15px;padding-top:12px;}
+  .recommendation-heading h2 {font-size:clamp(17px,2vw,24px);}
+  .recommendation-heading p {display:none;}
+  .recommendation-count {font-size:11px;margin-left:6px;}
+  .recommendation-expand .more {font-size:12px;min-height:36px;padding:6px 14px;}
+  .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
+  .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
+  .films li.has-actions {align-self:stretch;}
+  .cinema[data-manage=yes] .film-info {min-height:80px;padding:10px 12px;gap:5px;}
+  .cinema[data-manage=yes] .metadata {gap:3px 7px;font-size:12px;}
+  .card-menu {background:#1b1b1b;border:1px solid #3b3b3b;border-top:0;border-radius:0 0 15px 15px;}
+  .card-menu > summary {min-height:34px;padding:1px 10px;text-align:right;font-size:22px;line-height:30px;background:none;border:0;}
+  .card-menu > summary:focus-visible {outline:2px solid #f5cd70;outline-offset:-2px;}
+  .card-menu .card-actions {padding:0 8px 6px;border:0;background:transparent;}
+  .card-menu .gizmo-card-panel {padding:5px 9px 10px;background:transparent;border:0;color:#ddd;}
+  .card-menu .gizmo-feedback {border-top:1px solid #393939;}
+  .card-menu .gizmo-details {font-size:12px;}
+  .card-menu .gizmo-meta,.card-menu .gizmo-categories {color:#b4b4b4;}
+  .gizmo-card .film {flex:1!important;}
+  .gizmo-card .film-info {min-height:80px;}
+  .gizmo-score {display:none;}
+  .gizmo-card-panel .gizmo-details p {margin:6px 0;}
+  .gizmo-feedback .text-action {min-height:34px;padding:5px 2px;}
+  @media(max-width:700px){
+    .cinema[data-manage=yes] {padding:16px 12px;}
+    .cinema[data-manage=yes] .heading{flex-wrap:nowrap;}
+    .control-tabs{gap:4px;}
+    .control-tabs button{font-size:12px;padding:6px 8px;}
+    .control-search,.filter-panel > summary{font-size:12px;}
+    .cinema[data-manage=yes] .film-info{padding:9px 10px;min-height:77px;gap:5px;}
+    .gizmo-card .film-info{min-height:77px;}
+    .cinema[data-manage=yes] .films{gap:9px;}
+    .card-menu > summary{min-height:32px;line-height:28px;}
+  }
+
 </style>
