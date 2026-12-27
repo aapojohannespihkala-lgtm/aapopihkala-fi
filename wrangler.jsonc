@@ -22,6 +22,8 @@
       "/api/current/movies",
       "/current/movies/manage",
       "/current/movies/manage/*",
+      "/current/movies/gizmo",
+      "/current/movies/gizmo/*",
       "/private-model",
       "/private-model/*"
     ]

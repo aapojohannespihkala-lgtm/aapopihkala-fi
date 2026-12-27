@@ -13,6 +13,8 @@ export type MoviesEnv={
   MOVIES_BUCKET?:MoviesBucket;
   CF_ACCESS_TEAM_DOMAIN?:string;
   CF_MOVIES_ACCESS_AUD?:string;
+  CF_GIZMO_ACCESS_AUD?:string;
+  GIZMO_GUEST_EMAIL?:string;
   MOVIES_OWNER_EMAIL?:string;
   MOVIES_TMDB_READ_TOKEN?:string;
 };
@@ -21,13 +23,15 @@ const MANAGE='/current/movies/manage';
 const API=MANAGE+'/api/library';
 const KEY='library-v1.json';
 const GIZMO_API=MANAGE+'/api/gizmo';
+const SHARED='/current/movies/gizmo';
+const SHARED_API=SHARED+'/api';
 const GIZMO_KEY='gizmo-v1.json';
 const MAX_BYTES=900_000;
 const POSTER_BATCH=8;
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer'};
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers});
 const notFound=()=>reply({error:'Not found'},404);
-export const isMoviesPath=(path:string)=>path===PUBLIC||path===MANAGE||path.startsWith(MANAGE+'/');
+export const isMoviesPath=(path:string)=>path===PUBLIC||path===MANAGE||path.startsWith(MANAGE+'/')||path===SHARED||path.startsWith(SHARED+'/');
 export const ownerClaimError=(payload:{email?:string;sub?:string},owner:string|undefined)=> {
   const expected=owner?.trim().toLowerCase();
   return expected&&payload.sub&&payload.email?.toLowerCase()===expected?null:'movies-owner';
@@ -35,6 +39,14 @@ export const ownerClaimError=(payload:{email?:string;sub?:string},owner:string|u
 export async function verifyMoviesOwner(request:Request,env:MoviesEnv) {
   if(!env.MOVIES_OWNER_EMAIL||!env.CF_MOVIES_ACCESS_AUD)return false;
   return verifyPrivateModelAccessToken(request,env.CF_ACCESS_TEAM_DOMAIN,env.CF_MOVIES_ACCESS_AUD,payload=>ownerClaimError(payload,env.MOVIES_OWNER_EMAIL));
+}
+export const sharedGizmoClaimError=(payload:{email?:string;sub?:string},guest:string|undefined,owner:string|undefined)=>{
+  const allowed=[guest,owner].flatMap(value=>value?.trim()?[value.trim().toLowerCase()]:[]);
+  return guest?.trim()&&payload.sub&&payload.email&&allowed.includes(payload.email.toLowerCase())?null:'gizmo-guest';
+};
+export async function verifySharedGizmo(request:Request,env:MoviesEnv){
+  if(!env.GIZMO_GUEST_EMAIL?.trim()||!env.CF_GIZMO_ACCESS_AUD?.trim()||new URL(request.url).hostname!=='aapopihkala.fi')return false;
+  return verifyPrivateModelAccessToken(request,env.CF_ACCESS_TEAM_DOMAIN,env.CF_GIZMO_ACCESS_AUD,payload=>sharedGizmoClaimError(payload,env.GIZMO_GUEST_EMAIL,env.MOVIES_OWNER_EMAIL));
 }
 const readCatalog=async(bucket:MoviesBucket,shortlistOnly=false):Promise<{catalog:Catalog;revision:string|null}>=>{
   const object=await bucket.get(KEY);
@@ -147,9 +159,52 @@ async function handleGizmo(request:Request,env:MoviesEnv,fetcher:PosterFetch):Pr
     return reply({...await readGizmo(bucket),posterLookupEnabled,...(posterLookup?{posterLookup}:{})});
   }catch{return reply({error:'Gizmo storage is unavailable'},503);}
 }
-// Injection points are used only by local tests; production always uses the verified JWT guard and fetch.
-export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=verifyMoviesOwner,fetcher:PosterFetch=fetch):Promise<Response> {
+// This separate projection never reads the personal catalog. In particular, no IMDb/List state,
+// origin, scores, recommendations rationale, or other private fields leave the guest endpoint.
+function sharedGizmoPayload(current:{catalog:GizmoCatalog;revision:string|null}){
+  const movies=[...current.catalog.movies].sort((a,b)=>b.compatibility-a.compatibility||a.title.localeCompare(b.title))
+    .map(m=>({id:m.id,title:m.title,year:m.year,rating:m.rating,runtime:m.runtime,genres:m.genres,poster:m.poster,description:m.description,categories:m.categories,watched:m.watched,removed:m.feedback==='rejected'}));
+  return {movies,revision:current.revision};
+}
+async function handleSharedGizmo(request:Request,env:MoviesEnv){
+  const bucket=env.MOVIES_BUCKET;if(!bucket)return reply({error:'Gizmo storage is not configured'},503);
+  try{
+    if(request.method==='GET')return reply(sharedGizmoPayload(await readGizmo(bucket)));
+    if(request.method!=='POST')return reply({error:'Method not allowed'},405);
+    if(request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'Forbidden'},403);
+    let body:unknown;
+    try{body=await readJson(request);}catch{return reply({error:'Invalid request'},400);}
+    if(!isRecord(body)||!(body.revision===null||typeof body.revision==='string')||typeof body.id!=='string')return reply({error:'Invalid request'},400);
+    if(!['watched','remove','restore'].includes(String(body.action)))return reply({error:'Forbidden'},403);
+    const current=await readGizmo(bucket);
+    if(body.revision!==current.revision)return reply({error:'Gizmo changed. Refresh and retry.'},409);
+    const movie=current.catalog.movies.find(m=>m.id===body.id);
+    if(!movie)return notFound();
+    let next:GizmoCatalog|null=null;
+    if(body.action==='watched'&&typeof body.watched==='boolean'&&movie.feedback!=='rejected')next=changeGizmo(current.catalog,movie.id,'watchedLiked',body.watched);
+    if(body.action==='remove'&&movie.feedback!=='rejected')next=changeGizmo(current.catalog,movie.id,'feedback','rejected');
+    if(body.action==='restore'&&movie.feedback==='rejected')next=changeGizmo(current.catalog,movie.id,'feedback',movie.watched?'favorite':'none');
+    if(!next)return reply({error:'Invalid Gizmo update'},400);
+    const serialized=JSON.stringify(next);
+    if(new TextEncoder().encode(serialized).byteLength>MAX_BYTES)return reply({error:'Gizmo size limit reached'},413);
+    const onlyIf=new Headers(current.revision?{'If-Match':current.revision}:{'If-None-Match':'*'});
+    const saved=await bucket.put(GIZMO_KEY,serialized,{onlyIf,httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+    if(saved===null)return reply({error:'Gizmo changed. Refresh and retry.'},409);
+    return reply(sharedGizmoPayload(await readGizmo(bucket)));
+  }catch{return reply({error:'Gizmo storage is unavailable'},503);}
+}
+// Injection points are used only by local tests; production always uses the verified JWT guards and fetch.
+export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=verifyMoviesOwner,fetcher:PosterFetch=fetch,verifyShared=verifySharedGizmo):Promise<Response> {
   const url=new URL(request.url);
+  if(url.pathname===SHARED||url.pathname.startsWith(SHARED+'/')){
+    if(!await verifyShared(request,env))return notFound();
+    if(url.pathname===SHARED_API)return handleSharedGizmo(request,env);
+    if(url.pathname!==SHARED&&url.pathname!==SHARED+'/'&&url.pathname!==SHARED+'/index.html')return notFound();
+    if(request.method!=='GET'&&request.method!=='HEAD')return reply({error:'Method not allowed'},405);
+    const asset=await env.ASSETS.fetch(request);
+    const h=new Headers(asset.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);
+    return new Response(asset.body,{status:asset.status,headers:h});
+  }
   const isPublic=url.pathname===PUBLIC;
   if(!isPublic && !await verify(request,env))return notFound();
   if(url.pathname===GIZMO_API)return handleGizmo(request,env,fetcher);

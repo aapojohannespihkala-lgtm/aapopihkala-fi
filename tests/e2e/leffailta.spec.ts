@@ -1,7 +1,7 @@
 import { expect,test,type Page,type Locator } from '@playwright/test';
 import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {cleanGizmo,mergeGizmo,changeGizmo,initialGizmo,GIZMO_CATEGORIES,type GizmoCatalog} from '../../src/features/movies/gizmo';
-import {handleMoviesRequest,ownerClaimError,type MoviesEnv} from '../../worker/movies';
+import {handleMoviesRequest,ownerClaimError,sharedGizmoClaimError,isMoviesPath,verifySharedGizmo,type MoviesEnv} from '../../worker/movies';
 
 const openFilters=async(page:Page)=>{const d=page.locator('#movie-filters');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').click();};
 const openOptions=async(page:Page)=>{const d=page.locator('#movies-utility');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').first().click();};
@@ -545,4 +545,77 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   expect(g.movies.find(m=>m.id===rows[14].id)).toMatchObject({watched:false,feedback:'none'});
   expect(writes).toBe(4);expect(personalWrites).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('shared Gizmo verifies a separate audience, gives only Gizmo feedback access and fails closed',async()=>{
+  const guest='guest@example.com',owner='owner@example.com';
+  expect(sharedGizmoClaimError({sub:'g',email:guest},guest,owner)).toBeNull();
+  expect(sharedGizmoClaimError({sub:'o',email:owner},guest,owner)).toBeNull();
+  expect(sharedGizmoClaimError({sub:'x',email:'other@example.com'},guest,owner)).not.toBeNull();
+  expect(sharedGizmoClaimError({sub:'',email:guest},guest,owner)).not.toBeNull();
+  expect(sharedGizmoClaimError({sub:'o',email:owner},undefined,owner)).not.toBeNull();
+  const g=mergeGizmo(initialGizmo(),[gizmoFixture(0),gizmoFixture(1)])!;
+  const records=new Map<string,{text:string;etag:string}>([['gizmo-v1.json',{text:JSON.stringify(g),etag:'"v1"'}]]);
+  let writes=0,reads:string[]=[];
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('guest page')},MOVIES_BUCKET:{
+    get:async(key)=>{reads.push(key);const e=records.get(key);return e?{size:e.text.length,httpEtag:e.etag,text:async()=>e.text}:null;},
+    put:async(key,value,opts)=>{const prev=records.get(key);if(!prev||opts.onlyIf.get('If-Match')!==prev.etag)return null;writes++;records.set(key,{text:value,etag:'"v'+(writes+1)+'"'});return {};}
+  }};
+  const host='https://aapopihkala.fi',base=host+'/current/movies/gizmo',gp=base+'/api',personal=host+'/current/movies/manage/api/library',ownerGizmo=host+'/current/movies/manage/api/gizmo';
+  const deny=async()=>false,allow=async()=>true;
+  expect(isMoviesPath(new URL(gp).pathname)).toBe(true);
+  expect(await verifySharedGizmo(new Request(gp),env)).toBe(false);
+  expect(await verifySharedGizmo(new Request('https://worker.workers.dev/current/movies/gizmo/api'),{...env,GIZMO_GUEST_EMAIL:guest,CF_GIZMO_ACCESS_AUD:'guest-aud'})).toBe(false);
+  expect((await handleMoviesRequest(new Request(gp),env,allow,fetch,deny)).status).toBe(404);
+  expect((await handleMoviesRequest(new Request(personal),env,deny,fetch,allow)).status).toBe(404);
+  expect((await handleMoviesRequest(new Request(ownerGizmo),env,deny,fetch,allow)).status).toBe(404);
+  expect(reads).toEqual([]);
+  const page=await handleMoviesRequest(new Request(base+'/'),env,deny,fetch,allow);
+  expect(page.status).toBe(200);expect(page.headers.get('Cache-Control')).toBe('private, no-store');
+  const get=await handleMoviesRequest(new Request(gp),env,deny,fetch,allow);expect(get.status).toBe(200);
+  let data=await get.json();expect(data.movies).toHaveLength(2);expect(Object.keys(data.movies[0]).sort()).toEqual(['categories','description','genres','id','poster','rating','removed','runtime','title','watched','year'].sort());
+  expect(data.movies[0]).not.toHaveProperty('gizmoOrigin');expect(reads.every(k=>k==='gizmo-v1.json')).toBe(true);
+  const post=(body:unknown,origin=host)=>handleMoviesRequest(new Request(gp,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}),env,deny,fetch,allow);
+  const id=g.movies[0].id;
+  expect((await post({action:'import',id,revision:data.revision,movies:[gizmoFixture(2)]})).status).toBe(403);
+  expect((await post({action:'watched',id,watched:true,revision:data.revision},'https://evil.example')).status).toBe(403);
+  expect((await post({action:'watched',id,watched:true,revision:'stale'})).status).toBe(409);
+  expect(writes).toBe(0);
+  data=await (await post({action:'watched',id,watched:true,revision:data.revision})).json();
+  expect(data.movies.find((m:{id:string})=>m.id===id)).toMatchObject({watched:true,removed:false});
+  expect(JSON.parse(records.get('gizmo-v1.json')!.text).movies[0]).toMatchObject({watched:true,feedback:'favorite'});
+  data=await (await post({action:'remove',id,revision:data.revision})).json();expect(data.movies.find((m:{id:string})=>m.id===id).removed).toBe(true);
+  data=await (await post({action:'restore',id,revision:data.revision})).json();expect(data.movies.find((m:{id:string})=>m.id===id)).toMatchObject({watched:true,removed:false});
+  expect(writes).toBe(3);expect(reads.every(k=>k==='gizmo-v1.json')).toBe(true);
+});
+test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no personal requests',async({page})=>{
+  const rows=Array.from({length:3},(_,i)=>gizmoFixture(i));let g=mergeGizmo(initialGizmo(),rows)!;
+  let privateCalls=0,writes=0;
+  await page.route('**/current/movies/manage/api/**',route=>{privateCalls++;return route.abort();});
+  await page.route('**/api/current/movies',route=>{privateCalls++;return route.abort();});
+  await page.route('**/current/movies/gizmo/api',route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();expect(['watched','remove','restore']).toContain(change.action);
+      if(change.action==='watched')g=changeGizmo(g,change.id,'watchedLiked',change.watched)!;
+      if(change.action==='remove')g=changeGizmo(g,change.id,'feedback','rejected')!;
+      if(change.action==='restore')g=changeGizmo(g,change.id,'feedback','none')!;
+      writes++;
+    }
+    return route.fulfill({json:{movies:g.movies.map(m=>({id:m.id,title:m.title,year:m.year,rating:m.rating,runtime:m.runtime,genres:m.genres,poster:m.poster,description:m.description,categories:m.categories,watched:m.watched,removed:m.feedback==='rejected'})),revision:'"version"'}});
+  });
+  await page.setViewportSize({width:390,height:844});await page.goto('/current/movies/gizmo/');
+  const cards=page.locator('li[data-gizmo-id]');await expect(cards).toHaveCount(3);
+  await expect(page.getByRole('heading',{name:'♡ Gizmo',exact:true})).toBeVisible();
+  await expect(page.locator('.movie-bookmark,#movies-utility,#movie-import')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Shortlist',exact:true})).toHaveCount(0);
+  const first=page.locator('li[data-gizmo-id="'+rows[0].id+'"]');
+  await first.getByLabel('Movie information for Gizmo film 0').click();await expect(first.locator('.gizmo-synopsis')).toHaveText('An adventure begins.');
+  await first.getByRole('button',{name:'Gizmo Watched: Gizmo film 0',exact:true}).click();
+  await expect(page.locator('[data-recommendation-group="gizmo-watched"]')).toContainText('Gizmo Watched');
+  await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
+  await page.reload();await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
+  const second=page.locator('li[data-gizmo-id="'+rows[1].id+'"]');await second.getByRole('button',{name:'Remove Gizmo film 1 from Gizmo'}).click();await expect(second).toHaveCount(0);
+  await page.locator('#guest-filters summary').click();await page.getByRole('combobox',{name:'Gizmo status'}).selectOption('removed');
+  await expect(second).toHaveCount(1);await second.getByRole('button',{name:'Restore Gizmo film 1 to Gizmo'}).click();await expect(second).toHaveCount(0);
+  expect(privateCalls).toBe(0);expect(writes).toBe(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

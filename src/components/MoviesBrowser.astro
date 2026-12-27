@@ -1,6 +1,6 @@
 ---
-interface Props { manage?: boolean }
-const {manage=false}=Astro.props;
+interface Props { manage?: boolean; guest?: boolean }
+const {manage=false,guest=false}=Astro.props;
 import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
 ---
 <!doctype html>
@@ -11,14 +11,14 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   <meta name="robots" content="noindex,nofollow,noarchive" />
   <meta name="color-scheme" content="dark" />
   <meta name="referrer" content="no-referrer" />
-  <title>{manage?'Manage Movies':'Movies'} | Aapo Pihkala</title>
+  <title>{guest?'Gizmo':manage?'Manage Movies':'Movies'} | Aapo Pihkala</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body>
- <main class="cinema" data-manage={manage?'yes':'no'}>
+ <main class="cinema" data-manage={manage||guest?'yes':'no'} data-gizmo-guest={guest?'yes':'no'}>
   <header class="heading">
-    <div>{!manage&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>Movies</h1><p class="intro" id="movie-count">Loading…</p></div>
-    {manage?<details class="utility-panel" id="movies-utility">
+    <div>{!manage&&!guest&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>{guest?'♡ Gizmo':'Movies'}</h1><p class="intro" id="movie-count">Loading…</p></div>
+    {guest?null:manage?<details class="utility-panel" id="movies-utility">
       <summary aria-label="More options">⋯ <span id="queue-badge" hidden></span></summary>
       <div class="utility-menu">
         <a class="manage-link" href="/current/movies/shortlist/">Public shortlist</a>
@@ -38,6 +38,21 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       </div>
     </details>:<div class="heading-tools"><label class="sorting"><span>Sort by</span><select id="movie-order"><option value="curated">Curated order</option><option value="rating">IMDb rating</option><option value="runtime">Shortest first</option><option value="title">Title</option></select></label><a class="manage-link" href="/current/movies/manage/">Manage</a></div>}
   </header>
+  {guest&&<div class="controls">
+    <div class="search-filter-row">
+      <input class="control-search" id="guest-search" type="search" placeholder="Search movies" aria-label="Search movies" />
+      <details class="filter-panel" id="guest-filters">
+        <summary>Filters</summary>
+        <div class="filter-options">
+          <div class="gizmo-filters">
+            <select id="guest-category" aria-label="Gizmo genre"><option value="">All genres</option>{GIZMO_CATEGORIES.map(c=><option value={c}>{c}</option>)}</select>
+            <select id="guest-state" aria-label="Gizmo status"><option value="">All active</option><option value="unwatched">Unwatched</option><option value="watched">Watched</option><option value="removed">Removed</option></select>
+            <select id="guest-order" aria-label="Sort Gizmo"><option value="fit">Best fit</option><option value="year">Newest release</option><option value="rating">Audience rating</option><option value="title">Title</option></select>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>}
   {manage&&<div class="controls">
     <nav class="control-tabs" aria-label="Movie collection">
       <button type="button" data-view="shortlist" aria-pressed="true">Shortlist</button>
@@ -69,11 +84,12 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   <p class="notice" id="movies-notice" aria-live="polite"></p>
   <ul class="films" aria-label="Movie night candidates" id="movie-grid"></ul>
   {manage&&<button class="more" id="movies-more" type="button" hidden>Show more</button>}
-  <footer><p>Click a movie card to open IMDb. IMDb ratings are snapshots from the source lists. Posters: <a href="https://www.justwatch.com/" rel="noopener noreferrer">JustWatch</a> and <a href="https://www.themoviedb.org/" rel="noopener noreferrer">TMDB</a>.</p><div class="tmdb-credit"><a href="https://www.themoviedb.org/" rel="noopener noreferrer"><img src="/images/tmdb-credit.svg" alt="TMDB" width="82" loading="lazy" decoding="async" /></a><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div></footer>
+  <footer><p>{guest?'Audience ratings are IMDb snapshots. Posters: ':'Click a movie card to open IMDb. IMDb ratings are snapshots from the source lists. Posters: '} <a href="https://www.justwatch.com/" rel="noopener noreferrer">JustWatch</a> and <a href="https://www.themoviedb.org/" rel="noopener noreferrer">TMDB</a>.</p><div class="tmdb-credit"><a href="https://www.themoviedb.org/" rel="noopener noreferrer"><img src="/images/tmdb-credit.svg" alt="TMDB" width="82" loading="lazy" decoding="async" /></a><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div></footer>
  </main>
  <script>
  import {initializeMovies} from '../features/movies/browser';
- initializeMovies();
+ import {initializeSharedGizmo} from '../features/movies/sharedGizmo';
+ if(document.querySelector('[data-gizmo-guest="yes"]'))initializeSharedGizmo();else initializeMovies();
  </script>
 </body></html>
 <style is:global>
