@@ -368,7 +368,7 @@ export const R31_VIEWER_SOURCE_CAPABILITY_TABLE = Object.freeze({
   get [C80_R189N_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R189n a9a75e6c (scene18974)' });
   },
-  // ZZNOTE: YYNOTE-pohja (sama ketju) + Astra D-Y-2712-L kohdat 5 ja 8: pesuhuoneen allaskaappi 16 mm runoksi sisatiloineen ja putkiaukkoineen, saarekkeen tasoon keittotason aukko; Claude 28.12.2026. WORK_TEST/HOST_HOLD.
+  // R189o: R189n-pohja (sama ketju) + Astra D-Y-2712-L kohdat 5 ja 8: pesuhuoneen allaskaappi 16 mm rungoksi sisatiloineen ja putkiaukkoineen, saarekkeen tasoon keittotason aukko; Claude 28.12.2026. WORK_TEST/HOST_HOLD.
   get [C80_R189O_SOURCE.glbSha256]() {
     return Object.freeze({ ...this[C80_R61_SOURCE.glbSha256], label: 'R189o 4c52f51b (scene18978)' });
   },
