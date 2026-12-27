@@ -23,7 +23,7 @@ const workerFirstPaths = [
   '/api/current/liiga-schedule',
 ];
 
-const moviesWorkerFirstPaths = ['/api/current/movies', '/current/movies/manage', '/current/movies/manage/*'];
+const moviesWorkerFirstPaths = ['/api/current/movies', '/current/movies/manage', '/current/movies/manage/*', '/current/movies/gizmo', '/current/movies/gizmo/*'];
 const privateWorkerFirstPaths = ['/private-model', '/private-model/*'];
 
 const getOnlyWorkerPaths = workerFirstPaths.filter((path) => path !== '/api/current/hsl');
@@ -112,7 +112,7 @@ test('Wrangler sends every Current API route through the Worker first', () => {
 test('Movies management paths fail closed before static fallback without Access identity', async () => {
   let assetReads = 0;
   const env = { ASSETS: { fetch: async () => { assetReads++; return new Response('private preview'); } } };
-  for (const path of ['/current/movies/manage', '/current/movies/manage/', '/current/movies/manage/index.html', '/current/movies/manage/api/library']) {
+  for (const path of ['/current/movies/manage', '/current/movies/manage/', '/current/movies/manage/index.html', '/current/movies/manage/api/library', '/current/movies/gizmo', '/current/movies/gizmo/', '/current/movies/gizmo/index.html', '/current/movies/gizmo/api']) {
     const response = await worker.fetch(new Request('https://preview.example.workers.dev' + path), env);
     expect(response.status).toBe(404);
   }
