@@ -5127,6 +5127,16 @@ const C80_R189L_0AA7_WORK_TEST_CANDIDATE = {
   expectedSha256: '0aa7ba313b2725cdb8101cd31abcd8e2365eb2370ea3ba08db77d62474c77a3f',
 } as const satisfies PrivateWorkTestCandidate;
 
+// ZZNOTE: YYNOTE-pohja (sama ketju) + omistajan katselmus 27.12. 17.43: ikkunoiden seina-aukon alapinnat peltien alle (8 ikkunaa), varaston poistokanava suoraksi, olematon kytkin pois, keittion laatoitus 45x45 kokonaisuutena, saarekkeen ja jaakaapin ylapuolen kaksoispistorasiat, portaan ylajohde lyhennetty; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189M_FC5E_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189m-fc5ef526-katselmus2-sc18970-sc18973-work-test',
+  label: 'C80 R189m - R189l + katselmus 2: ikkunoiden alareunat peltien alle, varaston kanava suoraksi, kytkin pois, laatoitus 45x45, kaksoispistorasiat, kaiteen ylajohde - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189m-fc5ef526-katselmus2-sc18970-sc18973-work-test.glb`,
+  objectKey: 'work-test/c80-r189m-fc5ef526-katselmus2-sc18970-sc18973-work-test.glb',
+  expectedSize: 85_364_884,
+  expectedSha256: 'fc5ef5261cc98f0c7435c67834fec9b01be9791f23bee66c6570fe732164f23a',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -5877,6 +5887,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189J_83A6_WORK_TEST_CANDIDATE,
   C80_R189K_132C_WORK_TEST_CANDIDATE,
   C80_R189L_0AA7_WORK_TEST_CANDIDATE,
+  C80_R189M_FC5E_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
