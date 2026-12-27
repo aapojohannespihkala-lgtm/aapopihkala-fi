@@ -129,7 +129,7 @@ export function initializeMovies(){
       // Less frequent actions are unobtrusive text below the title, not a third bookmark.
       const actions=el('div','card-actions');
       if(movie.status!=='watched')actions.append(button('Watched','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});},'text-action'));
-      if(movie.status==='suggested')actions.append(button('Dismiss','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'text-action'));
+      if(movie.status==='suggested'||(view==='suggested'&&watchlistCandidate(movie)))actions.append(button('Dismiss','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'text-action'));
       if(movie.status==='watched'||movie.status==='dismissed')actions.append(button('Restore','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});},'text-action'));
       if(view==='imdb-queue'&&movie.imdbWatchlist==='queued')actions.append(button('Confirm saved','Confirm '+movie.title+' was saved on IMDb',()=>{
         if(window.confirm('Only confirm after IMDb shows the title on your Watchlist. Confirm saved?'))void update({action:'imdb-watchlist',id:movie.id,command:'confirm'});

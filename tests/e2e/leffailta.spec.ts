@@ -414,6 +414,7 @@ test('Watchlist picks draw six from the entire eligible movie library and refres
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const first=await ids();expect(first.every(id=>movies.some(m=>m.id===id))).toBe(true);
   expect(first.some(id=>id!==movies[0].id)).toBe(true);
+  await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
   expect(new Set(first).size).toBe(6);
   await page.locator('#movie-order').selectOption('rating');
   expect(await ids()).toEqual(first);
