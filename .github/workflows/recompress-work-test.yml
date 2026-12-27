@@ -80,7 +80,7 @@ jobs:
             [[ "$id" =~ ^[a-z0-9][a-z0-9-]{0,127}$ ]] || { echo "invalid candidate id" >&2; exit 1; }
             verify="https://aapopihkala.fi/private-model/work-test/verify/$id.glb"
             # 1) exact stored bytes (identity object, no Accept-Encoding)
-            curl --silent --show-error --fail --connect-timeout 10 --max-time 180 \
+            curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 10 --max-time 180 \
               --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
               --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
               --output "$glb" "$verify"
@@ -96,7 +96,7 @@ jobs:
               continue
             fi
             # 3) Worker decodes, matches pinned size/SHA-256, then overwrites the same key
-            curl --silent --show-error --fail --connect-timeout 10 --max-time 180 \
+            curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 10 --max-time 180 \
               --request PUT \
               --header "CF-Access-Client-Id: $CF_ACCESS_PUBLISHER_CLIENT_ID" \
               --header "CF-Access-Client-Secret: $CF_ACCESS_PUBLISHER_CLIENT_SECRET" \
@@ -113,7 +113,7 @@ jobs:
               raise SystemExit("recompress publish response not ready")
           PY
             # 4) decoded readback through the browser transfer path must give the same SHA-256
-            curl --silent --show-error --fail --compressed --connect-timeout 10 --max-time 180 \
+            curl --silent --show-error --fail --retry 4 --retry-all-errors --retry-delay 20 --compressed --connect-timeout 10 --max-time 180 \
               --header "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
               --header "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
               --output "$back" "$verify"
