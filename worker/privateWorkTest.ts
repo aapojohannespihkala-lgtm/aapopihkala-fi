@@ -6280,8 +6280,9 @@ type PrivateWorkTestBucket = {
   }): Promise<PrivateWorkTestListResult>;
   put(
     key: string,
-    value: ArrayBuffer,
+    value: ArrayBuffer | ReadableStream<Uint8Array>,
     options: {
+      sha256?: string;
       httpMetadata: {
         contentType: string;
         contentDisposition: string;
@@ -6561,6 +6562,15 @@ export const validatePrivateWorkTestUploadBytes = async (
 // decoded bytes, so the client contract is unchanged.
 export const PRIVATE_WORK_TEST_GZIP_ENCODING = 'gzip';
 export const PRIVATE_WORK_TEST_STORED_ENCODING_HEADER = 'X-Private-Work-Test-Stored-Encoding';
+// Workers Free gives 10 ms CPU per request (observed 27.12.2026: decoding + hashing an 85 MB GLB in the
+// Worker took 650-1500 ms and was killed as exceededCpu once the burst allowance ran out). The gzip
+// upload therefore does no decoding or hashing in the Worker: the publisher proves decode(gzip) == the
+// pinned GLB before sending and reads the object back decoded afterwards; the Worker only matches the
+// declared decoded identity to the pinned candidate (string compare) and lets R2 verify the stored
+// bytes' SHA-256 on write (put sha256 option), streaming the body straight to R2.
+export const PRIVATE_WORK_TEST_DECODED_SHA256_HEADER = 'X-Private-Work-Test-Decoded-Sha256';
+export const PRIVATE_WORK_TEST_DECODED_SIZE_HEADER = 'X-Private-Work-Test-Decoded-Size';
+export const PRIVATE_WORK_TEST_STORED_SHA256_HEADER = 'X-Private-Work-Test-Stored-Sha256';
 
 export const privateWorkTestStoredEncoding = (object: { customMetadata?: Record<string, string> }) =>
   object.customMetadata?.encoding?.trim().toLowerCase() === PRIVATE_WORK_TEST_GZIP_ENCODING
@@ -6653,6 +6663,76 @@ type PrivateWorkTestBinaryWriteResult =
       status: number;
     };
 
+const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
+
+const writePrivateWorkTestGzipFromRequest = async (
+  request: Request,
+  bucket: PrivateWorkTestBucket,
+  candidate: PrivateWorkTestCandidate,
+): Promise<PrivateWorkTestBinaryWriteResult> => {
+  const decodedSha256 = request.headers.get(PRIVATE_WORK_TEST_DECODED_SHA256_HEADER)?.trim().toLowerCase() ?? '';
+  const decodedSize = request.headers.get(PRIVATE_WORK_TEST_DECODED_SIZE_HEADER)?.trim() ?? '';
+  const storedSha256 = request.headers.get(PRIVATE_WORK_TEST_STORED_SHA256_HEADER)?.trim().toLowerCase() ?? '';
+  const storedSize = Number(request.headers.get('Content-Length') ?? '');
+  if (decodedSize !== String(candidate.expectedSize)) return { ok: false, error: 'upload-size-mismatch', status: 422 };
+  if (decodedSha256 !== candidate.expectedSha256) return { ok: false, error: 'upload-sha256-mismatch', status: 422 };
+  if (!SHA256_HEX_PATTERN.test(storedSha256) || !Number.isInteger(storedSize) || storedSize <= 0 || storedSize >= candidate.expectedSize) {
+    return { ok: false, error: 'upload-encoding-invalid', status: 422 };
+  }
+  if (!request.body) return { ok: false, error: 'upload-body-read-failed', status: 400 };
+
+  let existing: PrivateWorkTestStoredObject | null;
+  try {
+    existing = await bucket.get(candidate.objectKey);
+  } catch {
+    return { ok: false, error: 'r2-readback-failed', status: 500 };
+  }
+  if (existing?.body) void existing.body.cancel().catch(() => undefined);
+  if (
+    existing &&
+    isPrivateWorkTestObjectValid(existing, candidate) &&
+    privateWorkTestStoredEncoding(existing) === PRIVATE_WORK_TEST_GZIP_ENCODING &&
+    existing.customMetadata?.storedSha256 === storedSha256
+  ) {
+    void request.body.cancel().catch(() => undefined);
+    return { ok: true, alreadyReady: true };
+  }
+
+  try {
+    // R2 hashes the streamed bytes and rejects the write if they differ from storedSha256.
+    await bucket.put(candidate.objectKey, request.body, {
+      sha256: storedSha256,
+      httpMetadata: {
+        contentType: 'model/gltf-binary',
+        contentDisposition: 'inline',
+        cacheControl: 'private, no-store',
+        contentEncoding: PRIVATE_WORK_TEST_GZIP_ENCODING,
+      },
+      customMetadata: {
+        sha256: candidate.expectedSha256,
+        encoding: PRIVATE_WORK_TEST_GZIP_ENCODING,
+        decodedSize: String(candidate.expectedSize),
+        storedSha256,
+      },
+    });
+  } catch {
+    return { ok: false, error: 'r2-write-failed', status: 500 };
+  }
+
+  let written: PrivateWorkTestStoredObject | null;
+  try {
+    written = await bucket.get(candidate.objectKey);
+  } catch {
+    return { ok: false, error: 'r2-readback-failed', status: 500 };
+  }
+  if (written?.body) void written.body.cancel().catch(() => undefined);
+  if (!written || !isPrivateWorkTestObjectValid(written, candidate) || written.size !== storedSize ||
+      written.customMetadata?.storedSha256 !== storedSha256) {
+    return { ok: false, error: 'r2-readback-failed', status: 500 };
+  }
+  return { ok: true, alreadyReady: false };
+};
+
 export const writePrivateWorkTestCandidateFromRequest = async (
   request: Request,
   bucket: PrivateWorkTestBucket,
@@ -6678,6 +6758,8 @@ export const writePrivateWorkTestCandidateFromRequest = async (
     return { ok: false, error: 'upload-size-mismatch', status: 422 };
   }
 
+  if (gzip) return writePrivateWorkTestGzipFromRequest(request, bucket, candidate);
+
   let bytes: ArrayBuffer;
   try {
     bytes = await request.arrayBuffer();
@@ -6685,9 +6767,7 @@ export const writePrivateWorkTestCandidateFromRequest = async (
     return { ok: false, error: 'upload-body-read-failed', status: 400 };
   }
 
-  const validationError = gzip
-    ? await validatePrivateWorkTestGzipUploadBytes(bytes, candidate)
-    : await validatePrivateWorkTestUploadBytes(bytes, candidate);
+  const validationError = await validatePrivateWorkTestUploadBytes(bytes, candidate);
   if (validationError) return { ok: false, error: validationError, status: 422 };
 
   let existing: PrivateWorkTestStoredObject | null;
@@ -6709,18 +6789,10 @@ export const writePrivateWorkTestCandidateFromRequest = async (
         contentType: 'model/gltf-binary',
         contentDisposition: 'inline',
         cacheControl: 'private, no-store',
-        ...(gzip ? { contentEncoding: PRIVATE_WORK_TEST_GZIP_ENCODING } : {}),
       },
-      customMetadata: gzip
-        ? {
-            sha256: candidate.expectedSha256,
-            encoding: PRIVATE_WORK_TEST_GZIP_ENCODING,
-            decodedSize: String(candidate.expectedSize),
-            storedSha256: await sha256Hex(bytes),
-          }
-        : {
-            sha256: candidate.expectedSha256,
-          },
+      customMetadata: {
+        sha256: candidate.expectedSha256,
+      },
     });
   } catch {
     return { ok: false, error: 'r2-write-failed', status: 500 };

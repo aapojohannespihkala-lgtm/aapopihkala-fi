@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/hi20-exact-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$out" \

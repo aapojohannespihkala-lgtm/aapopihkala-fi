@@ -310,7 +310,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/hi20-unified52-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -337,7 +337,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v26-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -363,7 +363,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v29-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -392,7 +392,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v35-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -422,7 +422,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v68-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -451,7 +451,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v69-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -480,7 +480,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-v69p12r1-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -537,7 +537,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-p02-production.glb"
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -574,7 +574,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-tate-production.glb"
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -612,7 +612,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-tate3-production.glb"
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -653,7 +653,7 @@ jobs:
           file="$RUNNER_TEMP/layers-m6263-production.glb"
           candidate='c80-tate-mj62-mj63-integrated-20261113'
           [[ "$YLIS_C80437_PRODUCTION" != '1' ]] || candidate='c80-succ437-cofit-20261114'
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -695,7 +695,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-tate4-production.glb"
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -733,7 +733,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/layers-k17-rail900-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \
@@ -761,7 +761,7 @@ jobs:
           set -euo pipefail
           [[ -n "$CF_ACCESS_READBACK_CLIENT_ID" && -n "$CF_ACCESS_READBACK_CLIENT_SECRET" ]]
           file="$RUNNER_TEMP/v27-terrace-production.glb"
-          curl --fail --location --silent --show-error --connect-timeout 12 --max-time 90 \
+          curl --fail --location --silent --show-error --compressed --connect-timeout 12 --max-time 90 \
             -H "CF-Access-Client-Id: $CF_ACCESS_READBACK_CLIENT_ID" \
             -H "CF-Access-Client-Secret: $CF_ACCESS_READBACK_CLIENT_SECRET" \
             --output "$file" \

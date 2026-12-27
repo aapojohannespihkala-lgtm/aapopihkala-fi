@@ -92,6 +92,7 @@ jobs:
             gzip -9 -n -c "$glb" > "$gz" || return 1
             [[ "$(gzip -dc "$gz" | sha256sum | awk '{print $1}')" == "$sha" ]] || { echo "$id: gzip round trip SHA-256 mismatch" >&2; return 1; }
             stored="$(stat -c '%s' "$gz")"
+            stored_sha="$(sha256sum "$gz" | awk '{print $1}')"
             if (( stored >= size )); then
               echo "| $id | $size | $stored | skipped (no gain) |" >> "$GITHUB_STEP_SUMMARY"
               return 0
@@ -103,6 +104,9 @@ jobs:
               --header "CF-Access-Client-Secret: $CF_ACCESS_PUBLISHER_CLIENT_SECRET" \
               --header "Content-Type: application/gzip" \
               --header "X-Private-Work-Test-Stored-Encoding: gzip" \
+              --header "X-Private-Work-Test-Decoded-Sha256: $sha" \
+              --header "X-Private-Work-Test-Decoded-Size: $size" \
+              --header "X-Private-Work-Test-Stored-Sha256: $stored_sha" \
               --header "Content-Length: $stored" \
               --data-binary "@$gz" \
               --output "$response" \
