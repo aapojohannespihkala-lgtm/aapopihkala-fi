@@ -5097,6 +5097,16 @@ const C80_R189I_B446_WORK_TEST_CANDIDATE = {
   expectedSha256: 'b44637607f2d13346fdad68636dd7b4ea4c1acb18db6fdecf0b40b0a3324ad37',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189j: R189i-pohja (sama ketju) + ikkunamoduuli v16: ruskean karmin otsa 45 mm verhouslaudan takana kaikissa isoissa ikkunoissa ja saunoissa (omistajan terassimitta 26.12.), aukon reunat valkoisella lautapinnalla; 2F ikkunat 45,5 mm itaan (omistaja 27.12.: valkoisesta seinasta keittion ikkunalistaan 62 cm, laatat 60, poyta 59); luukun L-kahva ja kaksi lukkolevya puitteessa (omistajan kuvat 1.11.2026); terassi-ikkunan alle jatkuva verhous; terassi-ikkunan sisalista seinaan (Y 220); keittion paluuseinan laatat 60 cm; Claude 27.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189J_83A6_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189j-83a620c6-astrakorjaus-sc18958-sc18961-work-test',
+  label: 'C80 R189j - R189i + parvekeovi (vapaa aukko 855), KIV-kannet putkille, ylä-WC:n poistoventtiili, terassilasin täyte, sisälistat, saunan ja PH/WC:n ovet - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189j-83a620c6-astrakorjaus-sc18958-sc18961-work-test.glb`,
+  objectKey: 'work-test/c80-r189j-83a620c6-astrakorjaus-sc18958-sc18961-work-test.glb',
+  expectedSize: 82_286_084,
+  expectedSha256: '83a620c686ef5049ca23e2b7430f5f281c50a4391ec763ac8c105eef198e47b7',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -5844,6 +5854,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189G_D774_WORK_TEST_CANDIDATE,
   C80_R189H_FDBC_WORK_TEST_CANDIDATE,
   C80_R189I_B446_WORK_TEST_CANDIDATE,
+  C80_R189J_83A6_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
