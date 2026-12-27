@@ -226,6 +226,7 @@ jobs:
           stored_size="$(stat -c '%s' "$gz")"
           (( stored_size < EXPECTED_SIZE )) || { echo "gzip did not reduce size" >&2; exit 1; }
           echo "STORED_SIZE=$stored_size" >> "$GITHUB_ENV"
+          echo "STORED_SHA256=$(sha256sum "$gz" | awk '{print $1}')" >> "$GITHUB_ENV"
           echo "Stored gzip $stored_size B for decoded $EXPECTED_SIZE B."
 
       - name: Publish exact bytes through machine-only endpoint
@@ -244,6 +245,9 @@ jobs:
             --header "CF-Access-Client-Secret: $CF_ACCESS_PUBLISHER_CLIENT_SECRET" \
             --header "Content-Type: application/gzip" \
             --header "X-Private-Work-Test-Stored-Encoding: gzip" \
+            --header "X-Private-Work-Test-Decoded-Sha256: $EXPECTED_SHA256" \
+            --header "X-Private-Work-Test-Decoded-Size: $EXPECTED_SIZE" \
+            --header "X-Private-Work-Test-Stored-Sha256: $STORED_SHA256" \
             --header "Content-Length: $STORED_SIZE" \
             --data-binary "@$model" \
             --output "$response" \
