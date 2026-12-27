@@ -523,8 +523,11 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(removed).toHaveCount(1);await removed.getByRole('button',{name:'Restore Gizmo film 13 to Gizmo'}).click();
   await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');
   await expect(removed).toHaveCount(0);
+  // Card actions intentionally close an open filter popover.
+  await openFilters(page);
   await page.getByRole('combobox',{name:'Gizmo feedback filter'}).selectOption('');
   await expect(cards).toHaveCount(15);
+  await page.locator('#movie-filters > summary').click();
   await liked.getByRole('button',{name:'Undo Gizmo Watched: Gizmo film 14'}).click();
   await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');
   await expect(page.locator('[data-recommendation-group="gizmo-watched"]')).toHaveCount(0);
