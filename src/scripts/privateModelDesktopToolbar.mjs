@@ -74,8 +74,9 @@
  * 14.12.2026: R187 3a42d9e5 (R177-R187 chain, PR #2549, publish run 49315189138); rollback R176 1b945eb1.
  * 19.12.2026: R188d 10c99c6e (R188a-c G chain + Y1 K rows, PR #2566, publish run 50542318773, owner 23.41); rollback R187 3a42d9e5.
  * 27.12.2026: owner 18.39 "otetaan uusin": R189m fc5ef526 (PR #2627, publish run 52137568131); rollback R189l 0aa7ba31.
+ * 27.12.2026: R189n a9a75e6c (Astra D-Y-2712-L fixes; owner rule "viimeisin malli aina oletusmalli"); rollback R189m fc5ef526.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r189m-fc5ef526-katselmus2-sc18970-sc18973-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r189n-a9a75e6c-astrakorjaus3-sc18974-sc18977-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
