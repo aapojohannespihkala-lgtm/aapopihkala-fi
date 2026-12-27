@@ -5,31 +5,46 @@ decoded bytes match the candidate's pinned size and SHA-256."""
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
+import subprocess
 
 registry_path, out_path, min_bytes, count = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-headers = {
-    "CF-Access-Client-Id": os.environ["CF_ACCESS_READBACK_CLIENT_ID"],
-    "CF-Access-Client-Secret": os.environ["CF_ACCESS_READBACK_CLIENT_SECRET"],
-    "Accept-Encoding": "gzip",
-}
+env_id = os.environ["CF_ACCESS_READBACK_CLIENT_ID"]
+env_secret = os.environ["CF_ACCESS_READBACK_CLIENT_SECRET"]
+
+
+def head(url):
+    """HEAD through curl (same client as the publish workflow); returns (status, headers dict)."""
+    out = subprocess.run(
+        ["curl", "--silent", "--show-error", "--head", "--connect-timeout", "10", "--max-time", "30",
+         "--header", f"CF-Access-Client-Id: {env_id}", "--header", f"CF-Access-Client-Secret: {env_secret}",
+         "--header", "Accept-Encoding: gzip", url],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    blocks = [b for b in out.replace("\r", "").split("\n\n") if b.strip()]
+    lines = blocks[-1].split("\n")
+    status = int(lines[0].split()[1])
+    fields = {}
+    for line in lines[1:]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            fields[k.strip().lower()] = v.strip()
+    return status, fields
+
+
 with open(registry_path, encoding="utf-8") as handle:
     candidates = sorted(json.load(handle)["candidates"])
 
 identity, gzip_done, missing, small = [], 0, 0, 0
 for candidate_id in candidates:
     url = f"https://aapopihkala.fi/private-model/work-test/verify/{candidate_id}.glb"
-    request = urllib.request.Request(url, method="HEAD", headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            encoding = (response.headers.get("Content-Encoding") or "").lower()
-            length = int(response.headers.get("Content-Length") or "0")
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            missing += 1
-            continue
-        raise
+    status, fields = head(url)
+    if status == 404:
+        missing += 1
+        continue
+    if status != 200:
+        raise SystemExit(f"unexpected HEAD status {status} for {candidate_id}")
+    encoding = fields.get("content-encoding", "").lower()
+    length = int(fields.get("content-length") or "0")
     if encoding == "gzip":
         gzip_done += 1
     elif length < min_bytes:
