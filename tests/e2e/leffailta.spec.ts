@@ -22,9 +22,19 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   await expect(cards.first()).toContainText('Paprika');
   await page.locator('#movie-order').selectOption('curated');
   await expect(cards.first()).toContainText('Ray Gunn');
+  const artwork=page.locator('.artwork').first();
+  const poster=artwork.locator('img');
+  const expectFullPoster=async()=>{
+    await expect(poster).toHaveCSS('object-fit','contain');
+    const box=await artwork.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box!.height-box!.width*841/592)).toBeLessThan(2);
+  };
   await page.setViewportSize({width:1440,height:900});
+  await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
   await page.setViewportSize({width:390,height:844});
+  await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
@@ -38,6 +48,7 @@ test('previous shortlist URL redirects to Movies',async({page})=>{
 
 test('owner can move a shortlisted movie to library, restore and mark watched',async({page})=>{
   let catalog=initialCatalog();
+  await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>'}));
   await page.route('**/current/movies/manage/api/library',async route=>{
     const req=route.request();
     if(req.method()==='POST'){
@@ -48,6 +59,8 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
   });
   await page.goto('/current/movies/manage/');
   await expect(page.locator('.films > li')).toHaveCount(15);
+  await expect(page.locator('.artwork').first()).toHaveCSS('aspect-ratio','592 / 841');
+  await expect(page.locator('.artwork img').first()).toHaveCSS('object-fit','contain');
   await page.getByRole('button',{name:'Remove Ray Gunn from shortlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(14);
   await page.getByRole('button',{name:'Library',exact:true}).click();
