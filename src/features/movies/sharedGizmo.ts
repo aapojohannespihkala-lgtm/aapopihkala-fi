@@ -42,7 +42,7 @@ export function initializeSharedGizmo(){
       const heart=action('',movie.watched?'Undo Gizmo Watched: '+movie.title:'Gizmo Watched: '+movie.title,()=>void update({action:'watched',id:movie.id,watched:!movie.watched}),'text-action gizmo-watched gizmo-chip');
       const symbol=el('span','gizmo-heart',movie.watched?'♥':'♡');symbol.setAttribute('aria-hidden','true');
       heart.append(symbol,el('span','gizmo-label',' Gizmo'));heart.setAttribute('aria-pressed',String(movie.watched));
-      footer.append(action('×','Remove '+movie.title+' from Gizmo',()=>void update({action:'remove',id:movie.id}),'text-action gizmo-remove'),heart);
+      footer.append(action('×','Remove '+movie.title+' from Gizmo',()=>void update({action:'remove',id:movie.id}),'text-action gizmo-remove gizmo-dismiss'),heart);
     }
     const details=el('details','card-menu'),summary=el('summary','','ⓘ');
     summary.setAttribute('aria-label','Movie information for '+movie.title);summary.title='Movie information';
