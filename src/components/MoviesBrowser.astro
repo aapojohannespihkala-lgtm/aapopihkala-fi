@@ -363,11 +363,11 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       overflow:hidden;overflow-wrap:anywhere;
     }
     .cinema .films > li .film-info .metadata {
-      flex-wrap:nowrap;align-items:center;gap:2px 3px;line-height:1.15;font-size:10.5px;white-space:nowrap;
+      flex-wrap:nowrap;align-items:center;gap:2px;line-height:1.15;font-size:10px;white-space:nowrap;
       min-height:26px;
     }
-    .cinema .films > li.has-actions .film-info .metadata{padding-right:75px;}
-    .cinema .films > li .film-info .runtime::before{margin-right:3px;}
+    .cinema .films > li.has-actions .film-info .metadata{padding-right:76px;}
+    .cinema .films > li .film-info .runtime::before{margin-right:2px;}
     .cinema .films > li .film-info .entry-type{display:none;}
     .cinema .films > li .film-info .gizmo-chip{
       position:absolute;bottom:calc(100% + 5px);left:6px;line-height:1.15;font-size:10px;
@@ -375,20 +375,26 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     }
     /* Actions stay separate from the poster link, but share the metadata row visually. */
     .cinema .gizmo-footer{
-      position:absolute;left:0;right:0;bottom:1px;display:flex;justify-content:flex-end;
+      position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:flex-end;align-items:center;
       gap:0;padding:0 3px;min-height:28px;background:transparent;border:0;
       pointer-events:none;
     }
     .cinema .gizmo-footer .text-action,.cinema .gizmo-footer .card-menu{
-      flex:0 0 25px;width:25px;min-width:25px;min-height:28px;padding:0;pointer-events:auto;
+      flex:0 0 24px;width:24px;min-width:24px;min-height:28px;height:28px;padding:0;pointer-events:auto;
     }
     .cinema .gizmo-footer .card-menu > summary{
       min-height:28px;padding:0;font-size:17px;
     }
-    .cinema .gizmo-footer .gizmo-watched{width:25px;gap:0;order:2;}
+    .cinema .gizmo-footer .gizmo-watched{width:24px;gap:0;order:2;}
     .cinema .gizmo-footer .gizmo-heart{font-size:18px;}
     .cinema .gizmo-footer .gizmo-label{display:none;}
     .cinema .gizmo-footer .gizmo-remove,.cinema .personal-footer .personal-dismiss,.cinema .personal-footer .personal-restore{font-size:19px;order:1;}
+    /* A drawn cross has a true geometric centre; the text glyph's baseline varies by device. */
+    .cinema .gizmo-footer .gizmo-dismiss,.cinema .personal-footer .personal-dismiss{font-size:0;line-height:1;display:flex;align-items:center;justify-content:center;}
+    .cinema .gizmo-footer .gizmo-dismiss::before,.cinema .personal-footer .personal-dismiss::before{
+      content:"";width:13px;height:13px;flex:none;
+      background:linear-gradient(45deg,transparent calc(50% - .8px),currentColor calc(50% - .8px),currentColor calc(50% + .8px),transparent calc(50% + .8px)),linear-gradient(-45deg,transparent calc(50% - .8px),currentColor calc(50% - .8px),currentColor calc(50% + .8px),transparent calc(50% + .8px));
+    }
     .cinema .personal-footer .personal-watched{order:2;}
     .cinema .personal-footer .personal-watched svg{width:17px;height:17px;}
     .cinema .gizmo-footer .card-menu{order:3;}

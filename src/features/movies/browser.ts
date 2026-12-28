@@ -206,7 +206,7 @@ export function initializeMovies(){
       const heart=button('',movie.watched?'Undo Gizmo Watched: '+movie.title:'Gizmo Watched: '+movie.title,()=>setFeedback('watchedLiked',!movie.watched),'text-action gizmo-watched gizmo-chip');
       const symbol=el('span','gizmo-heart',movie.watched?'♥':'♡');symbol.setAttribute('aria-hidden','true');
       heart.append(symbol,el('span','gizmo-label',' Gizmo'));heart.setAttribute('aria-pressed',String(movie.watched));
-      footer.append(button('×','Remove '+movie.title+' from Gizmo',()=>setFeedback('feedback','rejected'),'text-action gizmo-remove'),heart);
+      footer.append(button('×','Remove '+movie.title+' from Gizmo',()=>setFeedback('feedback','rejected'),'text-action gizmo-remove gizmo-dismiss'),heart);
     }
     footer.append(actionMenu(movie.title,panel,'ⓘ'));li.append(footer);
     return li;
