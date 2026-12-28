@@ -162,7 +162,7 @@ async function handleGizmo(request:Request,env:MoviesEnv,fetcher:PosterFetch):Pr
 // This separate projection never reads the personal catalog. In particular, no IMDb/List state,
 // origin, scores, recommendations rationale, or other private fields leave the guest endpoint.
 function sharedGizmoPayload(current:{catalog:GizmoCatalog;revision:string|null}){
-  const movies=[...current.catalog.movies].sort((a,b)=>b.compatibility-a.compatibility||a.title.localeCompare(b.title))
+  const movies=[...current.catalog.movies].reverse()
     .map(m=>({id:m.id,title:m.title,year:m.year,rating:m.rating,runtime:m.runtime,genres:m.genres,poster:m.poster,description:m.description,categories:m.categories,watched:m.watched,removed:m.feedback==='rejected'}));
   return {movies,revision:current.revision};
 }
