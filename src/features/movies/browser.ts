@@ -457,11 +457,6 @@ export function initializeMovies(){
     if(manage)try{sessionStorage.setItem(suggestionViewKey,view==='suggested'?'yes':'no');}catch{}
     limit=48;render();
   }));
-  if(manage){
-    const disclosures=['#movies-utility','#movie-filters'].map(id=>root.querySelector<HTMLDetailsElement>(id)).filter((d):d is HTMLDetailsElement=>!!d);
-    document.addEventListener('pointerdown',event=>{for(const d of disclosures)if(d.open&&event.target instanceof Node&&!d.contains(event.target))d.open=false;});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const d of disclosures)d.open=false;});
-  }
   order.addEventListener('change',()=>{limit=48;render()});
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));

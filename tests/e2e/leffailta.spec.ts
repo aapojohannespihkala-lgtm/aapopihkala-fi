@@ -126,6 +126,36 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   await expect(cards).toHaveCount(8);expect(writes).toBe(0);
 });
 
+test('compact phone shortlist keeps four posters and dismisses a menu without opening a movie link',async({page})=>{
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog:initialCatalog(),revision:'"version"'}}));
+  await page.setViewportSize({width:360,height:670});
+  await page.goto('/current/movies/manage/');
+  const cards=page.locator('.films > li[data-id]');
+  await expect(cards).toHaveCount(15);
+  const first=cards.first(),link=first.locator('a.film');
+  await expect(link).toBeVisible();
+  const boxes=await cards.evaluateAll(nodes=>nodes.slice(0,4).map(el=>{
+    const box=el.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect();
+    return {bottom:box.bottom,ratio:art.height/art.width};
+  }));
+  expect(boxes.every(b=>b.bottom<=670&&Math.abs(b.ratio-841/592)<.02)).toBe(true);
+  await link.evaluate(el=>el.addEventListener('click',event=>{event.preventDefault();el.setAttribute('data-test-clicked','yes');}));
+  await openOptions(page);
+  // Tap the first poster away from the dropdown, then tap it again.
+  await link.click({position:{x:25,y:205}});
+  await expect(page.locator('#movies-utility')).not.toHaveAttribute('open','');
+  await expect(link).not.toHaveAttribute('data-test-clicked','yes');
+  await link.click({position:{x:25,y:205}});
+  await expect(link).toHaveAttribute('data-test-clicked','yes');
+  await openActions(first);
+  await expect(first.locator('.card-menu')).toHaveAttribute('open','');
+  await cards.nth(1).locator('a.film').evaluate(el=>el.addEventListener('click',event=>{event.preventDefault();el.setAttribute('data-test-clicked','yes');}));
+  const second=cards.nth(1).locator('a.film');
+  await second.click({position:{x:25,y:205}});
+  await expect(first.locator('.card-menu')).not.toHaveAttribute('open','');
+  await expect(second).not.toHaveAttribute('data-test-clicked','yes');
+});
+
 test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
   const text='Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres,Your Rating,Description\n'+'tt18270542,Ray Gunn,2026,7.4,119,Movie,"Animation, Mystery",9,"private\nnotes"\n'+'tt12345678,Example,2000,7.0,98,Movie,Comedy,,\n';
   const imported=parseImdbCsv(text);
@@ -292,6 +322,10 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   await page.getByRole('combobox',{name:'Genre',exact:true}).selectOption('Comedy');
   await page.getByRole('combobox',{name:'Maximum runtime'}).selectOption('90');
   await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(1);
+  // First outside click only dismisses Filters; the second changes the tab.
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await expect(page.locator('#movie-filters')).not.toHaveAttribute('open','');
+  await expect(page.getByRole('button',{name:'Watchlist',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
 });
@@ -542,6 +576,8 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   // One tap marks seen AND liked, with no change to the personal database.
   const liked=page.locator('li[data-gizmo-id="'+rows[14].id+'"]');
   await liked.getByRole('button',{name:'Gizmo Watched: Gizmo film 14',exact:true}).click();
+  await expect(panel).toBeHidden();expect(writes).toBe(0);
+  await liked.getByRole('button',{name:'Gizmo Watched: Gizmo film 14',exact:true}).click();
   await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');
   await expect(page.locator('[data-recommendation-group="gizmo-watched"]')).toContainText('Gizmo Watched');
   await expect(liked.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
@@ -557,10 +593,10 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(removed).toHaveCount(0);await expect(cards).toHaveCount(14);
   await openFilters(page);
   await page.getByRole('combobox',{name:'Gizmo feedback filter'}).selectOption('rejected');
-  await expect(removed).toHaveCount(1);await removed.getByRole('button',{name:'Restore Gizmo film 13 to Gizmo'}).click();
+  await expect(removed).toHaveCount(1);await page.locator('#movie-filters > summary').click();await removed.getByRole('button',{name:'Restore Gizmo film 13 to Gizmo'}).click();
   await expect(page.locator('#movies-notice')).toHaveText('Gizmo saved.');
   await expect(removed).toHaveCount(0);
-  // Card actions intentionally close an open filter popover.
+  // Close the filter before applying another card action.
   await openFilters(page);
   await page.getByRole('combobox',{name:'Gizmo feedback filter'}).selectOption('');
   await expect(cards).toHaveCount(15);
@@ -637,11 +673,13 @@ test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no per
   const first=page.locator('li[data-gizmo-id="'+rows[0].id+'"]');
   await first.getByLabel('Movie information for Gizmo film 0').click();await expect(first.locator('.gizmo-synopsis')).toHaveText('An adventure begins.');
   await first.getByRole('button',{name:'Gizmo Watched: Gizmo film 0',exact:true}).click();
+  await expect(first.locator('.gizmo-synopsis')).toBeHidden();expect(writes).toBe(0);
+  await first.getByRole('button',{name:'Gizmo Watched: Gizmo film 0',exact:true}).click();
   await expect(page.locator('[data-recommendation-group="gizmo-watched"]')).toContainText('Gizmo Watched');
   await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
   await page.reload();await expect(first.locator('.gizmo-chip')).toHaveText('♥ Gizmo');
   const second=page.locator('li[data-gizmo-id="'+rows[1].id+'"]');await second.getByRole('button',{name:'Remove Gizmo film 1 from Gizmo'}).click();await expect(second).toHaveCount(0);
   await page.locator('#guest-filters summary').click();await expect(page.locator('#guest-filters select')).toHaveCount(2);await page.getByRole('combobox',{name:'Gizmo status'}).selectOption('removed');
-  await expect(second).toHaveCount(1);await second.getByRole('button',{name:'Restore Gizmo film 1 to Gizmo'}).click();await expect(second).toHaveCount(0);
+  await expect(second).toHaveCount(1);await page.locator('#guest-filters summary').click();await second.getByRole('button',{name:'Restore Gizmo film 1 to Gizmo'}).click();await expect(second).toHaveCount(0);
   expect(privateCalls).toBe(0);expect(writes).toBe(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
