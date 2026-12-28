@@ -595,6 +595,7 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await page.setViewportSize({width:390,height:844});
   await openFilters(page);
   await expect(cards).toHaveCount(15);
+  expect(await ids()).toEqual(rows.map(m=>m.id).reverse());
   await expect(page.locator('#gizmo-panel select')).toHaveCount(2);
   const category=GIZMO_CATEGORIES[0];
   await page.getByRole('combobox',{name:'Gizmo subcategory'}).selectOption(category);
@@ -675,7 +676,7 @@ test('shared Gizmo verifies a separate audience, gives only Gizmo feedback acces
   const page=await handleMoviesRequest(new Request(base+'/'),env,deny,fetch,allow);
   expect(page.status).toBe(200);expect(page.headers.get('Cache-Control')).toBe('private, no-store');
   const get=await handleMoviesRequest(new Request(gp),env,deny,fetch,allow);expect(get.status).toBe(200);
-  let data=await get.json();expect(data.movies).toHaveLength(2);expect(Object.keys(data.movies[0]).sort()).toEqual(['categories','description','genres','id','poster','rating','removed','runtime','title','watched','year'].sort());
+  let data=await get.json();expect(data.movies).toHaveLength(2);expect(data.movies.map((m:{id:string})=>m.id)).toEqual(g.movies.map(m=>m.id).reverse());expect(Object.keys(data.movies[0]).sort()).toEqual(['categories','description','genres','id','poster','rating','removed','runtime','title','watched','year'].sort());
   expect(data.movies[0]).not.toHaveProperty('gizmoOrigin');expect(reads.every(k=>k==='gizmo-v1.json')).toBe(true);
   const post=(body:unknown,origin=host)=>handleMoviesRequest(new Request(gp,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}),env,deny,fetch,allow);
   const id=g.movies[0].id;
@@ -703,10 +704,11 @@ test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no per
       if(change.action==='restore')g=changeGizmo(g,change.id,'feedback','none')!;
       writes++;
     }
-    return route.fulfill({json:{movies:g.movies.map(m=>({id:m.id,title:m.title,year:m.year,rating:m.rating,runtime:m.runtime,genres:m.genres,poster:m.poster,description:m.description,categories:m.categories,watched:m.watched,removed:m.feedback==='rejected'})),revision:'"version"'}});
+    return route.fulfill({json:{movies:[...g.movies].reverse().map(m=>({id:m.id,title:m.title,year:m.year,rating:m.rating,runtime:m.runtime,genres:m.genres,poster:m.poster,description:m.description,categories:m.categories,watched:m.watched,removed:m.feedback==='rejected'})),revision:'"version"'}});
   });
   await page.setViewportSize({width:390,height:844});await page.goto('/current/movies/gizmo/');
   const cards=page.locator('li[data-gizmo-id]');await expect(cards).toHaveCount(3);
+  expect(await cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-gizmo-id')))).toEqual(rows.map(m=>m.id).reverse());
   await expect(page.getByRole('heading',{name:'♡ Gizmo',exact:true})).toBeVisible();
   await expect(page.locator('.movie-bookmark,#movies-utility,#movie-import')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Shortlist',exact:true})).toHaveCount(0);
