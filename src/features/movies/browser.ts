@@ -42,13 +42,21 @@ export function curateWatchlist(pool:readonly Movie[],size=6,previous:readonly s
   return picks;
 }
 const recentPicksKey='movies-recent-watchlist-picks';
-const suggestionViewKey='movies-suggestions-view';
+const activeViewKey='movies-active-view';
+const ownerViews:readonly View[]=['suggested','library','shortlist','gizmo','watched','random','imdb-queue'];
 function restoreRecentPicks():string[]{
   try{const value:unknown=JSON.parse(sessionStorage.getItem(recentPicksKey)??'[]');return Array.isArray(value)?value.filter((v):v is string=>typeof v==='string'):[];}catch{return [];}
 }
-function restoreSuggestionsOnReload(){
-  try{return performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload')&&sessionStorage.getItem(suggestionViewKey)==='yes';}catch{return false;}
+function restoreOwnerView():View {
+  try{
+    if(performance.getEntriesByType('navigation').some(e=>(e as PerformanceNavigationTiming).type==='reload')){
+      const saved=sessionStorage.getItem(activeViewKey) as View|null;
+      if(saved&&ownerViews.includes(saved))return saved;
+    }
+  }catch{}
+  return 'suggested';
 }
+function rememberOwnerView(view:View){try{sessionStorage.setItem(activeViewKey,view);}catch{}}
 export function initializeMovies(){
   const found=document.querySelector<HTMLElement>('.cinema[data-manage]');
   if(!found)return;
@@ -68,7 +76,8 @@ export function initializeMovies(){
   const more=root.querySelector<HTMLButtonElement>('#movies-more');
   const posterSync=root.querySelector<HTMLButtonElement>('#poster-sync');
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
-  let movies:Movie[]=[],revision:string|null=null,view:View='shortlist',limit=48,busy=false;
+  let movies:Movie[]=[],revision:string|null=null,view:View=manage?restoreOwnerView():'shortlist',limit=48,busy=false;
+  if(manage)rememberOwnerView(view);
   let showAllDiscoveries=false;
   let gizmos:GizmoMovie[]=[],gizmoRevision:string|null=null,gizmoBusy=false,gizmoReady=false,gizmoUnavailable=false,gizmoPosterEnabled=false,gizmoPosterRunning=false;
   const gizmoPanel=root.querySelector<HTMLElement>('#gizmo-panel');
@@ -80,7 +89,8 @@ export function initializeMovies(){
   const gMatch=(m:GizmoMovie)=>{const term=view==='gizmo'?(search?.value.trim().toLowerCase()??''):'';return !term||[m.title,m.genres,m.year??'',...m.categories].join(' ').toLowerCase().includes(term);};
   const previousWatchlistIds=manage?restoreRecentPicks():[],watchlistRandom=new Map<string,number>();
   const stableRandom=(id:string)=>{let value=watchlistRandom.get(id);if(value===undefined){value=Math.random();watchlistRandom.set(id,value);}return value;};
-  if(manage&&restoreSuggestionsOnReload())view='suggested';
+  // A new page load gets fresh shortlist ranks; rerenders retain the same order.
+  const shortlistRanks=new Map<string,number>();
   let randomIds:string[]=[],lastRandomSize=0;
   let posterLookupEnabled=false,posterRunning=false,posterPaused=false,posterTimer:ReturnType<typeof setTimeout>|undefined,visiblePosterIds:string[]=[];
   const tell=(text:string,error=false)=>{notice.textContent=text;notice.dataset.error=String(error);};
@@ -240,6 +250,9 @@ export function initializeMovies(){
       const byId=new Map(eligible.map(m=>[m.id,m]));
       filtered=randomIds.flatMap(id=>{const m=byId.get(id);return m?[m]:[];}).slice(0,randomSize());
       lastRandomSize=randomSize();
+    }else if(manage&&view==='shortlist'){
+      for(const m of filtered)if(!shortlistRanks.has(m.id))shortlistRanks.set(m.id,Math.random());
+      filtered.sort((a,b)=>shortlistRanks.get(a.id)!-shortlistRanks.get(b.id)!);
     }else if(!manage||view==='library'){
       if(order.value==='rating')filtered.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
       if(order.value==='runtime')filtered.sort((a,b)=>(a.runtime??Infinity)-(b.runtime??Infinity));
@@ -454,7 +467,7 @@ export function initializeMovies(){
       if(next!==view){showAllDiscoveries=false;if(search)search.value='';}
       view=next;
     }
-    if(manage)try{sessionStorage.setItem(suggestionViewKey,view==='suggested'?'yes':'no');}catch{}
+    if(manage)rememberOwnerView(view);
     limit=48;render();
   }));
   order.addEventListener('change',()=>{limit=48;render()});
