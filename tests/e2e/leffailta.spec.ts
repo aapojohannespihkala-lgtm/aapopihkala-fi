@@ -77,7 +77,7 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
   await expect(page.locator('.artwork img').first()).toHaveCSS('object-fit','contain');
   await page.getByRole('button',{name:'Remove Ray Gunn from shortlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(14);
-  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(1);
   await expect(page.getByRole('heading',{name:'Ray Gunn (2026)',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Add Ray Gunn to shortlist',exact:true}).click();
@@ -228,7 +228,7 @@ test('visible missing posters are fetched automatically and the saved image appe
   });
   await page.goto('/current/movies/manage/');
   await expect(page.locator('#movie-count')).toContainText('15 movies');
-  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('.artwork img')).toHaveAttribute('src',poster);
   expect(lookups).toBe(1);
   await expect(page.locator('#poster-sync-status')).toContainText('16 of 16 titles have posters');
@@ -268,13 +268,13 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeHidden();
-  await expect(page.locator('.control-tabs button')).toHaveCount(4);
+  await expect(page.locator('.control-tabs button')).toHaveText(['Watchlist','Shortlist','Suggestions','♡ Gizmo']);
   expect(new Set(await page.locator('.control-tabs button').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.getByRole('button',{name:'Library',exact:true}).click();
+  await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('[data-recommendation-group="discovery"] h2')).toHaveCount(0);
   await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeVisible();
   await openFilters(page);
@@ -380,6 +380,8 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   await expect(card.locator('.card-menu summary')).toHaveText('ⓘ');
   await expect(card.getByRole('button',{name:'Dismiss Discovery film'})).toBeVisible();
   await expect(card.getByRole('button',{name:'Mark Discovery film watched'})).toBeVisible();
+  await expect(card.getByRole('button',{name:'Mark Discovery film watched'}).locator('svg')).toHaveCount(1);
+  await expect(card.getByRole('button',{name:'Mark Discovery film watched'})).not.toHaveText('✓');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
