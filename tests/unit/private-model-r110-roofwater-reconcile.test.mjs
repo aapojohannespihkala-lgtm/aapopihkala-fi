@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { R31_ROOFWATER_PROFILE, R110_ROOFWATER_PROFILE } from '../../src/scripts/privateModelR31RoofWater.mjs';
 import { buildR31RoofWaterOverlay } from '../../src/scripts/privateModelR31Inspection.mjs';
 import { c80RoofWaterProfileFor, c80R31RoofWaterSystemOf } from '../../src/scripts/privateModelC80R31TechnicalReview.mjs';
-import { C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
+import { C80_R109_SOURCE, C80_R110_SOURCE, C80_R111_SOURCE, C80_R112_SOURCE, C80_R189A_SOURCE, C80_R189O_SOURCE } from '../../src/scripts/privateModelC80R31ReviewRuntime.mjs';
 
 // Owner 7.12.2026 15.44: "rännikaivojen ja talotekniikan tuon talotekniikkanäkymän hommat pitäisi yhteensovittaa".
 const P = R110_ROOFWATER_PROFILE;
@@ -14,6 +14,9 @@ test('R110 uses the reconciled roof-water profile, older models keep the 23.11 o
   assert.equal(c80RoofWaterProfileFor(C80_R111_SOURCE.glbSha256), P);
   assert.equal(c80RoofWaterProfileFor(C80_R112_SOURCE.glbSha256), P);
   assert.equal(c80RoofWaterProfileFor(C80_R109_SOURCE.glbSha256), R31_ROOFWATER_PROFILE);
+  // Owner 28.12.2026: the R189 series (default R189o) shows the NE surface pipe, not the 23.11 overlay wells.
+  assert.equal(c80RoofWaterProfileFor(C80_R189A_SOURCE.glbSha256), P);
+  assert.equal(c80RoofWaterProfileFor(C80_R189O_SOURCE.glbSha256), P);
 });
 
 test('the overlay draws no wells or gutter of its own: the model Elegance wells and SW gutter are the ones shown', () => {

@@ -17,6 +17,7 @@ const selectionMetadataPriority = [
   'drainWellDepthM',
   'drainSlopePct',
   'drainPlug',
+  'drainSource',
   'drainCertainty',
   'drainUncertainty',
   'roofwaterRoute',
