@@ -322,4 +322,39 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .card-menu > summary{min-height:32px;line-height:28px;}
   }
 
+
+  /* One compact card on phones, in every collection. Text stays above uncut artwork. */
+  @media(min-width:331px) and (max-width:700px){
+    .cinema {--mobile-card-height:clamp(244px,calc((100svh - 160px) / 2),330px);--mobile-title-height:68px;}
+    .cinema[data-manage=yes] {padding:10px 12px;}
+    .cinema[data-manage=yes] .heading{gap:6px;margin-bottom:8px;}
+    .cinema[data-manage=yes] .heading > div:first-child{min-width:0;}
+    .cinema[data-manage=yes] .intro{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;}
+    .cinema[data-manage=yes] .controls{margin-bottom:8px;}
+    .cinema .films > li:has(.film){
+      display:flex;flex-direction:column;height:var(--mobile-card-height);min-height:0;align-self:start;
+    }
+    .cinema .films > li .film {display:flex;flex-direction:column;flex:1;min-height:0;height:auto;}
+    .cinema .films > li .film-info{
+      position:relative;order:-1;flex:0 0 var(--mobile-title-height);height:var(--mobile-title-height);
+      min-height:0;padding:5px 7px;gap:2px;overflow:hidden;
+    }
+    .cinema .films > li .film-info h2 {
+      font-size:14px;line-height:1.13;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+      overflow:hidden;overflow-wrap:anywhere;min-height:0;
+    }
+    .cinema .films > li .film-info .metadata {
+      margin-top:auto;flex-wrap:nowrap;gap:2px 4px;line-height:1.15;font-size:11px;white-space:nowrap;
+    }
+    .cinema .films > li .film-info .runtime::before{margin-right:4px;}
+    .cinema .films > li .film-info .entry-type{display:none;}
+    .cinema .films > li .film-info .gizmo-chip{
+      position:absolute;bottom:5px;right:7px;line-height:1.15;font-size:9px;
+    }
+    .cinema .films > li .artwork{flex:1;min-height:0;aspect-ratio:auto;}
+    .cinema .films > li .artwork img{object-fit:contain;object-position:center;height:100%;width:100%;}
+    .cinema .films > li .movie-bookmark{top:calc(var(--mobile-title-height) + 1px);border-radius:0;}
+    .cinema .gizmo-footer {flex:0 0 36px;min-height:36px;}
+    .cinema .gizmo-footer .text-action,.cinema .gizmo-footer .card-menu > summary{min-height:36px;}
+  }
 </style>

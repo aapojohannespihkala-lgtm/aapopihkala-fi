@@ -48,8 +48,9 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
   await page.setViewportSize({width:390,height:844});
-  await expectFullPoster();
+  await expect(poster).toHaveCSS('object-fit','contain');
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  expect((await cards.first().locator('.film-info').boundingBox())!.y).toBeLessThan((await artwork.boundingBox())!.y);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -101,7 +102,7 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   await page.goto('/current/movies/manage/');
   await expect(page.locator('#movie-count')).toContainText('8 movies');
   await page.getByRole('button',{name:'Shuffle',exact:true}).click();
-  await expect(page.locator('#movie-count')).toHaveText('12 random movies · 918 eligible · 1001 titles total');
+  await expect(page.locator('#movie-count')).toHaveText('12 random picks · 918 eligible');
   const cards=page.locator('.films > li[data-id]');
   await expect(cards).toHaveCount(12);
   const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
@@ -111,8 +112,12 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   const next=await ids();expect(next).toHaveLength(12);expect(next.every(id=>!first.includes(id))).toBe(true);
   await page.setViewportSize({width:390,height:844});
   await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
+  await page.setViewportSize({width:360,height:670});
+  const cardBoxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const box=el.getBoundingClientRect(),info=el.querySelector('.film-info')!.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect();return {bottom:box.bottom,info:info.top,art:art.top};}));
+  expect(cardBoxes.every(b=>b.info<b.art&&b.bottom<=670)).toBe(true);
+  await expect(cards.first().locator('.personal-watched svg')).toBeVisible();
   await expect(page.locator('#movie-filters')).toBeHidden();
-  await expect(page.locator('#movie-count')).toHaveText('4 random movies · 918 eligible · 1001 titles total');
+  await expect(page.locator('#movie-count')).toHaveText('4 random picks · 918 eligible');
   await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(cards).toHaveCount(8);expect(writes).toBe(0);

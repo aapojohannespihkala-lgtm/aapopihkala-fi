@@ -159,7 +159,7 @@ export function initializeMovies(){
       if(movie.status==='suggested'||(view==='suggested'&&watchlistCandidate(movie)))actions.append(button('×','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'text-action personal-dismiss'));
       if(movie.status==='watched'||movie.status==='dismissed')actions.append(button('↶','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});},'text-action personal-restore'));
       const panel=el('div','gizmo-card-panel');
-      if(movie.genres)panel.append(el('div','gizmo-categories',movie.genres));
+      if(movie.genres)panel.append(el('div','gizmo-categories',(movie.type!=='Movie'?movie.type+' · ':'')+movie.genres));
       else panel.append(el('div','gizmo-categories','No genre information.'));
       actions.append(actionMenu(movie.title,panel,'ⓘ'));
       if(view==='imdb-queue'&&movie.imdbWatchlist==='queued'){
@@ -246,8 +246,9 @@ export function initializeMovies(){
       if(order.value==='title')filtered.sort((a,b)=>a.title.localeCompare(b.title));
     }
     const lengths=filtered.flatMap(m=>m.runtime===null?[]:[m.runtime]);
-    count.textContent=random?filtered.length+' random movies · '+eligible.length+' eligible · '+movies.length+' titles total':
+    count.textContent=random?filtered.length+' random picks · '+eligible.length+' eligible':
       filtered.length+' '+(view==='imdb-queue'?'pending IMDb Watchlist requests':view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
+    count.title=random?movies.length+' total titles in your collection':'';
     if(manage)count.hidden=view==='suggested';
     if(searchRow)searchRow.hidden=!(view==='library'||view==='gizmo');
     if(libraryPanel)libraryPanel.hidden=view!=='library';
