@@ -10,7 +10,6 @@ export function initializeSharedGizmo(){
   const count=root.querySelector<HTMLElement>('#movie-count')!;
   const notice=root.querySelector<HTMLElement>('#movies-notice')!;
   const search=root.querySelector<HTMLInputElement>('#guest-search')!;
-  const filter=root.querySelector<HTMLDetailsElement>('#guest-filters')!;
   const category=root.querySelector<HTMLSelectElement>('#guest-category')!;
   const state=root.querySelector<HTMLSelectElement>('#guest-state')!;
   let movies:SharedMovie[]=[],revision:string|null=null,busy=false,loaded=false;
@@ -79,6 +78,5 @@ export function initializeSharedGizmo(){
     finally{busy=false;render();}
   }
   search.addEventListener('input',render);[category,state].forEach(e=>e.addEventListener('change',render));
-  root.addEventListener('click',event=>{if(event.target instanceof Node&&!filter.contains(event.target))filter.open=false;});
   void load().then(render).catch(()=>{count.textContent='Gizmo unavailable';tell('Could not load Gizmo. Refresh to sign in again.',true);});
 }
