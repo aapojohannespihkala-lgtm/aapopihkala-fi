@@ -149,7 +149,13 @@ export function initializeMovies(){
       }
       // Direct, compact actions; details show only genre information. Shortlist removal stays on the List bookmark.
       const actions=el('div','gizmo-footer personal-footer');
-      if(movie.status!=='watched'&&movie.status!=='dismissed')actions.append(button('✓','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});},'text-action personal-watched'));
+      if(movie.status!=='watched'&&movie.status!=='dismissed'){
+        const watched=button('','Mark '+movie.title+' watched',()=>{void update({action:'status',id:movie.id,status:'watched'});},'text-action personal-watched');
+        const ns='http://www.w3.org/2000/svg',eye=document.createElementNS(ns,'svg');
+        for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))eye.setAttribute(key,value);
+        const shape=document.createElementNS(ns,'path');shape.setAttribute('d','M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z');
+        const pupil=document.createElementNS(ns,'circle');pupil.setAttribute('cx','12');pupil.setAttribute('cy','12');pupil.setAttribute('r','2.5');eye.append(shape,pupil);watched.append(eye);actions.append(watched);
+      }
       if(movie.status==='suggested'||(view==='suggested'&&watchlistCandidate(movie)))actions.append(button('×','Dismiss '+movie.title,()=>{void update({action:'status',id:movie.id,status:'dismissed'});},'text-action personal-dismiss'));
       if(movie.status==='watched'||movie.status==='dismissed')actions.append(button('↶','Restore '+movie.title+' to library',()=>{void update({action:'status',id:movie.id,status:'library'});},'text-action personal-restore'));
       const panel=el('div','gizmo-card-panel');
