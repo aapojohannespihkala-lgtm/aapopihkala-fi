@@ -87,6 +87,22 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
  <script>
  import {initializeMovies} from '../features/movies/browser';
  import {initializeSharedGizmo} from '../features/movies/sharedGizmo';
+ // A tap outside an open disclosure is dismissal, not a click-through action.
+ const openDisclosures=()=>Array.from(document.querySelectorAll<HTMLDetailsElement>('.cinema .utility-panel[open], .cinema .filter-panel[open], .cinema .card-menu[open]'));
+ document.addEventListener('click',event=>{
+   const open=openDisclosures();
+   if(!open.length||!(event.target instanceof Node))return;
+   const outside=open.filter(panel=>!panel.contains(event.target as Node));
+   if(!outside.length)return;
+   for(const panel of outside)panel.open=false;
+   if(outside.length===open.length){
+     event.preventDefault();
+     event.stopImmediatePropagation();
+   }
+ },true);
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape')for(const panel of openDisclosures())panel.open=false;
+ });
  if(document.querySelector('[data-gizmo-guest="yes"]'))initializeSharedGizmo();else initializeMovies();
  </script>
 </body></html>
@@ -325,21 +341,25 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
 
   /* Poster-first mobile cards: preserve the entire portrait, compress chrome rather than art. */
   @media(min-width:331px) and (max-width:700px){
-    .cinema[data-manage=yes] {padding:10px 12px;}
-    .cinema[data-manage=yes] .heading{gap:6px;margin-bottom:7px;}
-    .cinema[data-manage=yes] h1{font-size:26px;}
-    .cinema[data-manage=yes] .heading > div:first-child{min-width:0;}
-    .cinema[data-manage=yes] .intro{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;margin-top:1px;}
-    .cinema[data-manage=yes] .controls{margin-bottom:7px;}
+    .cinema[data-manage=yes] {padding:6px 14px;}
+    .cinema[data-manage=yes] .heading{gap:5px;margin-bottom:4px;}
+    .cinema[data-manage=yes] h1{font-size:24px;flex:none;}
+    .cinema[data-manage=yes] .heading > div:first-child{min-width:0;flex:1;display:flex;align-items:baseline;gap:7px;}
+    .cinema[data-manage=yes] .intro{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;margin:0;}
+    .cinema[data-manage=yes] .shuffle-control{width:35px;height:34px;flex-basis:35px;}
+    .cinema[data-manage=yes] .utility-panel > summary{min-height:34px;padding:4px 9px;}
+    .cinema[data-manage=yes] .controls{margin-bottom:5px;}
+    .cinema[data-manage=yes] .control-tabs button{min-height:32px;padding:4px 5px;}
+    .cinema[data-manage=yes] .films{row-gap:6px;}
     .cinema .films > li:has(.film){min-width:0;}
     .cinema .films > li .artwork{aspect-ratio:592 / 841;}
     .cinema .films > li .artwork img{object-fit:contain;object-position:center;height:100%;width:100%;}
     .cinema .films > li.has-actions .film{border-radius:15px;}
     .cinema .films > li .film-info{
-      position:relative;min-height:0;padding:6px 7px 3px;gap:2px;
+      position:relative;min-height:0;padding:3px 7px 2px;gap:1px;
     }
     .cinema .films > li .film-info h2 {
-      font-size:13.5px;line-height:1.16;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+      font-size:13px;line-height:1.14;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
       overflow:hidden;overflow-wrap:anywhere;
     }
     .cinema .films > li .film-info .metadata {
