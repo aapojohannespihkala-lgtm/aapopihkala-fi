@@ -215,7 +215,8 @@ export function initializeMovies(){
     const category=gFilter('category'),state=gFilter('state');
     const rows=gizmos.filter(m=>gMatch(m)&&(!category||m.categories.includes(category as typeof GIZMO_CATEGORIES[number]))&&
       (state==='rejected'?m.feedback==='rejected':m.feedback!=='rejected'&&(state==='watched'?m.watched:state==='unwatched'?!m.watched:true)));
-    return rows.sort((a,b)=>b.compatibility-a.compatibility||a.title.localeCompare(b.title));
+    // Catalog insertion order is preserved on imports and feedback; newest additions first.
+    return rows.reverse();
   }
   function matchingMovies(){
     const term=view==='library'?(search?.value.trim().toLowerCase()??''):'';
