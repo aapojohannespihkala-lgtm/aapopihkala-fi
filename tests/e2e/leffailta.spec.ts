@@ -580,10 +580,19 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(cards.first().locator('.gizmo-footer .gizmo-remove')).toHaveText('×');
   await expect(cards.first().locator('.gizmo-footer summary')).toHaveText('ⓘ');
   await expect(cards.first().locator('.gizmo-footer summary')).toHaveAttribute('aria-label',/Movie information for/);
+  await page.setViewportSize({width:360,height:670});
   const footerBoxes=await cards.first().locator('.gizmo-footer > *').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
   expect(footerBoxes).toHaveLength(3);expect(footerBoxes.every(b=>b.w>=24&&b.h>=28)).toBe(true);
   expect(footerBoxes[0].x+footerBoxes[0].w).toBeLessThanOrEqual(footerBoxes[1].x+1);
   expect(footerBoxes[1].x+footerBoxes[1].w).toBeLessThanOrEqual(footerBoxes[2].x+1);
+  const alignment=await cards.first().evaluate(el=>{
+    const runtime=el.querySelector('.runtime')!.getBoundingClientRect(),meta=el.querySelector('.metadata')!.getBoundingClientRect(),x=el.querySelector('.gizmo-dismiss')!,b=x.getBoundingClientRect();
+    return {space:b.left-runtime.right,centreDifference:Math.abs((b.top+b.height/2)-(meta.top+meta.height/2)),drawnCross:getComputedStyle(x,'::before').width};
+  });
+  expect(alignment.space).toBeGreaterThanOrEqual(1);
+  expect(alignment.centreDifference).toBeLessThanOrEqual(2);
+  expect(alignment.drawnCross).toBe('13px');
+  await page.setViewportSize({width:390,height:844});
   await openFilters(page);
   await expect(cards).toHaveCount(15);
   await expect(page.locator('#gizmo-panel select')).toHaveCount(2);
