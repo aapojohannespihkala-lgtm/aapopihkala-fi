@@ -17,9 +17,22 @@
 //  - PVK outlets 50 mm below the lowest inlet; wells from sump (SOK 0.3 m, PVK 0.5 m
 //    below the lowest pipe) to ground, D 315 mm (2026 Drainman aggregate).
 // Absolute depths are NOT measured (2015/2021/2026 reports give lengths, classes, slopes).
+//
+// Owner 28.12.2026 (option B): the A (east) gable uses the strongest working assumption, which
+// replaces the 1.0 m rule there. Levels from the Drainman 2021 vaaitus (sokkeli Ap -0.63 m)
+// shifted uniformly by -0.55 m so the topmost pipe stays under the model ground; centre = invert + 0.05:
+//  - PVK (perusvesikaivo Ø500, 1974 plan) about 3 m from the SE corner, 1 m from the wall;
+//    inlets SOK3 -1.84 and SOK1 -2.19, purku -2.23, topmost 'Ylin SO putki rk:lta' -0.96;
+//  - SOK3 on the A gable (Y 8.6); the north run still ends at its plug 23.9 m from SOK3;
+//  - purku 10.6 m SSE into the back yard (2026 camera ended in soil and roots);
+//  - the white top pipe (PVK_PARKING source route) = the old gutter-well pipe: old RK (grated
+//    cup at the NE corner, 2014 Anticimex photo 1) -> PVK, roots 4.9-5.8 and 6.5-7.7 m (2026 video).
+// Moved wells and routes keep binding to the exact source objects (sourceX/sourceZ, sourceEnds).
 
 export const R31_DRAINAGE_PROFILE = Object.freeze({
   basis: 'OWNER_20261123_0702_MIN_1M_COVER_SOURCE_SLOPES_COMMON_SENSE',
+  levelsBasis: 'OWNER_20261228_OPTION_B_DRAINMAN_2021_LEVELS_OFFSET_-0.55',
+  levelsOffsetM: -0.55,
   coverM: 1.0, pipeRadiusM: 0.05, minSlope: 0.005,
   groundSource: 'SCALGO n9007 + refill n6850 (R31 9e0bf34f / R32H c26d99c1)',
   routes: Object.freeze({
@@ -27,25 +40,27 @@ export const R31_DRAINAGE_PROFILE = Object.freeze({
       plug: Object.freeze({ well: 'SOK2', cameraM: 9.8, fromWellCentreM: 9.958, point: Object.freeze([-0.75,-0.9,-9.208]),
         sourceEnds: Object.freeze([[-0.75,0.75],[-0.75,-11.56]]) }),
       points: Object.freeze([[-0.75,-0.9,-9.208],[-0.75,-0.908,-8.71],[-0.75,-0.927,-8.461],[-0.75,-1.002,-7.963],[-0.75,-1.028,-7.714],[-0.75,-1.04,-7.465],[-0.75,-1.056,-4.229],[-0.75,-1.086,-3.731],[-0.75,-1.132,-3.233],[-0.75,-1.144,-2.984],[-0.75,-1.15,-1.739],[-0.75,-1.158,-1.49],[-0.75,-1.198,-0.993],[-0.75,-1.207,-0.744],[-0.75,-1.211,0.003],[-0.75,-1.23,0.252],[-0.75,-1.258,0.501],[-0.75,-1.279,0.75]]) }),
-    SOK3_BUILDING_END: Object.freeze({ from: 'PLUG_SOK3', to: 'SOK3', lengthM: 24.06, sourceSlope: 0.0184, slope: 0.0184, coverM: Object.freeze([1.0, 1.22]),
-      plug: Object.freeze({ well: 'SOK3', cameraM: 23.9, fromWellCentreM: 24.057, point: Object.freeze([2.093,-0.694,-11.56]),
+    SOK3_BUILDING_END: Object.freeze({ from: 'PLUG_SOK3', to: 'SOK3', lengthM: 24.06, sourceSlope: 0.0184, slope: 0.0184, coverM: Object.freeze([1.0, 1.16]),
+      plug: Object.freeze({ well: 'SOK3', cameraM: 23.9, fromWellCentreM: 24.057, point: Object.freeze([5.053,-1.026,-11.56]),
         sourceEnds: Object.freeze([[26.15,-11.56],[-0.75,-11.56]]) }),
-      points: Object.freeze([[2.093,-0.694,-11.56],[2.341,-0.785,-11.56],[2.589,-0.87,-11.56],[2.837,-0.921,-11.56],[3.085,-0.953,-11.56],[3.333,-0.994,-11.56],[8.293,-1.085,-11.56],[8.541,-1.102,-11.56],[11.269,-1.152,-11.56],[11.517,-1.168,-11.56],[11.765,-1.206,-11.56],[12.757,-1.453,-11.56],[13.501,-1.525,-11.56],[13.749,-1.529,-11.56],[13.997,-1.551,-11.56],[14.741,-1.68,-11.56],[14.989,-1.714,-11.56],[15.981,-1.732,-11.56],[16.229,-1.744,-11.56],[16.973,-1.849,-11.56],[17.221,-1.875,-11.56],[18.214,-1.922,-11.56],[18.462,-1.963,-11.56],[19.206,-2.053,-11.56],[19.454,-2.064,-11.56],[26.15,-2.187,-11.56]]) }),
+      points: Object.freeze([[5.053,-1.026,-11.56],[8.293,-1.085,-11.56],[8.541,-1.102,-11.56],[11.269,-1.152,-11.56],[11.517,-1.168,-11.56],[11.765,-1.206,-11.56],[12.757,-1.453,-11.56],[13.501,-1.525,-11.56],[13.749,-1.529,-11.56],[13.997,-1.551,-11.56],[14.741,-1.68,-11.56],[14.989,-1.714,-11.56],[15.981,-1.732,-11.56],[16.229,-1.744,-11.56],[16.973,-1.849,-11.56],[17.221,-1.875,-11.56],[18.214,-1.92,-11.56],[18.462,-1.924,-11.56],[19.206,-1.938,-11.56],[19.454,-1.942,-11.56],[26.15,-2.066,-11.56],[26.15,-2.12,-8.6]]) }),
     SOK1_SOK2: Object.freeze({ from: 'SOK2', to: 'SOK1', lengthM: 26.9, sourceSlope: 0.0424, slope: 0.0424, coverM: Object.freeze([1.0, 2.08]),
       points: Object.freeze([[-0.75,-1.279,0.75],[-0.567,-1.309,0.75],[-0.383,-1.351,0.75],[-0.2,-1.387,0.75],[0.049,-1.455,0.75],[26.15,-2.561,0.75]]) }),
-    PVK_SOK1: Object.freeze({ from: 'SOK1', to: 'PVK', lengthM: 6.5, sourceSlope: 0.0231, slope: 0.0231, coverM: Object.freeze([1.15, 1.57]),
-      points: Object.freeze([[26.15,-2.561,0.75],[25.71,-2.576,0.277],[25.71,-2.696,-4.931],[26.15,-2.711,-5.405]]) }),
-    PVK_SOK3: Object.freeze({ from: 'SOK3', to: 'PVK', lengthM: 6.5, sourceSlope: 0.0338, slope: 0.0338, coverM: Object.freeze([1.22, 1.29]),
-      points: Object.freeze([[26.15,-2.187,-11.56],[25.71,-2.209,-11.086],[25.71,-2.385,-5.878],[26.15,-2.407,-5.405]]) }),
-    PVK_DISCHARGE: Object.freeze({ from: 'PVK', to: 'DISCHARGE_END', lengthM: 3.61, sourceSlope: 0.0, slope: 0.005, coverM: Object.freeze([1.35, 1.62]),
-      points: Object.freeze([[26.15,-2.761,-5.405],[28.65,-2.779,-2.8]]) }),
-    PVK_PARKING: Object.freeze({ from: 'PVK', to: 'PARKING_END', lengthM: 5.0, sourceSlope: 0.0494, slope: 0.0494, coverM: Object.freeze([1.6, 1.67]),
-      points: Object.freeze([[26.15,-2.761,-5.405],[31.15,-3.008,-5.405]]) }),
+    PVK_SOK1: Object.freeze({ from: 'SOK1', to: 'PVK', lengthM: 2.26, sourceSlope: 0.0231, slope: 0.0571, coverM: Object.freeze([1.19, 1.48]), levels: 'DRAINMAN_2021', sourceEnds: Object.freeze([[26.15,-5.405],[26.15,0.75]]),
+      points: Object.freeze([[26.15,-2.561,0.75],[26.35,-2.69,-1.5]]) }),
+    PVK_SOK3: Object.freeze({ from: 'SOK3', to: 'PVK', lengthM: 7.61, sourceSlope: 0.0338, slope: 0.0289, coverM: Object.freeze([1.11, 1.13]), levels: 'DRAINMAN_2021', sourceEnds: Object.freeze([[26.15,-5.405],[26.15,-11.56]]),
+      points: Object.freeze([[26.15,-2.12,-8.6],[25.71,-2.13,-8.15],[25.71,-2.32,-1.95],[26.35,-2.34,-1.5]]) }),
+    PVK_DISCHARGE: Object.freeze({ from: 'PVK', to: 'DISCHARGE_END', lengthM: 10.6, sourceSlope: 0.0, slope: 0.005, coverM: Object.freeze([1.52, 1.52]), levels: 'DRAINMAN_2021', sourceEnds: Object.freeze([[26.15,-5.405],[28.65,-2.8]]),
+      points: Object.freeze([[26.35,-2.73,-1.5],[31.65,-2.783,7.68]]) }),
+    PVK_PARKING: Object.freeze({ from: 'RK_OLD', to: 'PVK', lengthM: 9.85, sourceSlope: 0.0494, slope: 0.01, coverM: Object.freeze([0.25, 0.42]), levels: 'DRAINMAN_2021', color: 'whitePipe', roots: Object.freeze([[4.9, 5.8], [6.5, 7.7]]), sourceEnds: Object.freeze([[26.15,-5.405],[31.15,-5.405]]),
+      points: Object.freeze([[25.95,-1.361,-11.0],[26.9,-1.383,-9.1],[26.85,-1.45,-2.4],[26.35,-1.46,-1.5]]) }),
   }),
   wells: Object.freeze({
     SOK1: Object.freeze({ x: 26.15, z: 0.75, groundY: -1.323, bottomY: -2.911, lowestPipeCentreY: -2.561, diameterM: 0.315, sumpM: 0.3 }),
     SOK2: Object.freeze({ x: -0.75, z: 0.75, groundY: -0.229, bottomY: -1.629, lowestPipeCentreY: -1.279, diameterM: 0.315, sumpM: 0.3 }),
-    SOK3: Object.freeze({ x: 26.15, z: -11.56, groundY: -0.914, bottomY: -2.537, lowestPipeCentreY: -2.187, diameterM: 0.315, sumpM: 0.3 }),
-    PVK: Object.freeze({ x: 26.15, z: -5.405, groundY: -1.09, bottomY: -3.311, lowestPipeCentreY: -2.761, diameterM: 0.315, sumpM: 0.5 }),
+    SOK3: Object.freeze({ x: 26.15, z: -8.6, sourceX: 26.15, sourceZ: -11.56, groundY: -0.96, bottomY: -2.47, lowestPipeCentreY: -2.12, diameterM: 0.315, sumpM: 0.3, levels: 'DRAINMAN_2021' }),
+    PVK: Object.freeze({ x: 26.35, z: -1.5, sourceX: 26.15, sourceZ: -5.405, groundY: -1.16, bottomY: -3.28, lowestPipeCentreY: -2.73, diameterM: 0.5, sumpM: 0.5, levels: 'DRAINMAN_2021' }),
+    // No source object: the old gutter well (grated cup) at the NE corner, drawn by the overlay itself.
+    RK_OLD: Object.freeze({ x: 25.95, z: -11.0, noSource: true, groundY: -0.89, bottomY: -1.66, lowestPipeCentreY: -1.361, diameterM: 0.3, sumpM: 0.25, levels: 'DRAINMAN_2021', color: 'whitePipe' }),
   }),
 });

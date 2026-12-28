@@ -78,7 +78,7 @@ test('owner 23.11: profiled drains are real pipes 1 m+ below ground, wells reach
   assert.ok(pipe.geometry.boundingBox.max.y <= r.points[0][1] + R31_DRAINAGE_PROFILE.pipeRadiusM + 1e-6);
   assert.ok(pipe.geometry.boundingBox.max.y < -1.277 - 1.0, 'well below the old source line');
   assert.equal(pipe.userData.drainFlow, 'PVK → purkupää');
-  assert.match(pipe.userData.drainUncertainty, /^Oletus:/);
+  assert.match(pipe.userData.drainUncertainty, /^Työoletus: korot Drainman 2021/);
   const w = overlay.children.find((c) => c.userData.r31InspectionKind === 'well');
   w.geometry.computeBoundingBox();
   const wp = R31_DRAINAGE_PROFILE.wells.PVK;

@@ -54,6 +54,8 @@ export const R31_INSPECTION_COLORS = Object.freeze({
   ROOFWATER: 0x26c6da, ROOFWATER_WELL: 0x0097a7,
   // Locus low-voltage network: dark red, apart from every other network colour.
   LOWVOLT: 0xc62828,
+  // Owner 28.12.2026: the white top pipe at the A gable (old gutter-well pipe to the PVK) in its own colour.
+  whitePipe: 0xeceff1,
 });
 
 /** Locus fibre is a 2D map: drawn on one display level, not at a physical depth. */
@@ -242,8 +244,10 @@ export function r31DrainageRouteProfile(connection, sourcePoints) {
   const a = sourcePoints[0], b = sourcePoints[sourcePoints.length - 1];
   const s = [[a.x, a.y, a.z], [b.x, b.y, b.z]];
   // A plugged run is drawn shorter than its source route; the whole source route still binds it.
-  const e = profile.plug
-    ? profile.plug.sourceEnds.map(([x, z]) => [x, 0, z])
+  // A moved route (owner 28.12.2026) also keeps binding to its exact source endpoints.
+  const ends = profile.sourceEnds ?? profile.plug?.sourceEnds;
+  const e = ends
+    ? ends.map(([x, z]) => [x, 0, z])
     : [profile.points[0], profile.points[profile.points.length - 1]];
   return (nearXZ(s[0], e[0]) && nearXZ(s[1], e[1])) || (nearXZ(s[0], e[1]) && nearXZ(s[1], e[0])) ? profile : null;
 }
@@ -252,7 +256,9 @@ export function r31DrainageRouteProfile(connection, sourcePoints) {
 export function r31DrainageWellProfile(wellId, centre) {
   const wells = R31_DRAINAGE_PROFILE.wells;
   const well = typeof wellId === 'string' && Object.hasOwn(wells, wellId) ? wells[wellId] : null;
-  return well && centre && nearXZ([centre.x, 0, centre.z], [well.x, 0, well.z]) ? well : null;
+  if (!well || well.noSource || !centre) return null;
+  // A moved well (owner 28.12.2026) binds by its source centre and is drawn at x/z.
+  return nearXZ([centre.x, 0, centre.z], [well.sourceX ?? well.x, 0, well.sourceZ ?? well.z]) ? well : null;
 }
 
 /** Open-end marker whose pipe is profiled (e.g. G2_DRAIN_LINK_PVK_DISCHARGE_001). */
@@ -263,18 +269,34 @@ export function r31DrainageOpenEndProfiled(linkId) {
 
 const drainFmt = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 const DRAIN_NAMES = Object.freeze({ SOK1: 'SOK1', SOK2: 'SOK2', SOK3: 'SOK3', PVK: 'PVK', NW_CORNER: 'luoteisnurkka',
-  DISCHARGE_END: 'purkupää', PARKING_END: 'pysäköinnin suunta', PLUG_SOK2: 'tulppa', PLUG_SOK3: 'tulppa' });
+  DISCHARGE_END: 'purkupää', PARKING_END: 'pysäköinnin suunta', PLUG_SOK2: 'tulppa', PLUG_SOK3: 'tulppa',
+  RK_OLD: 'vanha rännikaivo' });
+const DRAIN_LEVELS_TEXT = 'Työoletus: korot Drainman 2021 vaaituksesta, siirretty tasaisesti −0,55 m mallin maanpintaan; ' +
+  'sijainnit kuvauspituuksista ja valokuvista, ei mitattu.';
+const DRAIN_ROUTE_NOTES = Object.freeze({
+  PVK_SOK1: 'SOK1–PVK 2,5 m (Drainman 2021); tulo PVK:hon −2,19 (2021).',
+  PVK_SOK3: 'PVK–SOK3 6,5 m (Drainman 2021); tulo PVK:hon −1,84, SOK3 −1,62 (2021).',
+  PVK_DISCHARGE: 'Purku PVK:lta 10,6 m takapihalle (Drainman 13.10.2026), kuvaus päättyi maahan ja juuriin; purku −2,23 (2021). ' +
+    'Purkupään maanpintaa ei ole mitattu.',
+  PVK_PARKING: 'Valkoinen ylin putki = vanhan rännikaivon (ritiläkuppi koillisnurkassa, Anticimex 2014 kuva 1) putki PVK:hon: ' +
+    '2015 "rk sok 4 vieressä" 9,9 m, 2021 PVK–RK (juuria, KL2), 2026 "parkkipaikan suuntaan" 7,7 m; tulo PVK:hon −0,96 (2021). ' +
+    'Juuria 4,9–5,8 m ja 6,5–7,7 m PVK:lta (video 13.10.2026). Ei varmistettu: yhteys vanhaan rännikaivoon ja mustan pintaputken pää.',
+});
 
 /** Info card: what the sources say and what the depth assumption is. */
 export function r31DrainageRouteCard(connection, profile) {
   return {
     sourceConnection: connection,
     drainFlow: `${DRAIN_NAMES[profile.from] ?? profile.from} → ${DRAIN_NAMES[profile.to] ?? profile.to}`,
-    drainCoverM: `${drainFmt(profile.coverM[0])}–${drainFmt(profile.coverM[1])} m maanpinnasta (putken yläpinta)`,
+    drainCoverM: profile.coverM[0] === profile.coverM[1]
+      ? `${drainFmt(profile.coverM[0])} m maanpinnasta (putken yläpinta, ${DRAIN_NAMES[profile.from] ?? profile.from}:n kohdalla)`
+      : `${drainFmt(profile.coverM[0])}–${drainFmt(profile.coverM[1])} m maanpinnasta (putken yläpinta)`,
     drainSlopePct: `${drainFmt(profile.slope * 100)} %${profile.slope > profile.sourceSlope ? ' (vähimmäiskaato)' : ' (lähteen kaato)'}`,
     drainCertainty: 'Varmaa: kaivot, yhteydet, pituudet, kuntoluokat, materiaali ja Ø (Drainman 2015/2021/2026).',
-    drainUncertainty: 'Oletus: syvyys vähintään 1,0 m maanpinnasta ja kaato virtaussuuntaan; syvyyksiä ei ole mitattu.',
-    drainDepthBasis: R31_DRAINAGE_PROFILE.basis,
+    drainUncertainty: profile.levels ? DRAIN_LEVELS_TEXT
+      : 'Oletus: syvyys vähintään 1,0 m maanpinnasta ja kaato virtaussuuntaan; syvyyksiä ei ole mitattu.',
+    drainDepthBasis: profile.levels ? R31_DRAINAGE_PROFILE.levelsBasis : R31_DRAINAGE_PROFILE.basis,
+    ...(profile.levels && DRAIN_ROUTE_NOTES[connection] ? { drainSource: DRAIN_ROUTE_NOTES[connection] } : {}),
     ...(profile.plug ? {
       drainPlug: `Päättyy tulppaan ${drainFmt(profile.plug.cameraM)} m päässä kaivosta ${profile.plug.well} ` +
         '(Drainman 21.7.2026 kuvaus, KL5; 2021 kuvaus myös päättyi). Rengas ei ole kuvausten mukaan yhtenäinen luoteisnurkassa.',
@@ -283,13 +305,21 @@ export function r31DrainageRouteCard(connection, profile) {
   };
 }
 
+const DRAIN_WELL_CERTAINTY = Object.freeze({
+  PVK: 'Lähteet: perusvesikaivo Ø500 (1974 piirustus), "parkkipaikan puoleisessa päädyssä" (Anticimex 2014); ' +
+    'tulot SOK1, SOK3 ja valkoinen ylin putki, purku takapihalle (Drainman 2021/2026).',
+  SOK3: 'Lähteet: SOK3 A-päädyssä, PVK–SOK3 6,5 m (Drainman 2021); pohjoisen sivun putki päättyy tulppaan 23,9 m (2026).',
+  RK_OLD: 'Lähteet: ritiläkuppi koillisnurkan syöksytorven alla (Anticimex 2014 kuva 1, omistajan vertailukuva 2026); ' +
+    'nykyinen syöksytorvi laskee uuteen kaivoon ja mustaan pintaputkeen.',
+});
+
 export function r31DrainageWellCard(wellId, well) {
   return {
     drainWell: wellId,
     drainWellDepthM: `${drainFmt(well.groundY - well.bottomY)} m (kansi maanpinnassa, pohja ${drainFmt(well.sumpM)} m alimman putken alla)`,
-    drainCertainty: 'Varmaa: kaivon tunnus, paikka ja tyyppi, Ø 300–315 mm (Drainman 2026).',
-    drainUncertainty: 'Oletus: kaivon syvyys putkien oletetusta korosta; kansikorkoa ei ole mitattu.',
-    drainDepthBasis: R31_DRAINAGE_PROFILE.basis,
+    drainCertainty: DRAIN_WELL_CERTAINTY[wellId] ?? 'Varmaa: kaivon tunnus, paikka ja tyyppi, Ø 300–315 mm (Drainman 2026).',
+    drainUncertainty: well.levels ? DRAIN_LEVELS_TEXT : 'Oletus: kaivon syvyys putkien oletetusta korosta; kansikorkoa ei ole mitattu.',
+    drainDepthBasis: well.levels ? R31_DRAINAGE_PROFILE.levelsBasis : R31_DRAINAGE_PROFILE.basis,
     physicalZClaim: false,
   };
 }
@@ -335,7 +365,8 @@ export function buildR31DrainageOverlay(THREE, gltf) {
         const path = new THREE.CurvePath();
         const p = profile.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
         for (let i = 1; i < p.length; i += 1) path.add(new THREE.LineCurve3(p[i - 1], p[i]));
-        mesh = new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(8, p.length * 8), R31_DRAINAGE_PROFILE.pipeRadiusM, 10, false), material(kind));
+        mesh = new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(8, p.length * 8), R31_DRAINAGE_PROFILE.pipeRadiusM, 10, false),
+          material(profile.color ?? kind));
         card = r31DrainageRouteCard(data.sourceConnection, profile);
         profiled.route += 1;
         if (profile.plug) {
@@ -368,7 +399,7 @@ export function buildR31DrainageOverlay(THREE, gltf) {
       const well = kind === 'well' ? r31DrainageWellProfile(data.sourceNodeId, centre) : null;
       if (well) {
         const height = well.groundY - well.bottomY;
-        mesh = new THREE.Mesh(new THREE.CylinderGeometry(well.diameterM / 2, well.diameterM / 2, height, 24), material(kind));
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(well.diameterM / 2, well.diameterM / 2, height, 24), material(well.color ?? kind));
         mesh.position.set(well.x, well.bottomY + height / 2, well.z);
         card = r31DrainageWellCard(data.sourceNodeId, well);
         profiled.well += 1;
@@ -391,6 +422,24 @@ export function buildR31DrainageOverlay(THREE, gltf) {
     group.add(mesh);
     counts[kind] += 1;
   });
+  // Owner 28.12.2026: a well with no source object (the old gutter well) is drawn when a profiled pipe reaches it.
+  const reached = new Set(group.children.flatMap((c) => c.userData?.r31InspectionKind === 'route' && c.userData.drainFlow
+    ? Object.entries(R31_DRAINAGE_PROFILE.routes).filter(([n]) => n === c.userData.sourceConnection).flatMap(([, r]) => [r.from, r.to])
+    : []));
+  for (const [wellId, well] of Object.entries(R31_DRAINAGE_PROFILE.wells)) {
+    if (!well.noSource || !reached.has(wellId)) continue;
+    const height = well.groundY - well.bottomY;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(well.diameterM / 2, well.diameterM / 2, height, 24), material(well.color ?? 'well'));
+    mesh.position.set(well.x, well.bottomY + height / 2, well.z);
+    mesh.updateMatrix();
+    mesh.name = `R31_DRAIN_WELL_${wellId}`;
+    mesh.renderOrder = 6;
+    mesh.userData = { ...r31DrainageWellCard(wellId, well), r31InspectionKind: 'well', presentationOnly: true,
+      ModelStage: 'WORK_TEST_VIEW', currentClaim: false, asBuiltClaim: false };
+    group.add(mesh);
+    counts.well += 1;
+    profiled.well += 1;
+  }
   if (!group.children.length) return null;
   group.userData = { source: R31_DRAINAGE_SOURCE, counts, profiled, presentationOnly: true,
     depthBasis: R31_DRAINAGE_PROFILE.basis };
