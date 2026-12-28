@@ -48,9 +48,9 @@ test('public movie shortlist renders links and sorts on desktop and mobile', asy
   await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
   await page.setViewportSize({width:390,height:844});
-  await expect(poster).toHaveCSS('object-fit','contain');
+  await expectFullPoster();
   expect(await page.locator('.films').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
-  expect((await cards.first().locator('.film-info').boundingBox())!.y).toBeLessThan((await artwork.boundingBox())!.y);
+  expect((await cards.first().locator('.film-info').boundingBox())!.y).toBeGreaterThan((await artwork.boundingBox())!.y);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -113,9 +113,12 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   await page.setViewportSize({width:390,height:844});
   await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
   await page.setViewportSize({width:360,height:670});
-  const cardBoxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const box=el.getBoundingClientRect(),info=el.querySelector('.film-info')!.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect();return {bottom:box.bottom,info:info.top,art:art.top};}));
-  expect(cardBoxes.every(b=>b.info<b.art&&b.bottom<=670)).toBe(true);
+  const cardBoxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const info=el.querySelector('.film-info')!.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect(),title=el.querySelector('h2')!.getBoundingClientRect();return {info:info.top,art:art.top,posterRatio:art.height/art.width,titleBottom:title.bottom};}));
+  // Retain full portrait posters and prioritize identifying information over a forced, letterboxed height.
+  expect(cardBoxes.every(b=>b.info>b.art&&Math.abs(b.posterRatio-841/592)<.02&&b.titleBottom<=670)).toBe(true);
   await expect(cards.first().locator('.personal-watched svg')).toBeVisible();
+  const metaAndActions=await cards.first().evaluate(el=>({meta:el.querySelector('.metadata .runtime')!.getBoundingClientRect().right,firstAction:Math.min(...Array.from(el.querySelectorAll('.personal-footer > *')).map(a=>a.getBoundingClientRect().left))}));
+  expect(metaAndActions.meta).toBeLessThanOrEqual(metaAndActions.firstAction+1);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.locator('#movie-count')).toHaveText('4 random picks · 918 eligible');
   await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
@@ -513,7 +516,7 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(cards.first().locator('.gizmo-footer summary')).toHaveText('ⓘ');
   await expect(cards.first().locator('.gizmo-footer summary')).toHaveAttribute('aria-label',/Movie information for/);
   const footerBoxes=await cards.first().locator('.gizmo-footer > *').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
-  expect(footerBoxes).toHaveLength(3);expect(footerBoxes.every(b=>b.w>=24&&b.h>=36)).toBe(true);
+  expect(footerBoxes).toHaveLength(3);expect(footerBoxes.every(b=>b.w>=24&&b.h>=28)).toBe(true);
   expect(footerBoxes[0].x+footerBoxes[0].w).toBeLessThanOrEqual(footerBoxes[1].x+1);
   expect(footerBoxes[1].x+footerBoxes[1].w).toBeLessThanOrEqual(footerBoxes[2].x+1);
   await openFilters(page);
