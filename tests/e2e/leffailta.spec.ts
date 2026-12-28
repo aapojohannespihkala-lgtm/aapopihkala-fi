@@ -73,6 +73,7 @@ test('owner can move a shortlisted movie to library, restore and mark watched',a
     await route.fulfill({json:{catalog,revision:'"version"'}});
   });
   await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('.films > li')).toHaveCount(15);
   await expect(page.locator('.artwork').first()).toHaveCSS('aspect-ratio','592 / 841');
   await expect(page.locator('.artwork img').first()).toHaveCSS('object-fit','contain');
@@ -100,6 +101,7 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   });
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('#movie-count')).toContainText('8 movies');
   await page.getByRole('button',{name:'Shuffle',exact:true}).click();
   await expect(page.locator('#movie-count')).toHaveText('12 random picks · 918 eligible');
@@ -130,6 +132,7 @@ test('compact phone shortlist keeps four posters and dismisses a menu without op
   await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog:initialCatalog(),revision:'"version"'}}));
   await page.setViewportSize({width:360,height:670});
   await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   const cards=page.locator('.films > li[data-id]');
   await expect(cards).toHaveCount(15);
   const first=cards.first(),link=first.locator('a.film');
@@ -154,6 +157,33 @@ test('compact phone shortlist keeps four posters and dismisses a menu without op
   await second.click({position:{x:25,y:205}});
   await expect(first.locator('.card-menu')).not.toHaveAttribute('open','');
   await expect(second).not.toHaveAttribute('data-test-clicked','yes');
+});
+
+test('Suggestions opens first; reload remembers the active tab and reshuffles only the private shortlist order',async({page})=>{
+  const catalog=initialCatalog();
+  let writes=0;
+  await page.route('**/current/movies/manage/api/library',route=>{
+    if(route.request().method()==='POST')writes++;
+    return route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'"gizmo"'}}));
+  await page.goto('/current/movies/manage/');
+  await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.control-tabs button').first()).toHaveText('Suggestions');
+  const shortlist=page.getByRole('button',{name:'Shortlist',exact:true});
+  const watchlist=page.getByRole('button',{name:'Watchlist',exact:true});
+  const gizmo=page.getByRole('button',{name:'♡ Gizmo',exact:true});
+  const cards=page.locator('.films > li[data-id]');
+  const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  await shortlist.click();await expect(cards).toHaveCount(15);
+  const first=await ids();expect(new Set(first).size).toBe(15);
+  await watchlist.click();await expect(watchlist).toHaveAttribute('aria-pressed','true');
+  await shortlist.click();await expect(cards).toHaveCount(15);expect(await ids()).toEqual(first);
+  await page.reload();await expect(shortlist).toHaveAttribute('aria-pressed','true');await expect(cards).toHaveCount(15);
+  const second=await ids();expect([...second].sort()).toEqual([...first].sort());expect(second).not.toEqual(first);
+  await watchlist.click();await page.reload();await expect(watchlist).toHaveAttribute('aria-pressed','true');
+  await gizmo.click();await page.reload();await expect(gizmo).toHaveAttribute('aria-pressed','true');
+  expect(writes).toBe(0);
 });
 
 test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
@@ -265,6 +295,7 @@ test('visible missing posters are fetched automatically and the saved image appe
     await route.fulfill({json:{catalog,revision:'"v1"',posterLookupEnabled:true}});
   });
   await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('#movie-count')).toContainText('15 movies');
   await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('.artwork img')).toHaveAttribute('src',poster);
@@ -306,7 +337,7 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeHidden();
-  await expect(page.locator('.control-tabs button')).toHaveText(['Watchlist','Shortlist','Suggestions','♡ Gizmo']);
+  await expect(page.locator('.control-tabs button')).toHaveText(['Suggestions','Watchlist','Shortlist','♡ Gizmo']);
   expect(new Set(await page.locator('.control-tabs button').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
   expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
