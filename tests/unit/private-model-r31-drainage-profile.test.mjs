@@ -122,6 +122,10 @@ test('owner 28.12 (option B): A-gable strongest assumption from the Drainman 202
   // PVK about 3 m from the SE corner (Y -1.71) and 1 m from the A wall (X 25.42); SOK3 on the A gable.
   assert.ok(Math.abs(-P.wells.PVK.z - (-1.71) - 3.2) < 0.3 && Math.abs(P.wells.PVK.x - 25.42 - 0.93) < 0.1);
   assert.ok(P.wells.SOK3.z > -10.81 && P.wells.SOK3.z < -1.71);
+  // Owner 29.12: PVK-SOK3 drawn straight well to well, 6.5 m as measured (Drainman 2021), no wall-line doglegs.
+  assert.equal(P.routes.PVK_SOK3.points.length, 2);
+  assert.ok(Math.abs(len(P.routes.PVK_SOK3.points) - 6.5) < 0.01);
+  assert.deepEqual([P.routes.PVK_SOK3.points[0][0], P.routes.PVK_SOK3.points[0][2]], [P.wells.SOK3.x, P.wells.SOK3.z]);
   // Purku 10.6 m SSE (camera run, 13.10.2026), into the back yard.
   const [a, b] = [P.routes.PVK_DISCHARGE.points[0], P.routes.PVK_DISCHARGE.points.at(-1)];
   assert.ok(Math.abs(Math.hypot(b[0] - a[0], b[2] - a[2]) - 10.6) < 0.01);
