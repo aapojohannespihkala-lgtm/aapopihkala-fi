@@ -3230,6 +3230,41 @@ export const C80_R189P_VIEWS = Object.freeze({
     name: 'Ylisrinne_R189p_ASTRAKORJAUS5_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18985' }),
 });
 
+// R189q: R189p-pohja (sama ketju) + omistajan 7 mittaa 28.12. (Astra D-Y-2812-M4-MITAT), N 05, N1 (parvekeovi yksi lehti), O ja M2-jatko; Claude 29.12.2026. WORK_TEST/HOST_HOLD.
+const R189Q_ROOT_RECEIPT = Object.freeze({"5835":24265,"5836":24266,"6517":24272,"6631":23938,"6848":23957,"6958":20560,"6959":20561,"7594":23962,"8758":23963,"9197":24376,"9198":24377,"9257":21194,"9761":24379,"9912":24378,"11307":24215,"11339":24511,"11340":24512,"11341":24513,"11342":24514,"11343":24515,"11344":24516,"11345":24517,"11346":24518,"11347":24519,"11348":23601,"11535":24520,"11536":24521,"11604":21092,"11624":24522,"11662":24527,"11677":23626,"11907":23643,"12098":22703,"12135":24924,"12165":23212,"12166":23213,"12167":23214,"12168":23215,"12264":23607,"12265":23608,"12266":23609,"12267":23610,"12268":23611,"12269":23612,"12270":23613,"12271":23614,"12419":24565,"12421":23955,"12439":20931,"12505":23662,"12695":24918,"13227":23602,"13228":23603,"13229":23604,"13230":23605,"13231":23606,"13236":24220,"14438":24510,"14443":24509,"14507":21534,"15307":24267,"15308":24922,"15318":24754,"15328":22914,"15555":23791,"16066":23495,"16067":23496,"16109":24755,"16134":24245,"16299":23309,"16300":23310,"16301":23311,"16302":23312,"16303":23313,"16304":23314,"16305":23315,"16306":23316,"16307":23171,"16308":23172,"16309":23173,"16310":23174,"16311":23175,"16411":22967,"16417":24508,"16470":23493,"16535":24543,"17088":22264,"17089":24925,"17090":24273,"17118":24921,"17133":23664,"17134":24951,"17438":23935,"17439":23958,"17440":20933,"17441":20934,"17442":20935,"17443":23959,"17444":20937,"17445":20938,"17446":20939,"17447":23960,"17448":20941,"17449":20942,"17450":20943,"17451":23961,"17452":20945,"17453":20946,"17454":20947,"18141":24507,"18666":24948,"18702":25168,"18759":24407,"18768":24478,"18781":24680,"18870":23934,"18883":25136,"18884":21316,"18885":20562,"18886":23956,"18929":23176,"18930":23177,"18931":23178,"18932":23179,"18933":23180,"18934":23181,"18953":24942,"18982":24561,"19020":24756,"19024":24567,"19028":23466,"19030":24923,"19045":23063,"19050":24753,"19120":22912,"19129":24244,"19172":24375,"19179":23211,"19182":24560,"19189":23492,"19191":25021,"19207":24949,"19208":23494,"19220":24950,"19229":23361,"19232":22741,"19299":22804,"19300":22805,"19301":22806,"19302":22807,"19303":22808,"19304":22809,"19556":22789,"19558":22791,"19564":22797,"19607":22450,"19752":22942,"19753":22737,"19754":22738,"19756":24952,"19757":24953,"19801":22779,"19804":22782,"19806":24955,"19915":24246,"19921":24247,"19930":24274,"20072":23764,"20074":22448,"20075":23936,"20077":23937,"20079":23939,"20080":23538,"20081":21980,"20082":21981,"20083":21982,"20084":21983,"20143":24103,"20165":20970,"20169":24109,"20203":24203,"20206":22694,"20217":24205,"20226":24214,"20227":21085,"20228":22695,"20268":22263,"20269":22704,"20270":24568,"20273":24570,"20337":22373,"20377":22941,"20378":22735,"20412":25000,"20414":21859,"20415":22742,"20416":22743,"20417":22744,"20418":22745,"20419":22746,"20420":22747,"20421":22748,"20422":22749,"20423":22750,"20424":22751,"20425":22752,"20426":22753,"20427":22754,"20428":22755,"20429":22756,"20430":22757,"20431":22758,"20432":22759,"20433":22760,"20434":22761,"20435":22762,"20436":22763,"20437":22764,"20438":22765,"20439":22766,"20440":22767,"20441":22768,"20442":22769,"20443":22770,"20444":22771,"20445":22772,"20446":22773,"20447":22774,"20448":22775,"20449":22776,"20450":22777,"20451":21896,"20452":21897,"20453":21898,"20454":21899,"20456":22778,"20457":22780,"20458":22781,"20459":24954,"20460":22786,"20461":24956,"20462":24957,"20463":22790,"20464":24958,"20465":22793,"20469":22798,"20473":21903,"20475":22398,"20477":22950,"20478":24569,"20486":22730,"20488":24760,"20489":22943,"20490":22794,"20491":22795,"20492":22796});
+const r189qRoot = id => (id in R189Q_ROOT_RECEIPT ? R189Q_ROOT_RECEIPT[id] : id);
+export const C80_R189Q_WORK_TEST_ID = 'c80-r189q-9fcee87b-astrakorjaus6-sc18986-sc18989-work-test';
+const R189Q_SERVICE_ONLY_ROOTS = Object.freeze([25021, 25000, 16373, 17365, 17366]); // R189q: network roots re-cloned (24653 -> 25021, 24632 -> 25000)
+// R189q: R189p-pohja (sama ketju) + omistajan 7 mittaa 28.12. (Astra D-Y-2812-M4-MITAT), N 05, N1 (parvekeovi yksi lehti), O ja M2-jatko; Claude 29.12.2026. WORK_TEST/HOST_HOLD.
+const R189Q_REMOVED_ROOTS = Object.freeze([20413]);
+export const C80_R189Q_SOURCE = Object.freeze({
+  ...C80_R188R_SOURCE,
+  glbSha256: '9fcee87b302461ee9a8569ef2e3779a21104587ccf249dcdfbadc4acf22641ba',
+  glbBytes: 84_945_428,
+  baseGlbSha256: C80_R188R_SOURCE.glbSha256,
+  chainGlbSha256: Object.freeze({ ...C80_R188R_SOURCE.chainGlbSha256, R188r: C80_R188R_SOURCE.glbSha256 }),
+  sceneCount: 1546, nodeCount: 25169, meshCount: 9848, materialCount: 1078, accessorCount: 18138, bufferViewCount: 18145,
+  defaultScene: 1422,
+  envelopeRoot: r189qRoot(C80_R188R_SOURCE.envelopeRoot), p6Root: r189qRoot(C80_R188R_SOURCE.p6Root),
+  p6GutterRoot: r189qRoot(C80_R188R_SOURCE.p6GutterRoot), plexi: r189qRoot(C80_R188R_SOURCE.plexi),
+  // Normal views drop the concealed MEP roots (owner 22.12.2026); they stay in the service views. The exact root list
+  // (rootCount + rootFnv32 per view) still pins every view, so they are not required roots here.
+  extraRoots: Object.freeze(C80_R188R_SOURCE.extraRoots.map(r189qRoot).filter(x => !R189Q_SERVICE_ONLY_ROOTS.includes(x))),
+  extraRootsBoth: Object.freeze(C80_R188R_SOURCE.extraRootsBoth.map(r189qRoot).filter(x => !R189Q_SERVICE_ONLY_ROOTS.includes(x) && !R189Q_REMOVED_ROOTS.includes(x))),
+  extraRootsUpper: Object.freeze((C80_R188R_SOURCE.extraRootsUpper ?? []).map(r189qRoot)),
+  sw04: r189qRoot(C80_R188R_SOURCE.sw04), sw05: r189qRoot(C80_R188R_SOURCE.sw05),
+});
+export const C80_R189Q_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R189Q_D_NORMAL', sceneIndex: 1542, rootCount: 755, rootFnv32: '65104322',
+    name: 'Ylisrinne_R189q_ASTRAKORJAUS6_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene18986' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R189Q_D_SERVICE', sceneIndex: 1543, rootCount: 770, rootFnv32: 'bca90fe6',
+    name: 'Ylisrinne_R189q_ASTRAKORJAUS6_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene18987' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R189Q_2F_NORMAL', sceneIndex: 1544, rootCount: 233, rootFnv32: 'f5420708',
+    name: 'Ylisrinne_R189q_ASTRAKORJAUS6_2F_NORMAL_WORK_TEST_HOST_HOLD__scene18988' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R189Q_2F_SERVICE', sceneIndex: 1545, rootCount: 233, rootFnv32: 'd1d11c9e',
+    name: 'Ylisrinne_R189q_ASTRAKORJAUS6_2F_SERVICE_WORK_TEST_HOST_HOLD__scene18989' }),
+});
+
 
 
 
@@ -3359,6 +3394,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R189N_SOURCE,views:C80_R189N_VIEWS}),
  Object.freeze({source:C80_R189O_SOURCE,views:C80_R189O_VIEWS}),
  Object.freeze({source:C80_R189P_SOURCE,views:C80_R189P_VIEWS}),
+ Object.freeze({source:C80_R189Q_SOURCE,views:C80_R189Q_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -3695,6 +3731,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R189O_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189o astrakorjaus 4'},
   [C80_R189P_WORK_TEST_ID]:{source:C80_R189P_SOURCE,views:C80_R189P_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R189P_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189p astrakorjaus 5'},
+  [C80_R189Q_WORK_TEST_ID]:{source:C80_R189Q_SOURCE,views:C80_R189Q_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R189Q_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R189q astrakorjaus 6'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -3838,6 +3876,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R189N_VIEWS).map(v=>[v.role,r32hView(v,C80_R189N_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189O_VIEWS).map(v=>[v.role,r32hView(v,C80_R189O_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R189P_VIEWS).map(v=>[v.role,r32hView(v,C80_R189P_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R189Q_VIEWS).map(v=>[v.role,r32hView(v,C80_R189Q_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
