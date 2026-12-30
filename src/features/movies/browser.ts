@@ -78,8 +78,8 @@ export function initializeMovies(){
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
   let movies:Movie[]=[],revision:string|null=null,view:View=manage?restoreOwnerView():'shortlist',limit=48,busy=false;
   if(manage)rememberOwnerView(view);
-  type RecommendationGroup='watchlist'|'discovery'|'gizmo';
-  const recommendationPages:Record<RecommendationGroup,number>={watchlist:0,discovery:0,gizmo:0};
+  type RecommendationGroup='watchlist'|'discovery'|'shortlist'|'gizmo';
+  const recommendationPages:Record<RecommendationGroup,number>={watchlist:0,discovery:0,shortlist:0,gizmo:0};
   // Keep the compact existing mobile grid; wider screens use one row of up to five.
   function recommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
   let lastRecommendationSize=recommendationSize();
@@ -243,6 +243,10 @@ export function initializeMovies(){
     const columns=Math.max(1,getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
     return Math.min(12,columns*2);
   }
+  function shuffledShortlist(rows:Movie[]){
+    for(const m of rows)if(!shortlistRanks.has(m.id))shortlistRanks.set(m.id,Math.random());
+    return rows.sort((a,b)=>shortlistRanks.get(a.id)!-shortlistRanks.get(b.id)!);
+  }
   function drawRandom(fresh=false){
     randomIds=sampleMovieIds(matchingMovies(),12,fresh?randomIds:[]);
   }
@@ -256,6 +260,7 @@ export function initializeMovies(){
     heading.append(el('span','recommendation-count',String(items.length)));
     header.append(heading);
     const cards=selection.map(makeCard);
+    cards.forEach(card=>{card.dataset.recommendationRow=key;});
     function makeArrow(direction:-1|1){
       const label=(direction===-1?'Previous ':'Next ')+title.replace('♡ ','');
       const arrow=button(direction===-1?'‹':'›',label,()=>{
@@ -287,8 +292,7 @@ export function initializeMovies(){
       filtered=randomIds.flatMap(id=>{const m=byId.get(id);return m?[m]:[];}).slice(0,randomSize());
       lastRandomSize=randomSize();
     }else if(manage&&view==='shortlist'){
-      for(const m of filtered)if(!shortlistRanks.has(m.id))shortlistRanks.set(m.id,Math.random());
-      filtered.sort((a,b)=>shortlistRanks.get(a.id)!-shortlistRanks.get(b.id)!);
+      filtered=shuffledShortlist(filtered);
     }else if(!manage||view==='library'){
       if(order.value==='rating')filtered.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
       if(order.value==='runtime')filtered.sort((a,b)=>(a.runtime??Infinity)-(b.runtime??Infinity));
@@ -316,6 +320,11 @@ export function initializeMovies(){
       const discoveryRow=recommendationRow('discovery','Top Picks',discoveries,(m,i)=>card(m,i));
       const children=[...watchlistRow.children,...discoveryRow.children];
       const displayed=[...watchlistRow.selection,...discoveryRow.selection];
+      const shortlisted=shuffledShortlist(movies.filter(m=>m.status==='shortlist'));
+      if(shortlisted.length){
+        const shortlistRow=recommendationRow('shortlist','Shortlist',shortlisted,(m,i)=>card(m,i));
+        children.push(...shortlistRow.children);displayed.push(...shortlistRow.selection);
+      }
       visiblePosterIds=displayed.map(m=>m.id);
       if(gizmos.length){
         // Keep the Gizmo roster independent of which page is currently visible.
@@ -475,7 +484,7 @@ export function initializeMovies(){
       if(view==='random')drawRandom(true);
       else{view='random';drawRandom();}
     }else{
-      if(next!==view){recommendationPages.watchlist=recommendationPages.discovery=recommendationPages.gizmo=0;if(search)search.value='';}
+      if(next!==view){recommendationPages.watchlist=recommendationPages.discovery=recommendationPages.shortlist=recommendationPages.gizmo=0;if(search)search.value='';}
       view=next;
     }
     if(manage)rememberOwnerView(view);

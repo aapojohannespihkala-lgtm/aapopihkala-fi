@@ -491,7 +491,7 @@ test('Newest discoveries page independently with five desktop cards and six mobi
   expect(first).toEqual(rows.map(m=>m.id).reverse().slice(0,5));
   const tops=await picks.evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
-  const watchIds=()=>page.locator('li[data-origin="watchlist"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  const watchIds=()=>page.locator('li[data-recommendation-row="watchlist"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   const before=await watchIds();
   await page.getByRole('button',{name:'Next Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(4);
@@ -520,7 +520,7 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
   await page.setViewportSize({width:390,height:844});
   await page.goto('/current/movies/manage/');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  const picks=page.locator('li[data-origin="watchlist"]');
+  const picks=page.locator('li[data-recommendation-row="watchlist"]');
   const ids=()=>picks.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   await expect(picks).toHaveCount(6);
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
@@ -541,6 +541,36 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
   const second=await ids();expect(second.every(id=>!first.includes(id))).toBe(true);
   await expect(page.getByRole('button',{name:'Show more',exact:true})).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(writes).toBe(0);
+});
+
+test('Shortlist is a randomized independent Suggestions row and short desktop cards fit',async({page})=>{
+  const catalog=initialCatalog();
+  const added:Movie[]=Array.from({length:12},(_,i)=>({id:'tt'+String(98100000+i),title:'Eligible longer movie title '+i,year:2000,rating:7,runtime:95,type:'Movie',genres:'Adventure',poster:null,status:'library'}));
+  catalog.movies.push(...added);
+  let writes=0;
+  await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
+  await page.setViewportSize({width:1120,height:500});
+  await page.goto('/current/movies/manage/');
+  const watch=page.locator('li[data-recommendation-row="watchlist"]'),short=page.locator('li[data-recommendation-row="shortlist"]');
+  await expect(watch).toHaveCount(5);await expect(short).toHaveCount(5);
+  const ids=(loc:typeof short)=>loc.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  const first=await ids(short),watchFirst=await ids(watch);
+  expect(first.every(id=>catalog.movies.some(m=>m.id===id&&m.status==='shortlist'))).toBe(true);
+  const bottom=await watch.evaluateAll(nodes=>Math.max(...nodes.map(el=>el.getBoundingClientRect().bottom)));
+  expect(bottom).toBeLessThanOrEqual(500);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
+  await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
+  expect((await ids(short)).every(id=>!first.includes(id))).toBe(true);expect(await ids(watch)).toEqual(watchFirst);
+  await page.getByRole('button',{name:'Previous Shortlist',exact:true}).click();
+  expect(await ids(short)).toEqual(first);
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  expect((await page.locator('#movie-grid>li[data-id]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')))).slice(0,5)).toEqual(first);
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  expect(await ids(short)).toEqual(first);
+  await page.reload();await expect(short).toHaveCount(5);
+  expect(await ids(short)).not.toEqual(first);
   expect(writes).toBe(0);
 });
 
@@ -591,8 +621,8 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   await expect(cards).toHaveCount(6);
   const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-gizmo-id')));
   const first=await ids();
-  await expect(page.locator('[data-recommendation-group]')).toHaveCount(3);
-  expect(await page.locator('[data-recommendation-group]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')))).toEqual(['watchlist','discovery','gizmo']);
+  await expect(page.locator('[data-recommendation-group]')).toHaveCount(4);
+  expect(await page.locator('[data-recommendation-group]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')))).toEqual(['watchlist','discovery','shortlist','gizmo']);
   await page.getByRole('button',{name:'Next Gizmo',exact:true}).click();
   await expect(cards).toHaveCount(6);
   expect((await ids()).every(id=>!first.includes(id))).toBe(true);

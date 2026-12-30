@@ -299,6 +299,27 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .recommendation-edge>.recommendation-next{right:-12px;}
   .recommendation-mobile-nav{display:flex;gap:5px;flex-shrink:0;}
   .recommendation-mobile-nav .recommendation-arrow{width:32px;min-width:32px;height:32px;font-size:30px;box-shadow:none;background:#242424;}
+  /* Fit the full card, including name, rating and actions, within a shorter
+     desktop window. Scale width to available height instead of cropping art. */
+  @media(min-width:701px){
+    .cinema[data-manage=yes]:has(.recommendation-grid){
+      --suggestion-columns:3;
+      --suggestion-card-width:clamp(120px,calc((100dvh - 270px) * .704),230px);
+      max-width:min(1800px,calc(var(--suggestion-columns) * var(--suggestion-card-width) + (var(--suggestion-columns) - 1) * 16px + 2 * clamp(16px,3.2vw,56px)));
+      padding-top:20px;
+    }
+    .cinema[data-manage=yes]:has(.recommendation-grid) .heading{margin-bottom:10px;}
+    .cinema[data-manage=yes]:has(.recommendation-grid) h1{font-size:clamp(26px,3vw,34px);}
+    .cinema[data-manage=yes]:has(.recommendation-grid) .controls{margin-bottom:8px;}
+    .recommendation-grid .recommendation-heading{margin-top:13px;padding-top:12px;}
+    .recommendation-grid .recommendation-heading:first-child{margin-top:0;padding-top:0;}
+    .cinema[data-manage=yes] .recommendation-grid .film-info{min-height:74px;padding:7px 9px;gap:4px;}
+    .recommendation-grid .film-info h2{font-size:clamp(13px,1vw,17px);line-height:1.18;}
+    .recommendation-grid .gizmo-footer{min-height:34px;}
+    .recommendation-grid .gizmo-footer .text-action,.recommendation-grid .gizmo-footer .card-menu>summary{min-height:34px;}
+  }
+  @media(min-width:851px){.cinema[data-manage=yes]:has(.recommendation-grid){--suggestion-columns:4;}}
+  @media(min-width:1081px){.cinema[data-manage=yes]:has(.recommendation-grid){--suggestion-columns:5;}}
   .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
   .films li.has-actions {align-self:stretch;}
