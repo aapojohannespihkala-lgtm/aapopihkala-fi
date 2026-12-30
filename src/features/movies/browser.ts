@@ -97,7 +97,7 @@ export function initializeMovies(){
   // Keep the two-column phone layout. Desktop normally shows five, but a
   // short wide viewport may use more columns so full portrait cards fit.
   function baseRecommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
-  let recommendationViewport='',recommendationColumns=baseRecommendationSize();
+  let recommendationViewport='',recommendationColumns=baseRecommendationSize(),fittedGridTop=-1;
   // Owner 30.12.2026: keep the large poster on a short desktop screen. There the
   // text block under the poster is one title line and one metadata line, so the
   // whole card fits in the first screen with as few columns as possible.
@@ -398,6 +398,7 @@ export function initializeMovies(){
           size++;drawRows(size);
         }
         recommendationColumns=size;
+        fittedGridTop=grid.getBoundingClientRect().top+window.scrollY;
       }
       try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.slice(0,size).map(m=>m.id)));}catch{}
       if(gizmos.length)try{sessionStorage.setItem(gPreviousKey,JSON.stringify(gizmoPicks.slice(0,size).map(m=>m.id)));}catch{}
@@ -561,6 +562,20 @@ export function initializeMovies(){
   const refitSuggestions=()=>{if(view==='suggested')render();};
   document.fonts?.ready?.then(refitSuggestions).catch(()=>{});
   window.addEventListener('load',refitSuggestions,{once:true});
+  // A status line or panel above the grid that appears or disappears after the fit
+  // (for example the poster lookup notice) moves the first row: fit it again.
+  if(typeof ResizeObserver==='function'){
+    let pending=0;
+    const watchAbove=new ResizeObserver(()=>{
+      if(view!=='suggested'||window.innerWidth<=700||pending)return;
+      pending=requestAnimationFrame(()=>{
+        pending=0;
+        const top=grid.getBoundingClientRect().top+window.scrollY;
+        if(fittedGridTop>=0&&Math.abs(top-fittedGridTop)>1)render();
+      });
+    });
+    for(const above of root.querySelectorAll<HTMLElement>('.heading, .controls, #movies-notice'))watchAbove.observe(above);
+  }
   more?.addEventListener('click',()=>{limit+=48;render()});
   posterSync?.addEventListener('click',()=>{if(posterRunning){posterPaused=true;if(posterStatus)posterStatus.textContent='Pausing after the current batch…';}else{posterPaused=false;void fillPosters(true);}});
   root.querySelector<HTMLFormElement>('#movie-import')?.addEventListener('submit',async e=>{

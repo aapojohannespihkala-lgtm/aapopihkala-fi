@@ -622,6 +622,12 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await page.screenshot({path:'test-results/movies-1120x465.png'});
   // Every re-render fits the row again from the largest cards that fit (not only upwards).
+  // A line that appears and then disappears above the grid must not leave small cards behind.
+  await page.evaluate(()=>{const n=document.querySelector<HTMLElement>('#movies-notice')!;n.textContent='Looking up posters…';n.style.minHeight='40px';});
+  await page.waitForTimeout(300);
+  await page.evaluate(()=>{const n=document.querySelector<HTMLElement>('#movies-notice')!;n.textContent='';n.style.minHeight='';});
+  await page.waitForTimeout(300);
+  expect(await watch.count()).toBe(size);
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   expect(await watch.count()).toBe(size);
