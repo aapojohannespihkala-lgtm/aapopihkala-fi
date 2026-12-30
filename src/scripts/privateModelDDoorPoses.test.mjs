@@ -23,9 +23,11 @@ test('main door and storage door never open together', () => {
   assert.equal(dDoorPoseDelta(spec('h4'), 'storage'), 0);
 });
 
-test('hall cabinets: seven doors at X 5645, 3/4 limited to 80 and 7 to 82', () => {
+test('hall cabinets: seven doors at X 5645, 3-6 limited to 80 and 7 to 82', () => {
   assert.equal(D_CABINET_POSE_SPECS.length, 7);
-  assert.deepEqual(D_CABINET_POSE_SPECS.map(item => dDoorPoseDelta(item, 'open')), [-90, -90, 80, -80, 90, 90, 82]);
+  assert.deepEqual(D_CABINET_POSE_SPECS.map(item => dDoorPoseDelta(item, 'open')), [-90, -90, 80, -80, 80, -80, 82]);
+  // Cabinet 6 turns about the edge away from its pull (R190d n24011 Y 5595.5-6088.5, n20964 at Y 5659-5673).
+  assert.equal(D_CABINET_POSE_SPECS[5].axis[1], 6088.5);
   for (const item of D_CABINET_POSE_SPECS) assert.equal(item.axis[0], 5645);
 });
 

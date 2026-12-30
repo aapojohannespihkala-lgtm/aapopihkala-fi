@@ -36,14 +36,15 @@ export const D_DOOR_POSE_SPECS = Object.freeze([
     names: { 24221: 'K9_SC14_D2F_BALCONY_2015', 24241: 'R89_D2F_PIVOT_BOSS' }, axis: [3824.67, 93.9], sign: 1, modelAngle: 0, openAngle: 90 },
 ]);
 
-// Hall cabinet doors (Astra D-Y-3012-ASENNOT, eteisen kaapit): vertical axes at the pull-side edge X 5645,
-// all turning west. 3/4 open to 80 degrees only (their pulls meet at about 84.4 when both open), 7 to 82.
+// Hall cabinet doors (Astra D-Y-3012-ASENNOT, eteisen kaapit): vertical axes at X 5645 on the edge away
+// from the pull, all turning west. Pairs 3/4 and 5/6 share a hinge gap and open to 80 degrees only, 7 to 82
+// (Astra D-Y-3012-AVOIMET 02: cabinet 6 turned about its pull edge before; 0.1 degree sweep clean).
 const cabinet = (k, leaf, handle, y, deg) => ({ key: `kaappi-${k}`, label: `Eteiskaappi ${k}`, floor: '1F',
   nodes: [leaf, handle, handle + 1, handle + 2], names: { [leaf]: 'WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__0', [handle]: `HJ1_HANDLE_${k}_` },
   axis: [5645, y], sign: Math.sign(deg), modelAngle: 0, openAngle: Math.abs(deg) });
 export const D_CABINET_POSE_SPECS = Object.freeze([
   cabinet(1, 23980, 20949, 8588.5, -90), cabinet(2, 23992, 20952, 8088.5, -90), cabinet(3, 23993, 20955, 7095.5, 80),
-  cabinet(4, 24001, 20958, 7088.5, -80), cabinet(5, 24002, 20961, 6095.5, 90), cabinet(6, 24011, 20964, 5595.5, 90),
+  cabinet(4, 24001, 20958, 7088.5, -80), cabinet(5, 24002, 20961, 6095.5, 80), cabinet(6, 24011, 20964, 6088.5, -80),
   cabinet(7, 24025, 20967, 5095.5, 82),
 ]);
 
