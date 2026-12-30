@@ -316,6 +316,11 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .card-actions{padding:0 8px 2px;}
     .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .text-action{min-height:28px;padding:2px 4px;}
     .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .recommendation-heading h2{font-size:18px;}
+    /* The entry type (TV Movie, TV Series...) joins the metadata line instead of adding a third row. */
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:7px;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info h2{flex:0 0 100%;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .entry-type{flex:0 0 auto;white-space:nowrap;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .metadata{flex:1 1 0;min-width:0;margin-top:0;}
   }
   .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
