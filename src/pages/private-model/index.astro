@@ -16239,7 +16239,7 @@ const title = 'Private 3D viewer';
         for (const preset of DESKTOP_PRESETS) {
           if (preset.id === 'technical') continue;
           const button = deskGridButton(preset.icon, `Esiasetus: ${preset.label}`, presetShort[preset.id] ?? preset.label, () => {
-            deskToolbar.root.querySelector<HTMLButtonElement>(`[data-desk-kind="preset"][data-desk-id="${preset.id}"]`)?.click();
+            (deskToolbar.root.querySelector(`[data-desk-kind="preset"][data-desk-id="${preset.id}"]`) as HTMLButtonElement | null)?.click();
           });
           deskGridPresetButtons.set(preset.id, button);
           buildingRow.append(button);
@@ -16272,7 +16272,7 @@ const title = 'Private 3D viewer';
           }
           // A site network is only drawn in the whole-building view.
           if (entry?.site && canvas.dataset.dFocusGhost) {
-            deskToolbar.root.querySelector<HTMLButtonElement>('[data-desk-kind="preset"][data-desk-id="whole-building"]')?.click();
+            (deskToolbar.root.querySelector('[data-desk-kind="preset"][data-desk-id="whole-building"]') as HTMLButtonElement | null)?.click();
           }
           technicalFocusKey = key;
           setDeskSiteFocus(key === null ? null : entry?.site ?? '');
@@ -16320,7 +16320,7 @@ const title = 'Private 3D viewer';
         deskPresetPanel?.prepend(deskGrid);
         const syncDeskGrid = () => {
           for (const [id, button] of deskGridPresetButtons) {
-            const source = deskToolbar.root.querySelector<HTMLButtonElement>(`[data-desk-kind="preset"][data-desk-id="${id}"]`);
+            const source = (deskToolbar.root.querySelector(`[data-desk-kind="preset"][data-desk-id="${id}"]`) as HTMLButtonElement | null);
             button.setAttribute('aria-pressed', source?.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
           }
           const on = canvas.dataset.technicalReview === 'on';
