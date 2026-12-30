@@ -142,6 +142,26 @@ export const DESKTOP_PRESETS = Object.freeze([
     <circle cx="15.5" cy="13.95" r="1.18"/>`) }),
 ]);
 
+// Owner 30.12.2026 18.14: the preset menu offers one button per system ("Sähkö korostettuna"...).
+// Each icon is the "Talotekniikka korostettuna" house (grey outline) with the system's own mark.
+const SYSTEM_HOUSE = `
+    <path d="M3.6 9.2 12 3.65 20.4 9.2 M4.7 9.2V19.5H19.3V9.2" stroke="#8597A3"/>`;
+export const DESKTOP_SYSTEM_FOCUS = Object.freeze([
+  Object.freeze({ id: 'SAHKO', label: 'Sähkö korostettuna', short: 'Sähkö', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M12.9 10.6 10.2 14.7H13.6L11.1 18.2"/>`) }),
+  Object.freeze({ id: 'VESI', label: 'Vesi korostettuna (kylmä ja lämmin)', short: 'Vesi', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M12 10.4C12 10.4 9.6 13.2 9.6 15.1A2.4 2.4 0 0 0 14.4 15.1C14.4 13.2 12 10.4 12 10.4Z"/>`) }),
+  Object.freeze({ id: 'VIEMARI', label: 'Viemäri korostettuna', short: 'Viemäri', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M7.9 12.1H13.6V19.5 M7.9 10.9V13.3 M12.4 16.2H14.8"/>`) }),
+  Object.freeze({ id: 'IV', label: 'Ilmanvaihto korostettuna', short: 'IV', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M7.9 12.2C9.3 11.3 10.6 13.1 12 12.2S14.7 11.3 16.1 12.2 M7.9 15.4C9.3 14.5 10.6 16.3 12 15.4S14.7 14.5 16.1 15.4"/>`) }),
+  Object.freeze({ id: 'SADEVESI', label: 'Kattovedet korostettuna', short: 'Kattovedet', icon: presetOutlineIcon(`
+    <path d="M4.7 9.2V19.5H19.3V9.2" stroke="#8597A3"/>
+    <path d="M3.6 9.2 12 3.65 20.4 9.2 M20.4 9.2V17.6 M18.9 17.6H21.4"/>`) }),
+  Object.freeze({ id: 'SALAOJAT', label: 'Salaojat korostettuna', short: 'Salaojat', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M2.4 21.4H5 M7 21.4H9.6 M11.6 21.4H14.2 M16.2 21.4H18.8 M20.8 21.4H21.6"/>`) }),
+]);
+
 export const DESKTOP_ANGLES = Object.freeze([
   Object.freeze({ id: 'orbit', label: 'Vapaa 3D (perspektiivi)', aria: '3D, vapaa kierto', icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <polygon points="15.333 3.500 19.518 7.001 19.518 16.999 15.333 20.500" fill="#8597A3" opacity=".48"/>

@@ -47,6 +47,10 @@ test('private viewer uses the approved toolbar and restores tool windows from th
   await expect(summary).toHaveCSS('border-top-width', '0px');
   await summary.click();
   await expect(page.locator('#preset-menu')).toHaveAttribute('open', '');
+  // Owner 30.12.2026 18.14: icon grid first - 5 building presets, all systems + 6 single systems.
+  await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(0).locator('button')).toHaveCount(5);
+  await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(1).locator('button')).toHaveCount(7);
+  await expect(page.getByRole('button', { name: 'Sähkö korostettuna', exact: true })).toBeVisible();
   await summary.click();
 
   await expect(page.locator('#view-menu > summary > svg')).toBeVisible();
