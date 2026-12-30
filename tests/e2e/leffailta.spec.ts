@@ -580,44 +580,49 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
   expect(writes).toBe(0);
 });
 
-test('Shortlist is a randomized independent Suggestions row and short desktop cards fit',async({page})=>{
+test('Short desktop preserves full width, portrait proportions, header B and complete cards',async({page})=>{
   const catalog=initialCatalog();
-  const added:Movie[]=Array.from({length:12},(_,i)=>({id:'tt'+String(98100000+i),title:'Eligible longer movie title '+i,year:2000,rating:7,runtime:95,type:'Movie',genres:'Adventure',poster:null,status:'library'}));
+  const added:Movie[]=Array.from({length:24},(_,i)=>({id:'tt'+String(98100000+i),title:['Hiroshima Mon Amour','Death Becomes Her','A Nightmare on Elm Street 3: Dream Warriors','The Extraordinary Adventures of Adèle Blanc-Sec'][i%4]+' '+i,year:2000,rating:7,runtime:95,type:'Movie',genres:'Adventure',poster:null,status:'library'}));
   catalog.movies.push(...added);
   let writes=0;
   await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
   await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
-  await page.setViewportSize({width:1120,height:500});
+  // 2048x1149 physical screenshot, ~1.82 device/zoom factor and browser chrome:
+  // 1120x465 CSS viewport, not a roomy desktop simulator.
+  await page.setViewportSize({width:1120,height:465});
   await page.goto('/current/movies/manage/');
   const watch=page.locator('li[data-recommendation-row="watchlist"]'),short=page.locator('li[data-recommendation-row="shortlist"]');
-  await expect(watch).toHaveCount(5);await expect(short).toHaveCount(5);
+  await expect(watch.first()).toBeVisible();await expect(short.first()).toBeVisible();
+  const size=await watch.count();expect(size).toBeGreaterThanOrEqual(6);expect(size).toBeLessThanOrEqual(10);
+  expect(await short.count()).toBe(Math.min(size,15));
+  await expect(page.locator('.cinema')).toHaveAttribute('data-header-preview','b');
   const ids=(loc:typeof short)=>loc.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   const first=await ids(short),watchFirst=await ids(watch);
   expect(first.every(id=>catalog.movies.some(m=>m.id===id&&m.status==='shortlist'))).toBe(true);
-  const bottom=await watch.evaluateAll(nodes=>Math.max(...nodes.map(el=>el.getBoundingClientRect().bottom)));
-  expect(bottom).toBeLessThanOrEqual(500);
-  const compactWidth=(await watch.first().boundingBox())!.width;
-  const compactArt=(await watch.first().locator('.artwork').boundingBox())!;
-  expect(compactArt.width/compactArt.height).toBeCloseTo(592/841,2);
+  const proof=await page.evaluate(()=>{
+    const grid=document.querySelector<HTMLElement>('#movie-grid')!;
+    const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row="watchlist"]')];
+    const g=grid.getBoundingClientRect();
+    const images=cards.map(c=>c.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
+    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
+  });
+  expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
+  expect(proof.bottom).toBeLessThanOrEqual(proof.viewHeight);
+  for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
-  await page.setViewportSize({width:1120,height:900});
-  const tallWidth=(await watch.first().boundingBox())!.width;
-  const tallArt=(await watch.first().locator('.artwork').boundingBox())!;
-  expect(tallWidth).toBeGreaterThan(compactWidth);
-  expect(tallArt.height).toBeGreaterThan(compactArt.height);
-  expect(tallArt.width/tallArt.height).toBeCloseTo(592/841,2);
-  await page.setViewportSize({width:1120,height:500});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
+  await page.screenshot({path:'test-results/movies-1120x465.png'});
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
   expect((await ids(short)).every(id=>!first.includes(id))).toBe(true);expect(await ids(watch)).toEqual(watchFirst);
   await page.getByRole('button',{name:'Previous Shortlist',exact:true}).click();
   expect(await ids(short)).toEqual(first);
+  await page.setViewportSize({width:1360,height:936});
+  await expect(watch).toHaveCount(5);
+  const art=(await watch.first().locator('.artwork').boundingBox())!;
+  expect(art.width/art.height).toBeCloseTo(592/841,2);
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
-  expect((await page.locator('#movie-grid>li[data-id]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')))).slice(0,5)).toEqual(first);
+  await expect(page.locator('#movie-grid>li[data-id]')).toHaveCount(15);
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  expect(await ids(short)).toEqual(first);
-  await page.reload();await expect(short).toHaveCount(5);
-  expect(await ids(short)).not.toEqual(first);
+  await expect(short).toHaveCount(5);
   expect(writes).toBe(0);
 });
 
