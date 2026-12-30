@@ -601,7 +601,7 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
 
 test('Short desktop preserves full width, portrait proportions, header B and complete cards',async({page})=>{
   const catalog=initialCatalog();
-  const added:Movie[]=Array.from({length:24},(_,i)=>({id:'tt'+String(98100000+i),title:['Hiroshima Mon Amour','Death Becomes Her','A Nightmare on Elm Street 3: Dream Warriors','The Extraordinary Adventures of Adèle Blanc-Sec'][i%4]+' '+i,year:2000,rating:7,runtime:95,type:'Movie',genres:'Adventure',poster:null,status:'library'}));
+  const added:Movie[]=Array.from({length:24},(_,i)=>({id:'tt'+String(98100000+i),title:['Hiroshima Mon Amour','Death Becomes Her','A Nightmare on Elm Street 3: Dream Warriors','The Extraordinary Adventures of Adèle Blanc-Sec'][i%4]+' '+i,year:2000,rating:7,runtime:95,type:i%3?'Movie':'TV Movie',genres:'Adventure',poster:null,status:'library'}));
   catalog.movies.push(...added);
   let writes=0;
   await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
@@ -625,12 +625,14 @@ test('Short desktop preserves full width, portrait proportions, header B and com
     const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row="watchlist"]')];
     const g=grid.getBoundingClientRect();
     const images=cards.map(c=>c.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
-    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
+    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),infoHeight:Math.max(...cards.map(c=>c.querySelector<HTMLElement>('.film-info')!.getBoundingClientRect().height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
   });
   expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
   expect(proof.bottom).toBeLessThanOrEqual(proof.viewHeight);
   for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(proof.posterHeight).toBeGreaterThan(220);
+  // One title line and one metadata line, also for TV movies (entry type on the metadata line).
+  expect(proof.infoHeight).toBeLessThan(62);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await expectCenteredArrow(page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true}),42,58,24);
   await page.screenshot({path:'test-results/movies-1120x465.png'});
