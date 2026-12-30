@@ -163,11 +163,27 @@ export function createDDoorPosePresentation(resolved, modes = D_DOOR_POSE_MODES)
     }
     return moved;
   };
+  const turnDoor = (key, delta) => {
+    const door = resolved?.doors.find(item => item.spec.key === key);
+    if (!door) return false;
+    resolved.root.updateWorldMatrix(true, true);
+    for (const object of door.objects) remember(object);
+    for (const object of door.objects) restoreObject(object);
+    if (delta) {
+      const turn = g1PlanarWorldMatrix(resolved.root, door.spec.axis, door.spec.axis, delta);
+      for (const object of door.objects) applyWorldTurn(object, turn);
+    }
+    return true;
+  };
   return {
     get mode() { return mode; },
     get doorCount() { return resolved?.doors.length ?? 0; },
     get doorKeys() { return resolved?.doors.map(door => door.spec.key) ?? []; },
     apply,
+    /** One door (spec and moving objects) of this view, or null. */
+    door: key => resolved?.doors.find(item => item.spec.key === key) ?? null,
+    /** One door at an arbitrary turn (degrees from the model pose) for the handle animation. */
+    turnDoor,
     /** Exact restore of every remembered transform. */
     dispose() {
       for (const object of originals.keys()) restoreObject(object);
@@ -291,4 +307,32 @@ export function createDBalconyGlassPresentation(resolved, makePlane) {
       mode = 'closed';
     },
   };
+}
+
+// Owner 31.12.2026 00.30, trial on one door: when the camera is close and the cursor is near the
+// handle, a small ring appears (as in a video game); clicking it opens or closes the door with a
+// short animation. Pure helpers; the viewer owns the overlay and the camera.
+export const D_DOOR_HANDLE_TRIAL = Object.freeze({
+  door: 'h4', handleName: 'D2F_ROOM4_LEVER_SIDE_P', maxDistanceM: 4.5, radiusPx: 56, durationMs: 450,
+});
+
+/** Ring visible: handle in front of the camera, camera close enough, cursor near the handle. */
+export function dDoorHandleHotspotVisible({ handleX, handleY, pointerX, pointerY, distanceM, inFront },
+  trial = D_DOOR_HANDLE_TRIAL) {
+  if (!inFront || !(distanceM <= trial.maxDistanceM)) return false;
+  return Math.hypot(handleX - pointerX, handleY - pointerY) <= trial.radiusPx;
+}
+
+/** Click target: a closed door opens, anything else closes. */
+export function dDoorHandleToggleTarget(spec, currentDelta) {
+  const closed = dDoorPoseDelta(spec, 'closed');
+  const open = spec.sign * (spec.openAngle - spec.modelAngle) || 0;
+  return Math.abs(currentDelta - closed) < 1 ? open : closed;
+}
+
+/** Ease-in-out turn between two angles, t in 0..1. */
+export function dDoorHandleTurn(from, to, t) {
+  const k = Math.min(1, Math.max(0, t));
+  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  return from + (to - from) * e;
 }
