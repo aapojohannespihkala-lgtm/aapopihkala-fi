@@ -186,6 +186,42 @@ test('Suggestions opens first; reload remembers the active tab and reshuffles on
   expect(writes).toBe(0);
 });
 
+test('Header previews A and B have independent URLs and leave the default layout unchanged',async({page})=>{
+  const catalog=initialCatalog();
+  await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'version'}}));
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
+  await page.setViewportSize({width:1360,height:720});
+  const header=page.locator('.heading'),tabs=page.locator('.control-tabs'),root=page.locator('.cinema');
+  await page.goto('/current/movies/manage/');
+  await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
+  expect(await root.getAttribute('data-header-preview')).toBeNull();
+  const defaultTop=(await page.locator('#movie-grid').boundingBox())!.y;
+  await page.goto('/current/movies/manage/?header=a');
+  await expect(root).toHaveAttribute('data-header-preview','a');
+  await expect(header.locator('.control-tabs')).toBeVisible();
+  await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
+  const aTop=(await page.locator('#movie-grid').boundingBox())!.y;
+  const h=(await header.locator('h1').boundingBox())!,n=(await tabs.boundingBox())!;
+  expect(Math.abs(h.y+h.height/2-n.y-n.height/2)).toBeLessThan(3);
+  await expect(page.locator('#movies-utility > summary')).toBeVisible();
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Shortlist',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await page.goto('/current/movies/manage/?header=b');
+  await expect(root).toHaveAttribute('data-header-preview','b');
+  await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
+  const bTop=(await page.locator('#movie-grid').boundingBox())!.y;
+  expect((await tabs.boundingBox())!.y).toBeGreaterThan((await header.locator('h1').boundingBox())!.y);
+  expect(aTop).toBeLessThan(bTop);expect(bTop).toBeLessThan(defaultTop);
+  await page.goto('/current/movies/manage/?header=a');
+  await page.setViewportSize({width:390,height:844});
+  await expect(tabs).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto('/current/movies/manage/');
+  expect(await root.getAttribute('data-header-preview')).toBeNull();
+  await expect(page.locator('.controls .control-tabs')).toBeVisible();
+});
+
 test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
   const text='Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres,Your Rating,Description\n'+'tt18270542,Ray Gunn,2026,7.4,119,Movie,"Animation, Mystery",9,"private\nnotes"\n'+'tt12345678,Example,2000,7.0,98,Movie,Comedy,,\n';
   const imported=parseImdbCsv(text);
