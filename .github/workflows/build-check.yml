@@ -475,6 +475,14 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         run: npm run build
 
+      # Cloudflare Workers refuses any static asset over 25 MiB (31.12.2026: the private viewer script hit 25.2 MiB).
+      - name: Static assets fit the Workers 25 MiB limit
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          big="$(find dist -type f -size +24M -printf '%s %p\n')"
+          if [ -n "$big" ]; then echo "Assets over 24 MiB (limit 25 MiB):"; echo "$big"; exit 1; fi
+          find dist -type f -printf '%s %p\n' | sort -n | tail -3
+
       # Version-matched official image contains Chromium and Ubuntu libraries.
       # A real browser launch is mandatory; no apt mirrors or gate skipping.
       - name: Install Chromium
