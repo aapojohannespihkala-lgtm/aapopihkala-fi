@@ -217,9 +217,11 @@ test('Header A (one row) is the default and B remains a separate comparison',asy
   await page.setViewportSize({width:390,height:844});
   await expect(tabs).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.goto('/current/movies/manage/?header=b');
+  // A phone keeps its approved two-row chrome by default.
+  await page.goto('/current/movies/manage/');
   await expect(root).toHaveAttribute('data-header-preview','b');
   await expect(page.locator('.controls .control-tabs')).toBeVisible();
+  await page.setViewportSize({width:1360,height:720});
   await page.goto('/current/movies/manage/');
   await expect(root).toHaveAttribute('data-header-preview','a');
   await expect(header.locator('.control-tabs')).toBeVisible();
