@@ -2840,12 +2840,12 @@ const title = 'Private 3D viewer';
       import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R190B_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
-        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS, DESKTOP_DOOR_POSES,
+        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS, DESKTOP_DOOR_POSES, DESKTOP_BALCONY_GLASS_POSES,
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
-      import { resolveDDoorPoses, createDDoorPosePresentation } from '../../scripts/privateModelDDoorPoses.mjs';
+      import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation } from '../../scripts/privateModelDDoorPoses.mjs';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
@@ -15201,6 +15201,10 @@ const title = 'Private 3D viewer';
       let dDoorPoseMode: 'model' | 'closed' | 'open' = 'model';
       let dDoorPoses: ReturnType<typeof createDDoorPosePresentation> | null = null;
       let dDoorPoseChanged: () => void = () => {};
+      // Astra D-Y-3012-ASENNOT 2/2: D balcony glazing closed / one open / stacked.
+      let dBalconyGlassMode: 'closed' | 'one' | 'stacked' = 'closed';
+      let dBalconyGlass: ReturnType<typeof createDBalconyGlassPresentation> | null = null;
+      const makeWorldPlane = (x: number, y: number, z: number, constant: number) => new THREE.Plane(new THREE.Vector3(x, y, z), constant);
       technicalReviewColorsActive = () => technicalReviewOn && technicalReview?.applied === true;
       const createTechnicalReviewMaterials = () => ({
         // Walls stack front faces: in C80 488 ~4 per east sight line (D/C
@@ -15290,6 +15294,10 @@ const title = 'Private 3D viewer';
         // Restore the review materials first: they were applied after Layers.
         technicalReview?.dispose();
         technicalReview = null;
+        // After the review materials: the glazing restores only material copies it still owns.
+        dBalconyGlass?.dispose();
+        dBalconyGlass = null;
+        delete canvas.dataset.dBalconyGlass;
         technicalReviewRow.hidden = true;
         delete canvas.dataset.technicalReview;
         delete canvas.dataset.technicalReviewSockets;
@@ -15500,6 +15508,13 @@ const title = 'Private 3D viewer';
               dDoorPoses = createDDoorPosePresentation(doorSource);
               dDoorPoses.apply(dDoorPoseMode);
               canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
+            }
+            dDoorPoseChanged();
+            const glassSource = resolveDBalconyGlass(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
+            if (glassSource) {
+              dBalconyGlass = createDBalconyGlassPresentation(glassSource, makeWorldPlane);
+              dBalconyGlass.apply(dBalconyGlassMode);
+              canvas.dataset.dBalconyGlass = `${dBalconyGlass.mode}:${dBalconyGlass.paneCount}`;
             }
             dDoorPoseChanged();
             syncUndergroundTechnical();
@@ -16369,6 +16384,35 @@ const title = 'Private 3D viewer';
             ? (dDoorPoseMode === 'model' ? '' : 'Tässä mallissa ei ole tunnistettuja D:n ovia.')
             : dDoorPoseMode === 'model' ? ''
               : `${dDoorPoses.doorCount} ovea. Ulkovaraston ovi, terassin ovi ja parvekeovi pysyvät mallin asennossa.`;
+        };
+        const glassRow = deskGridRow('D:n parvekelasit');
+        const deskGridGlassButtons = new Map<string, HTMLButtonElement>();
+        const setDeskBalconyGlass = (mode: 'closed' | 'one' | 'stacked') => {
+          dBalconyGlassMode = mode;
+          if (dBalconyGlass) {
+            const dFocusWasActive = deskDFocus.active;
+            if (dFocusWasActive) deskDFocus.restore();
+            dBalconyGlass.apply(mode);
+            if (dFocusWasActive) deskDFocus.reapply();
+            canvas.dataset.dBalconyGlass = `${dBalconyGlass.mode}:${dBalconyGlass.paneCount}`;
+            refreshEdgeRendering(modelRoot.children[0] ?? null);
+          }
+          dDoorPoseChanged();
+        };
+        for (const pose of DESKTOP_BALCONY_GLASS_POSES) {
+          const button = deskGridButton(pose.icon, pose.label, pose.short, () => setDeskBalconyGlass(pose.id as 'closed' | 'one' | 'stacked'));
+          deskGridGlassButtons.set(pose.id, button);
+          glassRow.append(button);
+        }
+        const doorPoseNote = dDoorPoseChanged;
+        dDoorPoseChanged = () => {
+          doorPoseNote();
+          for (const [id, button] of deskGridGlassButtons) button.setAttribute('aria-pressed', dBalconyGlassMode === id ? 'true' : 'false');
+          if (dBalconyGlassMode !== 'closed') {
+            deskDoorNote.textContent = (deskDoorNote.textContent ? deskDoorNote.textContent + ' ' : '') + (dBalconyGlass
+              ? 'Parvekelasien asento ja pino ovat havainnollisia; käännetty lasi on rajattu kaiteen ja katon väliin.'
+              : 'Tässä mallissa ei ole tunnistettuja D:n parvekelaseja.');
+          }
         };
         dDoorPoseChanged();
         deskGrid.append(deskDoorNote);
