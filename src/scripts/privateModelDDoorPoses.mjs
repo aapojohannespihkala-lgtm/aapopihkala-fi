@@ -32,6 +32,48 @@ export const D_DOOR_POSE_SPECS = Object.freeze([
 
 export const D_DOOR_POSE_MODES = Object.freeze(['model', 'closed', 'open']);
 
+/**
+ * World matrix of the G1 planar move "translate A to P, then turn deg about the vertical axis
+ * through P" for a glTF scene root: glTF frame (X, Z, -Y) / 1000, +y up, conjugated with the
+ * root's world matrix so any viewer placement of the root is respected.
+ */
+export function g1PlanarWorldMatrix(root, from, to, deg) {
+  const Matrix4 = root.matrixWorld.constructor;
+  const g = ([x, y]) => [x / 1000, 0, -y / 1000];
+  const [ax, , az] = g(from), [px, , pz] = g(to);
+  const local = new Matrix4().makeTranslation(px, 0, pz)
+    .multiply(new Matrix4().makeRotationY(deg * Math.PI / 180))
+    .multiply(new Matrix4().makeTranslation(-ax, 0, -az));
+  return root.matrixWorld.clone().multiply(local).multiply(root.matrixWorld.clone().invert());
+}
+
+/** object.world := turn * object.world, written back as a local transform. */
+function applyWorldTurn(object, turn) {
+  const Matrix4 = object.matrix.constructor;
+  const parentWorld = object.parent ? object.parent.matrixWorld.clone() : new Matrix4();
+  const world = turn.clone().multiply(parentWorld.clone().multiply(object.matrix));
+  parentWorld.invert().multiply(world).decompose(object.position, object.quaternion, object.scale);
+  object.updateMatrix();
+  object.updateMatrixWorld(true);
+}
+
+/** Resolve one object per wanted node index in a verified scene (null on a duplicate). */
+function resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted) {
+  const json = gltf?.parser?.json;
+  const associations = gltf?.parser?.associations;
+  if (!loadedSha || expectedSha !== loadedSha) return null;
+  if (typeof receipt === 'function' && !receipt(json, loadedSha, sceneIndex)) return null;
+  if (gltf?.scenes?.[sceneIndex] !== scene || typeof associations?.get !== 'function' ||
+      typeof scene?.traverse !== 'function') return null;
+  const objects = new Map();
+  scene.traverse(object => {
+    const index = associations.get(object)?.nodes;
+    if (!wanted.has(index) || associations.get(object.parent)?.nodes === index) return;
+    objects.set(index, objects.has(index) ? null : object);
+  });
+  return { json, objects };
+}
+
 /** Rotation (degrees, about the vertical axis, + = X towards Y) for a door in a mode. */
 export function dDoorPoseDelta(spec, mode) {
   const angle = mode === 'closed' ? 0 : mode === 'open' ? spec.openAngle : spec.modelAngle;
@@ -51,20 +93,10 @@ export function dDoorPosePoint(spec, mode, [x, y, z]) {
  * only when every one of its nodes resolves by index (and, where given, by name prefix).
  */
 export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt) {
-  const json = gltf?.parser?.json;
-  const associations = gltf?.parser?.associations;
-  if (!loadedSha || expectedSha !== loadedSha) return null;
-  if (typeof receipt === 'function' && !receipt(json, loadedSha, sceneIndex)) return null;
-  if (gltf?.scenes?.[sceneIndex] !== scene || typeof associations?.get !== 'function' ||
-      typeof scene?.traverse !== 'function') return null;
   const wanted = new Set(D_DOOR_POSE_SPECS.flatMap(spec => spec.nodes));
-  const objects = new Map();
-  scene.traverse(object => {
-    const index = associations.get(object)?.nodes;
-    if (!wanted.has(index) || associations.get(object.parent)?.nodes === index) return;
-    if (objects.has(index)) objects.set(index, null);
-    else objects.set(index, object);
-  });
+  const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
+  if (!found) return null;
+  const { json, objects } = found;
   const doors = [];
   for (const spec of D_DOOR_POSE_SPECS) {
     const ok = spec.nodes.every(node => objects.get(node) &&
@@ -106,23 +138,8 @@ export function createDDoorPosePresentation(resolved) {
       for (const object of objects) restoreObject(object);
       const delta = dDoorPoseDelta(spec, mode);
       if (delta === 0) continue;
-      const Matrix4 = root.matrixWorld.constructor;
-      const Vector3 = root.position.constructor;
-      // glTF frame: (X, Z, -Y) / 1000, +Y up. A G1 rotation about +Z is a rotation about +y.
-      const pivot = new Vector3(spec.axis[0] / 1000, 0, -spec.axis[1] / 1000).applyMatrix4(root.matrixWorld);
-      const axis = new Vector3(0, 1, 0).transformDirection(root.matrixWorld);
-      const turn = new Matrix4().makeTranslation(pivot.x, pivot.y, pivot.z)
-        .multiply(new Matrix4().makeRotationAxis(axis, delta * Math.PI / 180))
-        .multiply(new Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z));
-      for (const object of objects) {
-        const parent = object.parent;
-        const parentWorld = parent ? parent.matrixWorld.clone() : new Matrix4();
-        const world = turn.clone().multiply(parentWorld.clone().multiply(object.matrix));
-        const local = parentWorld.invert().multiply(world);
-        local.decompose(object.position, object.quaternion, object.scale);
-        object.updateMatrix();
-        object.updateMatrixWorld(true);
-      }
+      const turn = g1PlanarWorldMatrix(root, spec.axis, spec.axis, delta);
+      for (const object of objects) applyWorldTurn(object, turn);
       moved += 1;
     }
     return moved;
@@ -137,6 +154,122 @@ export function createDDoorPosePresentation(resolved) {
       for (const object of originals.keys()) restoreObject(object);
       originals.clear();
       mode = 'model';
+    },
+  };
+}
+
+// Balcony glazing, Astra D-Y-3012-ASENNOT 2/2 (owner MJ62: the west-end pane opens inwards, the
+// other seven slide to it). Eight upper panes n24957-24964 (G2_D_2F_BALCONY_GLASS_FIELD_..._PANEL_0k),
+// each its own root in all four views. 80 degrees and the stack spacing are illustrative.
+export const D_BALCONY_GLASS = Object.freeze({
+  nodes: Object.freeze(range(24957, 24964)),
+  namePrefix: 'G2_D_2F_BALCONY_GLASS_FIELD_20261024_PANEL_0',
+  axisX0: 259.494097, axisY: -1569, pitch: 754.9926314, stackDx: 25.6934665, stackDy: 14, angle: 80,
+  // A turned pane is drawn only between these G1 heights (rail / roof): presentation clip.
+  clipZ: Object.freeze([3910, 5258]),
+});
+export const D_BALCONY_GLASS_MODES = Object.freeze(['closed', 'one', 'stacked']);
+
+/** [from, to, deg] of pane k (0 = west end) in a mode, or null when it stays as modelled. */
+export function dBalconyGlassMove(k, mode) {
+  const g = D_BALCONY_GLASS;
+  if (mode === 'one' ? k !== 0 : mode !== 'stacked') return null;
+  const from = [g.axisX0 + g.pitch * k, g.axisY];
+  const to = [g.axisX0 + g.stackDx * k, g.axisY + g.stackDy * k];
+  return [from, to, g.angle];
+}
+
+export function dBalconyGlassPoint(k, mode, [x, y, z]) {
+  const move = dBalconyGlassMove(k, mode);
+  if (!move) return [x, y, z];
+  const [[ax, ay], [px, py], deg] = move;
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const dx = x - ax, dy = y - ay;
+  return [px + c * dx - s * dy, py + s * dx + c * dy, z];
+}
+
+export function resolveDBalconyGlass(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt) {
+  const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, new Set(D_BALCONY_GLASS.nodes));
+  if (!found) return null;
+  const panes = D_BALCONY_GLASS.nodes.map(node => found.objects.get(node));
+  const ok = panes.every((object, k) => object &&
+    String(found.json?.nodes?.[D_BALCONY_GLASS.nodes[k]]?.name ?? '').startsWith(D_BALCONY_GLASS.namePrefix + (k + 1)));
+  return ok ? { root: scene, panes } : null;
+}
+
+/**
+ * Turns the panes from their stored original transforms and gives each turned pane's meshes a
+ * clipped material copy (G1 Z 3910-5258). A material changed by someone else meanwhile is left alone.
+ * makePlane(nx, ny, nz, constant) returns a THREE.Plane in world space.
+ */
+export function createDBalconyGlassPresentation(resolved, makePlane) {
+  const originals = new Map();
+  const swapped = new Map();
+  let mode = 'closed';
+  const restoreMaterials = () => {
+    for (const [mesh, { original, copy }] of swapped) {
+      if (mesh.material === copy) mesh.material = original;
+      for (const material of Array.isArray(copy) ? copy : [copy]) material.dispose?.();
+    }
+    swapped.clear();
+  };
+  const restoreObjects = () => {
+    for (const [object, original] of originals) {
+      object.position.copy(original.position);
+      object.quaternion.copy(original.quaternion);
+      object.scale.copy(original.scale);
+      object.updateMatrix();
+      object.updateMatrixWorld(true);
+    }
+  };
+  const clipPlanes = root => {
+    const Vector3 = root.position.constructor;
+    const [lo, hi] = D_BALCONY_GLASS.clipZ.map(z => new Vector3(0, z / 1000, 0).applyMatrix4(root.matrixWorld));
+    const up = new Vector3(0, 1, 0).transformDirection(root.matrixWorld);
+    return [makePlane(up.x, up.y, up.z, -up.dot(lo)), makePlane(-up.x, -up.y, -up.z, up.dot(hi))];
+  };
+  const apply = nextMode => {
+    mode = D_BALCONY_GLASS_MODES.includes(nextMode) ? nextMode : 'closed';
+    restoreMaterials();
+    restoreObjects();
+    if (!resolved) return 0;
+    const root = resolved.root;
+    root.updateWorldMatrix(true, true);
+    let moved = 0;
+    const planes = mode === 'closed' ? null : clipPlanes(root);
+    resolved.panes.forEach((pane, k) => {
+      const move = dBalconyGlassMove(k, mode);
+      if (!move) return;
+      if (!originals.has(pane)) {
+        originals.set(pane, { position: pane.position.clone(), quaternion: pane.quaternion.clone(), scale: pane.scale.clone() });
+      }
+      applyWorldTurn(pane, g1PlanarWorldMatrix(root, move[0], move[1], move[2]));
+      pane.traverse(mesh => {
+        if (!mesh.isMesh || !mesh.material || swapped.has(mesh)) return;
+        const original = mesh.material;
+        const clip = material => {
+          const copy = material.clone();
+          copy.clippingPlanes = [...(material.clippingPlanes ?? []), ...planes];
+          copy.clipIntersection = false;
+          return copy;
+        };
+        const copy = Array.isArray(original) ? original.map(clip) : clip(original);
+        mesh.material = copy;
+        swapped.set(mesh, { original, copy });
+      });
+      moved += 1;
+    });
+    return moved;
+  };
+  return {
+    get mode() { return mode; },
+    get paneCount() { return resolved?.panes.length ?? 0; },
+    apply,
+    dispose() {
+      restoreMaterials();
+      restoreObjects();
+      originals.clear();
+      mode = 'closed';
     },
   };
 }

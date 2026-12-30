@@ -191,6 +191,19 @@ export const DESKTOP_DOOR_POSES = Object.freeze([
     <path d="M8.2 9.4A7.6 7.6 0 0 1 15.8 17" stroke="#8597A3" stroke-dasharray="1.6 1.6"/>`) }),
 ]);
 
+// Astra D-Y-3012-ASENNOT 2/2: D balcony glazing in plan (rail, panes; the west pane turns in).
+export const DESKTOP_BALCONY_GLASS_POSES = Object.freeze([
+  Object.freeze({ id: 'closed', label: 'D:n parvekelasit kiinni', short: 'Kiinni', icon: presetOutlineIcon(`
+    <path d="M3 9H21" stroke="#8597A3"/>
+    <path d="M3.4 12H7.3 M8.4 12H12.3 M13.4 12H17.3 M18.4 12H20.6"/>`) }),
+  Object.freeze({ id: 'one', label: 'D:n parvekelasit, yksi auki', short: 'Yksi auki', icon: presetOutlineIcon(`
+    <path d="M3 9H21" stroke="#8597A3"/>
+    <path d="M3.6 12.2 4.5 17 M8.4 12H12.3 M13.4 12H17.3 M18.4 12H20.6"/>`) }),
+  Object.freeze({ id: 'stacked', label: 'D:n parvekelasit pinossa', short: 'Pinossa', icon: presetOutlineIcon(`
+    <path d="M3 9H21" stroke="#8597A3"/>
+    <path d="M3.6 12.2 4.5 17 M5.1 12.2 6 17 M6.6 12.2 7.5 17 M8.1 12.2 9 17"/>`) }),
+]);
+
 export const DESKTOP_ANGLES = Object.freeze([
   Object.freeze({ id: 'orbit', label: 'Vapaa 3D (perspektiivi)', aria: '3D, vapaa kierto', icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <polygon points="15.333 3.500 19.518 7.001 19.518 16.999 15.333 20.500" fill="#8597A3" opacity=".48"/>

@@ -59,3 +59,29 @@ test('presentation with no source is inert', () => {
   pose.dispose();
   assert.equal(pose.mode, 'model');
 });
+
+import { D_BALCONY_GLASS, dBalconyGlassMove, dBalconyGlassPoint, createDBalconyGlassPresentation } from './privateModelDDoorPoses.mjs';
+
+test('balcony glazing: closed moves nothing, one turns only the west pane, the stack matches Astra', () => {
+  assert.equal(D_BALCONY_GLASS.nodes.length, 8);
+  for (let k = 0; k < 8; k += 1) assert.equal(dBalconyGlassMove(k, 'closed'), null);
+  assert.ok(dBalconyGlassMove(0, 'one'));
+  for (let k = 1; k < 8; k += 1) assert.equal(dBalconyGlassMove(k, 'one'), null);
+  const points = [];
+  for (let k = 0; k < 8; k += 1) {
+    const x0 = 253.5 + 754.992631 * k;
+    for (const x of [x0, x0 + 749.063]) for (const y of [-1573, -1565]) points.push(dBalconyGlassPoint(k, 'stacked', [x, y, 4595]));
+  }
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  assert.ok(Math.abs(Math.min(...xs) - 254.5) < 0.1 && Math.abs(Math.max(...xs) - 572.3) < 0.1);
+  assert.ok(Math.abs(Math.min(...ys) + 1575.6) < 0.1 && Math.abs(Math.max(...ys) + 738.5) < 0.1);
+  // The west pane's turn is the same in "one" and "stacked" (its axis does not move).
+  assert.deepEqual(dBalconyGlassPoint(0, 'one', [1002.6, -1565, 0]), dBalconyGlassPoint(0, 'stacked', [1002.6, -1565, 0]));
+});
+
+test('glazing presentation with no source is inert', () => {
+  const glass = createDBalconyGlassPresentation(null, () => null);
+  assert.equal(glass.apply('stacked'), 0);
+  glass.dispose();
+  assert.equal(glass.mode, 'closed');
+});
