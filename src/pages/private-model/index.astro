@@ -354,6 +354,12 @@ const title = 'Private 3D viewer';
         text-align: left; font: inherit; font-size: 12px; line-height: 16px; overflow-wrap: anywhere;
       }
       .work-test-options :global(.toolbar-menu-label) { color: var(--viewer-stone-light); }
+      .work-test-options :global(.work-test-archive) { display: grid; gap: 5px; margin-top: 4px; }
+      .work-test-options :global(.work-test-archive > summary) {
+        cursor: pointer; padding: 6px 2px; font-size: 12px; color: var(--viewer-stone-light);
+        border-top: 1px solid var(--viewer-line);
+      }
+      .work-test-options :global(.work-test-archive[open]) { gap: 5px; }
 
       .work-test-filter {
         box-sizing: border-box;
@@ -2796,7 +2802,7 @@ const title = 'Private 3D viewer';
         type WorkTestCandidate,
       } from '../../scripts/privateModelWorkTest';
       import {
-        groupWorkTestCandidatesForPicker,
+        layoutWorkTestCandidatesForPicker,
         workTestCandidateMatchesFilter,
         workTestCandidateOptionText,
       } from '../../scripts/privateModelWorkTestPicker';
@@ -9215,27 +9221,38 @@ const title = 'Private 3D viewer';
 
       // Newest-first grouped options. The currently selected version always
       // stays in the list so a filter can never silently change the selection.
+      // Owner decision 30.12.2026: current default, rollback and the five latest
+      // versions are pinned on top; every other version sits in an "Arkisto"
+      // submenu (nothing removed, old links and ?workTest= routes keep working).
       const renderWorkTestOptions = (preferredId: string | null) => {
         const filter = workTestFilter.value;
-        const groups = groupWorkTestCandidatesForPicker(workTestCatalogList);
-        const ordered = groups.flatMap((group) => group.candidates);
+        const filtering = filter.trim().length > 0;
+        const layout = layoutWorkTestCandidatesForPicker(workTestCatalogList, DESKTOP_START_CANDIDATE_ID);
+        const ordered = [...layout.pinned, ...layout.archive].flatMap((group) => group.candidates);
         const keepId = preferredId && workTestCandidates.has(preferredId) ? preferredId : null;
         workTestSelect.replaceChildren();
         workTestOptions.replaceChildren();
         let shown = 0;
         let firstShownId: string | null = null;
+        let archiveShown = 0;
+        let archiveHasKeep = false;
+        const archivePanel = document.createElement('details');
+        archivePanel.className = 'work-test-archive';
+        const archiveSummary = document.createElement('summary');
+        archivePanel.append(archiveSummary);
 
-        for (const group of groups) {
+        const renderGroup = (group: { label: string; candidates: WorkTestCandidate[] }, archived: boolean) => {
           const visible = group.candidates.filter(
             (candidate) => candidate.id === keepId || workTestCandidateMatchesFilter(candidate, filter),
           );
-          if (visible.length === 0) continue;
+          if (visible.length === 0) return;
           const optgroup = document.createElement('optgroup');
-          optgroup.label = group.label;
+          optgroup.label = archived && layout.pinned.length > 0 ? `Arkisto · ${group.label}` : group.label;
           const groupLabel = document.createElement('div');
           groupLabel.className = 'toolbar-menu-label';
           groupLabel.textContent = group.label;
-          workTestOptions.append(groupLabel);
+          const panelTarget = archived && layout.pinned.length > 0 ? archivePanel : workTestOptions;
+          panelTarget.append(groupLabel);
           for (const candidate of visible) {
             const option = document.createElement('option');
             option.value = candidate.id;
@@ -9247,19 +9264,35 @@ const title = 'Private 3D viewer';
             action.dataset.workTestCandidate = candidate.id;
             action.textContent = option.textContent;
             action.title = candidate.label;
-            workTestOptions.append(action);
+            panelTarget.append(action);
             if (!firstShownId) firstShownId = candidate.id;
-            if (candidate.id !== keepId || workTestCandidateMatchesFilter(candidate, filter)) shown += 1;
+            const matches = candidate.id !== keepId || workTestCandidateMatchesFilter(candidate, filter);
+            if (matches) shown += 1;
+            if (panelTarget === archivePanel) {
+              if (matches) archiveShown += 1;
+              if (candidate.id === keepId) archiveHasKeep = true;
+            }
           }
           workTestSelect.append(optgroup);
+        };
+
+        for (const group of layout.pinned) renderGroup(group, false);
+        for (const group of layout.archive) renderGroup(group, true);
+
+        if (archivePanel.childElementCount > 1) {
+          archiveSummary.textContent = `Arkisto (${archiveShown} versiota)`;
+          archivePanel.open = filtering || archiveHasKeep;
+          workTestOptions.append(archivePanel);
         }
 
         if (!firstShownId) workTestOptions.textContent = 'Ei suodatusta vastaavia versioita.';
         const total = ordered.length;
-        workTestCount.textContent = filter.trim()
+        workTestCount.textContent = filtering
           ? `${shown} / ${total} versiota vastaa suodatusta`
           : `${total} versiota, uusin ensin`;
         canvas.dataset.workTestVisibleCount = String(shown);
+        canvas.dataset.workTestPinnedCount = String(layout.pinned.reduce((sum, group) => sum + group.candidates.length, 0));
+        canvas.dataset.workTestArchiveCount = String(layout.archive.reduce((sum, group) => sum + group.candidates.length, 0));
 
         const nextId = keepId ?? firstShownId ?? ordered[0]?.id ?? '';
         workTestSelect.value = nextId;

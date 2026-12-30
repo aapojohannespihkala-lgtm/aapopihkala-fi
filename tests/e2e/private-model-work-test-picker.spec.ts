@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  c80SeriesKey,
   groupWorkTestCandidatesForPicker,
+  layoutWorkTestCandidatesForPicker,
   workTestCandidateLabelDate,
   workTestCandidateMatchesFilter,
   workTestCandidateOptionText,
@@ -108,6 +110,33 @@ test('WORK_TEST picker helpers parse dates, shorten auto labels and filter by al
   expect(workTestCandidateMatchesFilter(catalog[4], 'd1f   themo')).toBe(true);
   expect(workTestCandidateMatchesFilter(catalog[4], 'd1f salaojat')).toBe(false);
   expect(workTestCandidateMatchesFilter(catalog[4], '  ')).toBe(true);
+});
+
+test('WORK_TEST picker pins current, rollback and five latest C80 R versions and archives the rest', () => {
+  const series = ['r188z', 'r189a', 'r189t', 'r189u', 'r189v', 'r189w', 'r189x', 'r189y', 'r189z', 'r120l', 'r113']
+    .map((tag) => candidate(`c80-${tag}-abcd1234-work-test`, `C80 ${tag.toUpperCase()} - WORK_TEST/HOST_HOLD`));
+  // Registration order is not version order: an older series entry is registered last.
+  const big = [...catalog, ...series, candidate('c80-r35-old-work-test', 'C80 R35 - WORK_TEST')];
+  expect(c80SeriesKey('c80-r189z-cb23eec5-x')).toBeGreaterThan(c80SeriesKey('c80-r189y-efa17a35-x')!);
+  expect(c80SeriesKey('c80-r113l-x')).toBeGreaterThan(c80SeriesKey('c80-r113-x')!);
+  expect(c80SeriesKey('auto-x')).toBeNull();
+
+  const layout = layoutWorkTestCandidatesForPicker(big, 'c80-r189y-abcd1234-work-test');
+  expect(layout.pinned.map((group) => group.label)).toEqual(['Nykyinen oletus', 'Palautusversio', 'Viimeisimmät']);
+  expect(layout.pinned.map((group) => group.candidates.map((item) => item.id.split('-')[1]))).toEqual([
+    ['r189y'],
+    ['r189x'],
+    ['r189z', 'r189w', 'r189v', 'r189u', 'r189t'],
+  ]);
+  const archived = layout.archive.flatMap((group) => group.candidates);
+  expect(archived.length + 7).toBe(big.length);
+  expect(new Set([...layout.pinned.flatMap((group) => group.candidates), ...archived].map((item) => item.id)).size)
+    .toBe(big.length);
+
+  // Small catalogs and catalogs without the C80 R series stay flat.
+  expect(layoutWorkTestCandidatesForPicker(catalog, null).pinned).toEqual([]);
+  expect(layoutWorkTestCandidatesForPicker([...catalog, ...catalog.map((item) => ({ ...item, id: `${item.id}-b` }))], null).pinned)
+    .toEqual([]);
 });
 
 test('selection dimensions use YLIS-G1-LOCAL axes from viewer world bounds', () => {
