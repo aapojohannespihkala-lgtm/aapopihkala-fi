@@ -468,4 +468,43 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-manage=yes][data-header-preview="a"] .heading .shuffle-control{grid-row:1;grid-column:2;}
     .cinema[data-manage=yes][data-header-preview="a"] .heading .utility-panel{grid-row:1;grid-column:3;}
   }
+  /* Owner 30.12.2026 22.51: approved visual direction M2 "Arkisto" (design round 1).
+     The site's blue-grey palette, rectangular cards with a hairline, line tabs.
+     Unchanged: poster proportions, IMDb/List bookmarks, ♡ Gizmo, arrows, one-row desktop
+     header, the approved phone layout and every list function. Iterative: adjust here. */
+  html,body{background:#202a34;}
+  .cinema .control-tabs{box-shadow:inset 0 -1px 0 #46535d;}
+  .cinema .control-tabs button,
+  .cinema[data-manage=yes][data-header-preview] .control-tabs button{border:0!important;border-radius:0!important;background:transparent!important;color:#9eabb2!important;box-shadow:inset 0 -2px 0 transparent;padding:6px 8px!important;}
+  .cinema .control-tabs button[aria-pressed=true],
+  .cinema[data-manage=yes][data-header-preview] .control-tabs button[aria-pressed=true]{color:#f1f4f5!important;box-shadow:inset 0 -2px 0 #c4cdd2;}
+  .cinema .shuffle-control,.cinema .utility-panel>summary,.cinema .filter-panel>summary{border-radius:0;background:#1b242d;border-color:#46535d;}
+  .cinema .recommendation-heading{border-top-color:#46535d;}
+  .cinema .recommendation-count{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#9eabb2;}
+  .cinema .intro{color:#9eabb2;}
+  .cinema .film,.cinema .films li.has-actions .film,.cinema .films>li.has-actions .film{border-radius:0;background:#1b242d;border:1px solid #46535d;}
+  .cinema .film:hover{background:#222d37;border-color:#64727c;}
+  .cinema .card-actions{background:#1b242d;border:1px solid #46535d;border-top-color:#2b3640;border-radius:0;}
+  .cinema .gizmo-footer{background:#1b242d;border:1px solid #46535d;border-top-color:#2b3640;border-radius:0;}
+  .cinema .metadata{color:#9eabb2;}
+  .cinema .movie-bookmark,.cinema .bookmark-imdb,.cinema .bookmark-shortlist{border-radius:0;}
+  .cinema .recommendation-arrow{border-radius:0;background:rgba(27,36,45,.9);border-color:#64727c;}
+  .cinema .control-search{border-radius:0;background:#1b242d;border:1px solid #46535d;color:#f1f4f5;}
+  .cinema select,.cinema .utility-menu,.cinema .filter-options,.cinema .filter-options select,.cinema .filter-options input,.cinema .import-panel,.cinema .card-menu,.cinema .films li .card-menu .gizmo-card-panel,.cinema dialog{border-radius:0;}
+  .cinema .utility-menu,.cinema .filter-options{background:#1b242d;border-color:#46535d;}
+  @media(max-width:700px){
+    .cinema .card-actions,.cinema .gizmo-footer{background:transparent;border:0;}
+  }
+  /* Gizmo list on a short desktop screen: full posters, one title and one metadata line,
+     and as many columns as needed for the first row to fit (set by fitListGrid). */
+  @media(min-width:701px){
+    .cinema[data-manage=yes] .films[data-list-short="true"]{grid-template-columns:repeat(var(--list-columns,5),minmax(0,1fr));}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info{min-height:0;padding:6px 9px 4px;gap:2px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info h2{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .metadata{flex-wrap:nowrap;overflow:hidden;font-size:12px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-chip{display:none;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer,
+    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .text-action,
+    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .card-menu>summary{min-height:30px;}
+  }
 </style>

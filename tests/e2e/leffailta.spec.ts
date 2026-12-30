@@ -651,6 +651,24 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   await expectCenteredArrow(page.getByRole('button',{name:'Previous Shortlist',exact:true}),42,58,24);
   await page.getByRole('button',{name:'Previous Shortlist',exact:true}).click();
   expect(await ids(short)).toEqual(first);
+  // The Gizmo list follows the same rule: its first row of full posters fits the first screen.
+  await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
+  const gizmoGrid=page.locator('#movie-grid');
+  await expect(gizmoGrid).toHaveAttribute('data-list-short','true');
+  await expect(gizmoGrid.locator('.gizmo-card').first()).toBeVisible();
+  const gizmoProof=await page.evaluate(()=>{
+    const items=[...document.querySelectorAll<HTMLElement>('#movie-grid > li.gizmo-card')];
+    const top=items[0].getBoundingClientRect().top;
+    const row=items.filter(n=>Math.abs(n.getBoundingClientRect().top-top)<2);
+    const art=row.map(n=>n.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
+    return {count:row.length,bottom:Math.max(...row.map(n=>n.getBoundingClientRect().bottom)),ratios:art.map(b=>b.width/b.height),posterHeight:Math.min(...art.map(b=>b.height)),viewHeight:innerHeight};
+  });
+  expect(gizmoProof.bottom).toBeLessThanOrEqual(gizmoProof.viewHeight);
+  for(const ratio of gizmoProof.ratios)expect(ratio).toBeCloseTo(592/841,2);
+  expect(gizmoProof.posterHeight).toBeGreaterThan(180);
+  await page.screenshot({path:'test-results/movies-gizmo-1120x465.png'});
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await expect(gizmoGrid).not.toHaveAttribute('data-list-short','true');
   await page.setViewportSize({width:1360,height:936});
   await expect(watch).toHaveCount(5);
   const art=(await watch.first().locator('.artwork').boundingBox())!;
