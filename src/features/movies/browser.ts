@@ -62,6 +62,18 @@ export function initializeMovies(){
   if(!found)return;
   const root=found;
   const manage=root.dataset.manage==='yes';
+  // Owner-only layout previews. The canonical URL remains unchanged and both
+  // alternatives reuse the authenticated library, with no new API or route.
+  const headerPreview=manage?new URLSearchParams(location.search).get('header'):null;
+  if(headerPreview==='a'||headerPreview==='b'){
+    root.dataset.headerPreview=headerPreview;
+    if(headerPreview==='a'){
+      const tabs=root.querySelector<HTMLElement>('.control-tabs');
+      const heading=root.querySelector<HTMLElement>('.heading');
+      const shuffle=heading?.querySelector('.shuffle-control');
+      if(tabs&&heading&&shuffle)heading.insertBefore(tabs,shuffle);
+    }
+  }
   const api=manage?'/current/movies/manage/api/library':'/api/current/movies';
   const gizmoApi='/current/movies/manage/api/gizmo';
   const grid=root.querySelector<HTMLUListElement>('#movie-grid')!;
