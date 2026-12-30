@@ -308,6 +308,13 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-manage=yes] .recommendation-grid[data-compact="true"] .film-info{padding:7px 8px;gap:4px;}
     .recommendation-grid[data-compact="true"] .film-info h2{font-size:13px;line-height:1.16;}
     .recommendation-grid[data-compact="true"] .metadata{font-size:11px;gap:3px;}
+    /* Short desktop screen: one title line and one metadata line under the full poster. */
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info{min-height:0;padding:6px 9px 4px;gap:2px;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info h2{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .metadata{flex-wrap:nowrap;overflow:hidden;font-size:12px;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .gizmo-chip{display:none;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .card-actions{padding:0 8px 2px;}
+    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .text-action{min-height:30px;padding:3px 4px;}
   }
   .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}

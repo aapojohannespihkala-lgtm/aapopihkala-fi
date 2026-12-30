@@ -186,7 +186,7 @@ test('Suggestions opens first; reload remembers the active tab and reshuffles on
   expect(writes).toBe(0);
 });
 
-test('Header B is the default and A remains a separate comparison',async({page})=>{
+test('Header A (one row) is the default and B remains a separate comparison',async({page})=>{
   const catalog=initialCatalog();
   await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'version'}}));
   await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
@@ -194,7 +194,7 @@ test('Header B is the default and A remains a separate comparison',async({page})
   const header=page.locator('.heading'),tabs=page.locator('.control-tabs'),root=page.locator('.cinema');
   await page.goto('/current/movies/manage/');
   await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
-  await expect(root).toHaveAttribute('data-header-preview','b');
+  await expect(root).toHaveAttribute('data-header-preview','a');
   const defaultTop=(await page.locator('#movie-grid').boundingBox())!.y;
   await page.goto('/current/movies/manage/?header=a');
   await expect(root).toHaveAttribute('data-header-preview','a');
@@ -212,14 +212,17 @@ test('Header B is the default and A remains a separate comparison',async({page})
   await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
   const bTop=(await page.locator('#movie-grid').boundingBox())!.y;
   expect((await tabs.boundingBox())!.y).toBeGreaterThan((await header.locator('h1').boundingBox())!.y);
-  expect(aTop).toBeLessThan(bTop);expect(bTop).toBeCloseTo(defaultTop,0);
+  expect(aTop).toBeLessThan(bTop);expect(aTop).toBeCloseTo(defaultTop,0);
   await page.goto('/current/movies/manage/?header=a');
   await page.setViewportSize({width:390,height:844});
   await expect(tabs).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.goto('/current/movies/manage/');
+  await page.goto('/current/movies/manage/?header=b');
   await expect(root).toHaveAttribute('data-header-preview','b');
   await expect(page.locator('.controls .control-tabs')).toBeVisible();
+  await page.goto('/current/movies/manage/');
+  await expect(root).toHaveAttribute('data-header-preview','a');
+  await expect(header.locator('.control-tabs')).toBeVisible();
 });
 
 test('CSV import ignores private notes and ratings and preserves owner decisions',()=>{
@@ -593,9 +596,11 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   await page.goto('/current/movies/manage/');
   const watch=page.locator('li[data-recommendation-row="watchlist"]'),short=page.locator('li[data-recommendation-row="shortlist"]');
   await expect(watch.first()).toBeVisible();await expect(short.first()).toBeVisible();
-  const size=await watch.count();expect(size).toBeGreaterThanOrEqual(6);expect(size).toBeLessThanOrEqual(10);
+  // Large posters: one title and one metadata line keep the row at five or six cards.
+  const size=await watch.count();expect(size).toBeGreaterThanOrEqual(5);expect(size).toBeLessThanOrEqual(6);
   expect(await short.count()).toBe(Math.min(size,15));
-  await expect(page.locator('.cinema')).toHaveAttribute('data-header-preview','b');
+  await expect(page.locator('.cinema')).toHaveAttribute('data-header-preview','a');
+  await expect(page.locator('#movie-grid')).toHaveAttribute('data-short','true');
   const ids=(loc:typeof short)=>loc.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   const first=await ids(short),watchFirst=await ids(watch);
   expect(first.every(id=>catalog.movies.some(m=>m.id===id&&m.status==='shortlist'))).toBe(true);
@@ -604,11 +609,12 @@ test('Short desktop preserves full width, portrait proportions, header B and com
     const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row="watchlist"]')];
     const g=grid.getBoundingClientRect();
     const images=cards.map(c=>c.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
-    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
+    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
   });
   expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
   expect(proof.bottom).toBeLessThanOrEqual(proof.viewHeight);
   for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
+  expect(proof.posterHeight).toBeGreaterThan(230);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await page.screenshot({path:'test-results/movies-1120x465.png'});
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
