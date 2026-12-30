@@ -495,7 +495,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   @media(max-width:700px){
     .cinema .card-actions,.cinema .gizmo-footer{background:transparent;border:0;}
   }
-  /* Gizmo list on a short desktop screen: full posters, one title and one metadata line,
+  /* Watchlist, Shortlist and Gizmo lists on a short desktop screen: full posters, one title and one metadata line,
      and as many columns as needed for the first row to fit (set by fitListGrid). */
   @media(min-width:701px){
     .cinema[data-manage=yes] .films[data-list-short="true"]{grid-template-columns:repeat(var(--list-columns,5),minmax(0,1fr));}
@@ -506,5 +506,11 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer,
     .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .text-action,
     .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .card-menu>summary{min-height:30px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .card-actions{padding:0 8px 2px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .card-actions .text-action{min-height:28px;padding:2px 4px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:7px;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info h2{flex:0 0 100%;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .entry-type{flex:0 0 auto;white-space:nowrap;}
+    .cinema[data-manage=yes] .films[data-list-short="true"] .metadata{flex:1 1 0;min-width:0;margin-top:0;}
   }
 </style>

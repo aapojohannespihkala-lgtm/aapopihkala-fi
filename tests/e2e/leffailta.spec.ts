@@ -670,6 +670,21 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   for(const ratio of gizmoProof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(gizmoProof.posterHeight).toBeGreaterThan(180);
   await page.screenshot({path:'test-results/movies-gizmo-1120x465.png'});
+  for(const tab of ['Watchlist','Shortlist']){
+    await page.getByRole('button',{name:tab,exact:true}).click();
+    await expect(gizmoGrid).toHaveAttribute('data-list-short','true');
+    await expect(gizmoGrid.locator('li .film').first()).toBeVisible();
+    const listProof=await page.evaluate(()=>{
+      const items=[...document.querySelectorAll<HTMLElement>('#movie-grid > li')].filter(n=>n.querySelector('.film'));
+      const top=items[0].getBoundingClientRect().top;
+      const row=items.filter(n=>Math.abs(n.getBoundingClientRect().top-top)<2);
+      const art=row.map(n=>n.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
+      return {bottom:Math.max(...row.map(n=>n.getBoundingClientRect().bottom)),ratios:art.map(b=>b.width/b.height),posterHeight:Math.min(...art.map(b=>b.height)),viewHeight:innerHeight};
+    });
+    expect(listProof.bottom).toBeLessThanOrEqual(listProof.viewHeight);
+    for(const ratio of listProof.ratios)expect(ratio).toBeCloseTo(592/841,2);
+    expect(listProof.posterHeight).toBeGreaterThan(180);
+  }
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   await expect(gizmoGrid).not.toHaveAttribute('data-list-short','true');
   await page.setViewportSize({width:1360,height:936});

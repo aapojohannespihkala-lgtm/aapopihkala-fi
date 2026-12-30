@@ -114,10 +114,11 @@ export function initializeMovies(){
     }
     return recommendationColumns;
   }
-  // Owner 30.12.2026: on a short desktop screen the Gizmo list must not cut its first row
-  // either. Same rule as Suggestions: full posters, more columns rather than smaller art.
+  // Owner 30.12.2026: on a short desktop screen the Watchlist, Shortlist and Gizmo lists must
+  // not cut their first row either. Same rule as Suggestions: full posters, more columns rather than smaller art.
+  function listFitView(){return view==='gizmo'||view==='library'||view==='shortlist';}
   function fitListGrid(){
-    const on=manage&&view==='gizmo'&&shortDesktop();
+    const on=manage&&listFitView()&&shortDesktop();
     if(!on){delete grid.dataset.listShort;grid.style.removeProperty('--list-columns');return;}
     grid.dataset.listShort='true';
     const firstRowBottom=()=>{
@@ -366,7 +367,7 @@ export function initializeMovies(){
     const suggestions=manage&&view==='suggested';
     grid.classList.toggle('recommendation-grid',suggestions);
     if(!suggestions||window.innerWidth<=700){grid.style.removeProperty('--recommendation-columns');delete grid.dataset.compact;delete grid.dataset.short;}
-    if(view!=='gizmo'){delete grid.dataset.listShort;grid.style.removeProperty('--list-columns');}
+    if(!listFitView()){delete grid.dataset.listShort;grid.style.removeProperty('--list-columns');}
     if(suggestions){
       // Stable session rosters; only the page size depends on the window.
       const eligibleIds=new Set(eligible.map(m=>m.id));
@@ -452,6 +453,7 @@ export function initializeMovies(){
       grid.replaceChildren(...displayed.map((m,i)=>card(m,i)));
       if(!filtered.length)grid.append(el('li','placeholder',view==='imdb-queue'?'No pending IMDb Watchlist requests.':'No titles in this view.'));
       if(more)more.hidden=random||filtered.length<=limit;
+      fitListGrid();
     }
     const queueCount=movies.filter(m=>m.imdbWatchlist==='queued').length;
     const badge=root.querySelector<HTMLElement>('#queue-badge');if(badge){badge.hidden=queueCount===0;badge.textContent=queueCount?'('+queueCount+')':'';}
@@ -586,9 +588,9 @@ export function initializeMovies(){
   order.addEventListener('change',()=>{limit=48;render()});
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));
-  window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||view==='suggested')render();else if(view==='gizmo')fitListGrid();});
+  window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||view==='suggested')render();else if(listFitView())fitListGrid();});
   // Fonts and late page assets change the card text height after the first fit: fit the row again.
-  const refitSuggestions=()=>{if(view==='suggested')render();else if(view==='gizmo')fitListGrid();};
+  const refitSuggestions=()=>{if(view==='suggested')render();else if(listFitView())fitListGrid();};
   document.fonts?.ready?.then(refitSuggestions).catch(()=>{});
   window.addEventListener('load',refitSuggestions,{once:true});
   // A status line or panel above the grid that appears or disappears after the fit
