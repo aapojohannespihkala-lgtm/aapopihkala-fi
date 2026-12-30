@@ -62,9 +62,11 @@ export function initializeMovies(){
   if(!found)return;
   const root=found;
   const manage=root.dataset.manage==='yes';
-  // The owner selected the compact two-row header (B). Keep A available only
-  // as an explicit comparison URL; neither layout changes the API or data.
-  const headerPreview=manage?(new URLSearchParams(location.search).get('header')==='a'?'a':'b'):null;
+  // Owner 30.12.2026 21.28: one header row, title first and then the buttons (A).
+  // B (title on its own row) stays only as an explicit comparison URL.
+  // A phone keeps its original two-row chrome unless A is asked for explicitly.
+  const headerParam=new URLSearchParams(location.search).get('header');
+  const headerPreview=manage?(headerParam==='b'?'b':headerParam==='a'||window.innerWidth>700?'a':'b'):null;
   if(headerPreview==='a'||headerPreview==='b'){
     root.dataset.headerPreview=headerPreview;
     if(headerPreview==='a'){
@@ -96,13 +98,17 @@ export function initializeMovies(){
   // short wide viewport may use more columns so full portrait cards fit.
   function baseRecommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
   let recommendationViewport='',recommendationColumns=baseRecommendationSize();
+  // Owner 30.12.2026: keep the large poster on a short desktop screen. There the
+  // text block under the poster is one title line and one metadata line, so the
+  // whole card fits in the first screen with as few columns as possible.
+  function shortDesktop(){return window.innerWidth>700&&window.innerHeight<760;}
   function recommendationSize(){
     if(window.innerWidth<=700)return 6;
     const viewport=window.innerWidth+'x'+window.innerHeight;
     if(recommendationViewport!==viewport){
       recommendationViewport=viewport;
       const top=grid.getBoundingClientRect().top+window.scrollY;
-      const space=Math.max(100,window.innerHeight-top-48-142);
+      const space=Math.max(100,window.innerHeight-top-48-(shortDesktop()?84:142));
       const targetWidth=Math.max(104,space*592/841);
       recommendationColumns=Math.min(12,Math.max(baseRecommendationSize(),Math.ceil((grid.clientWidth+16)/(targetWidth+16))));
     }
@@ -161,7 +167,7 @@ export function initializeMovies(){
       image.loading=index<4?'eager':'lazy';image.decoding='async';image.referrerPolicy='no-referrer';
       image.addEventListener('error',placeholder,{once:true});image.src=movie.poster;art.append(image);
     }else placeholder();
-    const info=el('div','film-info');info.append(el('h2','',title));
+    const info=el('div','film-info');const name=el('h2','',title);name.title=title;info.append(name);
     if(manage&&movie.type!=='Movie')info.append(el('div','entry-type',movie.type));
     const gizmo=manage?gizmos.find(g=>g.id===movie.id&&g.feedback!=='rejected'):undefined;
     if(gizmo&&showPersonalText)info.append(el('span','gizmo-chip',(gizmo.feedback==='favorite'?'♥':'♡')+' Gizmo'));
@@ -335,7 +341,7 @@ export function initializeMovies(){
     if(queueHelp)queueHelp.hidden=view!=='imdb-queue';
     const suggestions=manage&&view==='suggested';
     grid.classList.toggle('recommendation-grid',suggestions);
-    if(!suggestions||window.innerWidth<=700){grid.style.removeProperty('--recommendation-columns');delete grid.dataset.compact;}
+    if(!suggestions||window.innerWidth<=700){grid.style.removeProperty('--recommendation-columns');delete grid.dataset.compact;delete grid.dataset.short;}
     if(suggestions){
       // Stable session rosters; only the page size depends on the window.
       const eligibleIds=new Set(eligible.map(m=>m.id));
@@ -351,6 +357,7 @@ export function initializeMovies(){
         if(window.innerWidth>700){
           grid.style.setProperty('--recommendation-columns',String(size));
           grid.dataset.compact=String(size>baseRecommendationSize());
+          grid.dataset.short=String(shortDesktop());
         }
         const watchlistRow=recommendationRow('watchlist','Top Picks from Your Watchlist',watchlist,size,(m,i)=>card(m,i));
         const discoveryRow=recommendationRow('discovery','Top Picks',discoveries,size,(m,i)=>card(m,i));
@@ -375,10 +382,10 @@ export function initializeMovies(){
         for(let attempt=0;attempt<7;attempt++){
           const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row]')];
           const first=cards[0];if(!first)break;
-          const heading=grid.querySelector<HTMLElement>('.recommendation-heading');
-          const rowTop=grid.getBoundingClientRect().top+window.scrollY+(heading?.getBoundingClientRect().height??24)+16;
-          const tallest=Math.max(...cards.map(m=>m.getBoundingClientRect().height));
-          if(rowTop+tallest<=window.innerHeight-6||size>=12||grid.clientWidth/(size+1)<99)break;
+          // Measure the real bottom of the first row (page coordinates) against the first screen.
+          const firstRow=cards.filter(m=>m.dataset.recommendationRow===first.dataset.recommendationRow);
+          const bottom=Math.max(...firstRow.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
+          if(bottom<=window.innerHeight-2||size>=12||grid.clientWidth/(size+1)<99)break;
           size++;drawRows(size);
         }
         recommendationColumns=size;
