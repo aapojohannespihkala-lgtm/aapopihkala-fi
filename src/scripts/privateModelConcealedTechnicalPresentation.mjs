@@ -380,6 +380,8 @@ export const R189W_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 
 // R189x: same network roots and ids as R189w (R189W_ELECTRICAL_NETWORK_ROOTS covers both).
 
+// R189y: same network roots and ids as R189w/R189x (R189W_ELECTRICAL_NETWORK_ROOTS covers all three).
+
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
 // The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
