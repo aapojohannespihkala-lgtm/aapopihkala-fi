@@ -62,9 +62,9 @@ export function initializeMovies(){
   if(!found)return;
   const root=found;
   const manage=root.dataset.manage==='yes';
-  // Owner-only layout previews. The canonical URL remains unchanged and both
-  // alternatives reuse the authenticated library, with no new API or route.
-  const headerPreview=manage?new URLSearchParams(location.search).get('header'):null;
+  // The owner selected the compact two-row header (B). Keep A available only
+  // as an explicit comparison URL; neither layout changes the API or data.
+  const headerPreview=manage?(new URLSearchParams(location.search).get('header')==='a'?'a':'b'):null;
   if(headerPreview==='a'||headerPreview==='b'){
     root.dataset.headerPreview=headerPreview;
     if(headerPreview==='a'){
