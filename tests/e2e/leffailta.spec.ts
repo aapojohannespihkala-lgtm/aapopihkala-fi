@@ -334,12 +334,12 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   await expect(page.locator('[data-recommendation-group="discovery"] h2')).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
-  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
+  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeHidden();
   await expect(page.locator('.control-tabs button')).toHaveText(['Suggestions','Watchlist','Shortlist','♡ Gizmo']);
   expect(new Set(await page.locator('.control-tabs button').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
-  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
+  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -358,7 +358,7 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   await expect(page.locator('#movie-filters')).not.toHaveAttribute('open','');
   await expect(page.getByRole('button',{name:'Watchlist',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  expect(await order()).toEqual(['discovery','tt91001002','watchlist','tt91001001']);
+  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
 });
 
 test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
@@ -458,7 +458,7 @@ test('Two labeled corner bookmarks replace bulky card actions and poster editor'
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('Newest six discoveries expand and collapse independently of Watchlist sort',async({page})=>{
+test('Newest discoveries page independently with five desktop cards and six mobile cards',async({page})=>{
   const rows=Array.from({length:9},(_,i)=>({id:'tt9100200'+i,title:'Discovery '+i,year:2000,rating:9-i/10,type:'Movie',runtime:100}));
   let catalog=mergeImport(initialCatalog(),rows,'discovery')!;
   catalog=mergeImport(catalog,[{id:'tt91003001',title:'Watchlist suggestion',rating:10}],'suggested')!;
@@ -479,14 +479,31 @@ test('Newest six discoveries expand and collapse independently of Watchlist sort
   await expect(page.locator('#movie-filters')).toBeHidden();
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
-  await page.getByRole('button',{name:'Show all 9 Top Picks',exact:true}).click();
-  await expect(picks).toHaveCount(9);
-  await page.getByRole('button',{name:'Show latest 6 Top Picks',exact:true}).click();
+  await page.getByRole('button',{name:'Next Top Picks',exact:true}).click();
+  await expect(picks).toHaveCount(3);
+  expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(6));
+  await page.getByRole('button',{name:'Previous Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(6);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({width:1600,height:1000});
+  await expect(picks).toHaveCount(5);
+  const first=await ids();
+  expect(first).toEqual(rows.map(m=>m.id).reverse().slice(0,5));
+  const tops=await picks.evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  const watchIds=()=>page.locator('li[data-origin="watchlist"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  const before=await watchIds();
+  await page.getByRole('button',{name:'Next Top Picks',exact:true}).click();
+  await expect(picks).toHaveCount(4);
+  expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(5));
+  expect(await watchIds()).toEqual(before);
+  await expect(page.getByRole('button',{name:'Next Top Picks',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Previous Top Picks',exact:true}).click();
+  expect(await ids()).toEqual(first);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1600);
 });
 
-test('Watchlist picks draw six from the entire eligible movie library and refresh without repeats',async({page})=>{
+test('Watchlist picks draw a paged roster from the entire eligible movie library and refresh without repeats',async({page})=>{
   const movies:Movie[]=Array.from({length:42},(_,i)=>({
     id:'tt'+String(91100000+i),title:'Eligible '+i,year:2000,rating:7.8,runtime:95,type:'Movie',genres:['Comedy','Animation','Mystery','Drama'][i%4],poster:null,
     status:i===0?'suggested':'library'
@@ -512,6 +529,11 @@ test('Watchlist picks draw six from the entire eligible movie library and refres
   await expect(picks.first().getByRole('button',{name:/Dismiss/})).toBeVisible();
   expect(new Set(first).size).toBe(6);
   await expect(page.locator('#movie-filters')).toBeHidden();
+  expect(await ids()).toEqual(first);
+  await page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true}).click();
+  await expect(picks).toHaveCount(6);
+  expect((await ids()).every(id=>!first.includes(id))).toBe(true);
+  await page.getByRole('button',{name:'Previous Top Picks from Your Watchlist',exact:true}).click();
   expect(await ids()).toEqual(first);
   await page.reload();
   await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
