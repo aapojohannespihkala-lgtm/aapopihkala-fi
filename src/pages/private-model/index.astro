@@ -15516,9 +15516,9 @@ const title = 'Private 3D viewer';
               canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
             }
             dDoorPoseChanged();
-            const cabinetSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt, D_CABINET_POSE_SPECS);
+            const cabinetSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt, D_CABINET_POSE_SPECS as any);
             if (cabinetSource) {
-              dCabinets = createDDoorPosePresentation(cabinetSource, dCabinetModes);
+              dCabinets = createDDoorPosePresentation(cabinetSource, dCabinetModes as any);
               dCabinets.apply(dCabinetMode === 'open' ? 'open' : 'model');
               canvas.dataset.dCabinets = `${dCabinetMode}:${dCabinets.doorCount}`;
             }
