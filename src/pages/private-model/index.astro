@@ -16984,8 +16984,18 @@ const title = 'Private 3D viewer';
               const p = presentation(), door = p?.door(key);
               if (!p || !door) return null;
               const handle = kind === 'cabinet' ? door.objects[1] : door.objects.find((object: any) => /LEVER_SIDE_P|HANDLE|KAHVA/i.test(String(object?.name ?? '')));
-              if (handle) { const box = leafWorldBox(handle); if (!box.isEmpty()) return box.getCenter(new THREE.Vector3()); }
-              return p.root ? leafHandlePoint(p.root, door.spec.axis, door.objects[0]) : null;
+              let point: THREE.Vector3 | null = null;
+              if (handle) { const box = leafWorldBox(handle); if (!box.isEmpty()) point = box.getCenter(new THREE.Vector3()); }
+              if (!point) point = p.root ? leafHandlePoint(p.root, door.spec.axis, door.objects[0]) : null;
+              if (!point) return null;
+              // A handle on the far face of the leaf: offer the ring on the camera's side (mirror through the leaf).
+              const leaf = leafWorldBox(door.objects[0]);
+              if (!leaf.isEmpty()) {
+                const size = leaf.getSize(new THREE.Vector3()), centre = leaf.getCenter(new THREE.Vector3());
+                const axis = size.x < size.z ? 'x' : 'z';
+                if ((point[axis] - centre[axis]) * (camera.position[axis] - centre[axis]) < 0) point[axis] = 2 * centre[axis] - point[axis];
+              }
+              return point;
             },
             act: () => {
               const p = presentation(), door = p?.door(key);
