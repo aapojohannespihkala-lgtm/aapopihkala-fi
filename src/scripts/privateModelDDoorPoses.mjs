@@ -179,6 +179,8 @@ export function createDDoorPosePresentation(resolved, modes = D_DOOR_POSE_MODES)
     get mode() { return mode; },
     get doorCount() { return resolved?.doors.length ?? 0; },
     get doorKeys() { return resolved?.doors.map(door => door.spec.key) ?? []; },
+    /** Scene root the G1 axes are measured in. */
+    get root() { return resolved?.root ?? null; },
     apply,
     /** One door (spec and moving objects) of this view, or null. */
     door: key => resolved?.doors.find(item => item.spec.key === key) ?? null,
@@ -299,6 +301,9 @@ export function createDBalconyGlassPresentation(resolved, makePlane) {
   return {
     get mode() { return mode; },
     get paneCount() { return resolved?.panes.length ?? 0; },
+    /** Scene root and the pane objects (interaction ring point and occlusion). */
+    get root() { return resolved?.root ?? null; },
+    get objects() { return resolved?.panes ?? []; },
     apply,
     dispose() {
       restoreMaterials();
@@ -309,18 +314,14 @@ export function createDBalconyGlassPresentation(resolved, makePlane) {
   };
 }
 
-// Owner 31.12.2026 00.30, trial on one door: when the camera is close and the cursor is near the
-// handle, a small ring appears (as in a video game); clicking it opens or closes the door with a
-// short animation. Pure helpers; the viewer owns the overlay and the camera.
-export const D_DOOR_HANDLE_TRIAL = Object.freeze({
-  door: 'h4', handleName: 'D2F_ROOM4_LEVER_SIDE_P', maxDistanceM: 4.5, radiusPx: 56, durationMs: 450,
-});
+// Owner 31.12.2026 00.30/00.53: game-style interaction rings. A hollow ring marks an interactive
+// part (door, cabinet, balcony glazing) that the camera sees within reach; it fills under the
+// cursor and a click acts with a short animation. Pure helpers; the viewer owns the overlay.
+export const D_DOOR_HANDLE_TRIAL = Object.freeze({ maxDistanceM: 6, durationMs: 450 });
 
-/** Ring visible: handle in front of the camera, camera close enough, cursor near the handle. */
-export function dDoorHandleHotspotVisible({ handleX, handleY, pointerX, pointerY, distanceM, inFront },
-  trial = D_DOOR_HANDLE_TRIAL) {
-  if (!inFront || !(distanceM <= trial.maxDistanceM)) return false;
-  return Math.hypot(handleX - pointerX, handleY - pointerY) <= trial.radiusPx;
+/** Ring shown: the part is on screen in front of the camera and within reach. */
+export function dInteractionRingVisible({ distanceM, onScreen }, trial = D_DOOR_HANDLE_TRIAL) {
+  return !!onScreen && distanceM <= trial.maxDistanceM;
 }
 
 /** Click target: a closed door opens, anything else closes. */

@@ -1691,17 +1691,18 @@ const title = 'Private 3D viewer';
         box-shadow: none;
       }
       .viewer-shell .viewer-info { text-transform: uppercase; }
-      .viewer-shell .viewport :global(.door-handle-ring) {
-        position: absolute; z-index: 6; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0;
-        border: 2px solid rgba(241, 244, 245, 0.95); border-radius: 50%;
-        background: radial-gradient(circle, rgba(241, 244, 245, 0.95) 0 3px, rgba(27, 36, 45, 0.35) 4px);
-        box-shadow: 0 0 0 4px rgba(27, 36, 45, 0.35); cursor: pointer;
-        animation: door-handle-pulse 1.2s ease-in-out infinite;
+      /* Owner 31.12.2026 00.53: game-style rings - hollow when available, filled under the cursor. */
+      .viewer-shell .viewport :global(.interaction-rings) { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .viewer-shell .viewport :global(.interaction-ring) {
+        position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; pointer-events: auto;
+        border: 2px solid rgba(241, 244, 245, 0.95); border-radius: 50%; background: transparent;
+        box-shadow: 0 0 0 1px rgba(27, 36, 45, 0.55), inset 0 0 0 1px rgba(27, 36, 45, 0.55);
+        cursor: pointer; transition: background-color 120ms ease, transform 120ms ease;
       }
-      .viewer-shell .viewport :global(.door-handle-ring[hidden]) { display: none; }
-      .viewer-shell .viewport :global(.door-handle-ring:hover) { transform: scale(1.12); }
-      @keyframes door-handle-pulse { 50% { box-shadow: 0 0 0 7px rgba(241, 244, 245, 0.18); } }
-      @media (prefers-reduced-motion: reduce) { .viewer-shell .viewport :global(.door-handle-ring) { animation: none; } }
+      .viewer-shell .viewport :global(.interaction-ring[hidden]) { display: none; }
+      .viewer-shell .viewport :global(.interaction-ring:hover),
+      .viewer-shell .viewport :global(.interaction-ring:focus-visible) { background: rgba(241, 244, 245, 0.95); transform: scale(1.1); outline: none; }
+      @media (prefers-reduced-motion: reduce) { .viewer-shell .viewport :global(.interaction-ring) { transition: none; } }
 
       /* P2 Avoin: open preset panel, plain bold headings, no nested boxes. */
       #preset-menu .toolbar-menu-panel {
@@ -2941,7 +2942,7 @@ const title = 'Private 3D viewer';
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
-      import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dDoorHandleHotspotVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta } from '../../scripts/privateModelDDoorPoses.mjs';
+      import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dInteractionRingVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta } from '../../scripts/privateModelDDoorPoses.mjs';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
@@ -15296,8 +15297,10 @@ const title = 'Private 3D viewer';
       // Owner 30.12.2026 18.13: D door positions (model / all closed / all open), kept across views.
       let dDoorPoseMode: 'model' | 'closed' | 'open' | 'storage' = 'model';
       let dDoorPoses: ReturnType<typeof createDDoorPosePresentation> | null = null;
-      // Owner 31.12.2026 00.30 door handle trial: turn of the trial door set by its handle (null = menu pose).
-      let dDoorHandleDelta: number | null = null;
+      // Owner 31.12.2026 00.53 interaction rings: turns set by a ring click (cleared by the menu poses).
+      const dDoorTurns = new Map<string, number>();
+      const dCabinetTurns = new Map<string, number>();
+      let deskBalconyGlassStep: (() => void) | null = null;
       let dCabinetMode: 'closed' | 'open' = 'closed';
       let dCabinets: ReturnType<typeof createDDoorPosePresentation> | null = null;
       const dCabinetModes = Object.freeze(['model', 'open']);
@@ -15611,13 +15614,14 @@ const title = 'Private 3D viewer';
             if (doorSource) {
               dDoorPoses = createDDoorPosePresentation(doorSource);
               dDoorPoses.apply(dDoorPoseMode);
-              dDoorHandleDelta = null;
+              dDoorTurns.clear();
               canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
             }
             dDoorPoseChanged();
             const cabinetSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt, D_CABINET_POSE_SPECS as any);
             if (cabinetSource) {
               dCabinets = createDDoorPosePresentation(cabinetSource, dCabinetModes as any);
+              dCabinetTurns.clear();
               dCabinets.apply(dCabinetMode === 'open' ? 'open' : 'model');
               canvas.dataset.dCabinets = `${dCabinetMode}:${dCabinets.doorCount}`;
             }
@@ -16474,7 +16478,7 @@ const title = 'Private 3D viewer';
         deskDoorNote.setAttribute('aria-live', 'polite');
         const setDeskDoorPose = (mode: 'model' | 'closed' | 'open' | 'storage') => {
           dDoorPoseMode = mode;
-          dDoorHandleDelta = null;
+          dDoorTurns.clear();
           if (dDoorPoses) {
             const dFocusWasActive = deskDFocus.active;
             if (dFocusWasActive) deskDFocus.restore();
@@ -16493,6 +16497,7 @@ const title = 'Private 3D viewer';
         const deskGridCabinetButtons = new Map<string, HTMLButtonElement>();
         const setDeskCabinets = (mode: 'closed' | 'open') => {
           dCabinetMode = mode;
+          dCabinetTurns.clear();
           if (dCabinets) {
             const dFocusWasActive = deskDFocus.active;
             if (dFocusWasActive) deskDFocus.restore();
@@ -16530,6 +16535,7 @@ const title = 'Private 3D viewer';
           }
           dDoorPoseChanged();
         };
+        deskBalconyGlassStep = () => setDeskBalconyGlass(dBalconyGlassMode === 'closed' ? 'one' : dBalconyGlassMode === 'one' ? 'stacked' : 'closed');
         for (const pose of DESKTOP_BALCONY_GLASS_POSES) {
           const button = deskGridButton(pose.icon, pose.label, pose.short, () => setDeskBalconyGlass(pose.id as 'closed' | 'one' | 'stacked'));
           deskGridGlassButtons.set(pose.id, button);
@@ -16925,98 +16931,163 @@ const title = 'Private 3D viewer';
       clipPlaneEnabledInput.addEventListener('change', setHorizontalClippingState);
       clipPlaneHeightInput.addEventListener('input', setHorizontalClippingState);
 
-      // Owner 31.12.2026 00.30, trial on one door (H4): close to the door with the cursor near its
-      // handle a small ring appears; clicking it opens or closes the door with a short animation.
-      const doorHandleRing = document.createElement('button');
-      doorHandleRing.type = 'button';
-      doorHandleRing.className = 'door-handle-ring';
-      doorHandleRing.hidden = true;
-      doorHandleRing.setAttribute('aria-label', 'Avaa tai sulje H4:n ovi');
-      doorHandleRing.title = 'Avaa tai sulje ovi';
-      document.querySelector('.viewport')?.append(doorHandleRing);
-      let doorHandlePointer: { x: number; y: number } | null = null;
-      let doorHandleAnimating = false;
-      const doorHandleWorldPoint = () => {
-        const door = dDoorPoses?.door(D_DOOR_HANDLE_TRIAL.door);
-        const handle = door?.objects.find((object: any) => String(object?.name ?? '').startsWith(D_DOOR_HANDLE_TRIAL.handleName));
-        if (!door || !handle) return null;
-        handle.updateWorldMatrix(true, true);
-        const box = new THREE.Box3().setFromObject(handle);
-        return box.isEmpty() ? null : box.getCenter(new THREE.Vector3());
+      // Owner 31.12.2026 00.53: game-style interaction rings on every interactive part. A hollow ring
+      // marks a part the camera sees close by; over the ring it fills; a click acts (door/cabinet
+      // opens or closes with a short animation, the balcony glazing steps to its next pose).
+      type InteractionRing = { key: string; label: string; point: () => THREE.Vector3 | null; own: () => THREE.Object3D[]; act: () => void };
+      const ringLayer = document.createElement('div');
+      ringLayer.className = 'interaction-rings';
+      document.querySelector('.viewport')?.append(ringLayer);
+      const ringButtons = new Map<string, HTMLButtonElement>();
+      const ringOcclusion = new Map<string, { key: string; occluded: boolean }>();
+      const ringRay = new THREE.Raycaster();
+      const ringAnimating = new Set<string>();
+      const leafWorldBox = (object: THREE.Object3D) => { object.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(object); };
+      // Handle point of a turning leaf: 90 % of the way from the hinge axis to the far edge, 1.0 m above its foot.
+      const leafHandlePoint = (root: THREE.Object3D, axis: number[], leaf: THREE.Object3D) => {
+        const box = leafWorldBox(leaf);
+        if (box.isEmpty()) return null;
+        root.updateWorldMatrix(true, false);
+        const hinge = new THREE.Vector3(axis[0] / 1000, 0, -axis[1] / 1000).applyMatrix4(root.matrixWorld);
+        let far = hinge.clone(), best = -1;
+        for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z]) {
+          const d = Math.hypot(x - hinge.x, z - hinge.z);
+          if (d > best) { best = d; far = new THREE.Vector3(x, 0, z); }
+        }
+        return new THREE.Vector3(hinge.x + (far.x - hinge.x) * 0.9, box.min.y + 1.0, hinge.z + (far.z - hinge.z) * 0.9);
       };
-      // The ring is offered only for a handle the camera actually sees: the first rendered, opaque
-      // surface between the camera and the handle must be the door itself (walls hide it).
-      const doorHandleRay = new THREE.Raycaster();
-      let doorHandleOcclusion = { key: '', occluded: false };
-      const doorHandleOccluded = (point: THREE.Vector3) => {
-        const door = dDoorPoses?.door(D_DOOR_HANDLE_TRIAL.door);
-        if (!door) return true;
-        const key = `${camera.matrixWorld.elements.join(',')}|${dDoorHandleDelta ?? dDoorPoseMode}`;
-        if (key === doorHandleOcclusion.key) return doorHandleOcclusion.occluded;
+      const turnRings = (presentation: () => ReturnType<typeof createDDoorPosePresentation> | null, turns: Map<string, number>, mode: () => string, kind: string) => {
+        const list: InteractionRing[] = [];
+        for (const key of presentation()?.doorKeys ?? []) {
+          list.push({
+            key: `${kind}:${key}`,
+            label: kind === 'door' ? `Avaa tai sulje ovi ${key}` : `Avaa tai sulje ${key}`,
+            own: () => presentation()?.door(key)?.objects ?? [],
+            point: () => {
+              const p = presentation(), door = p?.door(key);
+              if (!p || !door) return null;
+              const handle = kind === 'cabinet' ? door.objects[1] : door.objects.find((object: any) => /LEVER_SIDE_P|HANDLE|KAHVA/i.test(String(object?.name ?? '')));
+              if (handle) { const box = leafWorldBox(handle); if (!box.isEmpty()) return box.getCenter(new THREE.Vector3()); }
+              return p.root ? leafHandlePoint(p.root, door.spec.axis, door.objects[0]) : null;
+            },
+            act: () => {
+              const p = presentation(), door = p?.door(key);
+              if (!p || !door || ringAnimating.has(key)) return;
+              const from = turns.get(key) ?? dDoorPoseDelta(door.spec, mode());
+              const to = dDoorHandleToggleTarget(door.spec, from);
+              const moves: Array<[string, any, number, number]> = [[key, door, from, to]];
+              // Main door and storage door never stand open together (Astra lock group).
+              const opening = Math.abs(to - dDoorPoseDelta(door.spec, 'closed')) >= 1;
+              if (opening && door.spec.lock) {
+                for (const otherKey of p.doorKeys) {
+                  const other = p.door(otherKey);
+                  if (!other || otherKey === key || !other.spec.lock || other.spec.lock === door.spec.lock) continue;
+                  const otherFrom = turns.get(otherKey) ?? dDoorPoseDelta(other.spec, mode());
+                  const closed = dDoorPoseDelta(other.spec, 'closed');
+                  if (Math.abs(otherFrom - closed) >= 1) moves.push([otherKey, other, otherFrom, closed]);
+                }
+              }
+              const start = performance.now();
+              for (const [k] of moves) ringAnimating.add(k);
+              const step = (now: number) => {
+                const t = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
+                for (const [k, , a, b] of moves) presentation()?.turnDoor(k, dDoorHandleTurn(a, b, t));
+                scheduleRings();
+                if (t < 1) { requestAnimationFrame(step); return; }
+                for (const [k, , , b] of moves) { turns.set(k, b); ringAnimating.delete(k); }
+                canvas.dataset.interactionRingLast = `${kind}:${key}:${opening ? 'open' : 'closed'}`;
+                refreshEdgeRendering(modelRoot.children[0] ?? null);
+              };
+              requestAnimationFrame(step);
+            },
+          });
+        }
+        return list;
+      };
+      const interactionRings = (): InteractionRing[] => {
+        const rings = [
+          ...turnRings(() => dDoorPoses, dDoorTurns, () => dDoorPoseMode, 'door'),
+          ...turnRings(() => dCabinets, dCabinetTurns, () => (dCabinetMode === 'open' ? 'open' : 'model'), 'cabinet'),
+        ];
+        if (dBalconyGlass && deskBalconyGlassStep) {
+          rings.push({
+            key: 'glass', label: 'Parvekelasit: seuraava asento',
+            own: () => dBalconyGlass?.objects ?? [],
+            // West-end pane (the one that turns open), G1 X 650 Y -1569 Z 4000.
+            point: () => {
+              const root = dBalconyGlass?.root;
+              if (!root) return null;
+              root.updateWorldMatrix(true, false);
+              return new THREE.Vector3(0.65, 4.0, 1.569).applyMatrix4(root.matrixWorld);
+            },
+            act: () => deskBalconyGlassStep?.(),
+          });
+        }
+        return rings;
+      };
+      const ringOccluded = (ring: InteractionRing, point: THREE.Vector3) => {
+        const key = `${camera.matrixWorld.elements.join(',')}|${ringAnimating.size}|${dDoorPoseMode}|${dCabinetMode}|${dBalconyGlassMode}|${[...dDoorTurns, ...dCabinetTurns].join()}`;
+        const cached = ringOcclusion.get(ring.key);
+        if (cached?.key === key) return cached.occluded;
         const own = new Set<THREE.Object3D>();
-        for (const object of door.objects) object.traverse((child: THREE.Object3D) => own.add(child));
+        for (const object of ring.own()) object.traverse((child: THREE.Object3D) => own.add(child));
         const direction = point.clone().sub(camera.position);
         const distance = direction.length();
-        doorHandleRay.set(camera.position, direction.normalize());
-        doorHandleRay.near = 0;
-        doorHandleRay.far = Math.max(0, distance - 0.03);
-        const blocking = doorHandleRay.intersectObjects(modelRoot.children, true).find((hit: any) => {
+        ringRay.set(camera.position, direction.normalize());
+        ringRay.near = 0;
+        ringRay.far = Math.max(0, distance - 0.05);
+        const blocking = ringRay.intersectObjects(modelRoot.children, true).find((hit: any) => {
           const object = hit.object;
           if (!object?.isMesh || own.has(object) || !isEffectivelyVisible(object, modelRoot)) return false;
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
           const material = Array.isArray(object.material) ? object.material[hit.face?.materialIndex ?? 0] : object.material;
           if (!material || material.visible === false || (material.transparent && material.opacity < 0.5)) return false;
-          if (!materials.length) return false;
           const planes = [...(material.clippingPlanes ?? []), ...(renderer.clippingPlanes ?? [])];
           return planes.every((plane: THREE.Plane) => plane.distanceToPoint(hit.point) >= 0);
         });
-        doorHandleOcclusion = { key, occluded: !!blocking };
+        ringOcclusion.set(ring.key, { key, occluded: !!blocking });
         return !!blocking;
       };
-      const updateDoorHandleRing = () => {
-        const point = doorHandlePointer && activeCamera === camera && !activePlanFloor ? doorHandleWorldPoint() : null;
-        if (!point || !doorHandlePointer) { doorHandleRing.hidden = true; delete canvas.dataset.doorHandleRing; return; }
+      const updateRings = () => {
         const rect = canvas.getBoundingClientRect();
-        const projected = point.clone().project(camera);
-        const handleX = (projected.x + 1) / 2 * rect.width, handleY = (1 - projected.y) / 2 * rect.height;
-        const visible = doorHandleAnimating || (dDoorHandleHotspotVisible({
-          handleX, handleY, pointerX: doorHandlePointer.x - rect.left, pointerY: doorHandlePointer.y - rect.top,
-          distanceM: camera.position.distanceTo(point), inFront: projected.z > -1 && projected.z < 1,
-        }) && !doorHandleOccluded(point));
-        doorHandleRing.hidden = !visible;
-        canvas.dataset.doorHandleRing = visible ? 'visible' : 'hidden';
-        if (visible) {
-          const viewport = canvas.parentElement!.getBoundingClientRect();
-          doorHandleRing.style.left = `${rect.left - viewport.left + handleX}px`;
-          doorHandleRing.style.top = `${rect.top - viewport.top + handleY}px`;
+        const viewport = canvas.parentElement!.getBoundingClientRect();
+        const shown = new Set<string>();
+        if (activeCamera === camera && !activePlanFloor) {
+          for (const ring of interactionRings()) {
+            const point = ring.point();
+            if (!point) continue;
+            const projected = point.clone().project(camera);
+            const onScreen = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
+            if (!dInteractionRingVisible({ distanceM: camera.position.distanceTo(point), onScreen }) ||
+              (!ringAnimating.has(ring.key.split(':')[1]) && ringOccluded(ring, point))) continue;
+            let button = ringButtons.get(ring.key);
+            if (!button) {
+              button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'interaction-ring';
+              button.dataset.ring = ring.key;
+              button.addEventListener('click', (event) => {
+                event.stopPropagation();
+                interactionRings().find(item => item.key === button!.dataset.ring)?.act();
+              });
+              ringLayer.append(button);
+              ringButtons.set(ring.key, button);
+            }
+            button.setAttribute('aria-label', ring.label);
+            button.title = ring.label;
+            button.style.left = `${rect.left - viewport.left + (projected.x + 1) / 2 * rect.width}px`;
+            button.style.top = `${rect.top - viewport.top + (1 - projected.y) / 2 * rect.height}px`;
+            button.hidden = false;
+            shown.add(ring.key);
+          }
         }
+        for (const [key, button] of ringButtons) if (!shown.has(key)) button.hidden = true;
+        canvas.dataset.interactionRings = String(shown.size);
       };
-      const toggleDoorHandle = () => {
-        const door = dDoorPoses?.door(D_DOOR_HANDLE_TRIAL.door);
-        if (!door || !dDoorPoses || doorHandleAnimating) return;
-        const from = dDoorHandleDelta ?? dDoorPoseDelta(door.spec, dDoorPoseMode);
-        const to = dDoorHandleToggleTarget(door.spec, from);
-        const start = performance.now();
-        doorHandleAnimating = true;
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
-          dDoorPoses?.turnDoor(D_DOOR_HANDLE_TRIAL.door, dDoorHandleTurn(from, to, t));
-          updateDoorHandleRing();
-          if (t < 1) { requestAnimationFrame(step); return; }
-          doorHandleAnimating = false;
-          dDoorHandleDelta = to;
-          canvas.dataset.doorHandleTrial = `${D_DOOR_HANDLE_TRIAL.door}:${to === dDoorPoseDelta(door.spec, 'closed') ? 'closed' : 'open'}`;
-          refreshEdgeRendering(modelRoot.children[0] ?? null);
-        };
-        requestAnimationFrame(step);
-      };
-      doorHandleRing.addEventListener('click', (event) => { event.stopPropagation(); toggleDoorHandle(); });
-      canvas.addEventListener('pointermove', (event) => { doorHandlePointer = { x: event.clientX, y: event.clientY }; updateDoorHandleRing(); });
-      canvas.addEventListener('pointerleave', (event) => {
-        if (event.relatedTarget === doorHandleRing) return;
-        doorHandlePointer = null; updateDoorHandleRing();
-      });
-      controls.addEventListener('change', updateDoorHandleRing);
+      let ringFrame = 0;
+      const scheduleRings = () => { if (!ringFrame) ringFrame = requestAnimationFrame(() => { ringFrame = 0; updateRings(); }); };
+      controls.addEventListener('change', scheduleRings);
+      window.addEventListener('resize', scheduleRings);
+      setInterval(scheduleRings, 1000);
 
       canvas.addEventListener('pointermove', (event) => {
         if (activePlanFloor) updateDCoordinatePointer(event.clientX, event.clientY);
