@@ -291,14 +291,17 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
      shortlist grid and the original poster proportions are unchanged. */
   @media(min-width:1081px){.cinema[data-manage=yes] .films.recommendation-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
   .recommendation-grid .recommendation-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .recommendation-arrow{border:1px solid #999;background:#171717c9;color:#fff;border-radius:6px;min-width:42px;width:42px;height:58px;font:400 42px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 10px #0006;}
+  .recommendation-arrow{border:1px solid rgba(255,255,255,.7);background:rgba(18,18,18,.45);color:#fff;border-radius:4px;min-width:42px;width:42px;height:58px;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 10px #0006;}
+  .recommendation-arrow svg{display:block;width:24px;height:24px;pointer-events:none;}
   .recommendation-arrow:hover{background:#242424;color:#f5cd70;border-color:#f5cd70;}
   .recommendation-arrow:focus-visible{outline:2px solid #f5cd70;outline-offset:2px;}
   .recommendation-edge>.recommendation-arrow{position:absolute;z-index:4;top:40%;transform:translateY(-50%);}
   .recommendation-edge>.recommendation-prev{left:-12px;}
   .recommendation-edge>.recommendation-next{right:-12px;}
   .recommendation-mobile-nav{display:flex;gap:5px;flex-shrink:0;}
-  .recommendation-mobile-nav .recommendation-arrow{width:32px;min-width:32px;height:32px;font-size:30px;box-shadow:none;background:#242424;}
+  .recommendation-mobile-nav .recommendation-arrow{width:32px;min-width:32px;height:32px;box-shadow:none;background:#242424;border-radius:6px;border-color:#999;}
+  .recommendation-mobile-nav .recommendation-arrow svg{width:20px;height:20px;}
+  .recommendation-mobile-nav .recommendation-arrow:hover{border-color:#f5cd70;}
   /* Preserve full page width and full portrait artwork. Adapt column count,
      never poster height or the page margins, to a short desktop browser. */
   @media(min-width:701px){

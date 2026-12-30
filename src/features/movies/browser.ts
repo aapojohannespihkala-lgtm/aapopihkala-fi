@@ -294,12 +294,16 @@ export function initializeMovies(){
     cards.forEach(card=>{card.dataset.recommendationRow=key;});
     function makeArrow(direction:-1|1){
       const label=(direction===-1?'Previous ':'Next ')+title.replace('♡ ','');
-      const arrow=button(direction===-1?'‹':'›',label,()=>{
+      const arrow=button('',label,()=>{
         recommendationPages[key]=page+direction;
         render();
         const all=[...grid.querySelectorAll<HTMLButtonElement>('.recommendation-arrow')];
         (all.find(b=>b.dataset.group===key&&b.dataset.direction===String(direction))??all.find(b=>b.dataset.group===key))?.focus({preventScroll:true});
       },'recommendation-arrow '+(direction===-1?'recommendation-prev':'recommendation-next'));
+      // A symmetric vector chevron avoids the font-dependent baseline of ‹ and ›.
+      const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');
+      for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'3.5','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(name,value);
+      const shape=document.createElementNS(ns,'path');shape.setAttribute('d',direction===-1?'M17 3 7 12 17 21':'M7 3 17 12 7 21');icon.append(shape);arrow.append(icon);
       arrow.dataset.group=key;arrow.dataset.direction=String(direction);
       return arrow;
     }
