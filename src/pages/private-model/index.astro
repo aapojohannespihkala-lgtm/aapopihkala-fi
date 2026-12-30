@@ -2905,7 +2905,17 @@ const title = 'Private 3D viewer';
       // Owner 6.12.2026 15.27: the west gable ladder (KP011) and its brackets are faint in the D storey views.
       const isDeskStoreyFaint = (object: THREE.Object3D) =>
         typeof object.name === 'string' && /^KP011_|_WEST_LADDER_/.test(object.name);
-      const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint });
+      // Astra D-Y-3012-KUVAT16 1/3 (owner 30.12.2026 17.40: one D|C wall in "Koko D, katto
+      // piilossa"): C's 1F/2F masses R166_mass_17075/17081 (n17860/61, X 6.37-12.70 m) reach 125 mm
+      // into D's wall. They are faint C context from X 6.500 m up to the cut only; the D wall
+      // n13164/n17074 gives both faces. Exact name plus world extent, never a pattern.
+      const DC_NEIGHBOUR_MASSES = new Set(['R166_mass_17075', 'R166_mass_17081']);
+      const dcNeighbourMassRegion = (mesh: THREE.Mesh, box: THREE.Box3) => {
+        if (!DC_NEIGHBOUR_MASSES.has(mesh.name)) return null;
+        if (Math.abs(box.min.x - 6.374) > 0.02 || Math.abs(box.max.x - 12.699) > 0.02) return null;
+        return [new THREE.Plane(new THREE.Vector3(1, 0, 0), -6.5), new THREE.Plane(new THREE.Vector3(0, -1, 0), 5.24)];
+      };
+      const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint, faintRegion: dcNeighbourMassRegion });
       const status = document.querySelector<HTMLElement>('#viewer-status');
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);

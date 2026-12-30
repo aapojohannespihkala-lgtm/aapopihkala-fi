@@ -31,6 +31,12 @@ export type DFootprint = {
    * part crossing the cut inside D in plan keeps no faint remainder above it.
    */
   hideFromY?: number;
+  /**
+   * Astra D-Y-3012-KUVAT16 1/3 (owner 30.12.2026 17.40, one D|C wall): in "Koko D, katto piilossa"
+   * the options' `faintRegion` hook may draw named neighbour masses faint inside their own clip
+   * region only, before the overlap classification.
+   */
+  faintRegions?: boolean;
 };
 
 /** R22/R31 D-scoped objects (ylisViewScope D, active) span this world box. */
@@ -206,6 +212,11 @@ export type DFocusGhostOptions = {
    * the storey views (footprint with a height band), whatever their position in plan.
    */
   storeyFaint?: (object: Object3D) => boolean;
+  /**
+   * Keep-region clip planes for a mesh that must be faint context only (never split, no section
+   * fill, no kept part), or null for the ordinary classification. Used with `faintRegions`.
+   */
+  faintRegion?: (mesh: Mesh, worldBox: Box3) => Plane[] | null;
 };
 
 export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {}) => {
@@ -399,12 +410,37 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
         hidden += 1;
         continue;
       }
+      const region = footprint.faintRegions && options.faintRegion ? options.faintRegion(mesh, box) : null;
+      if (region) {
+        snapshots.set(mesh, {
+          material: mesh.material, visible: mesh.visible, raycast: mesh.raycast,
+          ownRaycast: Object.prototype.hasOwnProperty.call(mesh, 'raycast'),
+          suppressEdges: mesh.userData.viewerSuppressEdgeOverlay,
+          hadSuppressEdges: Object.prototype.hasOwnProperty.call(mesh.userData, 'viewerSuppressEdgeOverlay'),
+          ghostChild: null, temporary: [],
+        });
+        const snapshot = snapshots.get(mesh)!;
+        const faint = (m: Material) => {
+          const c = new MeshBasicMaterial({ ...ghostBase, clippingPlanes: [...(m.clippingPlanes ?? []), ...region], clipIntersection: false });
+          snapshot.temporary.push(c);
+          return c;
+        };
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(faint) : faint(mesh.material);
+        mesh.userData.viewerSuppressEdgeOverlay = true;
+        mesh.raycast = noRaycast;
+        outside += 1;
+        continue;
+      }
       const overlap = footprintOverlap(box, footprint);
       const large = Math.max(...box.getSize(size).toArray()) >= D_FOCUS_SPLIT_MIN_SIZE;
-      const mode = isStoreyFaint(mesh) ? 'outside' : architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
+      let mode = isStoreyFaint(mesh) ? 'outside' : architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
         : overlap <= 0.02 ? 'outside'
           : large ? 'split'
             : insideCenter(box, footprint) ? 'inside' : 'outside');
+      // Hidden-above cut: a part inside D that pokes above the cut (the 2F D|C wall ends at
+      // 5.28/5.29 m, 98.4 % inside) is clipped at the same height as everything else.
+      if (mode === 'inside' && Number.isFinite(footprint.hideFromY) && Number.isFinite(footprint.y1) &&
+          box.max.y > footprint.y1! + D_FOCUS_CLIP_EPSILON) mode = 'split';
       if (mode === 'inside') { inside += 1; continue; }
       const snapshot: Snapshot = {
         material: mesh.material,
