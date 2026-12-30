@@ -656,6 +656,8 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   const gizmoGrid=page.locator('#movie-grid');
   await expect(gizmoGrid).toHaveAttribute('data-list-short','true');
   await expect(gizmoGrid.locator('.gizmo-card').first()).toBeVisible();
+  // The compact card hides only the chip line, never the Gizmo Watched action.
+  await expect(gizmoGrid.locator('.gizmo-card .gizmo-watched').first()).toBeVisible();
   const gizmoProof=await page.evaluate(()=>{
     const items=[...document.querySelectorAll<HTMLElement>('#movie-grid > li.gizmo-card')];
     const top=items[0].getBoundingClientRect().top;
