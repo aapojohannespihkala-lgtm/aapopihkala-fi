@@ -79,8 +79,9 @@
  * 29.12.2026: R189p bb9faec8 (Astra D-Y-2812-M1..M3); rollback R189o 4c52f51b.
  * 29.12.2026: R189q 9fcee87b (omistajan 7 mittaa + Astra N1/O/M2); rollback R189p bb9faec8.
  * 30.12.2026: R189r 3114e733 (Astra D-Y-2912-P: KIV 002, reitit, taso, WC, huullokset); rollback R189q 9fcee87b.
+ * 30.12.2026: R189s 0710dc4e (Astra kuvakoe: K17 kasijohde 135, parvekekaide +180); rollback R189r 3114e733.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r189r-3114e733-astrakorjaus7-sc18990-sc18993-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r189s-0710dc4e-astrakorjaus8-sc18994-sc18997-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
