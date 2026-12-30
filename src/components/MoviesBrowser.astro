@@ -299,25 +299,20 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .recommendation-edge>.recommendation-next{right:-12px;}
   .recommendation-mobile-nav{display:flex;gap:5px;flex-shrink:0;}
   .recommendation-mobile-nav .recommendation-arrow{width:32px;min-width:32px;height:32px;font-size:30px;box-shadow:none;background:#242424;}
-  /* Fit the full card into the desktop viewport without narrowing its column.
-     Contain the complete poster in a shorter, dark artwork area. */
+  /* Portrait cards stay exactly in their original proportions. If the
+     desktop window is short, scale the entire row together, not the poster
+     independently inside a wide card. This prevents artificial side bars. */
   @media(min-width:701px){
     .cinema[data-manage=yes]:has(.recommendation-grid){
-      --suggestion-poster-height:clamp(140px,calc(100dvh - 290px),330px);
-      padding-top:20px;
+      --suggestion-columns:3;
+      --suggestion-card-width:clamp(132px,calc((100dvh - 285px) * .704),380px);
+      max-width:min(1800px,calc(var(--suggestion-columns) * var(--suggestion-card-width) + (var(--suggestion-columns) - 1) * 16px + 2 * clamp(16px,3.2vw,56px)));
     }
-    .recommendation-grid .artwork{max-height:var(--suggestion-poster-height);background:#141414;}
-    .recommendation-grid .artwork img{max-height:var(--suggestion-poster-height);object-fit:contain;object-position:center;}
-    .cinema[data-manage=yes]:has(.recommendation-grid) .heading{margin-bottom:10px;}
-    .cinema[data-manage=yes]:has(.recommendation-grid) h1{font-size:clamp(26px,3vw,34px);}
-    .cinema[data-manage=yes]:has(.recommendation-grid) .controls{margin-bottom:8px;}
     .recommendation-grid .recommendation-heading{margin-top:13px;padding-top:12px;}
     .recommendation-grid .recommendation-heading:first-child{margin-top:0;padding-top:0;}
-    .cinema[data-manage=yes] .recommendation-grid .film-info{min-height:74px;padding:7px 9px;gap:4px;}
-    .recommendation-grid .film-info h2{font-size:clamp(13px,1vw,17px);line-height:1.18;}
-    .recommendation-grid .gizmo-footer{min-height:34px;}
-    .recommendation-grid .gizmo-footer .text-action,.recommendation-grid .gizmo-footer .card-menu>summary{min-height:34px;}
   }
+  @media(min-width:851px){.cinema[data-manage=yes]:has(.recommendation-grid){--suggestion-columns:4;}}
+  @media(min-width:1081px){.cinema[data-manage=yes]:has(.recommendation-grid){--suggestion-columns:5;}}
   .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
   .films li.has-actions {align-self:stretch;}
@@ -431,7 +426,8 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema .gizmo-footer .gizmo-card-panel{pointer-events:auto;}
   }
 
-  /* Explicit query-only previews for Aapo's layout comparison. */
+  /* Selected compact desktop header (B); A remains an explicit preview. */
+  @media(min-width:701px){
   .cinema[data-manage=yes][data-header-preview]{padding-top:12px;}
   .cinema[data-manage=yes][data-header-preview] .heading{gap:7px;margin-bottom:5px;}
   .cinema[data-manage=yes][data-header-preview] .heading h1{font-size:26px;line-height:1.15;}
@@ -449,10 +445,12 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .cinema[data-manage=yes][data-header-preview="a"] .heading .utility-panel{grid-row:1;grid-column:4;}
   .cinema[data-manage=yes][data-header-preview="a"] .controls:has(.search-filter-row[hidden]){display:none;}
   .cinema[data-manage=yes][data-header-preview="a"] .control-tabs button:focus-visible{outline:2px solid #f5cd70;outline-offset:2px;}
+  }
   @media(max-width:700px){
-    .cinema[data-manage=yes][data-header-preview]{padding-top:6px;}
-    .cinema[data-manage=yes][data-header-preview] .heading h1{font-size:24px;}
-    .cinema[data-manage=yes][data-header-preview] .control-tabs button{min-height:32px;font-size:clamp(10px,3.05vw,12px);padding:4px 5px;}
+    .cinema[data-manage=yes][data-header-preview="a"] .control-tabs button{min-height:32px;font-size:clamp(10px,3.05vw,12px);padding:4px 5px;border:1px solid #4b4b4b;border-radius:9px;background:#242424;color:#eee;font-family:inherit;white-space:nowrap;}
+    .cinema[data-manage=yes][data-header-preview="a"] .control-tabs button[aria-pressed=true]{border-color:#f5cd70;color:#f5cd70;}
+    .cinema[data-manage=yes][data-header-preview="a"] .heading{display:grid;}
+    .cinema[data-manage=yes][data-header-preview="a"] .controls:has(.search-filter-row[hidden]){display:none;}
     .cinema[data-manage=yes][data-header-preview="a"] .heading{grid-template-columns:minmax(0,1fr) max-content max-content;column-gap:5px;row-gap:5px;}
     .cinema[data-manage=yes][data-header-preview="a"] .heading .control-tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;}
     .cinema[data-manage=yes][data-header-preview="a"] .heading .shuffle-control{grid-row:1;grid-column:2;}
