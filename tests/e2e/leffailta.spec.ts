@@ -6,6 +6,18 @@ import {handleMoviesRequest,ownerClaimError,sharedGizmoClaimError,isMoviesPath,v
 const openFilters=async(page:Page)=>{const d=page.locator('#movie-filters');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').click();};
 const openOptions=async(page:Page)=>{const d=page.locator('#movies-utility');if(await d.count()&&await d.getAttribute('open')===null)await d.locator('summary').first().click();};
 const openActions=async(card:Locator)=>{const d=card.locator('.card-menu');if(await d.getAttribute('open')===null)await d.locator('summary').click();};
+const expectCenteredArrow=async(arrow:Locator,width:number,height:number,iconSize:number)=>{
+  await expect(arrow).toBeVisible();
+  const geometry=await arrow.evaluate(button=>{
+    const svg=button.querySelector('svg')!,path=svg.querySelector('path')!;
+    const b=button.getBoundingClientRect(),s=svg.getBoundingClientRect(),p=path.getBBox();
+    return {width:b.width,height:b.height,iconWidth:s.width,iconHeight:s.height,dx:s.x+s.width/2-b.x-b.width/2,dy:s.y+s.height/2-b.y-b.height/2,glyphX:p.x+p.width/2,glyphY:p.y+p.height/2,hidden:svg.getAttribute('aria-hidden')};
+  });
+  expect(geometry.width).toBeCloseTo(width,1);expect(geometry.height).toBeCloseTo(height,1);
+  expect(geometry.iconWidth).toBeCloseTo(iconSize,1);expect(geometry.iconHeight).toBeCloseTo(iconSize,1);
+  expect(Math.abs(geometry.dx)).toBeLessThan(.5);expect(Math.abs(geometry.dy)).toBeLessThan(.5);
+  expect(geometry.glyphX).toBeCloseTo(12,1);expect(geometry.glyphY).toBeCloseTo(12,1);expect(geometry.hidden).toBe('true');
+};
 test('public movie shortlist renders links and sorts on desktop and mobile', async ({page})=>{
   await page.route('**/api/current/movies', route=>route.fulfill({json:{movies:publicShortlist(initialCatalog())}}));
   await page.route('https://images.justwatch.com/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="592" height="841"><rect width="100%" height="100%" fill="#333"/></svg>'}));
@@ -520,9 +532,11 @@ test('Newest discoveries page independently with five desktop cards and six mobi
   await expect(page.locator('#movie-filters')).toBeHidden();
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(0,6));
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
+  await expectCenteredArrow(page.getByRole('button',{name:'Next Top Picks',exact:true}),32,32,20);
   await page.getByRole('button',{name:'Next Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(3);
   expect(await ids()).toEqual(rows.map(m=>m.id).reverse().slice(6));
+  await expectCenteredArrow(page.getByRole('button',{name:'Previous Top Picks',exact:true}),32,32,20);
   await page.getByRole('button',{name:'Previous Top Picks',exact:true}).click();
   await expect(picks).toHaveCount(6);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -620,6 +634,7 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   // One title line and one metadata line, also for TV movies (entry type on the metadata line).
   expect(proof.infoHeight).toBeLessThan(62);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
+  await expectCenteredArrow(page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true}),42,58,24);
   await page.screenshot({path:'test-results/movies-1120x465.png'});
   // Every re-render fits the row again from the largest cards that fit (not only upwards).
   // A line that appears and then disappears above the grid must not leave small cards behind.
@@ -633,6 +648,7 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   expect(await watch.count()).toBe(size);
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
   expect((await ids(short)).every(id=>!first.includes(id))).toBe(true);expect(await ids(watch)).toEqual(watchFirst);
+  await expectCenteredArrow(page.getByRole('button',{name:'Previous Shortlist',exact:true}),42,58,24);
   await page.getByRole('button',{name:'Previous Shortlist',exact:true}).click();
   expect(await ids(short)).toEqual(first);
   await page.setViewportSize({width:1360,height:936});
