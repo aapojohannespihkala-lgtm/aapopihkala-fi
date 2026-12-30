@@ -187,6 +187,7 @@ jobs:
             tests/unit/private-model-c80-p02-water-source-profile.test.mjs \
             src/scripts/privateModelTechnicalReviewFocus.test.mjs \
             src/scripts/privateModelDDoorPoses.test.mjs \
+            src/scripts/privateModelDInteractions.test.mjs \
             tests/unit/private-model-c80-p02-tate-source-profile.test.mjs \
             tests/unit/private-model-c80-tate-three-delta-source-profile.test.mjs tests/unit/private-model-c80-tate-interior-source-profile.test.mjs \
             tests/unit/check-d-scene32-preview-parity.test.mjs \

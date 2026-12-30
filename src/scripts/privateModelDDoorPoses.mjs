@@ -66,7 +66,7 @@ export function g1PlanarWorldMatrix(root, from, to, deg) {
 }
 
 /** object.world := turn * object.world, written back as a local transform. */
-function applyWorldTurn(object, turn) {
+export function applyWorldTurn(object, turn) {
   const Matrix4 = object.matrix.constructor;
   const parentWorld = object.parent ? object.parent.matrixWorld.clone() : new Matrix4();
   const world = turn.clone().multiply(parentWorld.clone().multiply(object.matrix));
@@ -76,7 +76,7 @@ function applyWorldTurn(object, turn) {
 }
 
 /** Resolve one object per wanted node index in a verified scene (null on a duplicate). */
-function resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted) {
+export function resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted) {
   const json = gltf?.parser?.json;
   const associations = gltf?.parser?.associations;
   if (!loadedSha || expectedSha !== loadedSha) return null;
