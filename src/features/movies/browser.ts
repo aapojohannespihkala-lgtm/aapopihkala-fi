@@ -78,7 +78,11 @@ export function initializeMovies(){
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
   let movies:Movie[]=[],revision:string|null=null,view:View=manage?restoreOwnerView():'shortlist',limit=48,busy=false;
   if(manage)rememberOwnerView(view);
-  let showAllDiscoveries=false;
+  type RecommendationGroup='watchlist'|'discovery'|'gizmo';
+  const recommendationPages:Record<RecommendationGroup,number>={watchlist:0,discovery:0,gizmo:0};
+  // Keep the compact existing mobile grid; wider screens use one row of up to five.
+  function recommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
+  let lastRecommendationSize=recommendationSize();
   let gizmos:GizmoMovie[]=[],gizmoRevision:string|null=null,gizmoBusy=false,gizmoReady=false,gizmoUnavailable=false,gizmoPosterEnabled=false,gizmoPosterRunning=false;
   const gizmoPanel=root.querySelector<HTMLElement>('#gizmo-panel');
   const gPreviousKey='movies-recent-gizmo-picks';
@@ -242,6 +246,37 @@ export function initializeMovies(){
   function drawRandom(fresh=false){
     randomIds=sampleMovieIds(matchingMovies(),12,fresh?randomIds:[]);
   }
+  function recommendationRow<T>(key:RecommendationGroup,title:string,items:T[],makeCard:(item:T,index:number)=>HTMLElement,empty='No titles in this section.'){
+    const size=recommendationSize(),last=Math.max(0,Math.ceil(items.length/size)-1);
+    const page=recommendationPages[key]=Math.min(recommendationPages[key],last);
+    const selection=items.slice(page*size,(page+1)*size);
+    const header=el('li','recommendation-heading');
+    header.dataset.recommendationGroup=key;
+    const heading=el('h2','',title);
+    heading.append(el('span','recommendation-count',String(items.length)));
+    header.append(heading);
+    const cards=selection.map(makeCard);
+    function makeArrow(direction:-1|1){
+      const label=(direction===-1?'Previous ':'Next ')+title.replace('♡ ','');
+      const arrow=button(direction===-1?'‹':'›',label,()=>{
+        recommendationPages[key]=page+direction;
+        render();
+        const all=[...grid.querySelectorAll<HTMLButtonElement>('.recommendation-arrow')];
+        (all.find(b=>b.dataset.group===key&&b.dataset.direction===String(direction))??all.find(b=>b.dataset.group===key))?.focus({preventScroll:true});
+      },'recommendation-arrow '+(direction===-1?'recommendation-prev':'recommendation-next'));
+      arrow.dataset.group=key;arrow.dataset.direction=String(direction);
+      return arrow;
+    }
+    const arrows:HTMLButtonElement[]=[];
+    if(page>0)arrows.push(makeArrow(-1));
+    if(page<last)arrows.push(makeArrow(1));
+    if(window.innerWidth<=700&&arrows.length){
+      const control=el('div','recommendation-mobile-nav');control.append(...arrows);header.append(control);
+    }else if(cards.length){
+      for(const arrow of arrows){const index=arrow.dataset.direction==='-1'?0:cards.length-1;cards[index].classList.add('recommendation-edge');cards[index].append(arrow);}
+    }
+    return {selection,children:[header,...(cards.length?cards:[el('li','recommendation-empty',empty)])]};
+  }
   function render(){
     const eligible=matchingMovies();
     let filtered=eligible;
@@ -269,54 +304,29 @@ export function initializeMovies(){
     if(gizmoPanel)gizmoPanel.hidden=view!=='gizmo';
     const queueHelp=root.querySelector<HTMLElement>('#imdb-queue-help');
     if(queueHelp)queueHelp.hidden=view!=='imdb-queue';
+    grid.classList.toggle('recommendation-grid',manage&&view==='suggested');
     if(manage&&view==='suggested'){
-      // Use catalog insertion order for legacy discoveries, independent of the general sort menu.
+      const size=recommendationSize();lastRecommendationSize=size;
+      // Curate a stable session roster so arrow navigation never reshuffles another row.
       const eligibleIds=new Set(eligible.map(m=>m.id));
       const discoveries=newestDiscoveries(movies).filter(m=>eligibleIds.has(m.id));
-      const watchlist=curateWatchlist(eligible,6,previousWatchlistIds,stableRandom);
-      // Search affects only the current view; remember the full roster so a reload draws fresh choices.
-      try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.map(m=>m.id)));}catch{}
-      count.textContent=(Math.min(6,discoveries.length)+watchlist.length)+' picks';
-      const groups=[
-        {key:'discovery',title:'Top Picks',description:'Latest additions beyond your IMDb lists · newest first',movies:discoveries},
-        {key:'watchlist',title:'Top Picks from Your Watchlist',description:'A curated selection from your unwatched movies · refresh for new picks',movies:watchlist},
-      ];
-      const children:HTMLElement[]=[];
-      const displayed:Movie[]=[];
-      for(const group of groups){
-        const header=el('li','recommendation-heading');
-        header.dataset.recommendationGroup=group.key;
-        const heading=el('h2','',group.title);
-        heading.append(el('span','recommendation-count',String(group.movies.length)));
-        header.append(heading,el('p','',group.description));
-        children.push(header);
-        const selection=group.key==='discovery'?(showAllDiscoveries?group.movies:group.movies.slice(0,6)):group.movies;
-        displayed.push(...selection);
-        children.push(...selection.map((m,i)=>card(m,i)));
-        if(!selection.length)children.push(el('li','recommendation-empty','No titles in this section.'));
-        if(group.key==='discovery'&&group.movies.length>6){
-          const row=el('li','recommendation-expand');
-          const toggle=button(showAllDiscoveries?'↑ Show latest 6':'↓ Show all '+group.movies.length+' Top Picks',showAllDiscoveries?'Show latest 6 Top Picks':'Show all '+group.movies.length+' Top Picks',()=>{
-            showAllDiscoveries=!showAllDiscoveries;render();
-            root.querySelector<HTMLButtonElement>('.recommendation-expand button')?.focus({preventScroll:true});
-            if(!showAllDiscoveries)root.querySelector('[data-recommendation-group="discovery"]')?.scrollIntoView({block:'start'});
-          },'more');
-          toggle.setAttribute('aria-expanded',String(showAllDiscoveries));row.append(toggle);children.push(row);
-        }
-      }
+      const watchlist=curateWatchlist(eligible,30,previousWatchlistIds,stableRandom);
+      try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.slice(0,size).map(m=>m.id)));}catch{}
+      const watchlistRow=recommendationRow('watchlist','Top Picks from Your Watchlist',watchlist,(m,i)=>card(m,i));
+      const discoveryRow=recommendationRow('discovery','Top Picks',discoveries,(m,i)=>card(m,i));
+      const children=[...watchlistRow.children,...discoveryRow.children];
+      const displayed=[...watchlistRow.selection,...discoveryRow.selection];
       visiblePosterIds=displayed.map(m=>m.id);
       if(gizmos.length){
-        const displayedIds=new Set(displayed.map(m=>m.id));
+        // Keep the Gizmo roster independent of which page is currently visible.
+        const otherIds=new Set([...watchlist,...discoveries].map(m=>m.id));
         const unavailable=new Set(movies.filter(m=>m.status==='watched'||m.status==='dismissed').map(m=>m.id));
-        const pool=gizmos.filter(m=>gMatch(m)&&!displayedIds.has(m.id)&&!unavailable.has(m.id));
-        const picks=rotateGizmo(pool,6,previousGizmoIds,gizmoRandom);
-        const header=el('li','recommendation-heading');header.dataset.recommendationGroup='gizmo';
-        const title=el('h2','','♡ Gizmo');title.append(el('span','recommendation-count',String(picks.length)));
-        header.append(title);
-        children.push(header,...picks.map(gizmoCard));
-        if(!picks.length)children.push(el('li','recommendation-empty','No matching unwatched Gizmo picks.'));
-        try{sessionStorage.setItem(gPreviousKey,JSON.stringify(picks.map(m=>m.id)));}catch{}
-        count.textContent=(displayed.length+picks.length)+' picks';
+        const pool=gizmos.filter(m=>gMatch(m)&&!otherIds.has(m.id)&&!unavailable.has(m.id));
+        const picks=rotateGizmo(pool,30,previousGizmoIds,gizmoRandom);
+        const row=recommendationRow('gizmo','♡ Gizmo',picks,gizmoCard,'No matching unwatched Gizmo picks.');
+        children.push(...row.children);
+        try{sessionStorage.setItem(gPreviousKey,JSON.stringify(picks.slice(0,size).map(m=>m.id)));}catch{}
+        count.textContent=(displayed.length+row.selection.length)+' picks';
       }
       grid.replaceChildren(...children);
       if(more)more.hidden=true;
@@ -465,7 +475,7 @@ export function initializeMovies(){
       if(view==='random')drawRandom(true);
       else{view='random';drawRandom();}
     }else{
-      if(next!==view){showAllDiscoveries=false;if(search)search.value='';}
+      if(next!==view){recommendationPages.watchlist=recommendationPages.discovery=recommendationPages.gizmo=0;if(search)search.value='';}
       view=next;
     }
     if(manage)rememberOwnerView(view);
@@ -474,7 +484,7 @@ export function initializeMovies(){
   order.addEventListener('change',()=>{limit=48;render()});
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));
-  window.addEventListener('resize',()=>{if(view==='random'&&randomSize()!==lastRandomSize)render()});
+  window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||(view==='suggested'&&recommendationSize()!==lastRecommendationSize))render()});
   more?.addEventListener('click',()=>{limit+=48;render()});
   posterSync?.addEventListener('click',()=>{if(posterRunning){posterPaused=true;if(posterStatus)posterStatus.textContent='Pausing after the current batch…';}else{posterPaused=false;void fillPosters(true);}});
   root.querySelector<HTMLFormElement>('#movie-import')?.addEventListener('submit',async e=>{
