@@ -25,6 +25,12 @@ export type DFootprint = {
    * up to this much above it, stay whole inside D (ceiling-high wardrobe tops).
    */
   restingTopOverCut?: number;
+  /**
+   * Owner 30.12.2026 17.40 ("Koko D, katto piilossa" hides the roof, the attic and the D 2F
+   * ceilings): parts whose underside lies at or above this height are hidden, not faint, and a
+   * part crossing the cut inside D in plan keeps no faint remainder above it.
+   */
+  hideFromY?: number;
 };
 
 /** R22/R31 D-scoped objects (ylisViewScope D, active) span this world box. */
@@ -103,6 +109,16 @@ export const D_STOREY_1F_RESTING_TOP_OVER_CUT = 0.05;
  * välipohja/attic (technical routes there belong to the storey's review); without it the
  * architectural cut applies.
  */
+/**
+ * Owner 30.12.2026 17.40: "Koko D, katto piilossa" = the whole D apartment cut just below the 2F
+ * ceiling (as the 2F architectural cut), with the roof, the attic and the 2F ceilings hidden;
+ * the other apartments below the cut stay faint context.
+ */
+export const dApartmentOpenFootprint = (f: DFootprint): DFootprint => ({
+  ...f, y0: undefined, y1: D_STOREY_CUT_2F_Y,
+  ceilingFromY: D_STOREY_CEILING_2F_FROM_Y, hideFromY: D_STOREY_CEILING_2F_FROM_Y,
+});
+
 export const dStoreyFootprint = (f: DFootprint, storey: '1F' | '2F', technical = true): DFootprint =>
   storey === '1F'
     ? technical
@@ -370,6 +386,19 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
         aids += 1;
         continue;
       }
+      if (Number.isFinite(footprint.hideFromY) && box.min.y >= footprint.hideFromY! - 1e-4) {
+        snapshots.set(mesh, {
+          material: mesh.material, visible: mesh.visible, raycast: mesh.raycast,
+          ownRaycast: Object.prototype.hasOwnProperty.call(mesh, 'raycast'),
+          suppressEdges: mesh.userData.viewerSuppressEdgeOverlay,
+          hadSuppressEdges: Object.prototype.hasOwnProperty.call(mesh.userData, 'viewerSuppressEdgeOverlay'),
+          ghostChild: null, temporary: [],
+        });
+        mesh.userData.viewerSuppressEdgeOverlay = true;
+        mesh.visible = false;
+        hidden += 1;
+        continue;
+      }
       const overlap = footprintOverlap(box, footprint);
       const large = Math.max(...box.getSize(size).toArray()) >= D_FOCUS_SPLIT_MIN_SIZE;
       const mode = isStoreyFaint(mesh) ? 'outside' : architecturalCutMode(box, footprint) ?? (overlap >= 0.98 ? 'inside'
@@ -430,6 +459,23 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       };
       const originalMaterial = mesh.material;
       mesh.material = Array.isArray(originalMaterial) ? originalMaterial.map(keep) : keep(originalMaterial);
+      // Hidden-above cut: a part wholly inside D in plan only crosses the cut height, so its
+      // remainder is above the cut and stays hidden (no faint attic/gable over D).
+      const planInside = span(box.min.x, box.max.x, footprint.x0, footprint.x1) *
+        span(box.min.z, box.max.z, footprint.z0, footprint.z1) >= 0.98;
+      if (Number.isFinite(footprint.hideFromY) && planInside) {
+        if (sectionFill) {
+          const fill = new Mesh(mesh.geometry, Array.isArray(originalMaterial) ? originalMaterial.map(cap) : cap(originalMaterial));
+          fill.name = `${mesh.name}__D_SECTION_FILL`;
+          fill.userData = { viewerSuppressEdgeOverlay: true, dFocusSectionFill: true };
+          fill.raycast = noRaycast;
+          fill.renderOrder = mesh.renderOrder;
+          mesh.add(fill);
+          snapshot.capChild = fill;
+        }
+        split += 1;
+        continue;
+      }
       const child = new Mesh(mesh.geometry, Array.isArray(originalMaterial)
         ? originalMaterial.map((m) => ghostForSource(m, clipInside)) : ghostForSource(originalMaterial, clipInside));
       child.name = `${mesh.name}__D_FOCUS_GHOST`;

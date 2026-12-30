@@ -90,10 +90,10 @@ test('D roof and roof-hidden presets retain unscoped D walls, split shared meshe
   await expect(canvas).toHaveAttribute('data-d-focus-footprint', /-?\d+\.\d+,-?\d+\.\d+,-?\d+\.\d+,-?\d+\.\d+/);
 
   await preset('d-apartment').click();
-  await expect(canvas).toHaveAttribute('data-d-focus-ghost', roof!.replace(/^d-roof\|/, 'd-apartment|'));
-  // Owner 22.11.2026 16.39: Koko D without roof shows the roof faint (Layerit ghost).
-  await expect(canvas).toHaveAttribute('data-layer-roof-visible', 'true');
-  await expect(canvas).toHaveAttribute('data-desk-roof-mode', 'ghost');
+  await expect(canvas).toHaveAttribute('data-d-focus-ghost', /^d-apartment\|in:\d+\|out:\d+\|split:\d+/);
+  // Owner 30.12.2026 17.40: Koko D without roof hides the roof, attic and 2F ceilings.
+  await expect(canvas).toHaveAttribute('data-layer-roof-visible', 'false');
+  await expect(canvas).toHaveAttribute('data-desk-roof-mode', 'hidden');
 
   await preset('whole-building').click();
   await expect(canvas).not.toHaveAttribute('data-d-focus-ghost', /.+/);

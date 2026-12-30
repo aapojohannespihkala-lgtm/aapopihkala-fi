@@ -2830,7 +2830,7 @@ const title = 'Private 3D viewer';
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
-      import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint } from '../../scripts/privateModelDFocusGhost';
+      import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
@@ -15496,7 +15496,7 @@ const title = 'Private 3D viewer';
             const currentFootprint = { x0, x1, z0, z1 };
               const focusFootprint = dFocusLabel === 'd-1f' || dFocusLabel === 'd-2f'
                 ? dStoreyFootprint(currentFootprint, dFocusLabel === 'd-1f' ? '1F' : '2F', technicalReviewInput.checked)
-                : currentFootprint;
+                : dFocusLabel === 'd-apartment' ? dApartmentOpenFootprint(currentFootprint) : currentFootprint;
               const counts = deskDFocus.apply(root, focusFootprint);
             canvas.dataset.dFocusGhost = `${dFocusLabel}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}`;
           }
@@ -16106,18 +16106,20 @@ const title = 'Private 3D viewer';
       const deskEnterDFocus = (roof: boolean, storey: '1F' | '2F' | null = null) => {
         const key = storey === '1F' ? 'd-1f' : storey === '2F' ? 'd-2f' : roof ? 'd-roof' : 'd-apartment';
         applyStandardViewPreset('whole-building', true);
-        // Owner 22.11.2026 16.39: "Koko D, katto piilossa" shows the roof faint
-        // (Layerit "himmeä": ghost material, not raycast-selectable). Storey
-        // views keep the roof hidden.
-        const roofMode: boolean | 'ghost' = storey ? false : roof ? true : 'ghost';
+        // Owner 30.12.2026 17.40 (replaces the 22.11 faint roof): "Koko D, katto
+        // piilossa" hides the roof, the attic and the D 2F ceilings; the other
+        // apartments stay faint. Storey views keep the roof hidden.
+        const roofMode = roof && !storey;
         applyViewerLayerState({ roofVisible: roofMode !== false }, `preset:${key}`);
         deskSyncLayerRoof(roofMode);
-        canvas.dataset.deskRoofMode = roofMode === 'ghost' ? 'ghost' : roofMode ? 'visible' : 'hidden';
+        canvas.dataset.deskRoofMode = roofMode ? 'visible' : 'hidden';
         const root = modelRoot.children[0] ?? modelRoot;
         // No padding: the C building masses start exactly at the D/C party wall
         // (x 6.38); a padded box drew a 0.37 m opaque slice of C onto D's wall.
         const whole = dFootprintFromScope(root, 0);
-        const footprint = storey ? dStoreyFootprint(whole, storey, technicalReviewInput.checked) : whole;
+        const footprint = storey
+          ? dStoreyFootprint(whole, storey, technicalReviewInput.checked)
+          : roof ? whole : dApartmentOpenFootprint(whole);
         const counts = deskDFocus.apply(root, footprint);
         canvas.dataset.dFocusGhost = `${key}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}|hidden:${counts.hidden}|aids:${counts.aids}`;
         canvas.dataset.dFocusFootprint = [footprint.x0, footprint.x1, footprint.z0, footprint.z1].map((v) => v.toFixed(2)).join(',');
