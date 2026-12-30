@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  D_DOOR_POSE_SPECS, D_CABINET_POSE_SPECS, dDoorPoseDelta, dDoorPosePoint, resolveDDoorPoses, createDDoorPosePresentation,
+  D_DOOR_POSE_SPECS, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dDoorHandleHotspotVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta, dDoorPosePoint, resolveDDoorPoses, createDDoorPosePresentation,
 } from './privateModelDDoorPoses.mjs';
 
 const spec = key => D_DOOR_POSE_SPECS.find(item => item.key === key);
@@ -101,4 +101,19 @@ test('glazing presentation with no source is inert', () => {
   assert.equal(glass.apply('stacked'), 0);
   glass.dispose();
   assert.equal(glass.mode, 'closed');
+});
+
+test('door handle trial: ring only near the handle and close enough; click toggles H4 closed/open', () => {
+  const near = { handleX: 100, handleY: 100, pointerX: 130, pointerY: 120, distanceM: 3, inFront: true };
+  assert.equal(dDoorHandleHotspotVisible(near), true);
+  assert.equal(dDoorHandleHotspotVisible({ ...near, distanceM: 6 }), false);
+  assert.equal(dDoorHandleHotspotVisible({ ...near, pointerX: 200 }), false);
+  assert.equal(dDoorHandleHotspotVisible({ ...near, inFront: false }), false);
+  const h4 = D_DOOR_POSE_SPECS.find(item => item.key === D_DOOR_HANDLE_TRIAL.door);
+  // H4 is open (90) in the model pose: closing turns +90 (sign -1), opening returns to 0.
+  assert.equal(dDoorHandleToggleTarget(h4, 0), 90);
+  assert.equal(dDoorHandleToggleTarget(h4, 90), 0);
+  assert.equal(dDoorHandleTurn(0, 90, 0), 0);
+  assert.equal(dDoorHandleTurn(0, 90, 0.5), 45);
+  assert.equal(dDoorHandleTurn(0, 90, 1), 90);
 });

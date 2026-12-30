@@ -1648,18 +1648,25 @@ const title = 'Private 3D viewer';
 
       /* Owner 30.12.2026 22.44: approved drawing-sheet visual language A2 + panel P2 Avoin.
          Fully rectangular geometry, toolbar groups separated by hairlines, selected state
-         unchanged except for corners, viewport corner marks. Icons, order, colours with
+         unchanged except for corners (corner marks removed 31.12.2026). Icons, order, colours with
          meaning, camera, coordinates and all functions are unchanged. Iterative: adjust here. */
+      /* Owner 31.12.2026 00.30: the toolbar is the site's top bar - edge to edge, the bar colour
+         and the top bar's hairline of the home page (NightModeToggle .topbar); no corner marks. */
       .viewer-shell .toolbar {
+        margin: -10px -10px 0;
+        padding: 19px 20px 9px;
         border: 0;
-        border-bottom: 1px solid var(--viewer-line-soft);
+        border-bottom: 1px solid rgba(154, 171, 181, 0.18);
         border-radius: 0;
-        background: transparent;
+        background: var(--viewer-bar);
         box-shadow: none;
+      }
+      @media (max-width: 760px) {
+        .viewer-shell .toolbar { margin: -6px -6px 0; padding: 15px 16px 9px; }
       }
       .viewer-shell > .toolbar :global(:is(.desk-group, .interaction-tools)) {
         border: 0;
-        border-left: 1px solid var(--viewer-line-soft);
+        border-left: 1px solid rgba(154, 171, 181, 0.18);
         border-radius: 0;
         padding: 2px 2px 2px 8px;
       }
@@ -1683,24 +1690,18 @@ const title = 'Private 3D viewer';
         border-radius: 0;
         box-shadow: none;
       }
-      .viewer-shell .viewport::after {
-        content: '';
-        position: absolute;
-        inset: 6px;
-        z-index: 1;
-        pointer-events: none;
-        --mark: var(--viewer-line);
-        background:
-          linear-gradient(var(--mark), var(--mark)) left top / 18px 1px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) left top / 1px 18px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) right top / 18px 1px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) right top / 1px 18px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) left bottom / 18px 1px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) left bottom / 1px 18px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) right bottom / 18px 1px no-repeat,
-          linear-gradient(var(--mark), var(--mark)) right bottom / 1px 18px no-repeat;
-      }
       .viewer-shell .viewer-info { text-transform: uppercase; }
+      .viewer-shell .viewport :global(.door-handle-ring) {
+        position: absolute; z-index: 6; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0;
+        border: 2px solid rgba(241, 244, 245, 0.95); border-radius: 50%;
+        background: radial-gradient(circle, rgba(241, 244, 245, 0.95) 0 3px, rgba(27, 36, 45, 0.35) 4px);
+        box-shadow: 0 0 0 4px rgba(27, 36, 45, 0.35); cursor: pointer;
+        animation: door-handle-pulse 1.2s ease-in-out infinite;
+      }
+      .viewer-shell .viewport :global(.door-handle-ring[hidden]) { display: none; }
+      .viewer-shell .viewport :global(.door-handle-ring:hover) { transform: scale(1.12); }
+      @keyframes door-handle-pulse { 50% { box-shadow: 0 0 0 7px rgba(241, 244, 245, 0.18); } }
+      @media (prefers-reduced-motion: reduce) { .viewer-shell .viewport :global(.door-handle-ring) { animation: none; } }
 
       /* P2 Avoin: open preset panel, plain bold headings, no nested boxes. */
       #preset-menu .toolbar-menu-panel {
@@ -2940,7 +2941,7 @@ const title = 'Private 3D viewer';
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
-      import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS } from '../../scripts/privateModelDDoorPoses.mjs';
+      import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dDoorHandleHotspotVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta } from '../../scripts/privateModelDDoorPoses.mjs';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
@@ -15295,6 +15296,8 @@ const title = 'Private 3D viewer';
       // Owner 30.12.2026 18.13: D door positions (model / all closed / all open), kept across views.
       let dDoorPoseMode: 'model' | 'closed' | 'open' | 'storage' = 'model';
       let dDoorPoses: ReturnType<typeof createDDoorPosePresentation> | null = null;
+      // Owner 31.12.2026 00.30 door handle trial: turn of the trial door set by its handle (null = menu pose).
+      let dDoorHandleDelta: number | null = null;
       let dCabinetMode: 'closed' | 'open' = 'closed';
       let dCabinets: ReturnType<typeof createDDoorPosePresentation> | null = null;
       const dCabinetModes = Object.freeze(['model', 'open']);
@@ -15608,6 +15611,7 @@ const title = 'Private 3D viewer';
             if (doorSource) {
               dDoorPoses = createDDoorPosePresentation(doorSource);
               dDoorPoses.apply(dDoorPoseMode);
+              dDoorHandleDelta = null;
               canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
             }
             dDoorPoseChanged();
@@ -16470,6 +16474,7 @@ const title = 'Private 3D viewer';
         deskDoorNote.setAttribute('aria-live', 'polite');
         const setDeskDoorPose = (mode: 'model' | 'closed' | 'open' | 'storage') => {
           dDoorPoseMode = mode;
+          dDoorHandleDelta = null;
           if (dDoorPoses) {
             const dFocusWasActive = deskDFocus.active;
             if (dFocusWasActive) deskDFocus.restore();
@@ -16919,6 +16924,70 @@ const title = 'Private 3D viewer';
       showAllObjectsButton.addEventListener('click', restoreObjectVisibility);
       clipPlaneEnabledInput.addEventListener('change', setHorizontalClippingState);
       clipPlaneHeightInput.addEventListener('input', setHorizontalClippingState);
+
+      // Owner 31.12.2026 00.30, trial on one door (H4): close to the door with the cursor near its
+      // handle a small ring appears; clicking it opens or closes the door with a short animation.
+      const doorHandleRing = document.createElement('button');
+      doorHandleRing.type = 'button';
+      doorHandleRing.className = 'door-handle-ring';
+      doorHandleRing.hidden = true;
+      doorHandleRing.setAttribute('aria-label', 'Avaa tai sulje H4:n ovi');
+      doorHandleRing.title = 'Avaa tai sulje ovi';
+      document.querySelector('.viewport')?.append(doorHandleRing);
+      let doorHandlePointer: { x: number; y: number } | null = null;
+      let doorHandleAnimating = false;
+      const doorHandleWorldPoint = () => {
+        const door = dDoorPoses?.door(D_DOOR_HANDLE_TRIAL.door);
+        const handle = door?.objects.find((object: any) => String(object?.name ?? '').startsWith(D_DOOR_HANDLE_TRIAL.handleName));
+        if (!door || !handle) return null;
+        handle.updateWorldMatrix(true, true);
+        const box = new THREE.Box3().setFromObject(handle);
+        return box.isEmpty() ? null : box.getCenter(new THREE.Vector3());
+      };
+      const updateDoorHandleRing = () => {
+        const point = doorHandlePointer && activeCamera === camera && !activePlanFloor ? doorHandleWorldPoint() : null;
+        if (!point || !doorHandlePointer) { doorHandleRing.hidden = true; delete canvas.dataset.doorHandleRing; return; }
+        const rect = canvas.getBoundingClientRect();
+        const projected = point.clone().project(camera);
+        const handleX = (projected.x + 1) / 2 * rect.width, handleY = (1 - projected.y) / 2 * rect.height;
+        const visible = doorHandleAnimating || dDoorHandleHotspotVisible({
+          handleX, handleY, pointerX: doorHandlePointer.x - rect.left, pointerY: doorHandlePointer.y - rect.top,
+          distanceM: camera.position.distanceTo(point), inFront: projected.z > -1 && projected.z < 1,
+        });
+        doorHandleRing.hidden = !visible;
+        canvas.dataset.doorHandleRing = visible ? 'visible' : 'hidden';
+        if (visible) {
+          const viewport = canvas.parentElement!.getBoundingClientRect();
+          doorHandleRing.style.left = `${rect.left - viewport.left + handleX}px`;
+          doorHandleRing.style.top = `${rect.top - viewport.top + handleY}px`;
+        }
+      };
+      const toggleDoorHandle = () => {
+        const door = dDoorPoses?.door(D_DOOR_HANDLE_TRIAL.door);
+        if (!door || !dDoorPoses || doorHandleAnimating) return;
+        const from = dDoorHandleDelta ?? dDoorPoseDelta(door.spec, dDoorPoseMode);
+        const to = dDoorHandleToggleTarget(door.spec, from);
+        const start = performance.now();
+        doorHandleAnimating = true;
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
+          dDoorPoses?.turnDoor(D_DOOR_HANDLE_TRIAL.door, dDoorHandleTurn(from, to, t));
+          updateDoorHandleRing();
+          if (t < 1) { requestAnimationFrame(step); return; }
+          doorHandleAnimating = false;
+          dDoorHandleDelta = to;
+          canvas.dataset.doorHandleTrial = `${D_DOOR_HANDLE_TRIAL.door}:${to === dDoorPoseDelta(door.spec, 'closed') ? 'closed' : 'open'}`;
+          refreshEdgeRendering(modelRoot.children[0] ?? null);
+        };
+        requestAnimationFrame(step);
+      };
+      doorHandleRing.addEventListener('click', (event) => { event.stopPropagation(); toggleDoorHandle(); });
+      canvas.addEventListener('pointermove', (event) => { doorHandlePointer = { x: event.clientX, y: event.clientY }; updateDoorHandleRing(); });
+      canvas.addEventListener('pointerleave', (event) => {
+        if (event.relatedTarget === doorHandleRing) return;
+        doorHandlePointer = null; updateDoorHandleRing();
+      });
+      controls.addEventListener('change', updateDoorHandleRing);
 
       canvas.addEventListener('pointermove', (event) => {
         if (activePlanFloor) updateDCoordinatePointer(event.clientX, event.clientY);
