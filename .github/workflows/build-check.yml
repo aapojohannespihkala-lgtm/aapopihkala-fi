@@ -406,6 +406,7 @@ jobs:
             tests/unit/private-model-r190c-receipt.test.mjs \
             tests/unit/private-model-r190d-receipt.test.mjs \
             tests/unit/private-model-r190e-receipt.test.mjs \
+            tests/unit/private-model-r190f-receipt.test.mjs \
             src/scripts/privateModelRoomLabels.test.mjs \
             tests/unit/private-model-owner-measures.test.mjs \
             tests/unit/private-model-oven-clock.test.mjs \
