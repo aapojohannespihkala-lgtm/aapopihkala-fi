@@ -590,7 +590,15 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   const cards=page.locator('li[data-gizmo-id]');
   await expect(cards).toHaveCount(6);
   const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-gizmo-id')));
-  const first=await ids();await page.reload();await expect(cards).toHaveCount(6);
+  const first=await ids();
+  await expect(page.locator('[data-recommendation-group]')).toHaveCount(3);
+  expect(await page.locator('[data-recommendation-group]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')))).toEqual(['watchlist','discovery','gizmo']);
+  await page.getByRole('button',{name:'Next Gizmo',exact:true}).click();
+  await expect(cards).toHaveCount(6);
+  expect((await ids()).every(id=>!first.includes(id))).toBe(true);
+  await page.getByRole('button',{name:'Previous Gizmo',exact:true}).click();
+  expect(await ids()).toEqual(first);
+  await page.reload();await expect(cards).toHaveCount(6);
   expect((await ids()).every(id=>!first.includes(id))).toBe(true);
   await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
   await expect(page.getByRole('button',{name:'♡ Gizmo',exact:true})).toHaveAttribute('aria-pressed','true');
