@@ -41,6 +41,9 @@ muodostaa reitit:
 
 ## Luonnos ja julkaisu
 
+**Julkinen artikkelijulkaisu on tauolla 30.12.2026 alkaen.** Sivuilla näytetään etusivu ja esittely molemmilla kielillä, mutta artikkelit eivät muodostu julkisiksi reiteiksi tai sitemap-merkinnöiksi. Alkuperäiset Markdown-tiedostot ja julkaisuajankohdat säilyvät repossa muuttumattomina. Julkaisuraja on `src/config/site.ts`-tiedoston `publicArticlesEnabled`; kytkin avataan vain omistajan nimenomaisesta päätöksestä. Tämä ei ole käyttöoikeussuoja GitHubissa, eikä se tee aiemmin julkaistuista kopioista yksityisiä.
+
+
 Uusi artikkeli aloitetaan luonnoksena:
 
 ```yaml

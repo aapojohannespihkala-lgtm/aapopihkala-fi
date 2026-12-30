@@ -402,7 +402,9 @@ const personSchema = {
       </a>
     </section>
 
-    <section class="feed">
+    <HomepageAboutEmbed lang={lang} />
+
+    {posts.length > 0 && <section class="feed">
       {
         posts.map((post) => {
           const publishedAt = post.data.publishedAt;
@@ -421,7 +423,7 @@ const personSchema = {
           );
         })
       }
-    </section>
+    </section>}
   </main>
 
   <Fragment slot="afterAnalytics">
@@ -568,7 +570,6 @@ const personSchema = {
     <HeroSectionEasterEgg />
     <HeroConceptLayers />
     <HomepageTitleDimension />
-    <HomepageAboutEmbed lang={lang} />
     <HomepageSectionNavigator lang={lang} />
   </Fragment>
 </BaseLayout>

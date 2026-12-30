@@ -40,16 +40,3 @@ const { lang } = Astro.props;
     }
   }
 </style>
-
-<script is:inline>
-  (() => {
-    const section = document.querySelector('[data-homepage-about-embed]')
-    const feed = document.querySelector('.main-container > .feed')
-
-    if (!section || !feed) return
-    if (section.dataset.homepageAboutEmbedMounted === 'true') return
-
-    section.dataset.homepageAboutEmbedMounted = 'true'
-    feed.before(section)
-  })()
-</script>

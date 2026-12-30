@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { site } from '../../src/config/site';
 
 const mobileViewport = {
   width: 390,
@@ -135,6 +136,7 @@ test('mobile About routes keep the portrait frame contained and localized', asyn
 });
 
 test('mobile English article route keeps localized navigation and content anchors', async ({ page }) => {
+  test.skip(!site.publicArticlesEnabled, 'Public article routes are intentionally archived');
   const browserErrors = watchBrowserErrors(page);
 
   await page.goto('/en/articles/luontoviisas-piha/', {

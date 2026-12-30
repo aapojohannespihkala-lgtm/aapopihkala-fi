@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { site } from '../../src/config/site';
 
 const setDayMode = async (page: Page) => {
   await page.addInitScript(() => {
@@ -197,6 +198,7 @@ test('legacy shortcuts keep blocked keys and the Lab shortcut', async ({ page })
 });
 
 test('article date format toggle preserves click and keyboard behavior', async ({ page }) => {
+  test.skip(!site.publicArticlesEnabled, 'Public article routes are intentionally archived');
   const browserErrors = watchBrowserErrors(page);
   await setDayMode(page);
   await page.goto('/artikkelit/luontoviisas-piha/', {
@@ -496,6 +498,7 @@ test('about portrait loads, pauses offscreen and preserves its main frame geomet
 });
 
 test('published article route renders its interactive graphic and language link', async ({ page }) => {
+  test.skip(!site.publicArticlesEnabled, 'Public article routes are intentionally archived');
   const browserErrors = watchBrowserErrors(page);
   await setDayMode(page);
   await page.goto('/artikkelit/luontoviisas-piha/', {
