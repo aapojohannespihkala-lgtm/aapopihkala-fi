@@ -1670,6 +1670,14 @@ const title = 'Private 3D viewer';
         .m5a-source-links a, .d1-known-door-legend, .ec-active, .ec-add, .work-test-filter, .viewport-panel-minimize)) {
         border-radius: 0;
       }
+      /* Without the toolbar box, closed menu chevrons and unselected panel buttons draw no box. */
+      .viewer-shell > .toolbar :global(.toolbar-menu:not([open]) > .toolbar-icon:not(:hover)) {
+        background: transparent;
+      }
+      .viewer-shell > .toolbar :global(button.toolbar-panel-button:not([aria-expanded='true']):not(:hover)),
+      .viewer-shell > .toolbar :global(details:not([open]) > .toolbar-panel-button:not(:hover)) {
+        border-color: transparent;
+      }
       .viewer-shell .viewport {
         border: 0;
         border-radius: 0;
