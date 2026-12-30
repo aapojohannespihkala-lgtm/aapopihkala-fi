@@ -125,3 +125,60 @@ export const groupWorkTestCandidatesForPicker = (
   }
   return groups;
 };
+
+/** "c80-r189z-…" -> 189 * 100 + letter (z = 26); null for ids outside the C80 R series. */
+export const c80SeriesKey = (id: string): number | null => {
+  const match = /^c80-r(\d{1,4})([a-z])?-/i.exec(id.trim());
+  if (!match) return null;
+  const letter = match[2] ? match[2].toLowerCase().charCodeAt(0) - 96 : 0;
+  return Number(match[1]) * 100 + letter;
+};
+
+export type WorkTestPickerLayout = {
+  /** Pinned groups shown first: current default, its rollback and the latest versions. */
+  pinned: WorkTestPickerGroup[];
+  /** Everything else, in the usual newest-first groups. Nothing is removed. */
+  archive: WorkTestPickerGroup[];
+};
+
+export const WORK_TEST_PICKER_RECENT_COUNT = 5;
+
+/**
+ * Owner decision 30.12.2026: the version menu shows the current default, its
+ * rollback (the previous C80 R version) and the five latest C80 R versions;
+ * every other version moves to an "Arkisto" submenu. Nothing is deleted and
+ * old links keep working. Small catalogs (no pinned versions or at most
+ * current + rollback + recent in total) stay flat.
+ */
+export const layoutWorkTestCandidatesForPicker = (
+  candidates: readonly WorkTestCandidate[],
+  currentId: string | null,
+  recentCount = WORK_TEST_PICKER_RECENT_COUNT,
+): WorkTestPickerLayout => {
+  const groups = groupWorkTestCandidatesForPicker(candidates);
+  if (candidates.length <= recentCount + 2) return { pinned: [], archive: groups };
+  const series = candidates
+    .map((candidate, index) => ({ candidate, index, key: c80SeriesKey(candidate.id) }))
+    .filter((entry): entry is { candidate: WorkTestCandidate; index: number; key: number } => entry.key !== null)
+    .sort((a, b) => b.key - a.key || b.index - a.index);
+  const current = candidates.find((candidate) => candidate.id === currentId) ?? null;
+  const currentKey = current ? c80SeriesKey(current.id) : null;
+  const rollback = currentKey === null
+    ? null
+    : series.find((entry) => entry.key < currentKey)?.candidate ?? null;
+  const taken = new Set([current?.id, rollback?.id].filter(Boolean) as string[]);
+  const recent = series
+    .map((entry) => entry.candidate)
+    .filter((candidate) => !taken.has(candidate.id))
+    .slice(0, recentCount);
+  const pinned: WorkTestPickerGroup[] = [];
+  if (current) pinned.push({ key: 'pinned-current', label: 'Nykyinen oletus', candidates: [current] });
+  if (rollback) pinned.push({ key: 'pinned-rollback', label: 'Palautusversio', candidates: [rollback] });
+  if (recent.length > 0) pinned.push({ key: 'pinned-recent', label: 'Viimeisimmät', candidates: recent });
+  if (pinned.length === 0) return { pinned: [], archive: groups };
+  const pinnedIds = new Set(pinned.flatMap((group) => group.candidates.map((candidate) => candidate.id)));
+  const archive = groups
+    .map((group) => ({ ...group, candidates: group.candidates.filter((candidate) => !pinnedIds.has(candidate.id)) }))
+    .filter((group) => group.candidates.length > 0);
+  return { pinned, archive };
+};
