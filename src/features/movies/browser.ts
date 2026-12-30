@@ -97,7 +97,7 @@ export function initializeMovies(){
   // Keep the two-column phone layout. Desktop normally shows five, but a
   // short wide viewport may use more columns so full portrait cards fit.
   function baseRecommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
-  let recommendationViewport='',recommendationColumns=baseRecommendationSize(),fittedGridTop=-1;
+  let recommendationViewport='',recommendationColumns=baseRecommendationSize(),fittedGridTop=-1,settleRefitScheduled=false;
   // Owner 30.12.2026: keep the large poster on a short desktop screen. There the
   // text block under the poster is one title line and one metadata line, so the
   // whole card fits in the first screen with as few columns as possible.
@@ -399,6 +399,9 @@ export function initializeMovies(){
         }
         recommendationColumns=size;
         fittedGridTop=grid.getBoundingClientRect().top+window.scrollY;
+        // The first fit can run while the page is still settling (observed in production:
+        // 6 columns on load, 5 on the next render). Fit once more shortly after the first draw.
+        if(!settleRefitScheduled){settleRefitScheduled=true;setTimeout(()=>{if(view==='suggested')render();},900);}
       }
       try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.slice(0,size).map(m=>m.id)));}catch{}
       if(gizmos.length)try{sessionStorage.setItem(gPreviousKey,JSON.stringify(gizmoPicks.slice(0,size).map(m=>m.id)));}catch{}
