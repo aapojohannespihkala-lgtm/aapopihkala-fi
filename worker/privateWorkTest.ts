@@ -5227,6 +5227,16 @@ const C80_R189V_B3F9_WORK_TEST_CANDIDATE = {
   expectedSha256: 'b3f9607cc40fe7c7fa4ba35df32bcca5a7a957865db2133647e323172443c9a2',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R189w: R189v-pohja (sama ketju) + Astra D-Y-3012-LIIKE (D/C-ulkolaudoitus 3708, tikkaiden puolajako 280, kiinnikeparit); solmut >= 25008 +1 (laudoitus COW); Claude 30.12.2026. WORK_TEST/HOST_HOLD.
+const C80_R189W_EDE9_WORK_TEST_CANDIDATE = {
+  id: 'c80-r189w-ede97b3c-astrakorjaus12-sc19010-sc19013-work-test',
+  label: 'C80 R189w - R189v + Astra kuvasovitus: D/C-ulkolaudoitus 3708, hatatikkaiden puolajako 280 ja kiinnikeparit - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r189w-ede97b3c-astrakorjaus12-sc19010-sc19013-work-test.glb`,
+  objectKey: 'work-test/c80-r189w-ede97b3c-astrakorjaus12-sc19010-sc19013-work-test.glb',
+  expectedSize: 85_393_356,
+  expectedSha256: 'ede97b3c9bfbc33e971898e818c983a4186ce92d9928089c2f152c5fda28d24c',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -5987,6 +5997,7 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R189T_75D4_WORK_TEST_CANDIDATE,
   C80_R189U_A1A3_WORK_TEST_CANDIDATE,
   C80_R189V_B3F9_WORK_TEST_CANDIDATE,
+  C80_R189W_EDE9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
