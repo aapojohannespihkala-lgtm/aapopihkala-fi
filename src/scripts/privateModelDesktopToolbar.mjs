@@ -191,6 +191,20 @@ export const DESKTOP_DOOR_POSES = Object.freeze([
     <path d="M3 17H8.2 M15.8 17H21" stroke="#8597A3"/>
     <path d="M8.2 17V9.4"/>
     <path d="M8.2 9.4A7.6 7.6 0 0 1 15.8 17" stroke="#8597A3" stroke-dasharray="1.6 1.6"/>`) }),
+  Object.freeze({ id: 'storage', label: 'D:n ovet auki, ulkovaraston ovi pääoven sijaan', short: 'Varasto auki', icon: presetOutlineIcon(`
+    <path d="M3 17H8.2 M15.8 17H21" stroke="#8597A3"/>
+    <path d="M15.8 17V9.4"/>
+    <path d="M15.8 9.4A7.6 7.6 0 0 0 8.2 17" stroke="#8597A3" stroke-dasharray="1.6 1.6"/>`) }),
+]);
+
+// Hall cabinet doors (front view: two cabinet fronts, closed or turned open).
+export const DESKTOP_CABINET_POSES = Object.freeze([
+  Object.freeze({ id: 'closed', label: 'Eteiskaapit kiinni', short: 'Kaapit kiinni', icon: presetOutlineIcon(`
+    <path d="M5 4.5H19V20H5Z M12 4.5V20"/>
+    <path d="M10.4 11V13.5 M13.6 11V13.5"/>`) }),
+  Object.freeze({ id: 'open', label: 'Eteiskaapit auki', short: 'Kaapit auki', icon: presetOutlineIcon(`
+    <path d="M5 4.5H19V20H5Z" stroke="#8597A3"/>
+    <path d="M5 4.5 2.2 6.2V18.3L5 20 M19 4.5 21.8 6.2V18.3L19 20"/>`) }),
 ]);
 
 // Astra D-Y-3012-ASENNOT 2/2: D balcony glazing in plan (rail, panes; the west pane turns in).

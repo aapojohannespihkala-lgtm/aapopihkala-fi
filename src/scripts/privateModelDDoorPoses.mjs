@@ -4,15 +4,15 @@
 // clockwise from above). Delta from the GLB pose = sign * (angle - modelAngle).
 // Presentation only: the model is not changed, the original matrices are restored exactly.
 //
-// Locked in the model pose (not moved by "kaikki auki"/"kaikki kiinni") until a fit exists:
-// ulkovarasto (shares a lock group with the main door), terassi and parveke (frame contact).
+// R190d (Astra ASENNOT trial fits) frees the terrace, balcony and storage doors. The main door and the
+// storage door share one lock group: "open" opens the main door, "storage" opens the storage door instead.
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 /** @typedef {{key:string,label:string,nodes:number[],names:Record<number,string>,axis:[number,number],sign:1|-1,modelAngle:number,openAngle:number,floor:'1F'|'2F'}} DDoorPoseSpec */
 
 export const D_DOOR_POSE_SPECS = Object.freeze([
-  { key: 'paaovi', label: 'Pääovi', floor: '1F', nodes: [23728, ...range(23732, 23754), ...range(23758, 23762), 25019],
+  { key: 'paaovi', label: 'Pääovi', floor: '1F', lock: 'main', nodes: [23728, ...range(23732, 23754), ...range(23758, 23762), 25019],
     names: { 23728: 'D1F_N_DOOR_V2_', 25019: 'R188I_D1F_MAIN_DOOR_LEAF_DARK_CORE' }, axis: [2826, 9046.25], sign: 1, modelAngle: 0, openAngle: 90 },
   { key: 'vh', label: 'VH', floor: '1F', nodes: [24089, ...range(24206, 24213)],
     names: { 24089: 'D2015_1F_DOOR_LEAF_VH_NORTH' }, axis: [2515, 7990], sign: 1, modelAngle: 0, openAngle: 90 },
@@ -28,9 +28,26 @@ export const D_DOOR_POSE_SPECS = Object.freeze([
     names: { 24698: 'ROOM4_LEAF_', 24382: 'D2F_ROOM4_' }, axis: [3447.5, 7374], sign: -1, modelAngle: 90, openAngle: 90 },
   { key: 'wc-2f', label: 'Ylä-WC', floor: '2F', nodes: [24699, 14066, 14067],
     names: { 24699: 'D2F_WC_DOOR_LEAF' }, axis: [5024, 6149], sign: 1, modelAngle: 90, openAngle: 90 },
+  { key: 'varasto', label: 'Ulkovarasto', floor: '1F', nodes: [24090, 24091, 24092], lock: 'storage',
+    names: { 24090: 'D2015_1F_DOOR_LEAF_VARASTO' }, axis: [2594.7, 9721.5], sign: -1, modelAngle: 0, openAngle: 90 },
+  { key: 'terassi', label: 'Terassi', floor: '1F', nodes: [...range(23765, 23780), ...range(23783, 23788), 15566, 15568, 15570, 15572],
+    names: { 23765: 'R101_WORLD_FIT__D1F_PATIO_TRIAL', 15566: 'FRAME_CONTACT_VISUAL__R101' }, axis: [3696, -52], sign: 1, modelAngle: 0, openAngle: 90 },
+  { key: 'parveke', label: 'Parveke', floor: '2F', nodes: [...range(24221, 24236), ...range(24238, 24242)],
+    names: { 24221: 'K9_SC14_D2F_BALCONY_2015', 24241: 'R89_D2F_PIVOT_BOSS' }, axis: [3824.67, 93.9], sign: 1, modelAngle: 0, openAngle: 90 },
 ]);
 
-export const D_DOOR_POSE_MODES = Object.freeze(['model', 'closed', 'open']);
+// Hall cabinet doors (Astra D-Y-3012-ASENNOT, eteisen kaapit): vertical axes at the pull-side edge X 5645,
+// all turning west. 3/4 open to 80 degrees only (their pulls meet at about 84.4 when both open), 7 to 82.
+const cabinet = (k, leaf, handle, y, deg) => ({ key: `kaappi-${k}`, label: `Eteiskaappi ${k}`, floor: '1F',
+  nodes: [leaf, handle, handle + 1, handle + 2], names: { [leaf]: 'WIDTH_UNKNOWN__PLAN_XY_APPROX__G1_AXIS_ONLY__0', [handle]: `HJ1_HANDLE_${k}_` },
+  axis: [5645, y], sign: Math.sign(deg), modelAngle: 0, openAngle: Math.abs(deg) });
+export const D_CABINET_POSE_SPECS = Object.freeze([
+  cabinet(1, 23980, 20949, 8588.5, -90), cabinet(2, 23992, 20952, 8088.5, -90), cabinet(3, 23993, 20955, 7095.5, 80),
+  cabinet(4, 24001, 20958, 7088.5, -80), cabinet(5, 24002, 20961, 6095.5, 90), cabinet(6, 24011, 20964, 5595.5, 90),
+  cabinet(7, 24025, 20967, 5095.5, 82),
+]);
+
+export const D_DOOR_POSE_MODES = Object.freeze(['model', 'closed', 'open', 'storage']);
 
 /**
  * World matrix of the G1 planar move "translate A to P, then turn deg about the vertical axis
@@ -76,7 +93,8 @@ function resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, rec
 
 /** Rotation (degrees, about the vertical axis, + = X towards Y) for a door in a mode. */
 export function dDoorPoseDelta(spec, mode) {
-  const angle = mode === 'closed' ? 0 : mode === 'open' ? spec.openAngle : spec.modelAngle;
+  const opens = (mode === 'open' && spec.lock !== 'storage') || (mode === 'storage' && spec.lock !== 'main');
+  const angle = mode === 'closed' ? 0 : opens ? spec.openAngle : (mode === 'open' || mode === 'storage') ? 0 : spec.modelAngle;
   return spec.sign * (angle - spec.modelAngle) || 0;
 }
 
@@ -92,13 +110,13 @@ export function dDoorPosePoint(spec, mode, [x, y, z]) {
  * Resolve the moving objects of every door present in this verified scene. A door is used
  * only when every one of its nodes resolves by index (and, where given, by name prefix).
  */
-export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt) {
-  const wanted = new Set(D_DOOR_POSE_SPECS.flatMap(spec => spec.nodes));
+export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, specs = D_DOOR_POSE_SPECS) {
+  const wanted = new Set(specs.flatMap(spec => spec.nodes));
   const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
   if (!found) return null;
   const { json, objects } = found;
   const doors = [];
-  for (const spec of D_DOOR_POSE_SPECS) {
+  for (const spec of specs) {
     const ok = spec.nodes.every(node => objects.get(node) &&
       (!spec.names[node] || String(json?.nodes?.[node]?.name ?? '').startsWith(spec.names[node])));
     if (ok) doors.push({ spec, objects: spec.nodes.map(node => objects.get(node)) });
@@ -107,7 +125,7 @@ export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSh
 }
 
 /** Applies one mode at a time from the stored original transforms (never cumulative). */
-export function createDDoorPosePresentation(resolved) {
+export function createDDoorPosePresentation(resolved, modes = D_DOOR_POSE_MODES) {
   const originals = new Map();
   let mode = 'model';
   const remember = object => {
@@ -128,7 +146,7 @@ export function createDDoorPosePresentation(resolved) {
     object.updateMatrixWorld(true);
   };
   const apply = nextMode => {
-    mode = D_DOOR_POSE_MODES.includes(nextMode) ? nextMode : 'model';
+    mode = modes.includes(nextMode) ? nextMode : 'model';
     let moved = 0;
     if (!resolved) return moved;
     const root = resolved.root;
