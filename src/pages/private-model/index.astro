@@ -2840,7 +2840,7 @@ const title = 'Private 3D viewer';
       import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R189Z_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
-        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS,
+        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS,
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
@@ -15233,6 +15233,7 @@ const title = 'Private 3D viewer';
         if (!technicalReviewOn && technicalFocusKey !== null) {
           technicalFocusKey = null;
           technicalReview?.setFocus(null);
+          for (const [key] of r31SiteLayerSpecs) delete r31SiteLayerOverrides[key];
         }
         technicalReview?.apply(technicalReviewOn);
         concealedTechnical?.apply(technicalReviewOn);
@@ -16248,16 +16249,33 @@ const title = 'Private 3D viewer';
         deskSystemNote.className = 'desk-preset-grid-note';
         deskSystemNote.setAttribute('aria-live', 'polite');
         const deskGridSystemButtons = new Map<string, HTMLButtonElement>();
+        type DeskFocusEntry = { id: string; short: string; label: string; icon: string; site?: string };
+        const deskFocusEntries: DeskFocusEntry[] = [...DESKTOP_SYSTEM_FOCUS, ...DESKTOP_SITE_FOCUS];
+        // Site networks (salaojat, kattovedet, Locus...) are runtime overlays of the whole-building view:
+        // a focus shows its own network and hides the others; "Kaikki" and off return to the defaults.
+        const setDeskSiteFocus = (site: string | null) => {
+          for (const [key] of r31SiteLayerSpecs) {
+            if (site === null) delete r31SiteLayerOverrides[key];
+            else r31SiteLayerOverrides[key] = key === site ? 'visible' : 'hidden';
+          }
+        };
         const setDeskTechnicalFocus = (key: string | null) => {
           const wasOn = technicalReviewInput.checked && canvas.dataset.technicalReview === 'on';
+          const entry = deskFocusEntries.find(item => item.id === key) ?? null;
           if (wasOn && (technicalFocusKey ?? 'ALL') === (key ?? 'ALL')) {
+            setDeskSiteFocus(null);
             technicalReviewInput.checked = false;
             technicalReviewInput.dispatchEvent(new Event('change', { bubbles: true }));
             deskSystemNote.textContent = '';
             deskSync();
             return;
           }
+          // A site network is only drawn in the whole-building view.
+          if (entry?.site && canvas.dataset.dFocusGhost) {
+            deskToolbar.root.querySelector<HTMLButtonElement>('[data-desk-kind="preset"][data-desk-id="whole-building"]')?.click();
+          }
           technicalFocusKey = key;
+          setDeskSiteFocus(key === null ? null : entry?.site ?? '');
           const dFocusWasActive = deskDFocus.active;
           if (dFocusWasActive) deskDFocus.restore();
           technicalReview?.setFocus(key ? [key] : null);
@@ -16265,14 +16283,16 @@ const title = 'Private 3D viewer';
           if (!technicalReviewInput.checked) {
             technicalReviewInput.checked = true;
             technicalReviewInput.dispatchEvent(new Event('change', { bubbles: true }));
+          } else {
+            r31SyncExteriorDonorsHook();
           }
           canvas.dataset.technicalFocus = canvas.dataset.technicalReview === 'on' ? key ?? 'ALL' : '';
           const counts = technicalReview?.applied ? technicalReview.systemCounts as Record<string, number> : {};
-          const count = key === 'VESI' ? (counts.VESI ?? 0) + (counts.VESI_LV ?? 0) : key ? counts[key] ?? 0 : 1;
-          const entry = DESKTOP_SYSTEM_FOCUS.find((item: { id: string }) => item.id === key);
+          const buildingCount = key === 'VESI' ? (counts.VESI ?? 0) + (counts.VESI_LV ?? 0) : key ? counts[key] ?? 0 : 1;
+          const siteAvailable = Boolean(entry?.site) && Boolean(r31Capabilities()?.siteNetworks);
           deskSystemNote.textContent = canvas.dataset.technicalReview !== 'on'
             ? 'Talotekniikkaa ei ole tunnistettu tässä mallissa.'
-            : key && count === 0 ? `${entry?.short ?? key}: ei vielä nykyisessä mallissa.` : '';
+            : key && buildingCount === 0 && !siteAvailable ? `${entry?.short ?? key}: ei tässä mallissa.` : '';
           refreshEdgeRendering(modelRoot.children[0] ?? null);
           deskSync();
         };
@@ -16286,6 +16306,12 @@ const title = 'Private 3D viewer';
           const button = deskGridButton(system.icon, system.label, system.short, () => setDeskTechnicalFocus(system.id));
           deskGridSystemButtons.set(system.id, button);
           systemRow.append(button);
+        }
+        const siteRow = deskGridRow('Kunnallistekniikka korostettuna');
+        for (const network of DESKTOP_SITE_FOCUS) {
+          const button = deskGridButton(network.icon, network.label, network.short, () => setDeskTechnicalFocus(network.id));
+          deskGridSystemButtons.set(network.id, button);
+          siteRow.append(button);
         }
         deskGrid.append(deskSystemNote);
         const separator = document.createElement('div');

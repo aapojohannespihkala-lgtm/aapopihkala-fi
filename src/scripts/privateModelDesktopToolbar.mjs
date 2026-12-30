@@ -155,11 +155,23 @@ export const DESKTOP_SYSTEM_FOCUS = Object.freeze([
     <path d="M7.9 12.1H13.6V19.5 M7.9 10.9V13.3 M12.4 16.2H14.8"/>`) }),
   Object.freeze({ id: 'IV', label: 'Ilmanvaihto korostettuna', short: 'IV', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
     <path d="M7.9 12.2C9.3 11.3 10.6 13.1 12 12.2S14.7 11.3 16.1 12.2 M7.9 15.4C9.3 14.5 10.6 16.3 12 15.4S14.7 14.5 16.1 15.4"/>`) }),
-  Object.freeze({ id: 'SADEVESI', label: 'Kattovedet korostettuna', short: 'Kattovedet', icon: presetOutlineIcon(`
+  Object.freeze({ id: 'SADEVESI', site: 'roofwater', label: 'Kattovedet korostettuna', short: 'Kattovedet', icon: presetOutlineIcon(`
     <path d="M4.7 9.2V19.5H19.3V9.2" stroke="#8597A3"/>
     <path d="M3.6 9.2 12 3.65 20.4 9.2 M20.4 9.2V17.6 M18.9 17.6H21.4"/>`) }),
-  Object.freeze({ id: 'SALAOJAT', label: 'Salaojat korostettuna', short: 'Salaojat', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+  Object.freeze({ id: 'SALAOJAT', site: 'drainage', label: 'Salaojat korostettuna', short: 'Salaojat', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
     <path d="M2.4 21.4H5 M7 21.4H9.6 M11.6 21.4H14.2 M16.2 21.4H18.8 M20.8 21.4H21.6"/>`) }),
+]);
+
+// Site (municipal) networks: the same house with the network drawn in the ground below it.
+export const DESKTOP_SITE_FOCUS = Object.freeze([
+  Object.freeze({ id: 'SITE_INFRA', site: 'infra', label: 'Vesi ja jätevesi (Locus) korostettuna', short: 'Vesi, jätevesi', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M2.4 21.3H21.6 M12 19.5V21.3"/>`) }),
+  Object.freeze({ id: 'SITE_STORM', site: 'storm', label: 'Sadevesiviemäri korostettuna', short: 'Sadevesi', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M2.4 21.3H20.4 M18.6 19.9 20.4 21.3 18.6 22.7"/>`) }),
+  Object.freeze({ id: 'SITE_FIBER', site: 'fiber', label: 'Valokuitu korostettuna', short: 'Valokuitu', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M2.4 21.3C5 20.1 7 22.5 9.6 21.3S14.2 20.1 16.8 21.3 19.4 22.5 21.6 21.3"/>`) }),
+  Object.freeze({ id: 'SITE_LOWVOLT', site: 'lowvolt', label: 'Pienjännite korostettuna', short: 'Pienjännite', icon: presetOutlineIcon(`${SYSTEM_HOUSE}
+    <path d="M2.4 21.3 5.4 20.3 8.4 22.3 11.4 20.3 14.4 22.3 17.4 20.3 21.6 21.3"/>`) }),
 ]);
 
 export const DESKTOP_ANGLES = Object.freeze([
