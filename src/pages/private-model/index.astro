@@ -1645,6 +1645,101 @@ const title = 'Private 3D viewer';
         }
       }
 
+
+      /* Owner 30.12.2026 22.44: approved drawing-sheet visual language A2 + panel P2 Avoin.
+         Fully rectangular geometry, toolbar groups separated by hairlines, selected state
+         unchanged except for corners, viewport corner marks. Icons, order, colours with
+         meaning, camera, coordinates and all functions are unchanged. Iterative: adjust here. */
+      .viewer-shell .toolbar {
+        border: 0;
+        border-bottom: 1px solid var(--viewer-line-soft);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .viewer-shell > .toolbar :global(:is(.desk-group, .interaction-tools)) {
+        border: 0;
+        border-left: 1px solid var(--viewer-line-soft);
+        border-radius: 0;
+        padding: 2px 2px 2px 8px;
+      }
+      .viewer-shell > .toolbar :global(:is(.desk-icon, .toolbar-icon)),
+      .viewer-shell :global(:is(button, select, summary, input:not([type='radio'], [type='checkbox'], [type='range']))),
+      .viewer-shell :global(:is(.toolbar-menu-panel, .layers-panel, .point-measure-panel, .profile-panel, .profile-chart,
+        .selection-panel, .p137e-place-panel, .m5a-source-context, .m5a-source-preview, .m5a-source-facts,
+        .m5a-source-links a, .d1-known-door-legend, .ec-active, .ec-add, .work-test-filter, .viewport-panel-minimize)) {
+        border-radius: 0;
+      }
+      /* Without the toolbar box, closed menu chevrons and unselected panel buttons draw no box. */
+      .viewer-shell > .toolbar :global(.toolbar-menu:not([open]) > .toolbar-icon:not(:hover)) {
+        background: transparent;
+      }
+      .viewer-shell > .toolbar :global(button.toolbar-panel-button:not([aria-expanded='true']):not(:hover)),
+      .viewer-shell > .toolbar :global(details:not([open]) > .toolbar-panel-button:not(:hover)) {
+        border-color: transparent;
+      }
+      .viewer-shell .viewport {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .viewer-shell .viewport::after {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        z-index: 1;
+        pointer-events: none;
+        --mark: var(--viewer-line);
+        background:
+          linear-gradient(var(--mark), var(--mark)) left top / 18px 1px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) left top / 1px 18px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) right top / 18px 1px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) right top / 1px 18px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) left bottom / 18px 1px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) left bottom / 1px 18px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) right bottom / 18px 1px no-repeat,
+          linear-gradient(var(--mark), var(--mark)) right bottom / 1px 18px no-repeat;
+      }
+      .viewer-shell .viewer-info { text-transform: uppercase; }
+
+      /* P2 Avoin: open preset panel, plain bold headings, no nested boxes. */
+      #preset-menu .toolbar-menu-panel {
+        width: min(408px, calc(100vw - 24px));
+        max-width: none;
+        overflow-x: hidden;
+        border-width: 0 0 1px 1px;
+        border-radius: 0;
+        background: var(--viewer-bar);
+      }
+      #preset-menu .toolbar-menu-panel :global(.desk-preset-grid > .toolbar-menu-label) {
+        padding: 8px 0 4px;
+        color: var(--viewer-ink-soft);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      #preset-menu .toolbar-menu-panel :global(.desk-preset-grid > .toolbar-menu-label:not(:first-child)) {
+        margin-top: 4px;
+        border-top: 1px solid var(--viewer-line-soft);
+      }
+      #preset-menu .toolbar-menu-panel :global(.desk-preset-grid-row) { gap: 2px; }
+      #preset-menu .toolbar-menu-panel :global(.desk-preset-grid-row button) {
+        border: 1px solid transparent;
+        border-radius: 0;
+        background: transparent;
+      }
+      #preset-menu .toolbar-menu-panel :global(.desk-preset-grid-row button[aria-pressed='true']) {
+        border-color: var(--viewer-line);
+        background: var(--viewer-preset-selected);
+      }
+      #preset-menu .toolbar-menu-panel > button {
+        border: 0;
+        border-bottom: 1px solid var(--viewer-line-soft);
+        border-radius: 0;
+        background: transparent;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
