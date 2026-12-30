@@ -1,17 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  D_DOOR_POSE_SPECS, dDoorPoseDelta, dDoorPosePoint, resolveDDoorPoses, createDDoorPosePresentation,
+  D_DOOR_POSE_SPECS, D_CABINET_POSE_SPECS, dDoorPoseDelta, dDoorPosePoint, resolveDDoorPoses, createDDoorPosePresentation,
 } from './privateModelDDoorPoses.mjs';
 
 const spec = key => D_DOOR_POSE_SPECS.find(item => item.key === key);
 const near = (actual, expected) => actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 1e-6, `${actual} vs ${expected}`));
 
-test('door table follows Astra D-Y-3012-ASENNOT: 8 movable doors, no duplicated node, locked doors left out', () => {
-  assert.equal(D_DOOR_POSE_SPECS.length, 8);
+test('door table follows Astra D-Y-3012-ASENNOT: 11 doors, no duplicated node, fixed frames and thresholds left out', () => {
+  assert.equal(D_DOOR_POSE_SPECS.length, 11);
   const nodes = D_DOOR_POSE_SPECS.flatMap(item => item.nodes);
   assert.equal(new Set(nodes).size, nodes.length);
-  for (const locked of [24090, 23789, 24243, 24221]) assert.equal(nodes.includes(locked), false);
+  for (const fixed of [23789, 23781, 24237, 24243, 25020, 25015, 23755]) assert.equal(nodes.includes(fixed), false);
+});
+
+test('main door and storage door never open together', () => {
+  assert.equal(dDoorPoseDelta(spec('paaovi'), 'open'), 90);
+  assert.equal(dDoorPoseDelta(spec('varasto'), 'open'), 0);
+  assert.equal(dDoorPoseDelta(spec('paaovi'), 'storage'), 0);
+  assert.equal(dDoorPoseDelta(spec('varasto'), 'storage'), -90);
+  assert.equal(dDoorPoseDelta(spec('terassi'), 'storage'), 90);
+  assert.equal(dDoorPoseDelta(spec('h4'), 'storage'), 0);
+});
+
+test('hall cabinets: seven doors at X 5645, 3/4 limited to 80 and 7 to 82', () => {
+  assert.equal(D_CABINET_POSE_SPECS.length, 7);
+  assert.deepEqual(D_CABINET_POSE_SPECS.map(item => dDoorPoseDelta(item, 'open')), [-90, -90, 80, -80, 90, 90, 82]);
+  for (const item of D_CABINET_POSE_SPECS) assert.equal(item.axis[0], 5645);
 });
 
 test('model pose never moves; closed/open deltas match the documented directions', () => {
