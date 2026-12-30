@@ -605,7 +605,8 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   catalog.movies.push(...added);
   let writes=0;
   await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
-  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
+  const gizmoCatalog=mergeGizmo(initialGizmo(),Array.from({length:15},(_,i)=>gizmoFixture(i)))!;
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:gizmoCatalog,revision:'gizmo'}}));
   // 2048x1149 physical screenshot, ~1.82 device/zoom factor and browser chrome:
   // 1120x465 CSS viewport, not a roomy desktop simulator.
   await page.setViewportSize({width:1120,height:465});
