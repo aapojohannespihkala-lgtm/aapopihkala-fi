@@ -2840,11 +2840,12 @@ const title = 'Private 3D viewer';
       import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R190B_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
-        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS,
+        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS, DESKTOP_DOOR_POSES,
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
+      import { resolveDDoorPoses, createDDoorPosePresentation } from '../../scripts/privateModelDDoorPoses.mjs';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
       // Owner 22.11.2026: whole D at full strength, the rest of the building faint.
@@ -15196,6 +15197,10 @@ const title = 'Private 3D viewer';
       let technicalFocusKey: string | null = null;
       let concealedTechnical: ReturnType<typeof createConcealedTechnicalPresentation> | null = null;
       let technicalReview: ReturnType<typeof createTechnicalReviewPresentation> | null = null;
+      // Owner 30.12.2026 18.13: D door positions (model / all closed / all open), kept across views.
+      let dDoorPoseMode: 'model' | 'closed' | 'open' = 'model';
+      let dDoorPoses: ReturnType<typeof createDDoorPosePresentation> | null = null;
+      let dDoorPoseChanged: () => void = () => {};
       technicalReviewColorsActive = () => technicalReviewOn && technicalReview?.applied === true;
       const createTechnicalReviewMaterials = () => ({
         // Walls stack front faces: in C80 488 ~4 per east sight line (D/C
@@ -15274,6 +15279,9 @@ const title = 'Private 3D viewer';
           delete canvas.dataset.dFocusGhost;
           delete canvas.dataset.dFocusFootprint;
         }
+        dDoorPoses?.dispose();
+        dDoorPoses = null;
+        delete canvas.dataset.dDoorPoses;
         restoreUndergroundTechnical();
         concealedTechnical?.dispose();
         concealedTechnical = null;
@@ -15486,6 +15494,14 @@ const title = 'Private 3D viewer';
               canvas.dataset.concealedTechnicalCount = String(concealedTechnical.count);
               canvas.dataset.concealedTechnicalRetiredCount = String(concealedTechnical.retiredCount);
             }
+            // D doors: Astra D-Y-3012-ASENNOT axes on the verified node ids of this view.
+            const doorSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
+            if (doorSource) {
+              dDoorPoses = createDDoorPosePresentation(doorSource);
+              dDoorPoses.apply(dDoorPoseMode);
+              canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
+            }
+            dDoorPoseChanged();
             syncUndergroundTechnical();
             // Site networks / exterior donors follow the rebuilt review state (preset transitions).
             r31SyncExteriorDonorsHook();
@@ -16323,6 +16339,39 @@ const title = 'Private 3D viewer';
           deskGridSystemButtons.set(network.id, button);
           siteRow.append(button);
         }
+        deskGrid.append(deskSystemNote);
+        // D doors: one pose for every D door of the current view (owner 30.12.2026 18.13).
+        const doorRow = deskGridRow('D:n ovet');
+        const deskGridDoorButtons = new Map<string, HTMLButtonElement>();
+        const deskDoorNote = document.createElement('p');
+        deskDoorNote.className = 'desk-preset-grid-note';
+        deskDoorNote.setAttribute('aria-live', 'polite');
+        const setDeskDoorPose = (mode: 'model' | 'closed' | 'open') => {
+          dDoorPoseMode = mode;
+          if (dDoorPoses) {
+            const dFocusWasActive = deskDFocus.active;
+            if (dFocusWasActive) deskDFocus.restore();
+            dDoorPoses.apply(mode);
+            if (dFocusWasActive) deskDFocus.reapply();
+            canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
+            refreshEdgeRendering(modelRoot.children[0] ?? null);
+          }
+          dDoorPoseChanged();
+        };
+        for (const pose of DESKTOP_DOOR_POSES) {
+          const button = deskGridButton(pose.icon, pose.label, pose.short, () => setDeskDoorPose(pose.id as 'model' | 'closed' | 'open'));
+          deskGridDoorButtons.set(pose.id, button);
+          doorRow.append(button);
+        }
+        dDoorPoseChanged = () => {
+          for (const [id, button] of deskGridDoorButtons) button.setAttribute('aria-pressed', dDoorPoseMode === id ? 'true' : 'false');
+          deskDoorNote.textContent = !dDoorPoses
+            ? (dDoorPoseMode === 'model' ? '' : 'Tässä mallissa ei ole tunnistettuja D:n ovia.')
+            : dDoorPoseMode === 'model' ? ''
+              : `${dDoorPoses.doorCount} ovea. Ulkovaraston ovi, terassin ovi ja parvekeovi pysyvät mallin asennossa.`;
+        };
+        dDoorPoseChanged();
+        deskGrid.append(deskDoorNote);
         deskGrid.append(deskSystemNote);
         const separator = document.createElement('div');
         separator.className = 'toolbar-menu-separator';

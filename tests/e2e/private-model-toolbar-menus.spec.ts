@@ -51,7 +51,9 @@ test('private viewer uses the approved toolbar and restores tool windows from th
   await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(0).locator('button')).toHaveCount(5);
   await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(1).locator('button')).toHaveCount(7);
   await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(2).locator('button')).toHaveCount(4);
+  await expect(page.locator('#preset-menu .desk-preset-grid-row').nth(3).locator('button')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Sähkö korostettuna', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'D:n ovet kaikki auki', exact: true })).toBeVisible();
   await summary.click();
 
   await expect(page.locator('#view-menu > summary > svg')).toBeVisible();

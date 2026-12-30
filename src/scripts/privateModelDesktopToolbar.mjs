@@ -176,6 +176,21 @@ export const DESKTOP_SITE_FOCUS = Object.freeze([
     <path d="M2.4 21.3 5.4 20.3 8.4 22.3 11.4 20.3 14.4 22.3 17.4 20.3 21.6 21.3"/>`) }),
 ]);
 
+// Owner 30.12.2026 18.13: D apartment doors "kaikki kiinni" / "kaikki auki" (plan view: wall,
+// door leaf and swing arc). "Mallin asento" keeps the doors as modelled.
+export const DESKTOP_DOOR_POSES = Object.freeze([
+  Object.freeze({ id: 'model', label: 'D:n ovet mallin asennossa', short: 'Mallin asento', icon: presetOutlineIcon(`
+    <path d="M3 17H8.2 M15.8 17H21" stroke="#8597A3"/>
+    <path d="M8.2 17V11.2 M8.2 11.2A5.8 5.8 0 0 1 14 17" stroke-dasharray="1.6 1.6"/>`) }),
+  Object.freeze({ id: 'closed', label: 'D:n ovet kaikki kiinni', short: 'Kiinni', icon: presetOutlineIcon(`
+    <path d="M3 17H8.2 M15.8 17H21" stroke="#8597A3"/>
+    <path d="M8.2 17H15.8"/>`) }),
+  Object.freeze({ id: 'open', label: 'D:n ovet kaikki auki', short: 'Auki', icon: presetOutlineIcon(`
+    <path d="M3 17H8.2 M15.8 17H21" stroke="#8597A3"/>
+    <path d="M8.2 17V9.4"/>
+    <path d="M8.2 9.4A7.6 7.6 0 0 1 15.8 17" stroke="#8597A3" stroke-dasharray="1.6 1.6"/>`) }),
+]);
+
 export const DESKTOP_ANGLES = Object.freeze([
   Object.freeze({ id: 'orbit', label: 'Vapaa 3D (perspektiivi)', aria: '3D, vapaa kierto', icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <polygon points="15.333 3.500 19.518 7.001 19.518 16.999 15.333 20.500" fill="#8597A3" opacity=".48"/>

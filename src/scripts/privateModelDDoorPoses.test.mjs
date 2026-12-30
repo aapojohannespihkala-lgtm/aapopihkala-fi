@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  D_DOOR_POSE_SPECS, dDoorPoseDelta, dDoorPosePoint, resolveDDoorPoses, createDDoorPosePresentation,
+} from './privateModelDDoorPoses.mjs';
+
+const spec = key => D_DOOR_POSE_SPECS.find(item => item.key === key);
+const near = (actual, expected) => actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 1e-6, `${actual} vs ${expected}`));
+
+test('door table follows Astra D-Y-3012-ASENNOT: 8 movable doors, no duplicated node, locked doors left out', () => {
+  assert.equal(D_DOOR_POSE_SPECS.length, 8);
+  const nodes = D_DOOR_POSE_SPECS.flatMap(item => item.nodes);
+  assert.equal(new Set(nodes).size, nodes.length);
+  for (const locked of [24090, 23789, 24243, 24221]) assert.equal(nodes.includes(locked), false);
+});
+
+test('model pose never moves; closed/open deltas match the documented directions', () => {
+  for (const item of D_DOOR_POSE_SPECS) assert.equal(dDoorPoseDelta(item, 'model'), 0);
+  assert.equal(dDoorPoseDelta(spec('ph'), 'open'), -90);
+  assert.equal(dDoorPoseDelta(spec('sauna'), 'open'), 80);
+  assert.equal(dDoorPoseDelta(spec('h3'), 'closed'), -90);
+  assert.equal(dDoorPoseDelta(spec('h4'), 'closed'), 90);
+  assert.equal(dDoorPoseDelta(spec('wc-2f'), 'closed'), -90);
+  assert.equal(dDoorPoseDelta(spec('h4'), 'open'), 0);
+});
+
+test('closing reproduces the documented closed leaves (G1 mm)', () => {
+  // ylä-WC open leaf corner (4438, 6149) closes to X 5024, Y 6735.
+  near(dDoorPosePoint(spec('wc-2f'), 'closed', [4438, 6149, 2773]), [5024, 6735, 2773]);
+  // H4 open leaf far end (3446.5, 8205) closes towards X 2616.5.
+  near(dDoorPosePoint(spec('h4'), 'closed', [3446.5, 8204, 0]), [3447.5 - 830, 7374 - 1, 0]);
+  // PH closed leaf south end (3820.5, 4175) opens west into the corridor.
+  near(dDoorPosePoint(spec('ph'), 'open', [3814.5, 4175, 20]), [3112, 4877.5, 20]);
+});
+
+test('resolver needs the verified scene and every node of a door', () => {
+  const make = (index, name, children = []) => ({ index, name, children, parent: null });
+  const scene = make(-1, 'scene');
+  const objects = spec('wc-2f').nodes.map(node => make(node, node === 24699 ? 'D2F_WC_DOOR_LEAF_X' : 'x'));
+  for (const object of objects) { object.parent = scene; scene.children.push(object); }
+  scene.traverse = fn => { fn(scene); scene.children.forEach(fn); };
+  const associations = new Map(objects.map(object => [object, { nodes: object.index }]));
+  const nodes = [];
+  for (const object of objects) nodes[object.index] = { name: object.name };
+  const gltf = { parser: { json: { nodes }, associations }, scenes: { 1544: scene } };
+  const sha = 'a'.repeat(64);
+  const resolved = resolveDDoorPoses(gltf, scene, 1544, sha, sha, () => true);
+  assert.deepEqual(resolved.doors.map(door => door.spec.key), ['wc-2f']);
+  assert.equal(resolveDDoorPoses(gltf, scene, 1544, sha, 'b'.repeat(64), () => true), null);
+  assert.equal(resolveDDoorPoses(gltf, scene, 1544, sha, sha, () => false), null);
+  nodes[24699].name = 'OTHER';
+  assert.equal(resolveDDoorPoses(gltf, scene, 1544, sha, sha, () => true), null);
+});
+
+test('presentation with no source is inert', () => {
+  const pose = createDDoorPosePresentation(null);
+  assert.equal(pose.apply('open'), 0);
+  assert.equal(pose.doorCount, 0);
+  pose.dispose();
+  assert.equal(pose.mode, 'model');
+});
