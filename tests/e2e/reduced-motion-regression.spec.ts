@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { site } from '../../src/config/site';
 
 const setDayMode = async (page: Page) => {
   await page.addInitScript(() => {
@@ -58,14 +59,16 @@ test('reduced motion applies the current global CSS contract', async ({ page }) 
   expect(globalMotionState.languageTransitionDuration).toBe('0s');
   expect(globalMotionState.heroLinkedInTransitionDuration).toBe('0s');
 
-  await page.goto('/artikkelit/luontoviisas-piha/', {
-    waitUntil: 'domcontentloaded',
-  });
+  if (site.publicArticlesEnabled) {
+    await page.goto('/artikkelit/luontoviisas-piha/', {
+      waitUntil: 'domcontentloaded',
+    });
 
-  const articleLinkTransition = await page
-    .locator('.post-news-link')
-    .evaluate((element) => window.getComputedStyle(element).transitionDuration);
-  expect(articleLinkTransition).toBe('0s');
+    const articleLinkTransition = await page
+      .locator('.post-news-link')
+      .evaluate((element) => window.getComputedStyle(element).transitionDuration);
+    expect(articleLinkTransition).toBe('0s');
+  }
 
   expect(browserErrors).toEqual([]);
 });

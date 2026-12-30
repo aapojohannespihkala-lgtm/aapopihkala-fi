@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { site } from '../../src/config/site';
 
 const preparePage = async (page: Page) => {
   await page.addInitScript(() => {
@@ -76,10 +77,11 @@ test('header controls keep accessible names and explicit 24px targets', async ({
   await expect(linkedin).toBeFocused();
 });
 
-test('About and article pages expose the shared main content target', async ({ page }) => {
+test('About and available article pages expose the shared main content target', async ({ page }) => {
   await preparePage(page);
 
-  for (const path of ['/about/', '/artikkelit/luontoviisas-piha/']) {
+  const paths = ['/about/', '/en/about/', ...(site.publicArticlesEnabled ? ['/artikkelit/luontoviisas-piha/'] : [])];
+  for (const path of paths) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
 
     const main = page.locator('main#main-content');

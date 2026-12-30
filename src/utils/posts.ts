@@ -2,6 +2,7 @@ import {
   getCollection,
   type CollectionEntry,
 } from 'astro:content';
+import { site } from '../config/site';
 
 export type PublishedPost =
   CollectionEntry<'posts'> & {
@@ -31,6 +32,8 @@ const isPublishedPost = (
 
 export const getPublishedPosts =
   async (): Promise<PublishedPost[]> => {
+    if (!site.publicArticlesEnabled) return [];
+
     const posts =
       await getCollection('posts');
 

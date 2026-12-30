@@ -10,13 +10,13 @@ const { lang } = Astro.props;
 const labels = lang === 'fi'
   ? {
       about: 'Siirry About-osioon',
-      next: 'Siirry seuraavaan osioon tai artikkeliin',
+      next: 'Siirry seuraavaan osioon',
       end: 'Siirry sivun loppuun',
       top: 'Takaisin sivun alkuun',
     }
   : {
       about: 'Scroll to About',
-      next: 'Scroll to the next section or article',
+      next: 'Scroll to the next section',
       end: 'Scroll to the end of the page',
       top: 'Back to top',
     };
@@ -229,10 +229,8 @@ const labels = lang === 'fi'
       if (
         !(hero instanceof HTMLElement) ||
         !(about instanceof HTMLElement) ||
-        !(feed instanceof HTMLElement) ||
         !(heroHeading instanceof HTMLElement) ||
-        !(aboutHeading instanceof HTMLElement) ||
-        posts.length === 0
+        !(aboutHeading instanceof HTMLElement)
       ) {
         window.requestAnimationFrame(resolveSections)
         return

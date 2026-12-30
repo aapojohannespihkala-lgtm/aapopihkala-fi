@@ -3,6 +3,9 @@ export const site = {
 
   url: 'https://aapopihkala.fi',
 
+  // Editorial archive: do not generate or list public article pages.
+  publicArticlesEnabled: false,
+
   linkedinUrl:
     'https://fi.linkedin.com/in/aapo-pihkala',
 
