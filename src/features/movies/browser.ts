@@ -381,7 +381,8 @@ export function initializeMovies(){
           const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row]')];
           const first=cards[0];if(!first)break;
           // Measure the real bottom of the first row (page coordinates) against the first screen.
-          const bottom=Math.max(...cards.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
+          const firstRow=cards.filter(m=>m.dataset.recommendationRow===first.dataset.recommendationRow);
+          const bottom=Math.max(...firstRow.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
           if(bottom<=window.innerHeight-2||size>=12||grid.clientWidth/(size+1)<99)break;
           size++;drawRows(size);
         }
