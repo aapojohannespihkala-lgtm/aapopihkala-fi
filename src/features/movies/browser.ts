@@ -64,7 +64,9 @@ export function initializeMovies(){
   const manage=root.dataset.manage==='yes';
   // Owner 30.12.2026 21.28: one header row, title first and then the buttons (A).
   // B (title on its own row) stays only as an explicit comparison URL.
-  const headerPreview=manage?(new URLSearchParams(location.search).get('header')==='b'?'b':'a'):null;
+  // A phone keeps its original two-row chrome unless A is asked for explicitly.
+  const headerParam=new URLSearchParams(location.search).get('header');
+  const headerPreview=manage?(headerParam==='b'?'b':headerParam==='a'||window.innerWidth>700?'a':'b'):null;
   if(headerPreview==='a'||headerPreview==='b'){
     root.dataset.headerPreview=headerPreview;
     if(headerPreview==='a'){

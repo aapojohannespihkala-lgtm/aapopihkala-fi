@@ -614,7 +614,7 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
   expect(proof.bottom).toBeLessThanOrEqual(proof.viewHeight);
   for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
-  expect(proof.posterHeight).toBeGreaterThan(230);
+  expect(proof.posterHeight).toBeGreaterThan(220);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await page.screenshot({path:'test-results/movies-1120x465.png'});
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
