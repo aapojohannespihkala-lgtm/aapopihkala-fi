@@ -2942,6 +2942,7 @@ const title = 'Private 3D viewer';
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
+      import { resolveDInteractions, createDInteractionPresentation, createDInteractionEffect, dInteractionEase } from '../../scripts/privateModelDInteractions.mjs';
       import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dInteractionRingVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta } from '../../scripts/privateModelDDoorPoses.mjs';
 
       const canvas = document.querySelector<HTMLCanvasElement>('#private-model-canvas');
@@ -15301,6 +15302,11 @@ const title = 'Private 3D viewer';
       const dDoorTurns = new Map<string, number>();
       const dCabinetTurns = new Map<string, number>();
       let deskBalconyGlassStep: (() => void) | null = null;
+      // Astra D-Y-3112-ASENNOT2 batch 1: oven door, storage socket covers, PA1 drawers and effects.
+      let dInteractions: ReturnType<typeof createDInteractionPresentation> | null = null;
+      const dInteractionState = new Map<string, number>();
+      const dInteractionEffects = new Map<string, ReturnType<typeof createDInteractionEffect>>();
+      const stopDInteractionEffects = () => { for (const fx of dInteractionEffects.values()) fx.dispose(); dInteractionEffects.clear(); };
       let dCabinetMode: 'closed' | 'open' = 'closed';
       let dCabinets: ReturnType<typeof createDDoorPosePresentation> | null = null;
       const dCabinetModes = Object.freeze(['model', 'open']);
@@ -15393,6 +15399,11 @@ const title = 'Private 3D viewer';
         dCabinets?.dispose();
         dCabinets = null;
         delete canvas.dataset.dCabinets;
+        stopDInteractionEffects();
+        dInteractions?.dispose();
+        dInteractions = null;
+        dInteractionState.clear();
+        delete canvas.dataset.dInteractions;
         restoreUndergroundTechnical();
         concealedTechnical?.dispose();
         concealedTechnical = null;
@@ -15624,6 +15635,12 @@ const title = 'Private 3D viewer';
               dCabinetTurns.clear();
               dCabinets.apply(dCabinetMode === 'open' ? 'open' : 'model');
               canvas.dataset.dCabinets = `${dCabinetMode}:${dCabinets.doorCount}`;
+            }
+            const interactionSource = resolveDInteractions(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
+            if (interactionSource) {
+              dInteractions = createDInteractionPresentation(THREE, interactionSource);
+              dInteractionState.clear();
+              canvas.dataset.dInteractions = [...dInteractions.keys, ...dInteractions.effects.map((fx: any) => fx.spec.key)].join(',');
             }
             const glassSource = resolveDBalconyGlass(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
             if (glassSource) {
@@ -16967,8 +16984,18 @@ const title = 'Private 3D viewer';
               const p = presentation(), door = p?.door(key);
               if (!p || !door) return null;
               const handle = kind === 'cabinet' ? door.objects[1] : door.objects.find((object: any) => /LEVER_SIDE_P|HANDLE|KAHVA/i.test(String(object?.name ?? '')));
-              if (handle) { const box = leafWorldBox(handle); if (!box.isEmpty()) return box.getCenter(new THREE.Vector3()); }
-              return p.root ? leafHandlePoint(p.root, door.spec.axis, door.objects[0]) : null;
+              let point: THREE.Vector3 | null = null;
+              if (handle) { const box = leafWorldBox(handle); if (!box.isEmpty()) point = box.getCenter(new THREE.Vector3()); }
+              if (!point) point = p.root ? leafHandlePoint(p.root, door.spec.axis, door.objects[0]) : null;
+              if (!point) return null;
+              // A handle on the far face of the leaf: offer the ring on the camera's side (mirror through the leaf).
+              const leaf = leafWorldBox(door.objects[0]);
+              if (!leaf.isEmpty()) {
+                const size = leaf.getSize(new THREE.Vector3()), centre = leaf.getCenter(new THREE.Vector3());
+                const axis = size.x < size.z ? 'x' : 'z';
+                if ((point[axis] - centre[axis]) * (camera.position[axis] - centre[axis]) < 0) point[axis] = 2 * centre[axis] - point[axis];
+              }
+              return point;
             },
             act: () => {
               const p = presentation(), door = p?.door(key);
@@ -17009,6 +17036,57 @@ const title = 'Private 3D viewer';
           ...turnRings(() => dDoorPoses, dDoorTurns, () => dDoorPoseMode, 'door'),
           ...turnRings(() => dCabinets, dCabinetTurns, () => (dCabinetMode === 'open' ? 'open' : 'model'), 'cabinet'),
         ];
+        for (const key of dInteractions?.keys ?? []) {
+          const part = dInteractions!.part(key)!;
+          rings.push({
+            key: `part:${key}`, label: `${part.spec.label}: avaa tai sulje`,
+            own: () => dInteractions?.part(key)?.objects ?? [],
+            point: () => dInteractions?.ringWorld(key, dInteractionEase(dInteractionState.get(key) ?? 0)) ?? null,
+            act: () => {
+              if (!dInteractions || ringAnimating.has(key)) return;
+              const from = dInteractionState.get(key) ?? 0, to = from > 0.5 ? 0 : 1;
+              const start = performance.now();
+              ringAnimating.add(key);
+              const step = (now: number) => {
+                const u = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
+                const t = from + (to - from) * u;
+                dInteractionState.set(key, t);
+                dInteractions?.set(key, dInteractionEase(t));
+                scheduleRings();
+                if (u < 1) { requestAnimationFrame(step); return; }
+                ringAnimating.delete(key);
+                canvas.dataset.interactionRingLast = `part:${key}:${to ? 'open' : 'closed'}`;
+                refreshEdgeRendering(modelRoot.children[0] ?? null);
+              };
+              requestAnimationFrame(step);
+            },
+          });
+        }
+        for (const effect of dInteractions?.effects ?? []) {
+          const fx = effect.spec;
+          rings.push({
+            key: `fx:${fx.key}`, label: `${fx.label}: päälle tai pois`,
+            own: () => [effect.object],
+            point: () => dInteractions?.world(fx.ring) ?? null,
+            act: () => {
+              const running = dInteractionEffects.get(fx.key);
+              if (running) { running.dispose(); dInteractionEffects.delete(fx.key); canvas.dataset.interactionRingLast = `fx:${fx.key}:off`; return; }
+              if (!dInteractions) return;
+              const ilpOwn = new Set<THREE.Object3D>(); effect.object.traverse((child: THREE.Object3D) => ilpOwn.add(child));
+              const reach = (origin: THREE.Vector3, dir: THREE.Vector3, maxM: number) => {
+                ringRay.set(origin, dir); ringRay.near = 0; ringRay.far = maxM;
+                const hit = ringRay.intersectObjects(modelRoot.children, true).find((h: any) => h.object?.isMesh && !ilpOwn.has(h.object) && isEffectivelyVisible(h.object, modelRoot) &&
+                  !(Array.isArray(h.object.material) ? false : h.object.material?.transparent && h.object.material.opacity < 0.5));
+                return hit ? hit.distance : maxM;
+              };
+              const created = createDInteractionEffect(THREE, fx, (g1: number[]) => dInteractions!.world(g1)!, reach);
+              scene.add(created.group);
+              dInteractionEffects.set(fx.key, created);
+              canvas.dataset.interactionRingLast = `fx:${fx.key}:on`;
+              runDInteractionEffects();
+            },
+          });
+        }
         if (dBalconyGlass && deskBalconyGlassStep) {
           rings.push({
             key: 'glass', label: 'Parvekelasit: seuraava asento',
@@ -17026,7 +17104,7 @@ const title = 'Private 3D viewer';
         return rings;
       };
       const ringOccluded = (ring: InteractionRing, point: THREE.Vector3) => {
-        const key = `${camera.matrixWorld.elements.join(',')}|${ringAnimating.size}|${dDoorPoseMode}|${dCabinetMode}|${dBalconyGlassMode}|${[...dDoorTurns, ...dCabinetTurns].join()}`;
+        const key = `${camera.matrixWorld.elements.join(',')}|${ringAnimating.size}|${dDoorPoseMode}|${dCabinetMode}|${dBalconyGlassMode}|${[...dDoorTurns, ...dCabinetTurns, ...dInteractionState].join()}`;
         const cached = ringOcclusion.get(ring.key);
         if (cached?.key === key) return cached.occluded;
         const own = new Set<THREE.Object3D>();
@@ -17082,6 +17160,19 @@ const title = 'Private 3D viewer';
         }
         for (const [key, button] of ringButtons) if (!shown.has(key)) button.hidden = true;
         canvas.dataset.interactionRings = String(shown.size);
+      };
+      let effectFrame = 0, effectLast = 0;
+      const runDInteractionEffects = () => {
+        if (effectFrame) return;
+        effectLast = performance.now();
+        const tick = (now: number) => {
+          effectFrame = 0;
+          if (!dInteractionEffects.size) return;
+          const dt = Math.min(0.1, (now - effectLast) / 1000); effectLast = now;
+          for (const fx of dInteractionEffects.values()) fx.update(dt);
+          effectFrame = requestAnimationFrame(tick);
+        };
+        effectFrame = requestAnimationFrame(tick);
       };
       let ringFrame = 0;
       const scheduleRings = () => { if (!ringFrame) ringFrame = requestAnimationFrame(() => { ringFrame = 0; updateRings(); }); };
