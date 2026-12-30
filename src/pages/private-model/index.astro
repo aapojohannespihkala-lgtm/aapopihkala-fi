@@ -2818,7 +2818,7 @@ const title = 'Private 3D viewer';
         type WorkTestLoadFailurePhase,
       } from '../../scripts/privateModelWorkTestLoadDiagnostics';
 
-      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R189X_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
+      import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R189Y_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
         runDesktopStartupAttempt,
@@ -3485,14 +3485,14 @@ const title = 'Private 3D viewer';
       let fullModelScene: any = null;
       let r300ViewSwitch: Awaited<ReturnType<typeof createC80R31ViewSwitch>> | null = null;
       // Do not infer the mounted source from a stale dropdown selection.
-      // All four R189x views were authenticated by createC80R31ViewSwitch.
+      // All four R189y views were authenticated by createC80R31ViewSwitch.
       const pinnedDefaultCameraSourceReady = () => cameraLinkSourceMatches({
         sourceKind: canvas.dataset.modelSource,
         candidateId: canvas.dataset.workTestReviewCandidate,
         selectedCandidateId: workTestSelect.value,
         expectedCandidateId: DESKTOP_START_CANDIDATE_ID,
         loadedSha256: layersLoadedSha,
-        expectedSha256: C80_R189X_SOURCE.glbSha256,
+        expectedSha256: C80_R189Y_SOURCE.glbSha256,
         activeView: r300ViewSwitch?.activeView(),
       });
       const syncCameraLinkAvailability = () => {
@@ -16787,7 +16787,7 @@ const title = 'Private 3D viewer';
                 syncCameraLinkAvailability();
                 if (requestedCameraLink) {
                   if (!pinnedDefaultCameraSourceReady() ||
-                      requestedCameraLink.sha256 !== C80_R189X_SOURCE.glbSha256) {
+                      requestedCameraLink.sha256 !== C80_R189Y_SOURCE.glbSha256) {
                     canvas.dataset.cameraLink = 'source-mismatch';
                     status.textContent = 'Kameralinkin lähdemalli ei vastaa nykyistä mallia. Kuvakulmaa ei palautettu.';
                   } else {

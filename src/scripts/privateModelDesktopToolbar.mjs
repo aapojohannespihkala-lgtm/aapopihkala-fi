@@ -85,8 +85,9 @@
  * 30.12.2026: R189v b3f9607c (Astra nakymavertailu: huoltonakyma normaalin mukaan, V75-paa); rollback R189u a1a39f8a.
  * 30.12.2026: R189w ede97b3c (Astra kuvasovitus: D/C-ulkolaudoitus 3708, hatatikkaiden puolajako 280, kiinnikeparit); rollback R189v b3f9607c.
  * 30.12.2026: R189x 6f21732a (Astra kuvasovitus 2: D/C-tikkaiden johteet ja koukut X 6175/6625, Y -1800, R185); rollback R189w ede97b3c.
+ * 30.12.2026: R189y efa17a35 (B/A D-referenssin mukaan: laudoitus 2708, tikkaat ja koukut D/C:n mukaan); rollback R189x 6f21732a.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r189x-6f21732a-astrakorjaus13-sc19014-sc19017-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r189y-efa17a35-astrakorjaus14-sc19018-sc19021-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.
