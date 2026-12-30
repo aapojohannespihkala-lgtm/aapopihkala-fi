@@ -99,3 +99,8 @@ test('R190c keeps every R190b node id and scene root (only the H4 fixed hinge pa
   }
   for (const index of [1544, 1545]) for (const [, newRoot] of swaps) assert.equal(json.scenes[index].nodes.includes(newRoot), false);
 });
+
+test('R190c is the desktop default (owner rule: newest model is the default)', async () => {
+  const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
+  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R190C_WORK_TEST_ID);
+});
