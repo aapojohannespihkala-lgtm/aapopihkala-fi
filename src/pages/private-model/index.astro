@@ -346,6 +346,19 @@ const title = 'Private 3D viewer';
         max-width: none;
       }
 
+      .toolbar-menu-panel :global(.desk-preset-grid-row) {
+        display: grid; grid-template-columns: repeat(6, 52px); gap: 4px; margin: 2px 0 6px;
+      }
+      .toolbar-menu-panel :global(.desk-preset-grid-row button) {
+        width: 52px; min-height: 52px; padding: 4px 2px 3px; display: flex; flex-direction: column;
+        align-items: center; justify-content: flex-start; gap: 2px; font-size: 10px; line-height: 12px;
+        text-align: center; overflow-wrap: anywhere;
+      }
+      .toolbar-menu-panel :global(.desk-preset-grid-row button[aria-pressed='true']) {
+        background: var(--viewer-line); border-color: var(--viewer-stone-light);
+      }
+      .toolbar-menu-panel :global(.desk-preset-grid-note) { margin: 0 0 4px; font-size: 11px; color: var(--viewer-stone-light); }
+      .toolbar-menu-panel :global(.desk-preset-grid-note:empty) { display: none; }
       .work-test-options { display: grid; gap: 5px; }
       .work-test-options :global(button) {
         appearance: none; width: 100%; min-height: 32px; padding: 6px 8px;
@@ -2827,6 +2840,7 @@ const title = 'Private 3D viewer';
       import { createC80R31ViewSwitch, r31WorkTestReview, r31ViewerLayerSceneReceipt, r31ViewerLayerBindingScope, C80_R31_9E0B_SOURCE, C80_R188D_SOURCE, C80_R189Z_SOURCE, isR31FamilyViewerSha, r32hFamilyOf, supportsBackgroundEdges, isPlainReviewQuery } from '../../scripts/privateModelC80R31ReviewRuntime.mjs';
       import {
         mountDesktopToolbar, activeDesktopPreset, activeDesktopAngle, DESKTOP_START_CANDIDATE_ID,
+        DESKTOP_PRESETS, DESKTOP_SYSTEM_FOCUS, DESKTOP_SITE_FOCUS,
         runDesktopStartupAttempt,
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
@@ -15168,6 +15182,8 @@ const title = 'Private 3D viewer';
       const technicalReviewRow = document.querySelector<HTMLElement>('#layers-technical-review')!;
       const technicalReviewInput = document.querySelector<HTMLInputElement>('#layers-technical-review-on')!;
       let technicalReviewOn = false;
+      // Owner 30.12.2026 18.14: one highlighted system ("Sähkö korostettuna"), null = all systems.
+      let technicalFocusKey: string | null = null;
       let concealedTechnical: ReturnType<typeof createConcealedTechnicalPresentation> | null = null;
       let technicalReview: ReturnType<typeof createTechnicalReviewPresentation> | null = null;
       technicalReviewColorsActive = () => technicalReviewOn && technicalReview?.applied === true;
@@ -15214,10 +15230,16 @@ const title = 'Private 3D viewer';
         // Talotekniikka off left terrain/roof parts faint in "Koko D katolla").
         const dFocusWasActive = deskDFocus.active;
         if (dFocusWasActive) deskDFocus.restore();
+        if (!technicalReviewOn && technicalFocusKey !== null) {
+          technicalFocusKey = null;
+          technicalReview?.setFocus(null);
+          for (const [key] of r31SiteLayerSpecs) delete r31SiteLayerOverrides[key];
+        }
         technicalReview?.apply(technicalReviewOn);
         concealedTechnical?.apply(technicalReviewOn);
         syncUndergroundTechnical();
         if (dFocusWasActive) deskDFocus.reapply();
+        canvas.dataset.technicalFocus = technicalReviewOn ? technicalFocusKey ?? 'ALL' : '';
         if (selectedObject && !isEffectivelyVisible(selectedObject, modelRoot)) clearSelection();
         canvas.dataset.technicalReview = technicalReviewOn && technicalReview?.applied ? 'on' : 'off';
         canvas.dataset.technicalReviewSystems = technicalReview?.applied ? JSON.stringify(technicalReview.systemCounts) : '';
@@ -15438,6 +15460,7 @@ const title = 'Private 3D viewer';
                 (object: THREE.Object3D) => c80R36SocketSystemOf(object, root, socketRoots) !== null);
               canvas.dataset.technicalReviewSockets = socketRoots ? String(socketRoots.size) : '';
               technicalReviewInput.checked = technicalReviewOn;
+              technicalReview.setFocus(technicalFocusKey ? [technicalFocusKey] : null);
               technicalReview.apply(technicalReviewOn);
               canvas.dataset.technicalReview = technicalReviewOn && technicalReview.applied ? 'on' : 'off';
               canvas.dataset.technicalReviewSystems = technicalReview.applied ? JSON.stringify(technicalReview.systemCounts) : '';
@@ -16184,7 +16207,129 @@ const title = 'Private 3D viewer';
         groups[0]?.append(deskPresetMenu);
         groups[1]?.append(deskViewMenu);
         deskToolbar.layers.replaceWith(layersButton);
+        // Owner 30.12.2026 18.14: the preset menu starts with icon buttons. The building row reuses
+        // the toolbar's own preset icons; each system button highlights one system, the rest grey.
+        const deskPresetPanel = deskPresetMenu.querySelector<HTMLElement>('.toolbar-menu-panel');
+        const deskGrid = document.createElement('div');
+        deskGrid.className = 'desk-preset-grid';
+        const deskGridButton = (icon: string, label: string, short: string, onClick: () => void) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.title = label;
+          button.setAttribute('aria-label', label);
+          button.setAttribute('aria-pressed', 'false');
+          button.innerHTML = `${icon}<span aria-hidden="true">${short}</span>`;
+          button.addEventListener('click', onClick);
+          return button;
+        };
+        const deskGridRow = (title: string) => {
+          const heading = document.createElement('div');
+          heading.className = 'toolbar-menu-label';
+          heading.textContent = title;
+          const row = document.createElement('div');
+          row.className = 'desk-preset-grid-row';
+          deskGrid.append(heading, row);
+          return row;
+        };
+        const presetShort: Record<string, string> = {
+          'whole-building': 'Koko', 'd-roof': 'D katolla', 'd-apartment': 'D ilman kattoa', 'd-2f': 'D 2F', 'd-1f': 'D 1F', technical: 'Kaikki',
+        };
+        const deskGridPresetButtons = new Map<string, HTMLButtonElement>();
+        const buildingRow = deskGridRow('Rakennus');
+        for (const preset of DESKTOP_PRESETS) {
+          if (preset.id === 'technical') continue;
+          const button = deskGridButton(preset.icon, `Esiasetus: ${preset.label}`, presetShort[preset.id] ?? preset.label, () => {
+            (deskToolbar.root.querySelector(`[data-desk-kind="preset"][data-desk-id="${preset.id}"]`) as HTMLButtonElement | null)?.click();
+          });
+          deskGridPresetButtons.set(preset.id, button);
+          buildingRow.append(button);
+        }
+        const systemRow = deskGridRow('Talotekniikka korostettuna');
+        const deskSystemNote = document.createElement('p');
+        deskSystemNote.className = 'desk-preset-grid-note';
+        deskSystemNote.setAttribute('aria-live', 'polite');
+        const deskGridSystemButtons = new Map<string, HTMLButtonElement>();
+        type DeskFocusEntry = { id: string; short: string; label: string; icon: string; site?: string };
+        const deskFocusEntries: DeskFocusEntry[] = [...DESKTOP_SYSTEM_FOCUS, ...DESKTOP_SITE_FOCUS];
+        // Site networks (salaojat, kattovedet, Locus...) are runtime overlays of the whole-building view:
+        // a focus shows its own network and hides the others; "Kaikki" and off return to the defaults.
+        const setDeskSiteFocus = (site: string | null) => {
+          for (const [key] of r31SiteLayerSpecs) {
+            if (site === null) delete r31SiteLayerOverrides[key];
+            else r31SiteLayerOverrides[key] = key === site ? 'visible' : 'hidden';
+          }
+        };
+        const setDeskTechnicalFocus = (key: string | null) => {
+          const wasOn = technicalReviewInput.checked && canvas.dataset.technicalReview === 'on';
+          const entry = deskFocusEntries.find(item => item.id === key) ?? null;
+          if (wasOn && (technicalFocusKey ?? 'ALL') === (key ?? 'ALL')) {
+            setDeskSiteFocus(null);
+            technicalReviewInput.checked = false;
+            technicalReviewInput.dispatchEvent(new Event('change', { bubbles: true }));
+            deskSystemNote.textContent = '';
+            deskSync();
+            return;
+          }
+          // A site network is only drawn in the whole-building view.
+          if (entry?.site && canvas.dataset.dFocusGhost) {
+            (deskToolbar.root.querySelector('[data-desk-kind="preset"][data-desk-id="whole-building"]') as HTMLButtonElement | null)?.click();
+          }
+          technicalFocusKey = key;
+          setDeskSiteFocus(key === null ? null : entry?.site ?? '');
+          const dFocusWasActive = deskDFocus.active;
+          if (dFocusWasActive) deskDFocus.restore();
+          technicalReview?.setFocus(key ? [key] : null);
+          if (dFocusWasActive) deskDFocus.reapply();
+          if (!technicalReviewInput.checked) {
+            technicalReviewInput.checked = true;
+            technicalReviewInput.dispatchEvent(new Event('change', { bubbles: true }));
+          } else {
+            r31SyncExteriorDonorsHook();
+          }
+          canvas.dataset.technicalFocus = canvas.dataset.technicalReview === 'on' ? key ?? 'ALL' : '';
+          const counts = technicalReview?.applied ? technicalReview.systemCounts as Record<string, number> : {};
+          const buildingCount = key === 'VESI' ? (counts.VESI ?? 0) + (counts.VESI_LV ?? 0) : key ? counts[key] ?? 0 : 1;
+          const siteAvailable = Boolean(entry?.site) && Boolean(r31Capabilities()?.siteNetworks);
+          deskSystemNote.textContent = canvas.dataset.technicalReview !== 'on'
+            ? 'Talotekniikkaa ei ole tunnistettu tässä mallissa.'
+            : key && buildingCount === 0 && !siteAvailable ? `${entry?.short ?? key}: ei tässä mallissa.` : '';
+          refreshEdgeRendering(modelRoot.children[0] ?? null);
+          deskSync();
+        };
+        const technicalPreset = DESKTOP_PRESETS.find((item: { id: string }) => item.id === 'technical');
+        if (technicalPreset) {
+          const all = deskGridButton(technicalPreset.icon, 'Kaikki talotekniikka korostettuna', 'Kaikki', () => setDeskTechnicalFocus(null));
+          deskGridSystemButtons.set('ALL', all);
+          systemRow.append(all);
+        }
+        for (const system of DESKTOP_SYSTEM_FOCUS) {
+          const button = deskGridButton(system.icon, system.label, system.short, () => setDeskTechnicalFocus(system.id));
+          deskGridSystemButtons.set(system.id, button);
+          systemRow.append(button);
+        }
+        const siteRow = deskGridRow('Kunnallistekniikka korostettuna');
+        for (const network of DESKTOP_SITE_FOCUS) {
+          const button = deskGridButton(network.icon, network.label, network.short, () => setDeskTechnicalFocus(network.id));
+          deskGridSystemButtons.set(network.id, button);
+          siteRow.append(button);
+        }
+        deskGrid.append(deskSystemNote);
+        const separator = document.createElement('div');
+        separator.className = 'toolbar-menu-separator';
+        deskGrid.append(separator);
+        deskPresetPanel?.prepend(deskGrid);
+        const syncDeskGrid = () => {
+          for (const [id, button] of deskGridPresetButtons) {
+            const source = (deskToolbar.root.querySelector(`[data-desk-kind="preset"][data-desk-id="${id}"]`) as HTMLButtonElement | null);
+            button.setAttribute('aria-pressed', source?.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
+          }
+          const on = canvas.dataset.technicalReview === 'on';
+          for (const [id, button] of deskGridSystemButtons) {
+            button.setAttribute('aria-pressed', on && (technicalFocusKey ?? 'ALL') === id ? 'true' : 'false');
+          }
+        };
         deskSync = () => {
+          queueMicrotask(syncDeskGrid);
           deskToolbar.sync({
             preset: canvas.dataset.dFocusGhost
               ? canvas.dataset.dFocusGhost.split('|')[0]

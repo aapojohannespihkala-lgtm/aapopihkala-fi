@@ -391,6 +391,10 @@ export function createTechnicalReviewPresentation(root, keepRoots, createMateria
   let disposed = false;
   let systemCounts = {};
   let lightRoleCount = 0;
+  // Owner 30.12.2026 18.14: one system highlighted at a time ("Sähkö korostettuna"). Kept meshes
+  // of other systems go grey like the rest of the building; null = every system in its color.
+  let focus = null;
+  const familyOf = system => (system === 'VESI_LV' ? 'VESI' : system);
 
   const kept = object => {
     for (let node = object; node && node !== root; node = node.parent) if (keep.has(node)) return true;
@@ -435,13 +439,15 @@ export function createTechnicalReviewPresentation(root, keepRoots, createMateria
           // A palette-free legacy review keeps its original source materials.
           if (!materials.systems) return;
           const system = object.isMesh ? systemOf(object) : null;
-          const systemMaterial = object.isMesh ? materials.systems[system ?? ''] : null;
+          const focused = !focus || (system !== null && focus.has(familyOf(system)));
+          const systemMaterial = object.isMesh && focused ? materials.systems[system ?? ''] : null;
           const light = !!systemMaterial && LIGHT_TECH_ROLES.has(technicalReviewRoleOf(object, root)) && !solidOf(object);
           if (light) lightRoleCount += 1;
           shared = object.isMesh
             ? forGeometry(light ? lightOf(systemMaterial) : systemMaterial ?? materials.surface, object)
             : materials.line;
           if (object.isMesh) {
+            // Counts name the source system even when the focus shows it grey.
             const key = system && materials.systems[system] ? system : 'GREY';
             systemCounts[key] = (systemCounts[key] ?? 0) + 1;
           }
@@ -469,7 +475,21 @@ export function createTechnicalReviewPresentation(root, keepRoots, createMateria
     disposed = true;
   };
 
-  return { apply, dispose, get applied() { return applied; }, get changedCount() { return saved.size; },
+  /** Highlight only these system families (VESI covers VESI_LV); null or empty = all. */
+  const setFocus = keys => {
+    const next = keys && keys.length ? new Set(keys) : null;
+    const same = (next === null && focus === null) ||
+      (next !== null && focus !== null && next.size === focus.size && [...next].every(key => focus.has(key)));
+    if (same) return applied;
+    focus = next;
+    if (!applied) return false;
+    restore();
+    return apply(true);
+  };
+
+  return { apply, dispose, setFocus, get applied() { return applied; }, get changedCount() { return saved.size; },
+    /** Highlighted system families, or null for all. */
+    get focus() { return focus ? [...focus] : null; },
     /** Kept meshes per highlight system in the last apply (GREY = no system). */
     get systemCounts() { return { ...systemCounts }; },
     /** Kept system meshes shown as a light device/enclosure/accessory tint in the last apply. */
