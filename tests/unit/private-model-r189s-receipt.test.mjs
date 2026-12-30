@@ -77,7 +77,7 @@ test('R189s west wall 1F+2F is one COW surface (12439 -> 20931) on the exterior 
   for (const index of [1544, 1545]) assert.ok(json.scenes[index].nodes.includes(12440));
 });
 
-test('R189s is the desktop default (owner rule: newest model is the default)', async () => {
+test('R189s was the desktop default 30.12.2026 (now R189t)', async () => {
   const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R189S_WORK_TEST_ID);
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, C80_R189S_WORK_TEST_ID);
 });
