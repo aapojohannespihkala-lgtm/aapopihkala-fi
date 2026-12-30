@@ -88,7 +88,7 @@ test('R189y keeps the R189w D/C outer boarding COW copy (19209 -> 25008) in both
   assert.equal(json.nodes[25009].name.startsWith('R112_BALCONY_ESCAPE_LADDERS_DC_AND_AB'), true);
 });
 
-test('R189y is the desktop default (owner rule: newest model is the default)', async () => {
+test('R189y was the desktop default 30.12.2026 (now R189z)', async () => {
   const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R189Y_WORK_TEST_ID);
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, C80_R189Y_WORK_TEST_ID);
 });

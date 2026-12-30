@@ -98,3 +98,8 @@ test('R189z keeps every R189y node id; only six late C/B/A roots are swapped in 
   }
   for (const index of [1544, 1545]) for (const [, newRoot] of swaps) assert.equal(json.scenes[index].nodes.includes(newRoot), false);
 });
+
+test('R189z is the desktop default (owner rule: newest model is the default)', async () => {
+  const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
+  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R189Z_WORK_TEST_ID);
+});
