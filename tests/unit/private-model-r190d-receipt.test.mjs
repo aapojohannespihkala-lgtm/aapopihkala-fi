@@ -100,7 +100,7 @@ test('R190d keeps every R190c node id and scene root (door-position fits only)',
   for (const index of [1544, 1545]) for (const [, newRoot] of swaps) assert.equal(json.scenes[index].nodes.includes(newRoot), false);
 });
 
-test('R190d is the desktop default (owner rule: newest model is the default)', async () => {
+test('R190d was the desktop default 30.12.2026 (now R190e)', async () => {
   const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R190D_WORK_TEST_ID);
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, C80_R190D_WORK_TEST_ID);
 });
