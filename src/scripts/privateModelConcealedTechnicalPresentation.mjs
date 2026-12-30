@@ -353,6 +353,13 @@ export const R189R_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 ].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
   semantic: Object.freeze([e.origin, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
 
+// R189s: same roots re-cloned again (25003 -> 25018, 25024 -> 25039).
+export const R189S_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
+  { node: 25039, origin: 15256, name: 'R166_group_16540__R178__R181__R188d__PN2612__IKK2612', floors: ['2F', 'BOTH'] },
+  { node: 25018, origin: 15240, name: 'R152_parent_15240_R39T2_D_SAHKOVERKKO_1F_KESKUS_VALIPOHJA_WO__R188n__R188p__TATE2612__IKK2612', floors: ['BOTH'] },
+].map(e => Object.freeze({ ...e, group: true, path: Object.freeze([e.node]),
+  semantic: Object.freeze([e.origin, ['ylisElectricalNetwork'], 'R39T2_SWITCH_GROUP_BEST_ESTIMATE']), floors: Object.freeze(e.floors) })));
+
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
 // The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
@@ -377,7 +384,7 @@ export function resolveConcealedTechnicalObjects(gltf, scene, sceneIndex, loaded
     const guides = isR36
       ? [...R31_FAMILY_SCHEMATIC_GUIDES.map(e => ({ ...e, retired: true })), R36_RK14_3_LOGICAL_DIAGRAM]
       : R31_FAMILY_SCHEMATIC_GUIDES;
-    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS, R61_2F_ELECTRICAL_NETWORK_ROOT, ...R161_ELECTRICAL_NETWORK_ROOTS, ...R167_ELECTRICAL_NETWORK_ROOTS, ...R178_ELECTRICAL_NETWORK_ROOTS, ...R181_ELECTRICAL_NETWORK_ROOTS, ...R188D_ELECTRICAL_NETWORK_ROOTS, ...R188P_ELECTRICAL_NETWORK_ROOTS, ...R189G_ELECTRICAL_NETWORK_ROOTS, ...R189K_ELECTRICAL_NETWORK_ROOTS, ...R189L_ELECTRICAL_NETWORK_ROOTS, ...R189M_ELECTRICAL_NETWORK_ROOTS, ...R189N_ELECTRICAL_NETWORK_ROOTS, ...R189O_ELECTRICAL_NETWORK_ROOTS, ...R189P_ELECTRICAL_NETWORK_ROOTS, ...R189Q_ELECTRICAL_NETWORK_ROOTS, ...R189R_ELECTRICAL_NETWORK_ROOTS]
+    const specs = [...guides, ...R36_ELECTRICAL_NETWORK_ROOTS, ...R38_ELECTRICAL_NETWORK_ROOTS, ...R39_ELECTRICAL_NETWORK_ROOTS, ...R41_ELECTRICAL_NETWORK_ROOTS, ...R60_ELECTRICAL_NETWORK_ROOTS, R61_2F_ELECTRICAL_NETWORK_ROOT, ...R161_ELECTRICAL_NETWORK_ROOTS, ...R167_ELECTRICAL_NETWORK_ROOTS, ...R178_ELECTRICAL_NETWORK_ROOTS, ...R181_ELECTRICAL_NETWORK_ROOTS, ...R188D_ELECTRICAL_NETWORK_ROOTS, ...R188P_ELECTRICAL_NETWORK_ROOTS, ...R189G_ELECTRICAL_NETWORK_ROOTS, ...R189K_ELECTRICAL_NETWORK_ROOTS, ...R189L_ELECTRICAL_NETWORK_ROOTS, ...R189M_ELECTRICAL_NETWORK_ROOTS, ...R189N_ELECTRICAL_NETWORK_ROOTS, ...R189O_ELECTRICAL_NETWORK_ROOTS, ...R189P_ELECTRICAL_NETWORK_ROOTS, ...R189Q_ELECTRICAL_NETWORK_ROOTS, ...R189R_ELECTRICAL_NETWORK_ROOTS, ...R189S_ELECTRICAL_NETWORK_ROOTS]
       // Node ids are per GLB: a later version can reuse an earlier version's root id for another node,
       // so a spec applies only where its own node name is present (R189n reused 24596/24597).
       .filter(e => e.floors.includes(proof.floor) && roots.includes(e.path[0]) && json.nodes[e.node]?.name === e.name);
