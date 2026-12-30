@@ -13,7 +13,7 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from
 
 export const D_DOOR_POSE_SPECS = Object.freeze([
   { key: 'paaovi', label: 'Pääovi', floor: '1F', nodes: [23728, ...range(23732, 23754), ...range(23758, 23762), 25019],
-    names: { 23728: 'D1F_N_DOOR_V2_', 25019: 'D1F_N' }, axis: [2826, 9046.25], sign: 1, modelAngle: 0, openAngle: 90 },
+    names: { 23728: 'D1F_N_DOOR_V2_', 25019: 'R188I_D1F_MAIN_DOOR_LEAF_DARK_CORE' }, axis: [2826, 9046.25], sign: 1, modelAngle: 0, openAngle: 90 },
   { key: 'vh', label: 'VH', floor: '1F', nodes: [24089, ...range(24206, 24213)],
     names: { 24089: 'D2015_1F_DOOR_LEAF_VH_NORTH' }, axis: [2515, 7990], sign: 1, modelAngle: 0, openAngle: 90 },
   { key: 'ph', label: 'PH', floor: '1F', nodes: [23957, 23958, 23959, 20933, 20934, 20935, 20937, 20938, 20939],
