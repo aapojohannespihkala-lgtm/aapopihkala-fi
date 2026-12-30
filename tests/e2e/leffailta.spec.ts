@@ -186,7 +186,7 @@ test('Suggestions opens first; reload remembers the active tab and reshuffles on
   expect(writes).toBe(0);
 });
 
-test('Header previews A and B have independent URLs and leave the default layout unchanged',async({page})=>{
+test('Header B is the default and A remains a separate comparison',async({page})=>{
   const catalog=initialCatalog();
   await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog,revision:'version'}}));
   await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
@@ -194,7 +194,7 @@ test('Header previews A and B have independent URLs and leave the default layout
   const header=page.locator('.heading'),tabs=page.locator('.control-tabs'),root=page.locator('.cinema');
   await page.goto('/current/movies/manage/');
   await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
-  expect(await root.getAttribute('data-header-preview')).toBeNull();
+  await expect(root).toHaveAttribute('data-header-preview','b');
   const defaultTop=(await page.locator('#movie-grid').boundingBox())!.y;
   await page.goto('/current/movies/manage/?header=a');
   await expect(root).toHaveAttribute('data-header-preview','a');
@@ -212,13 +212,13 @@ test('Header previews A and B have independent URLs and leave the default layout
   await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
   const bTop=(await page.locator('#movie-grid').boundingBox())!.y;
   expect((await tabs.boundingBox())!.y).toBeGreaterThan((await header.locator('h1').boundingBox())!.y);
-  expect(aTop).toBeLessThan(bTop);expect(bTop).toBeLessThan(defaultTop);
+  expect(aTop).toBeLessThan(bTop);expect(bTop).toBeCloseTo(defaultTop,0);
   await page.goto('/current/movies/manage/?header=a');
   await page.setViewportSize({width:390,height:844});
   await expect(tabs).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.goto('/current/movies/manage/');
-  expect(await root.getAttribute('data-header-preview')).toBeNull();
+  await expect(root).toHaveAttribute('data-header-preview','b');
   await expect(page.locator('.controls .control-tabs')).toBeVisible();
 });
 
@@ -597,13 +597,15 @@ test('Shortlist is a randomized independent Suggestions row and short desktop ca
   const bottom=await watch.evaluateAll(nodes=>Math.max(...nodes.map(el=>el.getBoundingClientRect().bottom)));
   expect(bottom).toBeLessThanOrEqual(500);
   const compactWidth=(await watch.first().boundingBox())!.width;
-  const compactArt=(await watch.first().locator('.artwork').boundingBox())!.height;
+  const compactArt=(await watch.first().locator('.artwork').boundingBox())!;
+  expect(compactArt.width/compactArt.height).toBeCloseTo(592/841,2);
+  expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await page.setViewportSize({width:1120,height:900});
   const tallWidth=(await watch.first().boundingBox())!.width;
-  const tallArt=(await watch.first().locator('.artwork').boundingBox())!.height;
-  expect(tallWidth).toBeCloseTo(compactWidth,0);
-  expect(tallArt).toBeGreaterThan(compactArt);
-  expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('330px');
+  const tallArt=(await watch.first().locator('.artwork').boundingBox())!;
+  expect(tallWidth).toBeGreaterThan(compactWidth);
+  expect(tallArt.height).toBeGreaterThan(compactArt.height);
+  expect(tallArt.width/tallArt.height).toBeCloseTo(592/841,2);
   await page.setViewportSize({width:1120,height:500});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
