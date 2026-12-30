@@ -430,4 +430,32 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema .gizmo-footer .card-menu{order:3;}
     .cinema .gizmo-footer .gizmo-card-panel{pointer-events:auto;}
   }
+
+  /* Explicit query-only previews for Aapo's layout comparison. */
+  .cinema[data-manage=yes][data-header-preview]{padding-top:12px;}
+  .cinema[data-manage=yes][data-header-preview] .heading{gap:7px;margin-bottom:5px;}
+  .cinema[data-manage=yes][data-header-preview] .heading h1{font-size:26px;line-height:1.15;}
+  .cinema[data-manage=yes][data-header-preview] .heading .shuffle-control{height:36px;width:36px;flex-basis:36px;}
+  .cinema[data-manage=yes][data-header-preview] .utility-panel>summary{min-height:36px;padding:5px 10px;}
+  .cinema[data-manage=yes][data-header-preview] .controls{margin-bottom:5px;}
+  .cinema[data-manage=yes][data-header-preview] .control-tabs{margin-bottom:0;}
+  .cinema[data-manage=yes][data-header-preview] .control-tabs button{min-height:36px;padding:7px 10px;border:1px solid #4b4b4b;border-radius:9px;background:#242424;color:#eee;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;}
+  .cinema[data-manage=yes][data-header-preview] .control-tabs button[aria-pressed=true]{border-color:#f5cd70;color:#f5cd70;}
+  .cinema[data-manage=yes][data-header-preview] .search-filter-row:not([hidden]){margin-top:5px;}
+  .cinema[data-manage=yes][data-header-preview="a"] .heading{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content max-content;align-items:center;column-gap:13px;}
+  .cinema[data-manage=yes][data-header-preview="a"] .heading>div:first-child{grid-row:1;grid-column:1;min-width:0;}
+  .cinema[data-manage=yes][data-header-preview="a"] .heading .control-tabs{grid-row:1;grid-column:2;justify-self:start;}
+  .cinema[data-manage=yes][data-header-preview="a"] .heading .shuffle-control{grid-row:1;grid-column:3;}
+  .cinema[data-manage=yes][data-header-preview="a"] .heading .utility-panel{grid-row:1;grid-column:4;}
+  .cinema[data-manage=yes][data-header-preview="a"] .controls:has(.search-filter-row[hidden]){display:none;}
+  .cinema[data-manage=yes][data-header-preview="a"] .control-tabs button:focus-visible{outline:2px solid #f5cd70;outline-offset:2px;}
+  @media(max-width:700px){
+    .cinema[data-manage=yes][data-header-preview]{padding-top:6px;}
+    .cinema[data-manage=yes][data-header-preview] .heading h1{font-size:24px;}
+    .cinema[data-manage=yes][data-header-preview] .control-tabs button{min-height:32px;font-size:clamp(10px,3.05vw,12px);padding:4px 5px;}
+    .cinema[data-manage=yes][data-header-preview="a"] .heading{grid-template-columns:minmax(0,1fr) max-content max-content;column-gap:5px;row-gap:5px;}
+    .cinema[data-manage=yes][data-header-preview="a"] .heading .control-tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;}
+    .cinema[data-manage=yes][data-header-preview="a"] .heading .shuffle-control{grid-row:1;grid-column:2;}
+    .cinema[data-manage=yes][data-header-preview="a"] .heading .utility-panel{grid-row:1;grid-column:3;}
+  }
 </style>
