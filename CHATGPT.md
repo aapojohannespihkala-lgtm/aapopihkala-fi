@@ -162,5 +162,9 @@ Before the first write on a visually sensitive change, check the applicable item
 - fixed overlays or controls outside the immediate component
 - existing regressions and their covered viewports/states
 - computed styles or geometry when cascade or layout behavior is the actual issue
+- the owner's reported viewport or screenshot size, in addition to the standard viewports
+- properties the owner has approved and designs the owner has rejected: an approval covers the property that was shown, not other properties or other breakpoints, and a rejected design must not return as a side effect
+
+Prototype the layout at the target size before opening the pull request (for example by applying the CSS to the live page in a browser and measuring). Encode the owner's acceptance criterion as a measurable regression assertion, such as a minimum poster size or a maximum card count, not only an implementation by-product such as "the row fits". Report a visual change as done only after inspecting a screenshot at that size; tests, merge, deployment and visual approval are separate states.
 
 Batch small changes that clearly belong to the same visual goal into one coherent pull request when they can be validated together.
