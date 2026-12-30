@@ -48,6 +48,20 @@ export const D_CABINET_POSE_SPECS = Object.freeze([
   cabinet(7, 24025, 20967, 5095.5, 82),
 ]);
 
+// R190f (owner 31.12.2026: leaves H3 845, H4 845, upper WC 645; Astra D-Y-3112-R190F): stepped leaves on new
+// vertical axes, the GLB still 90 degrees open. The upper-WC handles are LATE copies 25869/25870 (1422 keeps
+// 14066/14067). Used only when the loaded model carries those copies, so older models keep their own axes.
+export const D_DOOR_POSE_R190F = Object.freeze({
+  h3: Object.freeze({ axis: [3700.5, 7384] }),
+  h4: Object.freeze({ axis: [3457.5, 7384] }),
+  'wc-2f': Object.freeze({ axis: [4955, 6113.5], nodes: [24699, 25869, 25870] }),
+});
+export const hasR190fDoorFit = json => String(json?.nodes?.[25869]?.name ?? '').startsWith('D2F_WC_LEVER_SIDE_M') &&
+  String(json?.nodes?.[25870]?.name ?? '').startsWith('D2F_WC_LEVER_SIDE_P');
+export const dDoorPoseSpecsFor = (json, specs = D_DOOR_POSE_SPECS) => hasR190fDoorFit(json)
+  ? specs.map(spec => D_DOOR_POSE_R190F[spec.key] ? Object.freeze({ ...spec, ...D_DOOR_POSE_R190F[spec.key] }) : spec)
+  : specs;
+
 export const D_DOOR_POSE_MODES = Object.freeze(['model', 'closed', 'open', 'storage']);
 
 /**
@@ -112,12 +126,12 @@ export function dDoorPosePoint(spec, mode, [x, y, z]) {
  * only when every one of its nodes resolves by index (and, where given, by name prefix).
  */
 export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, specs = D_DOOR_POSE_SPECS) {
-  const wanted = new Set(specs.flatMap(spec => spec.nodes));
+  const wanted = new Set(specs.flatMap(spec => [...spec.nodes, ...(D_DOOR_POSE_R190F[spec.key]?.nodes ?? [])]));
   const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
   if (!found) return null;
   const { json, objects } = found;
   const doors = [];
-  for (const spec of specs) {
+  for (const spec of dDoorPoseSpecsFor(json, specs)) {
     const ok = spec.nodes.every(node => objects.get(node) &&
       (!spec.names[node] || String(json?.nodes?.[node]?.name ?? '').startsWith(spec.names[node])));
     if (ok) doors.push({ spec, objects: spec.nodes.map(node => objects.get(node)) });

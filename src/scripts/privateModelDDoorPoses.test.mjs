@@ -118,3 +118,24 @@ test('interaction rings: on screen within reach; click toggles a door between cl
   assert.equal(dDoorHandleTurn(0, 90, 0.5), 45);
   assert.equal(dDoorHandleTurn(0, 90, 1), 90);
 });
+
+import { D_DOOR_POSE_R190F, dDoorPoseSpecsFor, hasR190fDoorFit } from './privateModelDDoorPoses.mjs';
+
+test('R190f door fit: new axes close the 845/845/645 leaves onto Astra D-Y-3112-R190F; older models keep theirs', () => {
+  const json = { nodes: [] };
+  json.nodes[25869] = { name: 'D2F_WC_LEVER_SIDE_M__R33_WCDOOR_COW__IKK2612' };
+  json.nodes[25870] = { name: 'D2F_WC_LEVER_SIDE_P__R33_WCDOOR_COW__IKK2612' };
+  assert.equal(hasR190fDoorFit(json), true);
+  assert.equal(hasR190fDoorFit({ nodes: [] }), false);
+  assert.equal(dDoorPoseSpecsFor({ nodes: [] }), D_DOOR_POSE_SPECS);
+  const fit = key => dDoorPoseSpecsFor(json).find(item => item.key === key);
+  assert.deepEqual(fit('wc-2f').nodes, [24699, 25869, 25870]);
+  assert.deepEqual(fit('h3').nodes, spec('h3').nodes);
+  // 90-degree wide-face corners (Astra table) close to the owner-measured closed leaves.
+  near(dDoorPosePoint(fit('h3'), 'closed', [3711.5, 8235, 0]), [4551.5, 7373, 0]);
+  near(dDoorPosePoint(fit('h3'), 'closed', [3711.5, 7390, 0]), [3706.5, 7373, 0]);
+  near(dDoorPosePoint(fit('h4'), 'closed', [3434.5, 8235, 0]), [2606.5, 7361, 0]);
+  near(dDoorPosePoint(fit('wc-2f'), 'closed', [4304, 6124.5, 0]), [4966, 6764.5, 0]);
+  near(dDoorPosePoint(fit('wc-2f'), 'closed', [4949, 6124.5, 0]), [4966, 6119.5, 0]);
+  assert.equal(Object.keys(D_DOOR_POSE_R190F).length, 3);
+});
