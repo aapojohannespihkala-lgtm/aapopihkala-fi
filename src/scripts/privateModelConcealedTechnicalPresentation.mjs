@@ -386,6 +386,8 @@ export const R189W_ELECTRICAL_NETWORK_ROOTS = Object.freeze([
 
 // R190a: R189z-pohja (samat solmut, 12 uutta solmua loppuun LATE-tasolla) + Astra D-Y-3012-KUVAT16 2/3; Claude 30.12.2026. WORK_TEST/HOST_HOLD.
 
+// R190b: R190a-pohja (samat solmut, 74 uutta solmua loppuun LATE-tasolla 3) + Astra D-Y-3012-KUVAT16 3/3 ja R190A-korjaukset; Claude 30.12.2026. WORK_TEST/HOST_HOLD.
+
 // R36 (owner 29.11.2026 01.12): the D network replaces the 2015 group diagrams, so the floating
 // schematic/logical lines are not shown in technical review either ("ei työoletuksia katkoviivalla").
 // The two guides above plus the RK14.3 hood diagram stay in the GLB (append-only) but are always hidden.
