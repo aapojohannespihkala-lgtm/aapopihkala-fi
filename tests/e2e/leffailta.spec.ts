@@ -560,6 +560,15 @@ test('Shortlist is a randomized independent Suggestions row and short desktop ca
   expect(first.every(id=>catalog.movies.some(m=>m.id===id&&m.status==='shortlist'))).toBe(true);
   const bottom=await watch.evaluateAll(nodes=>Math.max(...nodes.map(el=>el.getBoundingClientRect().bottom)));
   expect(bottom).toBeLessThanOrEqual(500);
+  const compactWidth=(await watch.first().boundingBox())!.width;
+  const compactArt=(await watch.first().locator('.artwork').boundingBox())!.height;
+  await page.setViewportSize({width:1120,height:900});
+  const tallWidth=(await watch.first().boundingBox())!.width;
+  const tallArt=(await watch.first().locator('.artwork').boundingBox())!.height;
+  expect(tallWidth).toBeCloseTo(compactWidth,0);
+  expect(tallArt).toBeGreaterThan(compactArt);
+  expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('330px');
+  await page.setViewportSize({width:1120,height:500});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1120);
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
   expect((await ids(short)).every(id=>!first.includes(id))).toBe(true);expect(await ids(watch)).toEqual(watchFirst);
