@@ -379,13 +379,22 @@ export function initializeMovies(){
       // metadata, action bars and all visible posters before settling on a row.
       // Keep using the chosen size while paging to avoid gratuitous reshuffling.
       if(window.innerWidth>700){
-        for(let attempt=0;attempt<7;attempt++){
+        // Measure the real bottom of the first row (page coordinates) against the first screen.
+        const firstRowBottom=()=>{
           const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row]')];
-          const first=cards[0];if(!first)break;
-          // Measure the real bottom of the first row (page coordinates) against the first screen.
+          const first=cards[0];if(!first)return 0;
           const firstRow=cards.filter(m=>m.dataset.recommendationRow===first.dataset.recommendationRow);
-          const bottom=Math.max(...firstRow.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
-          if(bottom<=window.innerHeight-2||size>=12||grid.clientWidth/(size+1)<99)break;
+          return Math.max(...firstRow.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
+        };
+        const limit=window.innerHeight-2;
+        // A size chosen while something above the grid was still loading must not stick:
+        // go back towards the normal five large cards whenever they fit now.
+        while(size>baseRecommendationSize()){
+          drawRows(size-1);
+          if(firstRowBottom()<=limit){size--;}else{drawRows(size);break;}
+        }
+        for(let attempt=0;attempt<7;attempt++){
+          if(firstRowBottom()<=limit||size>=12||grid.clientWidth/(size+1)<99)break;
           size++;drawRows(size);
         }
         recommendationColumns=size;
@@ -548,6 +557,10 @@ export function initializeMovies(){
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));
   window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||view==='suggested')render()});
+  // Fonts and late page assets change the card text height after the first fit: fit the row again.
+  const refitSuggestions=()=>{if(view==='suggested')render();};
+  document.fonts?.ready?.then(refitSuggestions).catch(()=>{});
+  window.addEventListener('load',refitSuggestions,{once:true});
   more?.addEventListener('click',()=>{limit+=48;render()});
   posterSync?.addEventListener('click',()=>{if(posterRunning){posterPaused=true;if(posterStatus)posterStatus.textContent='Pausing after the current batch…';}else{posterPaused=false;void fillPosters(true);}});
   root.querySelector<HTMLFormElement>('#movie-import')?.addEventListener('submit',async e=>{

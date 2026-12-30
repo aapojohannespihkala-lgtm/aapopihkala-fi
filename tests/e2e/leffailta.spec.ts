@@ -619,6 +619,10 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   expect(proof.posterHeight).toBeGreaterThan(220);
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await page.screenshot({path:'test-results/movies-1120x465.png'});
+  // Every re-render fits the row again from the largest cards that fit (not only upwards).
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  expect(await watch.count()).toBe(size);
   await page.getByRole('button',{name:'Next Shortlist',exact:true}).click();
   expect((await ids(short)).every(id=>!first.includes(id))).toBe(true);expect(await ids(watch)).toEqual(watchFirst);
   await page.getByRole('button',{name:'Previous Shortlist',exact:true}).click();
