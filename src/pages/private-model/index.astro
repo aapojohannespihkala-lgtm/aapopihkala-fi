@@ -4979,7 +4979,10 @@ const title = 'Private 3D viewer';
         return null;
       };
 
+      let edgeOverlayVersion = -1;
       const mountUnifiedEdges = (geometry: any, depthTest: boolean) => {
+        clearEdgeOverlay();
+        edgeOverlayVersion = modelLoadVersion;
         const positions = geometry.getAttribute('position');
         const count = positions ? Math.floor(positions.count / 2) : 0;
         if (count > 0) {
@@ -5006,7 +5009,11 @@ const title = 'Private 3D viewer';
         layersRuntime?.enforce(modelRoot.children[0] ?? null, layersLoadedSha);
         if (hi20C050GuidesPresentation?.cleaned) hi20C050GuidesPresentation.setCleaned(true);
         syncOtherFloorReference();
-        clearEdgeOverlay();
+        // Owner 31.12.2026: opening a door with edges on blanked every edge for the ~9 s rebuild. In the unified
+        // modes the previous overlay of the same model stays until mountUnifiedEdges swaps in the new one.
+        const keepPreviousEdges = (edgeMode === 'unified' || edgeMode === 'visible') &&
+          edgeOverlayVersion === modelLoadVersion && edgeOverlayGroup.children.length > 0;
+        if (!keepPreviousEdges) clearEdgeOverlay();
         if (edgeMode !== 'unified' && edgeMode !== 'visible') cancelEdges();
 
         let suppressedLegacyLines = 0;
