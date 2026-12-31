@@ -5075,7 +5075,10 @@ const title = 'Private 3D viewer';
         edgeModeSelect.value = edgeMode;
         canvas.dataset.edgeMode = edgeMode;
         canvas.dataset.edgeSourceMeshCount = String(meshes.length);
-        canvas.dataset.edgeOverlaySegmentCount = String(segmentCount);
+        // Keep the mounted count while the same model's replacement is pending.
+        if (!keepPreviousEdges || canvas.dataset.edgeBuildState !== 'pending') {
+          canvas.dataset.edgeOverlaySegmentCount = String(segmentCount);
+        }
         canvas.dataset.edgeLegacySuppressedCount = String(suppressedLegacyLines);
         canvas.dataset.edgeSemanticLineCount = String(semanticLines);
         canvas.dataset.edgeDepthTest = String(depthTest);
@@ -17132,27 +17135,17 @@ const title = 'Private 3D viewer';
         ringOcclusion.set(ring.key, { key, occluded: !!blocking });
         return !!blocking;
       };
-      // Owner 31.12.2026: the rings slowed the model down. Occlusion rays run through the whole model, so while
-      // the camera moves the shown rings only follow their cached points; the full test runs once it rests.
+      // Invalidate all screen-space hits synchronously. No stale button can be clicked
+      // while the camera crosses a wall, and no ray is cast during orbit.
       let ringMoving = false, ringRestTimer = 0;
-      const ringPoints = new Map<string, THREE.Vector3>();
-      const followRings = () => {
-        const rect = canvas.getBoundingClientRect();
-        const viewport = canvas.parentElement!.getBoundingClientRect();
-        let count = 0;
-        for (const [key, button] of ringButtons) {
-          if (button.hidden) continue;
-          const point = ringPoints.get(key);
-          const projected = point?.clone().project(camera);
-          if (!projected || activeCamera !== camera || projected.z <= -1 || projected.z >= 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1) { button.hidden = true; continue; }
-          button.style.left = `${rect.left - viewport.left + (projected.x + 1) / 2 * rect.width}px`;
-          button.style.top = `${rect.top - viewport.top + (1 - projected.y) / 2 * rect.height}px`;
-          count++;
-        }
-        canvas.dataset.interactionRings = String(count);
+      let qaNoRings = false;
+      const hideRings = () => {
+        for (const button of ringButtons.values()) button.hidden = true;
+        canvas.dataset.interactionRings = '0';
+        ringOcclusion.clear();
       };
       const updateRings = () => {
-        if (ringMoving) { followRings(); return; }
+        if (ringMoving || qaNoRings) return;
         const rect = canvas.getBoundingClientRect();
         const viewport = canvas.parentElement!.getBoundingClientRect();
         const shown = new Set<string>();
@@ -17172,6 +17165,7 @@ const title = 'Private 3D viewer';
               button.dataset.ring = ring.key;
               button.addEventListener('click', (event) => {
                 event.stopPropagation();
+                if (button!.hidden || ringMoving || qaNoRings) return;
                 interactionRings().find(item => item.key === button!.dataset.ring)?.act();
               });
               ringLayer.append(button);
@@ -17182,7 +17176,6 @@ const title = 'Private 3D viewer';
             button.style.left = `${rect.left - viewport.left + (projected.x + 1) / 2 * rect.width}px`;
             button.style.top = `${rect.top - viewport.top + (1 - projected.y) / 2 * rect.height}px`;
             button.hidden = false;
-            ringPoints.set(ring.key, point.clone());
             shown.add(ring.key);
           }
         }
@@ -17203,15 +17196,103 @@ const title = 'Private 3D viewer';
         effectFrame = requestAnimationFrame(tick);
       };
       let ringFrame = 0;
-      const scheduleRings = () => { if (!ringFrame) ringFrame = requestAnimationFrame(() => { ringFrame = 0; updateRings(); }); };
+      const scheduleRings = () => {
+        if (ringMoving || qaNoRings || ringFrame) return;
+        ringFrame = requestAnimationFrame(() => { ringFrame = 0; updateRings(); });
+      };
       controls.addEventListener('change', () => {
+        if (qaNoRings) return;
+        if (!ringMoving) hideRings();
         ringMoving = true;
         window.clearTimeout(ringRestTimer);
-        ringRestTimer = window.setTimeout(() => { ringMoving = false; scheduleRings(); }, 200);
-        scheduleRings();
+        ringRestTimer = window.setTimeout(() => {
+          ringMoving = false;
+          scheduleRings();
+        }, 200);
       });
       window.addEventListener('resize', scheduleRings);
       setInterval(scheduleRings, 1000);
+
+      // Local development only. Set the exact fragment AFTER the normal verified load.
+      if (import.meta.env.DEV && window.top === window &&
+          ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+        const enabled = () => location.hash === '#ylis-test=interactions-v1';
+        const verify = () => {
+          const root = dDoorPoses?.root;
+          if (!enabled() || !root || activeCamera !== camera || activePlanFloor ||
+              !layersLoadedSha || layersLoadedSha !== layersExpectedSha) throw Error('Verified perspective required');
+          return root;
+        };
+        function world(point: number[]) {
+          const root = verify();
+          if (!Array.isArray(point) || point.length !== 3 ||
+              !point.every(x => Number.isFinite(x) && Math.abs(x) <= 30000)) throw Error('Invalid G1');
+          root.updateWorldMatrix(true, false);
+          return new THREE.Vector3(point[0]/1000, point[2]/1000, -point[1]/1000).applyMatrix4(root.matrixWorld);
+        }
+        const setRings = (on: boolean) => {
+          window.clearTimeout(ringRestTimer);
+          ringMoving = false;
+          qaNoRings = !on;
+          ringLayer.hidden = !on;
+          hideRings();
+          if (on) scheduleRings();
+        };
+        const api = Object.freeze({
+          aim(eye: number[], target: number[]) {
+            const p = world(eye), q = world(target);
+            if (p.distanceTo(q) < 0.05) throw Error('Short camera ray');
+            camera.position.copy(p);
+            controls.target.copy(q);
+            controls.update();
+            camera.updateMatrixWorld(true);
+          },
+          rings(on: boolean) {
+            verify();
+            if (typeof on !== 'boolean') throw Error('Boolean required');
+            setRings(on);
+          },
+          tick() {
+            verify();
+            return { busy: ringMoving || !!ringFrame || ringAnimating.size > 0,
+              frame: renderer.info.render.frame, anim: [...ringAnimating],
+              edge: edgeOverlayGroup.visible && edgeOverlayGroup.children.some((o: any) =>
+                o.visible && o.material?.visible !== false && o.geometry?.attributes.position?.count > 1) };
+          },
+          pose(key: string) {
+            const root = verify();
+            root.updateWorldMatrix(true, false);
+            const inverse = root.matrixWorld.clone().invert();
+            const ring = interactionRings().find(r => r.key === key);
+            if (!ring) throw Error('Missing interaction');
+            return ring.own().map((o: any) => {
+              o.updateWorldMatrix(true, false);
+              const g = o.geometry;
+              return { m: inverse.clone().multiply(o.matrixWorld).toArray(),
+                n: g ? (g.index?.count ?? g.attributes.position.count)/3 : null };
+            });
+          },
+          fx() {
+            verify();
+            return { active: [...dInteractionEffects.keys()].sort(), ticking: !!effectFrame,
+              groups: scene.children.filter(o => o.name.startsWith('D_INTERACTION_EFFECT_')).map(o => ({
+                key: o.name.slice('D_INTERACTION_EFFECT_'.length), visible: o.visible,
+                lights: o.children.filter((c: any) => c.isSpotLight && c.visible && c.intensity > 0).length,
+                points: o.children.filter((c: any) => c.isPoints && c.visible).map((c: any) =>
+                  [c.geometry.attributes.position.count, c.geometry.attributes.position.version])
+              })) };
+          }
+        });
+        const syncQA = () => {
+          if (enabled()) Object.defineProperty(window, '__ylisQA', { value: api, configurable: true });
+          else {
+            if (qaNoRings) setRings(true);
+            if ((window as any).__ylisQA === api) delete (window as any).__ylisQA;
+          }
+        };
+        window.addEventListener('hashchange', syncQA);
+        syncQA();
+      }
 
       canvas.addEventListener('pointermove', (event) => {
         if (activePlanFloor) updateDCoordinatePointer(event.clientX, event.clientY);
