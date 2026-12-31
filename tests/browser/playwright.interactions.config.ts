@@ -5,6 +5,8 @@ export default defineConfig({
   testDir: '.',
   testMatch: 'private-model-interactions.spec.ts',
   workers: 1,
+  // Shards split by test, not by file (the suite is one file).
+  fullyParallel: true,
   retries: 0,
   reporter: [['line'], ['json', { outputFile: '../../test-results/interactions.json' }]],
   use: {
