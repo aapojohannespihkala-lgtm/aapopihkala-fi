@@ -172,6 +172,7 @@ export const seedMovies: Movie[] = [
 ];
 export const isMovieStatus = (v: unknown): v is MovieStatus => v === 'library' || v === 'shortlist' || v === 'suggested' || v === 'watched' || v === 'dismissed';
 export const imdbUrl = (id: string) => 'https://www.imdb.com/title/' + id + '/';
+export const onImdbWatchlist = (movie: Movie) => movie.origin !== 'discovery' || movie.imdbWatchlist === 'saved';
 export const initialCatalog = (): Catalog => ({version:1,movies:seedMovies.map(m=>({...m}))});
 export const isRecord = (x: unknown): x is Record<string,unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x: unknown, limit: number) => typeof x === 'string' ? x.trim().slice(0,limit) : '';
@@ -197,15 +198,21 @@ function stabilizeDiscoveryOrder(movies: readonly Movie[]): Movie[] {
 export function newestDiscoveries(movies: readonly Movie[]): Movie[] {
   return stabilizeDiscoveryOrder(movies).filter(m=>m.origin==='discovery').sort((a,b)=>(b.discoveryOrder??0)-(a.discoveryOrder??0));
 }
-export function mergeImport(current: Catalog, source: unknown[], kind: 'library' | 'suggested' | 'discovery'): Catalog | null {
-  const newStatus=kind==='discovery'?'suggested':kind;
+export function mergeImport(current: Catalog, source: unknown[], kind: 'library' | 'suggested' | 'discovery' | 'imdb-sync'): Catalog | null {
+  const newStatus=kind==='discovery'?'suggested':kind==='imdb-sync'?'library':kind;
   if (!Array.isArray(source) || source.length === 0 || source.length > 2000) return null;
-  const next = new Map(stabilizeDiscoveryOrder(current.movies).map(m => [m.id,m]));
+  const next = new Map((kind==='imdb-sync'?current.movies:stabilizeDiscoveryOrder(current.movies)).map(m => [m.id,m]));
   let discoveryOrder=Math.max(current.movies.length,...[...next.values()].map(m=>m.discoveryOrder??0));
   for (const raw of source) {
     const incoming = cleanMovie(raw,newStatus);
     if (!incoming) return null;
     const existing = next.get(incoming.id);
+    // Inbound sync: a verified IMDb export is additive, not a catalog replacement.
+    // Existing discovery provenance, owner decisions and artwork stay intact.
+    if(kind==='imdb-sync'){
+      next.set(incoming.id,existing?(existing.origin==='discovery'&&existing.imdbWatchlist!=='saved'?{...existing,imdbWatchlist:'saved'}:existing):incoming);
+      continue;
+    }
     // Keep an owner's previous decisions. New suggestions can promote existing library entries,
     // but never resurrect watched, dismissed or already shortlisted titles.
     const status = existing && kind === 'suggested' && existing.status === 'library'
