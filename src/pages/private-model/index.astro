@@ -17154,7 +17154,10 @@ const title = 'Private 3D viewer';
             const point = ring.point();
             if (!point) continue;
             const projected = point.clone().project(camera);
-            const onScreen = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
+            // 31.12.2026 (CI run 53020493050): with the reversed depth buffer an object behind the camera also
+            // projects to -1 < z < 1, so the oven ring showed while looking away. Require the point in front.
+            const inFront = point.clone().applyMatrix4(camera.matrixWorldInverse).z < -camera.near;
+            const onScreen = inFront && projected.z > -1 && projected.z < 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
             if (!dInteractionRingVisible({ distanceM: camera.position.distanceTo(point), onScreen }) ||
               (!ringAnimating.has(ring.key.split(':')[1]) && ringOccluded(ring, point))) continue;
             let button = ringButtons.get(ring.key);
