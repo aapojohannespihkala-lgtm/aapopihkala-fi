@@ -21,7 +21,13 @@ declare global {
 }
 const hash = '#ylis-test=interactions-v1';
 const url = process.env.YLIS_URL || 'http://127.0.0.1:4321/private-model/';
-if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) throw Error('Local test only');
+// Owner 31.12.2026: the same suite also runs against protected production (workflow private-model-interactions.yml)
+// with the read-only Access probe credentials; nothing else changes for the local run.
+const PRODUCTION = process.env.YLIS_PRODUCTION === '1' && new URL(url).hostname === 'aapopihkala.fi';
+const accessId = process.env.CF_ACCESS_VIEWER_PROBE_CLIENT_ID, accessSecret = process.env.CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET;
+if (PRODUCTION && !(accessId && accessSecret)) throw Error('Production run needs the read-only Access probe credentials');
+if (!PRODUCTION && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) throw Error('Local test only');
+const modelCache = new Map<string, { status: number; headers: Record<string, string>; body: Buffer }>();
 const I = process.env.YLIS_MODEL === 'R190i';
 const H = I || process.env.YLIS_MODEL === 'R190h';
 const G = H || process.env.YLIS_MODEL === 'R190g';
@@ -321,6 +327,20 @@ test.beforeEach(async ({ page: p }) => {
   });
   p.on('pageerror', (e) => log.push(e.message));
   if (new URL(url).hash) throw Error('Use an unfragmented local viewer URL');
+  if (PRODUCTION)
+    await p.route('https://aapopihkala.fi/private-model/**', async (route) => {
+      const key = route.request().url();
+      const glb = new URL(key).pathname.endsWith('.glb');
+      const hit = glb ? modelCache.get(key) : undefined;
+      if (hit) return route.fulfill(hit);
+      const response = await route.fetch({
+        maxRedirects: 0,
+        headers: { ...route.request().headers(), 'cf-access-client-id': accessId!, 'cf-access-client-secret': accessSecret! },
+      });
+      if (glb && response.status() === 200)
+        modelCache.set(key, { status: 200, headers: response.headers(), body: await response.body() });
+      await route.fulfill({ response });
+    });
   await p.goto(url, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction((s) => !!document.querySelector<HTMLElement>(s)?.dataset.dInteractions, C, {
     timeout: 90000,
