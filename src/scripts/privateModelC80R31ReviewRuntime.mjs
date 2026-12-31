@@ -3816,6 +3816,25 @@ export const C80_R190G_VIEWS = Object.freeze({
     name: 'Ylisrinne_R190g_ASTRAKORJAUS22_2F_SERVICE_WORK_TEST_HOST_HOLD__scene19053' }),
 });
 
+// R190h keeps R190g's ordered roots and all node IDs. New resources are appended.
+export const C80_R190H_WORK_TEST_ID = 'c80-r190h-719c1f92-astrakorjaus23-sc19054-sc19057-work-test';
+export const C80_R190H_SOURCE = Object.freeze({
+  ...C80_R190G_SOURCE,
+  glbSha256: '719c1f92a3ebca3cbf9d6d1866976604b2961922da3746252fc331feebfc7086',
+  glbBytes: 88_782_544,
+  meshCount: 10106, accessorCount: 18647, bufferViewCount: 18654,
+});
+export const C80_R190H_VIEWS = Object.freeze({
+  dNormal: Object.freeze({ ...C80_R188R_VIEWS.dNormal, role: 'R190H_D_NORMAL', sceneIndex: 1542, rootCount: 763, rootFnv32: 'f29e7edc',
+    name: 'Ylisrinne_R190h_ASTRAKORJAUS23_BOTH_NORMAL_WORK_TEST_HOST_HOLD__scene19054' }),
+  dService: Object.freeze({ ...C80_R188R_VIEWS.dService, role: 'R190H_D_SERVICE', sceneIndex: 1543, rootCount: 778, rootFnv32: '4fa62e4f',
+    name: 'Ylisrinne_R190h_ASTRAKORJAUS23_BOTH_SERVICE_WORK_TEST_HOST_HOLD__scene19055' }),
+  upperNormal: Object.freeze({ ...C80_R188R_VIEWS.upperNormal, role: 'R190H_2F_NORMAL', sceneIndex: 1544, rootCount: 241, rootFnv32: 'd0afb193',
+    name: 'Ylisrinne_R190h_ASTRAKORJAUS23_2F_NORMAL_WORK_TEST_HOST_HOLD__scene19056' }),
+  upperService: Object.freeze({ ...C80_R188R_VIEWS.upperService, role: 'R190H_2F_SERVICE', sceneIndex: 1545, rootCount: 241, rootFnv32: '7e114169',
+    name: 'Ylisrinne_R190h_ASTRAKORJAUS23_2F_SERVICE_WORK_TEST_HOST_HOLD__scene19057' }),
+});
+
 
 
 
@@ -3962,6 +3981,7 @@ export const C80_R32H_FAMILY=Object.freeze([
  Object.freeze({source:C80_R190E_SOURCE,views:C80_R190E_VIEWS}),
  Object.freeze({source:C80_R190F_SOURCE,views:C80_R190F_VIEWS}),
  Object.freeze({source:C80_R190G_SOURCE,views:C80_R190G_VIEWS}),
+ Object.freeze({source:C80_R190H_SOURCE,views:C80_R190H_VIEWS}),
 ]);
 export const r32hFamilyOf=sha=>C80_R32H_FAMILY.find(m=>m.source.glbSha256===sha)??null;
 /** Accept only known source hashes. A version name or an unverified chain is insufficient. */
@@ -4332,6 +4352,8 @@ export function r31WorkTestReview(candidate){
    labels:Object.fromEntries(Object.entries(C80_R190F_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R190f astrakorjaus 21'},
   [C80_R190G_WORK_TEST_ID]:{source:C80_R190G_SOURCE,views:C80_R190G_VIEWS,
    labels:Object.fromEntries(Object.entries(C80_R190G_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R190g astrakorjaus 22'},
+  [C80_R190H_WORK_TEST_ID]:{source:C80_R190H_SOURCE,views:C80_R190H_VIEWS,
+   labels:Object.fromEntries(Object.entries(C80_R190H_VIEWS).map(([k,v])=>[k,v.label])),title:'C80 R190h astrakorjaus 23'},
  };
  const r=Object.hasOwn(table,candidate?.id)?table[candidate.id]:undefined;
  if(!r)return undefined;
@@ -4492,6 +4514,7 @@ export const C80_R31_REVIEW_ROLES=Object.freeze({
  ...Object.fromEntries(Object.values(C80_R190E_VIEWS).map(v=>[v.role,r32hView(v,C80_R190E_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R190F_VIEWS).map(v=>[v.role,r32hView(v,C80_R190F_SOURCE)])),
  ...Object.fromEntries(Object.values(C80_R190G_VIEWS).map(v=>[v.role,r32hView(v,C80_R190G_SOURCE)])),
+ ...Object.fromEntries(Object.values(C80_R190H_VIEWS).map(v=>[v.role,r32hView(v,C80_R190H_SOURCE)])),
 });
 
 const matchesRenderedScene=(gltf,scene,i,cfg)=>{
