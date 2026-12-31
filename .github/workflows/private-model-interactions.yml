@@ -24,6 +24,11 @@ jobs:
     if: github.actor == 'aapojohannespihkala-lgtm'
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # Owner 1.1.2027: the full suite took 2.4 h in one job; two parallel shards bring it to about an hour.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       CI: '1'
       YLIS_PRODUCTION: '1'
@@ -44,7 +49,7 @@ jobs:
       - name: Interaction suite against production
         env:
           GREP: ${{ inputs.grep }}
-        run: npx playwright test --config=tests/browser/playwright.interactions.config.ts ${GREP:+--grep "$GREP"}
+        run: npx playwright test --config=tests/browser/playwright.interactions.config.ts --shard=${{ matrix.shard }}/2 ${GREP:+--grep "$GREP"}
       - name: Print the first failure contexts to the log
         if: failure()
         run: |
@@ -53,6 +58,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: interactions-results
+          name: interactions-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 14
