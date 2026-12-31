@@ -105,7 +105,7 @@ test('R190f keeps every R190e node id and scene root; four LATE copies (Savo gri
   }
 });
 
-test('R190f is the desktop default (owner rule: newest model is the default)', async () => {
+test('R190f was the desktop default 31.12.2026 (now R190i)', async () => {
   const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R190F_WORK_TEST_ID);
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, C80_R190F_WORK_TEST_ID);
 });
