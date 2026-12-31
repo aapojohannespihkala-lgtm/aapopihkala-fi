@@ -283,7 +283,8 @@ const frames = (p: Page, n: number) =>
     while (n-- > 0) await new Promise(requestAnimationFrame);
   }, n);
 async function settle(p: Page) {
-  await p.waitForFunction(() => !window.__ylisQA.tick().busy, null, { timeout: 15000 });
+  // SwiftShader in CI rebuilds the edges after a turn much slower than a GPU (wc-2f exceeded 15 s).
+  await p.waitForFunction(() => !window.__ylisQA.tick().busy, null, { timeout: 60000 });
   await frames(p, 2);
 }
 async function ready(p: Page) {
@@ -461,7 +462,12 @@ async function toggle(p: Page, k: string, opening: boolean, dbl = false) {
       return { frames: out, style: cs && [cs.display, cs.visibility, cs.opacity, cs.transform, cs.transition, cs.animationName] };
     }, R + '[data-ring="' + k + '"]');
     console.log('RING DIAG ' + k + ' ' + JSON.stringify(diag));
-    throw error;
+    // CI runs 52991409563/53013459121: the ring stood still, visible and topmost for 12 frames, yet the
+    // actionability wait timed out under SwiftShader. Only then click it without the wait (still a real click).
+    const frames = (diag.frames as [boolean, number, number, number, string][]);
+    const steady = frames.length > 0 && frames.every((f) => !f[0] && f[4] === 'self' && f[1] === frames[0][1] && f[2] === frames[0][2]);
+    if (!steady) throw error;
+    await ring(p, k).click({ force: true, timeout: 5000 });
   }
   await p.waitForFunction(
     ({ sel, last }) => {
@@ -686,7 +692,9 @@ test('wall, distance and frustum', async ({ page: p }) => {
   const k = 'part:uuni',
     at = cams[k][1];
   await target(p, k);
-  await aim(p, [5100, 6280, 3530], at);
+  // Eye 300 mm inside the WC: at X 5100 it was 11 mm from the wall n24279, inside the camera near plane,
+  // so the wall was clipped from the image as well (the ring showing there matched the picture).
+  await aim(p, [5400, 6280, 3530], at);
   await expect(ring(p, k)).toBeHidden();
   await target(p, k);
   await aim(p, cams[k][0], [6140, 2580, 3500]);
