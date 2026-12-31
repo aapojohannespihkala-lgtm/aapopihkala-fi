@@ -301,8 +301,9 @@ async function choose(p: Page, id: string) {
     panel = p.locator('#preset-menu');
   if (!(await panel.evaluate((e) => (e as HTMLDetailsElement).open)))
     await panel.locator('summary').first().click();
-  const b = panel.locator('.desk-preset-grid').getByRole('button', { name, exact: true });
-  await b.click();
+  // The pose buttons are found by aria-label: the menu can close (hide them) right after the click.
+  const b = p.locator(`button[aria-label="${name}"]`).first();
+  await b.evaluate((e) => (e as HTMLButtonElement).click());
   await expect(b).toHaveAttribute('aria-pressed', 'true');
   if (await panel.evaluate((e) => (e as HTMLDetailsElement).open)) await panel.locator('summary').first().click();
   await expect.poll(async () => (await data(p))[field]?.split(':')[0]).toBe(value);
