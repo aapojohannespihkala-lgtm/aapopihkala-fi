@@ -7,5 +7,10 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['line'], ['json', { outputFile: '../../test-results/interactions.json' }]],
-  use: { browserName: 'chromium', trace: 'off' },
+  use: {
+    browserName: 'chromium',
+    trace: 'off',
+    // 31.12.2026 first production run: every page died while the 87 MB model loaded in headless Chromium.
+    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=8192'] },
+  },
 });

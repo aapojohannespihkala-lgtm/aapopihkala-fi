@@ -326,6 +326,8 @@ test.beforeEach(async ({ page: p }) => {
     if (m.type() === 'error') log.push(m.text());
   });
   p.on('pageerror', (e) => log.push(e.message));
+  p.on('crash', () => console.log('PAGE CRASH ' + test.info().title));
+  p.on('close', () => console.log('PAGE CLOSE ' + test.info().title));
   if (new URL(url).hash) throw Error('Use an unfragmented local viewer URL');
   if (PRODUCTION)
     await p.route('https://aapopihkala.fi/private-model/**', async (route) => {
