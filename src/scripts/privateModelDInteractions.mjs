@@ -35,6 +35,39 @@ export const D_INTERACTION_PARTS = Object.freeze([
     move: [-220, 0, 0], ring: [5776, 6250, 3286.9] },
 ]);
 
+// R190g: the sash with its handle, or the cover with both arms, is one node.
+// Its fixed sibling stays outside the moving set. Numbers are YLIS-G1 mm.
+const vent = (key, label, floor, node, source, point, ring) => ({
+  key, label, floor, parts: [node], source, fixed: source,
+  names: { [node]: 'D_' + key.toUpperCase() + '_VENT_LEAF_AND_HANDLE__R190g' },
+  axis: { point, dir: [0, 0, 1], deg: 80 }, ring,
+});
+const flap = (key, label, floor, node, source, x, z) => ({
+  key, label, floor, parts: [node], source, fixed: node + 1,
+  names: { [node]: 'D_' + z + '_CLOSED_COMMON_WEATHER_FLAP__R190g' },
+  pin: 'D_' + z + '_FIXED_FLAP_PIN__R190g',
+  axis: { point: [x, -130, z], dir: [1, 0, 0], deg: -90 },
+  ring: [x, -160, z - 98], endGrip: [x + 34, -154.5, z - 110],
+});
+export const D_INTERACTION_R190G = Object.freeze([
+  vent('n21', 'Länsimakuuhuoneen tuuletusluukku', '2F', 25877, 23719, [2661,10598,3722.5], [2450,10558,4285]),
+  vent('n22', 'Itämakuuhuoneen tuuletusluukku', '2F', 25878, 23720, [5546,10598,3722.5], [5335,10558,4285]),
+  vent('s2', 'Keittiön tuuletusluukku', '2F', 25879, 23722, [3954,212,3322.5], [4165,252,4085]),
+  vent('n1', 'Eteisen tuuletusluukku', '1F', 25880, 23723, [5587,8902,913], [5370,8862,1475]),
+  vent('s1', 'Terassin tuuletusluukku', '1F', 25881, 23724, [893,210,930], [1110,250,1490]),
+  flap('terassi-kansi', 'Terassin pistorasian kansi', '1F', 25893, 11558, 550, 1115),
+  flap('parveke-kansi', 'Parvekkeen pistorasian kansi', '2F', 25907, 11572, 540, 3885),
+]);
+
+export function hasR190gInteractionFit(json) {
+  const match = (id, name, source) => {
+    const n = json?.nodes?.[id];
+    return n?.name === name && n?.extras?.IKK2612COW?.sourceNode === source;
+  };
+  return D_INTERACTION_R190G.every(s => match(s.parts[0], s.names[s.parts[0]], s.source) &&
+    (!s.pin || match(s.fixed, s.pin, s.source + 1)));
+}
+
 /** Display effects (on/off), anchored on a visible surface of their own node. */
 export const D_INTERACTION_EFFECTS = Object.freeze([
   { key: 'savo-valo', label: 'Liesituulettimen valo', kind: 'light', node: 10808, name: 'HOB38_K10_SAVO',
@@ -75,13 +108,17 @@ const partNode = (part) => (typeof part === 'number' ? part : part.node);
 
 /** Resolve every part whose nodes (and name prefixes) are present in this verified scene. */
 export function resolveDInteractions(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt) {
-  const wanted = new Set([...D_INTERACTION_PARTS.flatMap((spec) => spec.parts.map(partNode)), ...D_INTERACTION_EFFECTS.map((fx) => fx.node)]);
+  const additions = hasR190gInteractionFit(gltf?.parser?.json) ? D_INTERACTION_R190G : [];
+  const specs = [...D_INTERACTION_PARTS, ...additions];
+  const wanted = new Set([...specs.flatMap(s => s.parts.map(partNode)),
+    ...additions.map(s => s.fixed), ...D_INTERACTION_EFFECTS.map(fx => fx.node)]);
   const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
   if (!found) return null;
   const { json, objects } = found;
   const named = (node, prefix) => objects.get(node) && (!prefix || String(json?.nodes?.[node]?.name ?? '').startsWith(prefix));
   const parts = [];
-  for (const spec of D_INTERACTION_PARTS) {
+  for (const spec of specs) {
+    if (spec.fixed !== undefined && !objects.get(spec.fixed)) continue;
     if (!spec.parts.every((part) => named(partNode(part), spec.names[partNode(part)]))) continue;
     const pieces = spec.parts.map((part) => (typeof part === 'number' ? { object: objects.get(part) } : { object: objects.get(part.node), ...part }));
     if (pieces.some((piece) => piece.child !== undefined && !piece.object.children?.[piece.child]?.isMesh)) continue;
@@ -94,12 +131,27 @@ export function resolveDInteractions(gltf, scene, sceneIndex, loadedSha, expecte
 
 /** Copy of triangles [first, last] of a geometry, and the remainder (indexed or not). */
 export function splitTriangles(THREE, geometry, first, last) {
-  const take = (keep) => {
+  const [move, keep] = partitionTriangles(THREE, geometry, [[first, last]]);
+  return { move, keep };
+}
+
+// All ranges refer to the unmodified source primitive, even when two drawers share it.
+function partitionTriangles(THREE, geometry, ranges) {
+  const count = (geometry.index?.count ?? geometry.attributes.position.count) / 3;
+  const bins = Array.from({ length: ranges.length + 1 }, () => []);
+  const owner = new Uint32Array(count);
+  for (const [k, [lo, hi]] of ranges.entries()) {
+    if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi < lo || hi >= count)
+      throw new RangeError('Triangle range outside source mesh');
+    for (let t = lo; t <= hi; ++t) {
+      if (owner[t]) throw new RangeError('Overlapping moving parts');
+      owner[t] = k + 1;
+    }
+  }
+  for (let t = 0; t < count; t++) bins[owner[t] ? owner[t] - 1 : ranges.length].push(t);
+  return bins.map(tris => {
     const out = new THREE.BufferGeometry();
     const index = geometry.index ? Array.from(geometry.index.array) : null;
-    const count = index ? index.length / 3 : geometry.attributes.position.count / 3;
-    const tris = [];
-    for (let t = 0; t < count; t++) if ((t >= first && t <= last) !== keep) tris.push(t);
     for (const [name, attr] of Object.entries(geometry.attributes)) {
       const size = attr.itemSize; const data = new attr.array.constructor(tris.length * 3 * size);
       tris.forEach((t, k) => {
@@ -112,8 +164,7 @@ export function splitTriangles(THREE, geometry, first, last) {
     }
     out.computeBoundingBox(); out.computeBoundingSphere();
     return out;
-  };
-  return { move: take(false), keep: take(true) };
+  });
 }
 
 /**
@@ -124,20 +175,35 @@ export function createDInteractionPresentation(THREE, resolved) {
   const originals = new Map();
   const splits = [];
   const moving = new Map();
+  const byMesh = new Map();
+  for (const part of resolved?.parts ?? []) for (const piece of part.pieces) {
+    if (!piece.tris) continue;
+    if (!byMesh.has(piece.object)) byMesh.set(piece.object, []);
+    byMesh.get(piece.object).push(piece);
+  }
+  const copies = new Map();
+  for (const [mesh, pieces] of byMesh) {
+    const geometry = mesh.geometry;
+    const sections = partitionTriangles(THREE, geometry, pieces.map(piece => piece.tris));
+    const keep = sections.pop();
+    const group = { mesh, geometry, keep, children: [] };
+    splits.push(group);
+    pieces.forEach((piece, i) => copies.set(piece, { move: sections[i], group }));
+  }
+  for (const s of splits) s.mesh.geometry = s.keep;
   for (const part of resolved?.parts ?? []) {
     const objects = [];
     for (const piece of part.pieces) {
       if (piece.child !== undefined) { objects.push(piece.object.children[piece.child]); continue; }
       if (!piece.tris) { objects.push(piece.object); continue; }
       const mesh = piece.object;
-      const { move, keep } = splitTriangles(THREE, mesh.geometry, piece.tris[0], piece.tris[1]);
+      const { move, group } = copies.get(piece);
       const copy = new THREE.Mesh(move, mesh.material);
       copy.name = `${mesh.name}__VIEWER_${part.spec.key}`;
       copy.userData = { ...mesh.userData };
       copy.matrix.copy(mesh.matrix); copy.matrix.decompose(copy.position, copy.quaternion, copy.scale);
       mesh.parent.add(copy);
-      splits.push({ mesh, geometry: mesh.geometry, keep, copy });
-      mesh.geometry = keep;
+      group.children.push(copy);
       objects.push(copy);
     }
     moving.set(part.spec.key, { spec: part.spec, objects });
@@ -176,15 +242,19 @@ export function createDInteractionPresentation(THREE, resolved) {
     ringWorld(key, t) {
       const part = moving.get(key); const root = resolved?.root;
       if (!part || !root) return null;
-      const p = new THREE.Vector3(...g1ToGltf(part.spec.ring)).applyMatrix4(new THREE.Matrix4().fromArray(dInteractionLocalMatrix(part.spec, t)));
+      const { ring, endGrip } = part.spec;
+      const grip = endGrip ? ring.map((v, i) => v + (endGrip[i] - v) * t) : ring;
+      const p = new THREE.Vector3(...g1ToGltf(grip)).applyMatrix4(new THREE.Matrix4().fromArray(dInteractionLocalMatrix(part.spec, t)));
       root.updateWorldMatrix(true, false);
       return p.applyMatrix4(root.matrixWorld);
     },
     dispose() {
       for (const object of originals.keys()) restore(object);
       originals.clear();
-      for (const { mesh, geometry, keep, copy } of splits) {
-        mesh.geometry = geometry; keep.dispose(); copy.parent?.remove(copy); copy.geometry.dispose();
+      for (const { mesh, geometry, keep, children } of splits) {
+        mesh.geometry = geometry;
+        keep.dispose();
+        for (const copy of children) { copy.parent?.remove(copy); copy.geometry.dispose(); }
       }
       splits.length = 0;
     },

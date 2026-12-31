@@ -58,9 +58,22 @@ export const D_DOOR_POSE_R190F = Object.freeze({
 });
 export const hasR190fDoorFit = json => String(json?.nodes?.[25869]?.name ?? '').startsWith('D2F_WC_LEVER_SIDE_M') &&
   String(json?.nodes?.[25870]?.name ?? '').startsWith('D2F_WC_LEVER_SIDE_P');
-export const dDoorPoseSpecsFor = (json, specs = D_DOOR_POSE_SPECS) => hasR190fDoorFit(json)
-  ? specs.map(spec => D_DOOR_POSE_R190F[spec.key] ? Object.freeze({ ...spec, ...D_DOOR_POSE_R190F[spec.key] }) : spec)
-  : specs;
+export function hasR190gDoorFit(json) {
+  const link = (i, room, source) => json?.nodes?.[i]?.name === 'D_2F_' + room + '_MOVING_HINGE_LINKS__R190g' &&
+    json.nodes[i].extras?.IKK2612COW?.sourceNode === source;
+  return hasR190fDoorFit(json) && link(25910, 'H3', 24701) && link(25911, 'H4', 24382);
+}
+export function dDoorPoseSpecsFor(json, specs = D_DOOR_POSE_SPECS) {
+  if (!hasR190fDoorFit(json)) return specs;
+  const linked = hasR190gDoorFit(json);
+  return specs.map(spec => {
+    const fit = D_DOOR_POSE_R190F[spec.key];
+    if (!fit) return spec;
+    const nodes = linked && spec.key === 'h3' ? [24697, 24701, 24705, 25910]
+      : linked && spec.key === 'h4' ? [24698, 24382, 24383, 25911] : fit.nodes ?? spec.nodes;
+    return Object.freeze({ ...spec, ...fit, nodes });
+  });
+}
 
 export const D_DOOR_POSE_MODES = Object.freeze(['model', 'closed', 'open', 'storage']);
 
@@ -126,12 +139,13 @@ export function dDoorPosePoint(spec, mode, [x, y, z]) {
  * only when every one of its nodes resolves by index (and, where given, by name prefix).
  */
 export function resolveDDoorPoses(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, specs = D_DOOR_POSE_SPECS) {
-  const wanted = new Set(specs.flatMap(spec => [...spec.nodes, ...(D_DOOR_POSE_R190F[spec.key]?.nodes ?? [])]));
+  const fitted = dDoorPoseSpecsFor(gltf?.parser?.json, specs);
+  const wanted = new Set(fitted.flatMap(spec => spec.nodes));
   const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
   if (!found) return null;
   const { json, objects } = found;
   const doors = [];
-  for (const spec of dDoorPoseSpecsFor(json, specs)) {
+  for (const spec of fitted) {
     const ok = spec.nodes.every(node => objects.get(node) &&
       (!spec.names[node] || String(json?.nodes?.[node]?.name ?? '').startsWith(spec.names[node])));
     if (ok) doors.push({ spec, objects: spec.nodes.map(node => objects.get(node)) });
