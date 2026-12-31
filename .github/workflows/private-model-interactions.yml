@@ -8,6 +8,9 @@ on:
       model:
         description: Default model the production viewer is expected to load
         default: R190i
+      grep:
+        description: Optional Playwright --grep to run a subset
+        default: ''
 
 permissions:
   contents: read
@@ -39,7 +42,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Interaction suite against production
-        run: npx playwright test --config=tests/browser/playwright.interactions.config.ts
+        env:
+          GREP: ${{ inputs.grep }}
+        run: npx playwright test --config=tests/browser/playwright.interactions.config.ts ${GREP:+--grep "$GREP"}
       - name: Print the first failure contexts to the log
         if: failure()
         run: |

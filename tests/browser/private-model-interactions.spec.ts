@@ -444,7 +444,25 @@ async function toggle(p: Page, k: string, opening: boolean, dbl = false) {
   await target(p, k, !opening);
   await ready(p);
   await capture(p, k, dbl);
-  await ring(p, k).click({ timeout: 5000 });
+  try {
+    await ring(p, k).click({ timeout: 5000 });
+  } catch (error) {
+    // Diagnostics for CI: is the ring hidden, moving (jitter) or covered?
+    const diag = await p.evaluate(async (sel) => {
+      const b = document.querySelector<HTMLElement>(sel);
+      const out: unknown[] = [];
+      for (let i = 0; i < 12 && b; i++) {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        out.push([b.hidden, +r.x.toFixed(2), +r.y.toFixed(2), +r.width.toFixed(1), top === b ? 'self' : top?.className || top?.tagName]);
+        await new Promise(requestAnimationFrame);
+      }
+      const cs = b ? getComputedStyle(b) : null;
+      return { frames: out, style: cs && [cs.display, cs.visibility, cs.opacity, cs.transform, cs.transition, cs.animationName] };
+    }, R + '[data-ring="' + k + '"]');
+    console.log('RING DIAG ' + k + ' ' + JSON.stringify(diag));
+    throw error;
+  }
   await p.waitForFunction(
     ({ sel, last }) => {
       const d = document.querySelector<HTMLElement>(sel)!.dataset;
