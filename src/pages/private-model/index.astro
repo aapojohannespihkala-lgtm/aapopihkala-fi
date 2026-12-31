@@ -17125,7 +17125,27 @@ const title = 'Private 3D viewer';
         ringOcclusion.set(ring.key, { key, occluded: !!blocking });
         return !!blocking;
       };
+      // Owner 31.12.2026: the rings slowed the model down. Occlusion rays run through the whole model, so while
+      // the camera moves the shown rings only follow their cached points; the full test runs once it rests.
+      let ringMoving = false, ringRestTimer = 0;
+      const ringPoints = new Map<string, THREE.Vector3>();
+      const followRings = () => {
+        const rect = canvas.getBoundingClientRect();
+        const viewport = canvas.parentElement!.getBoundingClientRect();
+        let count = 0;
+        for (const [key, button] of ringButtons) {
+          if (button.hidden) continue;
+          const point = ringPoints.get(key);
+          const projected = point?.clone().project(camera);
+          if (!projected || activeCamera !== camera || projected.z <= -1 || projected.z >= 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1) { button.hidden = true; continue; }
+          button.style.left = `${rect.left - viewport.left + (projected.x + 1) / 2 * rect.width}px`;
+          button.style.top = `${rect.top - viewport.top + (1 - projected.y) / 2 * rect.height}px`;
+          count++;
+        }
+        canvas.dataset.interactionRings = String(count);
+      };
       const updateRings = () => {
+        if (ringMoving) { followRings(); return; }
         const rect = canvas.getBoundingClientRect();
         const viewport = canvas.parentElement!.getBoundingClientRect();
         const shown = new Set<string>();
@@ -17155,6 +17175,7 @@ const title = 'Private 3D viewer';
             button.style.left = `${rect.left - viewport.left + (projected.x + 1) / 2 * rect.width}px`;
             button.style.top = `${rect.top - viewport.top + (1 - projected.y) / 2 * rect.height}px`;
             button.hidden = false;
+            ringPoints.set(ring.key, point.clone());
             shown.add(ring.key);
           }
         }
@@ -17176,7 +17197,12 @@ const title = 'Private 3D viewer';
       };
       let ringFrame = 0;
       const scheduleRings = () => { if (!ringFrame) ringFrame = requestAnimationFrame(() => { ringFrame = 0; updateRings(); }); };
-      controls.addEventListener('change', scheduleRings);
+      controls.addEventListener('change', () => {
+        ringMoving = true;
+        window.clearTimeout(ringRestTimer);
+        ringRestTimer = window.setTimeout(() => { ringMoving = false; scheduleRings(); }, 200);
+        scheduleRings();
+      });
       window.addEventListener('resize', scheduleRings);
       setInterval(scheduleRings, 1000);
 
