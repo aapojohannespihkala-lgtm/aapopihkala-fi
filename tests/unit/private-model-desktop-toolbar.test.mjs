@@ -68,10 +68,21 @@ test('plain startup uses the whole-building preset after the pinned source has l
   const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
   const start = source.slice(source.indexOf('let deskStartCatalogLoaded = false;'),
     source.indexOf("canvas.dataset.deskStartView ??= 'current-fallback';"));
-  assert.match(start, /if \(!window\.location\.search && \(!window\.location\.hash \|\| window\.location\.hash\.startsWith\('#cam='\)\)\)/);
+  assert.match(start, /if \(!window\.location\.search &&\s+\(!window\.location\.hash \|\| window\.location\.hash\.startsWith\('#cam='\) \|\| interactionQARequested\(\)\)\)/);
   assert.match(start, /runDesktopStartupAttempt\(start.id, async \(\) => \{\s*if \(!await loadWorkTestCandidate\(start\)\) return false;/);
   assert.match(start, /deskEnterWholeBuilding\(\);\s*deskStartFrame\(\);\s*canvas\.dataset\.deskStartView = 'start-work-test-whole-building';/);
   assert.doesNotMatch(start, /deskEnterDFocus\(/);
+});
+
+test('interaction QA uses only the exact fragment, including in production, and revokes stale calls', async () => {
+  const source = await readFile(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  const qa = source.slice(source.indexOf('const interactionQARequested ='), source.indexOf('        syncQA();'));
+  assert.match(qa, /const interactionQARequested = \(\) => window\.location\.hash === '#ylis-test=interactions-v1';\s+if \(window\.top === window\) \{/);
+  assert.doesNotMatch(qa, /import\.meta\.env|location\.hostname/);
+  assert.match(qa, /if \(interactionQARequested\(\)\) Object\.defineProperty\(window, '__ylisQA'/);
+  assert.match(qa, /if \(!interactionQARequested\(\) \|\| !root .*layersLoadedSha !== layersExpectedSha/s);
+  assert.ok(qa.includes('delete (window as any).__ylisQA'));
+  assert.ok(qa.includes("window.addEventListener('hashchange', syncQA)"));
 });
 
 test('an interrupted startup skips the same candidate once, then permits a retry', async () => {

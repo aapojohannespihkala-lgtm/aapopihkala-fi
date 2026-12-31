@@ -17213,13 +17213,12 @@ const title = 'Private 3D viewer';
       window.addEventListener('resize', scheduleRings);
       setInterval(scheduleRings, 1000);
 
-      // Local development only. Set the exact fragment AFTER the normal verified load.
-      if (import.meta.env.DEV && window.top === window &&
-          ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-        const enabled = () => location.hash === '#ylis-test=interactions-v1';
+      // This exact fragment opts into QA without selecting a different model.
+      const interactionQARequested = () => window.location.hash === '#ylis-test=interactions-v1';
+      if (window.top === window) {
         const verify = () => {
           const root = dDoorPoses?.root;
-          if (!enabled() || !root || activeCamera !== camera || activePlanFloor ||
+          if (!interactionQARequested() || !root || activeCamera !== camera || activePlanFloor ||
               !layersLoadedSha || layersLoadedSha !== layersExpectedSha) throw Error('Verified perspective required');
           return root;
         };
@@ -17284,7 +17283,7 @@ const title = 'Private 3D viewer';
           }
         });
         const syncQA = () => {
-          if (enabled()) Object.defineProperty(window, '__ylisQA', { value: api, configurable: true });
+          if (interactionQARequested()) Object.defineProperty(window, '__ylisQA', { value: api, configurable: true });
           else {
             if (qaNoRings) setRings(true);
             if ((window as any).__ylisQA === api) delete (window as any).__ylisQA;
@@ -17546,7 +17545,8 @@ const title = 'Private 3D viewer';
         // The plain viewer opens the pinned WORK_TEST source with the whole
         // building preset. Query/fragment review routes keep their own behavior.
         let deskStartCatalogLoaded = false;
-        if (!window.location.search && (!window.location.hash || window.location.hash.startsWith('#cam='))) {
+        if (!window.location.search &&
+            (!window.location.hash || window.location.hash.startsWith('#cam=') || interactionQARequested())) {
           try {
             await loadWorkTestCatalog();
             deskStartCatalogLoaded = true;
