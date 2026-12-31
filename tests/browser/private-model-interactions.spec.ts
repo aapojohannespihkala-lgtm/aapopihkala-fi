@@ -698,7 +698,19 @@ test('wall, distance and frustum', async ({ page: p }) => {
   await expect(ring(p, k)).toBeHidden();
   await target(p, k);
   await aim(p, cams[k][0], [6140, 2580, 3500]);
-  await expect(ring(p, k)).toBeHidden();
+  try {
+    await expect(ring(p, k)).toBeHidden();
+  } catch (error) {
+    const d = await p.evaluate((sel) => {
+      const b = document.querySelector<HTMLElement>(sel)!;
+      const c = document.querySelector<HTMLElement>('#private-model-canvas')!.dataset;
+      const r = b.getBoundingClientRect();
+      return { rect: [r.x, r.y], left: b.style.left, top: b.style.top, rings: c.interactionRings, cam: c.cameraPosition ?? null,
+        info: document.querySelector('.viewer-info')?.textContent?.match(/CAM[^T]*TARGET[^F]*/)?.[0], tick: window.__ylisQA.tick() };
+    }, R + '[data-ring="' + k + '"]');
+    console.log('HIDDEN DIAG ' + k + ' ' + JSON.stringify(d));
+    throw error;
+  }
   await aim(p, cams[k][0], [5360, 3820, 3580]);
   await expect(ring(p, k)).toBeHidden();
   for (const dist of [5950, 6050, 6200, 5950]) {
