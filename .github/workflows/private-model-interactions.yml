@@ -1,0 +1,48 @@
+name: Private model interactions (production)
+
+# Owner 31.12.2026: holistic interaction suite (rings, doors, cabinets, glass, parts, effects, edges, FPS)
+# against the protected production viewer. Manual, owner only; read-only Access probe credentials.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Default model the production viewer is expected to load
+        default: R190i
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-model-interactions
+  cancel-in-progress: false
+
+jobs:
+  interactions:
+    if: github.actor == 'aapojohannespihkala-lgtm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CI: '1'
+      YLIS_PRODUCTION: '1'
+      YLIS_URL: https://aapopihkala.fi/private-model/
+      YLIS_MODEL: ${{ inputs.model }}
+      CF_ACCESS_VIEWER_PROBE_CLIENT_ID: ${{ secrets.CF_ACCESS_VIEWER_PROBE_CLIENT_ID }}
+      CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET: ${{ secrets.CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Interaction suite against production
+        run: npx playwright test --config=tests/browser/playwright.interactions.config.ts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interactions-results
+          path: test-results/
+          retention-days: 14
