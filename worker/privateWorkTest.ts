@@ -5327,6 +5327,36 @@ const C80_R190F_3088_WORK_TEST_CANDIDATE = {
   expectedSha256: '308819ed791aef3304a96a8c7054deab91ef77b3c7df7a4667637bc8cbdf1a2d',
 } as const satisfies PrivateWorkTestCandidate;
 
+// R190g: ASTRAKORJAUS22, scenes 19050-19053. Opt-in, no default change.
+const C80_R190G_B7D5_WORK_TEST_CANDIDATE = {
+  id: 'c80-r190g-b7d591b6-astrakorjaus22-sc19050-sc19053-work-test',
+  label: 'C80 R190g - R190f + Astra 22, VH, johdot, ovet, tuuletusluukut ja ulkorasiat - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r190g-b7d591b6-astrakorjaus22-sc19050-sc19053-work-test.glb`,
+  objectKey: 'work-test/c80-r190g-b7d591b6-astrakorjaus22-sc19050-sc19053-work-test.glb',
+  expectedSize: 87_823_520,
+  expectedSha256: 'b7d591b69ff1b6f69bda8327417c422eab4ca398af3321eb6319dbe6e29d4614',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R190h: ASTRAKORJAUS23, scenes 19054-19057. Opt-in.
+const C80_R190H_719C_WORK_TEST_CANDIDATE = {
+  id: 'c80-r190h-719c1f92-astrakorjaus23-sc19054-sc19057-work-test',
+  label: 'C80 R190h - R190g + Astra 23, KIV-läpiviennit ja parvekeovien lasitilat - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r190h-719c1f92-astrakorjaus23-sc19054-sc19057-work-test.glb`,
+  objectKey: 'work-test/c80-r190h-719c1f92-astrakorjaus23-sc19054-sc19057-work-test.glb',
+  expectedSize: 88_782_544,
+  expectedSha256: '719c1f92a3ebca3cbf9d6d1866976604b2961922da3746252fc331feebfc7086',
+} as const satisfies PrivateWorkTestCandidate;
+
+// R190i: ASTRAKORJAUS24, scenes 19058-19061. Opt-in.
+const C80_R190I_310B_WORK_TEST_CANDIDATE = {
+  id: 'c80-r190i-310b2442-astrakorjaus24-sc19058-sc19061-work-test',
+  label: 'C80 R190i - R190h + Astra 24, sähkökeskuksen huoltoasento ja saarekkeen pistorasia - WORK_TEST/HOST_HOLD',
+  path: `${PRIVATE_WORK_TEST_PREFIX}/c80-r190i-310b2442-astrakorjaus24-sc19058-sc19061-work-test.glb`,
+  objectKey: 'work-test/c80-r190i-310b2442-astrakorjaus24-sc19058-sc19061-work-test.glb',
+  expectedSize: 89_653_756,
+  expectedSha256: '310b2442f3d1e5d6da654cc09df111765116676c96a1d3f276d31426641d01b6',
+} as const satisfies PrivateWorkTestCandidate;
+
 // R189f D-ikkunamoduuli v9 (korvaa sc18940): omistajan pyynto 26.12 klo 21.04 - neljä uutta tarkistusta (saman moduulin
 // vertailu, valokuvapaallekkaisyys, tuotantokatselin vs GLB, paamalliin sovitus). Korjattu: korkean S2:n lasilistat ja
 // luukun helat venyivat. QA, reika- ja kiinnitystesti 8/8. Claude 26.12.2026. WORK_TEST/HOST_HOLD, ei CURRENT.
@@ -6097,6 +6127,9 @@ const PRIVATE_WORK_TEST_RUNTIME_CANDIDATES = [
   C80_R190D_DA4A_WORK_TEST_CANDIDATE,
   C80_R190E_6716_WORK_TEST_CANDIDATE,
   C80_R190F_3088_WORK_TEST_CANDIDATE,
+  C80_R190G_B7D5_WORK_TEST_CANDIDATE,
+  C80_R190H_719C_WORK_TEST_CANDIDATE,
+  C80_R190I_310B_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V9_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V13_WORK_TEST_CANDIDATE,
   R189F_D_WINDOW_MODULE_V12_WORK_TEST_CANDIDATE,
