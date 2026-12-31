@@ -22,10 +22,16 @@ declare global {
 const hash = '#ylis-test=interactions-v1';
 const url = process.env.YLIS_URL || 'http://127.0.0.1:4321/private-model/';
 if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) throw Error('Local test only');
-const G = process.env.YLIS_MODEL === 'R190g';
-const sha = G
-  ? 'b7d591b69ff1b6f69bda8327417c422eab4ca398af3321eb6319dbe6e29d4614'
-  : '308819ed791aef3304a96a8c7054deab91ef77b3c7df7a4667637bc8cbdf1a2d';
+const I = process.env.YLIS_MODEL === 'R190i';
+const H = I || process.env.YLIS_MODEL === 'R190h';
+const G = H || process.env.YLIS_MODEL === 'R190g';
+const sha = I
+  ? '310b2442f3d1e5d6da654cc09df111765116676c96a1d3f276d31426641d01b6'
+  : H
+    ? '719c1f92a3ebca3cbf9d6d1866976604b2961922da3746252fc331feebfc7086'
+    : G
+      ? 'b7d591b69ff1b6f69bda8327417c422eab4ca398af3321eb6319dbe6e29d4614'
+      : '308819ed791aef3304a96a8c7054deab91ef77b3c7df7a4667637bc8cbdf1a2d';
 const C = '#private-model-canvas',
   R = 'button.interaction-ring[data-ring]';
 const cams: Record<string, [number[], number[], number[]]> = {
