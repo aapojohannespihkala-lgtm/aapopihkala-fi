@@ -40,6 +40,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Interaction suite against production
         run: npx playwright test --config=tests/browser/playwright.interactions.config.ts
+      - name: Print the first failure contexts to the log
+        if: failure()
+        run: |
+          find test-results -name error-context.md | head -3 | while read -r f; do echo "== $f"; head -c 4000 "$f"; echo; done
+          python3 -c "import json;d=json.load(open('test-results/interactions.json'));r=d['suites'][0]['specs'][0]['tests'][0]['results'][0];print('first test',r.get('status'),r.get('duration'),'ms');[print(e.get('message','')[:1500]) for e in r.get('errors',[])]" || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
