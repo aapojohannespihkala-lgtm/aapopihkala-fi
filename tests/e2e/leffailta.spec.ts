@@ -250,6 +250,67 @@ test('CSV import ignores private notes and ratings and preserves owner decisions
   expect(merged.movies.find(x=>x.id==='tt18270542')?.status).toBe('watched');
   expect(merged.movies.find(x=>x.id==='tt12345678')?.status).toBe('suggested');
 });
+test('verified IMDb Watchlist sync is additive, status-preserving and idempotent',async()=>{
+  const base:Catalog={version:1,movies:[
+    {id:'tt91005001',title:'Previously suggested',year:2001,rating:7,runtime:92,type:'Movie',genres:'Drama',poster:'https://image.tmdb.org/t/p/w500/abcdefgh.jpg',status:'suggested',origin:'discovery',discoveryOrder:9,imdbWatchlist:'queued'},
+    {id:'tt91005002',title:'Already watched',year:2002,rating:6,runtime:90,type:'Movie',genres:'Comedy',poster:null,status:'watched'},
+    {id:'tt91005003',title:'Dismissed discovery',year:2003,rating:5,runtime:80,type:'Movie',genres:'Drama',poster:null,status:'dismissed',origin:'discovery',discoveryOrder:7},
+    {id:'tt91005004',title:'Shortlist remains',year:2004,rating:8,runtime:100,type:'Movie',genres:'Drama',poster:null,status:'shortlist'},
+  ]};
+  const source=parseImdbCsv('Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres\n'+'tt91005001,Different title,2011,5,111,Movie,Comedy\n'+'tt91005002,Different watched title,2012,5,111,Movie,Drama\n'+'tt91005003,Different dismissed title,2013,5,111,Movie,Comedy\n'+'tt91005005,New IMDb addition,2020,7,95,Movie,Drama\n');
+  const synced=mergeImport(base,source,'imdb-sync')!;
+  expect(synced.movies).toEqual([
+    {...base.movies[0],imdbWatchlist:'saved'},base.movies[1],
+    {...base.movies[2],imdbWatchlist:'saved'},base.movies[3],
+    {...source[3],status:'library'}
+  ]);
+  expect(mergeImport(synced,source,'imdb-sync')).toEqual(synced);
+  expect(publicShortlist(synced)).toEqual(publicShortlist(base));
+  let content=JSON.stringify(base);
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_BUCKET:{
+    get:async()=>({size:content.length,httpEtag:'"v1"',text:async()=>content}),
+    put:async(_key,value)=>{content=value;return {};}
+  }};
+  const manage='https://aapopihkala.fi/current/movies/manage/api/library';
+  const post=()=>new Request(manage,{method:'POST',headers:{Origin:'https://aapopihkala.fi','Content-Type':'application/json'},body:JSON.stringify({revision:'"v1"',action:'import',kind:'imdb-sync',movies:source})});
+  expect(await handleMoviesRequest(post(),env,async()=>false).then(r=>r.status)).toBe(404);
+  const response=await handleMoviesRequest(post(),env,async()=>true);
+  expect(response.status).toBe(200);
+  expect((await response.json()).catalog).toEqual(synced);
+});
+
+test('IMDb sync CSV places confirmed discoveries and new titles in Watchlist without duplicates',async({page})=>{
+  const id='tt91005001',newId='tt91005005',outsideId='tt91005006';
+  let catalog=mergeImport({version:1,movies:[]},[{id,title:'Existing discovery',year:2001,type:'Movie'},{id:outsideId,title:'Outside list',year:2002,type:'Movie'}],'discovery')!;
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();
+      expect(change.kind).toBe('imdb-sync');
+      catalog=mergeImport(catalog,change.movies,change.kind)!;
+    }
+    await route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.goto('/current/movies/manage/');
+  await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  await openOptions(page);
+  await page.getByText('Library tools',{exact:true}).click();
+  await page.locator('#movie-import-kind').selectOption('imdb-sync');
+  await page.locator('#movie-file').setInputFiles({name:'watchlist.csv',mimeType:'text/csv',buffer:Buffer.from('Const,Title,Year,IMDb Rating,Runtime (mins),Title Type,Genres\n'+id+',Existing discovery,2001,7,90,Movie,Comedy\n'+newId+',New IMDb addition,2003,7,92,Movie,Comedy\n')});
+  await page.getByRole('button',{name:'Import',exact:true}).click();
+  await expect(page.locator('#movies-notice')).toHaveText('Saved.');
+  await page.locator('#movies-utility > summary').click();
+  await expect(page.locator('#movie-grid > li[data-recommendation-row="watchlist"]')).toHaveCount(2);
+  await expect(page.locator('#movie-grid li[data-id="'+id+'"]')).toHaveCount(1);
+  await expect(page.locator('#movie-grid li[data-id="'+newId+'"]')).toHaveCount(1);
+  await expect(page.locator('[data-recommendation-group="discovery"] .recommendation-count')).toHaveText('1');
+  await expect(page.locator('#movie-grid li[data-recommendation-row="watchlist"][data-id="'+id+'"]')).toHaveCount(1);
+  await expect(page.getByRole('img',{name:'On IMDb Watchlist: Existing discovery'})).toBeVisible();
+  await page.getByRole('button',{name:'Watchlist',exact:true}).click();
+  await expect(page.locator('#movie-grid > li[data-id]')).toHaveCount(2);
+  await expect(page.locator('#movie-grid li[data-id="'+id+'"]')).toHaveCount(1);
+  await expect(page.locator('#movie-grid li[data-id="'+outsideId+'"]')).toHaveCount(0);
+});
+
 test('public endpoint only exposes shortlist and protected writes fail closed with CAS',async()=>{
   let content:string|null=null,version=0,reads=0;
   const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('private')},MOVIES_BUCKET:{

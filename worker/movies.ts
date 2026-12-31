@@ -248,7 +248,7 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
         const moved=setMovieStatus(merged,source.id,body.command==='shortlist'?'shortlist':'library');
         next=moved&&body.command==='queue'?setImdbWatchlist(moved,source.id,'queue'):moved;
       }
-    }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested'||body.kind==='discovery')){
+    }else if(body.action==='import'&&Array.isArray(body.movies)&&(body.kind==='library'||body.kind==='suggested'||body.kind==='discovery'||body.kind==='imdb-sync')){
       next=mergeImport(current.catalog,body.movies,body.kind);
     }else if(body.action==='poster'&&typeof body.id==='string'){
       const poster=cleanPoster(body.poster);

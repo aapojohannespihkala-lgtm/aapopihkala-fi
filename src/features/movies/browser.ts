@@ -1,4 +1,4 @@
-import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries} from './catalog';
+import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries,onImdbWatchlist} from './catalog';
 import {GIZMO_CATEGORIES,cleanGizmo,rotateGizmo,type GizmoMovie,type GizmoCatalog} from './gizmo';
 type View='gizmo'|'shortlist'|'library'|'suggested'|'watched'|'random'|'imdb-queue';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
@@ -14,7 +14,7 @@ export function sampleMovieIds(pool:readonly Movie[],size:number,previous:readon
   return candidates.slice(0,n).map(m=>m.id);
 }
 // A rotating, weighted selection from the entire original unwatched movie pool.
-const watchlistCandidate=(m:Movie)=>m.origin!=='discovery'&&(m.status==='library'||m.status==='suggested')&&(m.type==='Movie'||m.type==='TV Movie');
+const watchlistCandidate=(m:Movie)=>onImdbWatchlist(m)&&(m.status==='library'||m.status==='suggested')&&(m.type==='Movie'||m.type==='TV Movie');
 const movieGenres=(m:Movie)=>m.genres.toLowerCase().split(',').map(g=>g.trim()).filter(Boolean);
 const preferredGenres=new Set(['animation','comedy','crime','fantasy','mystery','sci-fi','science fiction','thriller']);
 export function curateWatchlist(pool:readonly Movie[],size=6,previous:readonly string[]=[],randomFor:(id:string)=>number=()=>Math.random()):Movie[]{
@@ -279,7 +279,7 @@ export function initializeMovies(){
     const chosenGenre=view==='library'?genre?.value.toLowerCase():'';
     const maxRuntime=view==='library'?Number(runtime?.value||0):0;
     return movies.filter(m=>{
-      const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed'||(m.origin!=='discovery'&&m.status==='suggested'):view==='suggested'?(m.origin==='discovery'&&m.status==='suggested')||watchlistCandidate(m):m.status===view;
+      const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed'||(onImdbWatchlist(m)&&m.status==='suggested'):view==='suggested'?(!onImdbWatchlist(m)&&m.status==='suggested')||watchlistCandidate(m):m.status===view;
       const matchType=view!=='random'||m.type==='Movie'||m.type==='TV Movie';
       return matchView&&matchType&&(!chosenGenre||movieGenres(m).includes(chosenGenre))&&(!maxRuntime||(m.runtime!==null&&m.runtime<=maxRuntime))&&(!term||[m.title,m.genres,m.year??''].join(' ').toLowerCase().includes(term));
     });
@@ -371,7 +371,7 @@ export function initializeMovies(){
     if(suggestions){
       // Stable session rosters; only the page size depends on the window.
       const eligibleIds=new Set(eligible.map(m=>m.id));
-      const discoveries=newestDiscoveries(movies).filter(m=>eligibleIds.has(m.id));
+      const discoveries=newestDiscoveries(movies).filter(m=>!onImdbWatchlist(m)&&eligibleIds.has(m.id));
       const watchlist=curateWatchlist(eligible,30,previousWatchlistIds,stableRandom);
       const shortlisted=shuffledShortlist(movies.filter(m=>m.status==='shortlist'));
       const otherIds=new Set([...watchlist,...discoveries].map(m=>m.id));
@@ -623,6 +623,7 @@ export function initializeMovies(){
         await updateGizmo({action:'import',movies:entries});
         return;
       }
+      if(kind==='imdb-sync'&&!file.name.toLowerCase().endsWith('.csv'))throw new Error('IMDb Watchlist sync requires a verified IMDb CSV export.');
       let entries:Movie[];
       if(file.name.toLowerCase().endsWith('.csv'))entries=parseImdbCsv(await file.text());
       else {
