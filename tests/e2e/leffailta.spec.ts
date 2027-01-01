@@ -116,23 +116,24 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   await page.getByRole('button',{name:'Shortlist',exact:true}).click();
   await expect(page.locator('#movie-count')).toContainText('8 movies');
   await page.getByRole('button',{name:'Shuffle',exact:true}).click();
-  await expect(page.locator('#movie-count')).toHaveText('12 random picks · 918 eligible');
+  await expect(page.locator('#movie-count')).toHaveText('10 random picks · 918 eligible');
   const cards=page.locator('.films > li[data-id]');
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(10);
   const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
-  const first=await ids();expect(new Set(first).size).toBe(12);
+  const first=await ids();expect(new Set(first).size).toBe(10);
   expect(first.every(id=>movies.some(m=>m.id===id&&m.type==='Movie'&&m.status!=='watched'&&m.status!=='dismissed'))).toBe(true);
   await page.getByRole('button',{name:'Shuffle again',exact:true}).click();
-  const next=await ids();expect(next).toHaveLength(12);expect(next.every(id=>!first.includes(id))).toBe(true);
+  const next=await ids();expect(next).toHaveLength(10);expect(next.every(id=>!first.includes(id))).toBe(true);
   await page.setViewportSize({width:390,height:844});
   await expect(cards).toHaveCount(4);expect(await ids()).toEqual(next.slice(0,4));
   await page.setViewportSize({width:360,height:670});
   const cardBoxes=await cards.evaluateAll(nodes=>nodes.map(el=>{const info=el.querySelector('.film-info')!.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect(),title=el.querySelector('h2')!.getBoundingClientRect();return {info:info.top,art:art.top,posterRatio:art.height/art.width,titleBottom:title.bottom};}));
   // Retain full portrait posters and prioritize identifying information over a forced, letterboxed height.
-  expect(cardBoxes.every(b=>b.info>b.art&&Math.abs(b.posterRatio-841/592)<.02&&b.titleBottom<=670)).toBe(true);
+  expect(cardBoxes.every(b=>b.info>b.art&&Math.abs(b.posterRatio-841/592)<.02)).toBe(true);
   await expect(cards.first().locator('.personal-watched svg')).toBeVisible();
-  const metaAndActions=await cards.first().evaluate(el=>({meta:el.querySelector('.metadata .runtime')!.getBoundingClientRect().right,firstAction:Math.min(...Array.from(el.querySelectorAll('.personal-footer > *')).map(a=>a.getBoundingClientRect().left))}));
+  const metaAndActions=await cards.first().evaluate(el=>({meta:el.querySelector('.metadata')!.getBoundingClientRect().bottom,firstAction:Math.min(...Array.from(el.querySelectorAll('.personal-footer > *')).map(a=>a.getBoundingClientRect().top))}));
   expect(metaAndActions.meta).toBeLessThanOrEqual(metaAndActions.firstAction+1);
+  expect(cardBoxes.slice(0,2).every(b=>b.titleBottom<=670)).toBe(true);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.locator('#movie-count')).toHaveText('4 random picks · 918 eligible');
   await expect(page.getByRole('button',{name:'Show more'})).toBeHidden();
@@ -140,7 +141,7 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   await expect(cards).toHaveCount(8);expect(writes).toBe(0);
 });
 
-test('compact phone shortlist keeps four posters and dismisses a menu without opening a movie link',async({page})=>{
+test('phone shortlist keeps complete large posters and dismisses a menu without opening a movie link',async({page})=>{
   await page.route('**/current/movies/manage/api/library',route=>route.fulfill({json:{catalog:initialCatalog(),revision:'"version"'}}));
   await page.setViewportSize({width:360,height:670});
   await page.goto('/current/movies/manage/');
@@ -153,7 +154,8 @@ test('compact phone shortlist keeps four posters and dismisses a menu without op
     const box=el.getBoundingClientRect(),art=el.querySelector('.artwork')!.getBoundingClientRect();
     return {bottom:box.bottom,ratio:art.height/art.width};
   }));
-  expect(boxes.every(b=>b.bottom<=670&&Math.abs(b.ratio-841/592)<.02)).toBe(true);
+  expect(boxes.every(b=>Math.abs(b.ratio-841/592)<.02)).toBe(true);
+  expect(boxes.slice(0,2).every(b=>b.bottom<=670)).toBe(true);
   await link.evaluate(el=>el.addEventListener('click',event=>{event.preventDefault();el.setAttribute('data-test-clicked','yes');}));
   await openOptions(page);
   // Tap the first poster away from the dropdown, then tap it again.
@@ -229,10 +231,11 @@ test('Header A (one row) is the default and B remains a separate comparison',asy
   await page.setViewportSize({width:390,height:844});
   await expect(tabs).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  // A phone keeps its approved two-row chrome by default.
+  // A is also the default on phones, where tabs occupy the second row.
   await page.goto('/current/movies/manage/');
-  await expect(root).toHaveAttribute('data-header-preview','b');
-  await expect(page.locator('.controls .control-tabs')).toBeVisible();
+  await expect(root).toHaveAttribute('data-header-preview','a');
+  await expect(header.locator('.control-tabs')).toBeVisible();
+  expect((await tabs.boundingBox())!.y).toBeGreaterThan((await header.locator('h1').boundingBox())!.y);
   await page.setViewportSize({width:1360,height:720});
   await page.goto('/current/movies/manage/');
   await expect(root).toHaveAttribute('data-header-preview','a');
@@ -436,7 +439,7 @@ test('discovery origin is explicit, persistent and never exposed publicly',()=>{
   expect(publicShortlist(shortlisted).find(m=>m.id===newId)).not.toHaveProperty('origin');
 });
 
-test('Suggestions keeps a dedicated clean layout and Library filters only Library',async({page})=>{
+test('Suggestions keeps a dedicated clean layout and Watchlist retains its filters',async({page})=>{
   const catalog:Catalog={version:1,movies:[
     {id:'tt91001001',title:'Watchlist film',year:2001,rating:9,runtime:90,type:'Movie',genres:'Comedy',poster:null,status:'suggested'},
     {id:'tt91001002',title:'Discovery film',year:2002,rating:7,runtime:100,type:'Movie',genres:'Drama',poster:null,status:'suggested',origin:'discovery'},
@@ -448,12 +451,12 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   await expect(page.locator('[data-recommendation-group="discovery"] h2')).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   const order=()=>page.locator('#movie-grid > li').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-recommendation-group')||el.getAttribute('data-id')));
-  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
+  expect(await order()).toEqual(['tt91001001','discovery','tt91001002']);
   await expect(page.locator('#movie-filters')).toBeHidden();
   await expect(page.getByRole('searchbox',{name:'Search movies'})).toBeHidden();
   await expect(page.locator('.control-tabs button')).toHaveText(['Suggestions','Watchlist','Shortlist','♡ Gizmo']);
   expect(new Set(await page.locator('.control-tabs button').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
-  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
+  expect(await order()).toEqual(['tt91001001','discovery','tt91001002']);
   await expect(page.getByRole('button',{name:'Add Discovery film to shortlist'})).toBeVisible();
   await expect(page.getByRole('heading',{name:/Top Picks from Your Watchlist/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -472,7 +475,7 @@ test('Suggestions keeps a dedicated clean layout and Library filters only Librar
   await expect(page.locator('#movie-filters')).not.toHaveAttribute('open','');
   await expect(page.getByRole('button',{name:'Watchlist',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  expect(await order()).toEqual(['watchlist','tt91001001','discovery','tt91001002']);
+  expect(await order()).toEqual(['tt91001001','discovery','tt91001002']);
 });
 
 test('IMDb queue persists separately from owner choices, validates transitions, and is private',async()=>{
@@ -660,7 +663,7 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
   expect(writes).toBe(0);
 });
 
-test('Short desktop preserves full width, portrait proportions, header B and complete cards',async({page})=>{
+test('Stable five-column desktop and mobile geometry across every main Movies view',async({page})=>{
   const catalog=initialCatalog();
   const added:Movie[]=Array.from({length:24},(_,i)=>({id:'tt'+String(98100000+i),title:['Hiroshima Mon Amour','Death Becomes Her','A Nightmare on Elm Street 3: Dream Warriors','The Extraordinary Adventures of Adèle Blanc-Sec'][i%4]+' '+i,year:2000,rating:7,runtime:95,type:i%3?'Movie':'TV Movie',genres:'Adventure',poster:null,status:'library'}));
   catalog.movies.push(...added);
@@ -674,11 +677,11 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   await page.goto('/current/movies/manage/');
   const watch=page.locator('li[data-recommendation-row="watchlist"]'),short=page.locator('li[data-recommendation-row="shortlist"]');
   await expect(watch.first()).toBeVisible();await expect(short.first()).toBeVisible();
-  // Large posters: one title and one metadata line keep the row at five or six cards.
-  const size=await watch.count();expect(size).toBeGreaterThanOrEqual(5);expect(size).toBeLessThanOrEqual(6);
+  // Owner explicitly chose five large cards even on short screens.
+  const size=await watch.count();expect(size).toBe(5);
   expect(await short.count()).toBe(Math.min(size,15));
   await expect(page.locator('.cinema')).toHaveAttribute('data-header-preview','a');
-  await expect(page.locator('#movie-grid')).toHaveAttribute('data-short','true');
+  await expect(page.locator('#movie-grid')).toHaveCSS('grid-template-columns',/^(\S+\s+){4}\S+$/);
   const ids=(loc:typeof short)=>loc.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
   const first=await ids(short),watchFirst=await ids(watch);
   expect(first.every(id=>catalog.movies.some(m=>m.id===id&&m.status==='shortlist'))).toBe(true);
@@ -687,10 +690,12 @@ test('Short desktop preserves full width, portrait proportions, header B and com
     const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row="watchlist"]')];
     const g=grid.getBoundingClientRect();
     const images=cards.map(c=>c.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
-    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),infoHeight:Math.max(...cards.map(c=>c.querySelector<HTMLElement>('.film-info')!.getBoundingClientRect().height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
+    return {left:g.left,right:g.right,viewWidth:innerWidth,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),infoHeight:Math.max(...cards.map(c=>c.querySelector<HTMLElement>('.film-info')!.getBoundingClientRect().height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
   });
-  expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
-  expect(proof.bottom).toBeLessThanOrEqual(proof.viewHeight);
+  expect(proof.left).toBeLessThan(50);
+  // The stable scrollbar gutter reserves up to 15px without shifting the left edge.
+  expect(Math.abs(proof.viewWidth-proof.right-proof.left)).toBeLessThanOrEqual(16);
+  // Preserve complete portrait cards; scrolling is preferable to shrinking them.
   for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(proof.posterHeight).toBeGreaterThan(220);
   // One title line and one metadata line, also for TV movies (entry type on the metadata line).
@@ -698,7 +703,7 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   expect(await watch.first().locator('.artwork').evaluate(el=>getComputedStyle(el).maxHeight)).toBe('none');
   await expectCenteredArrow(page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true}),42,58,24);
   await page.screenshot({path:'test-results/movies-1120x465.png'});
-  // Every re-render fits the row again from the largest cards that fit (not only upwards).
+  // Every re-render keeps the same width-based five columns.
   // A line that appears and then disappears above the grid must not leave small cards behind.
   await page.evaluate(()=>{const n=document.querySelector<HTMLElement>('#movies-notice')!;n.textContent='Looking up posters…';n.style.minHeight='40px';});
   await page.waitForTimeout(300);
@@ -716,7 +721,7 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   // The Gizmo list follows the same rule: its first row of full posters fits the first screen.
   await page.getByRole('button',{name:'♡ Gizmo',exact:true}).click();
   const gizmoGrid=page.locator('#movie-grid');
-  await expect(gizmoGrid).toHaveAttribute('data-list-short','true');
+  await expect(gizmoGrid).toHaveCSS('grid-template-columns',/^(\S+\s+){4}\S+$/);
   await expect(gizmoGrid.locator('.gizmo-card').first()).toBeVisible();
   // The compact card hides only the chip line, never the Gizmo Watched action.
   await expect(gizmoGrid.locator('.gizmo-card .gizmo-watched').first()).toBeVisible();
@@ -727,13 +732,13 @@ test('Short desktop preserves full width, portrait proportions, header B and com
     const art=row.map(n=>n.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
     return {count:row.length,bottom:Math.max(...row.map(n=>n.getBoundingClientRect().bottom)),ratios:art.map(b=>b.width/b.height),posterHeight:Math.min(...art.map(b=>b.height)),viewHeight:innerHeight};
   });
-  expect(gizmoProof.bottom).toBeLessThanOrEqual(gizmoProof.viewHeight);
+  expect(gizmoProof.count).toBe(5);
   for(const ratio of gizmoProof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(gizmoProof.posterHeight).toBeGreaterThan(180);
   await page.screenshot({path:'test-results/movies-gizmo-1120x465.png'});
   for(const tab of ['Watchlist','Shortlist']){
     await page.getByRole('button',{name:tab,exact:true}).click();
-    await expect(gizmoGrid).toHaveAttribute('data-list-short','true');
+    await expect(gizmoGrid).toHaveCSS('grid-template-columns',/^(\S+\s+){4}\S+$/);
     await expect(gizmoGrid.locator('li .film').first()).toBeVisible();
     const listProof=await page.evaluate(()=>{
       const items=[...document.querySelectorAll<HTMLElement>('#movie-grid > li')].filter(n=>n.querySelector('.film'));
@@ -742,12 +747,12 @@ test('Short desktop preserves full width, portrait proportions, header B and com
       const art=row.map(n=>n.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
       return {bottom:Math.max(...row.map(n=>n.getBoundingClientRect().bottom)),ratios:art.map(b=>b.width/b.height),posterHeight:Math.min(...art.map(b=>b.height)),viewHeight:innerHeight};
     });
-    expect(listProof.bottom).toBeLessThanOrEqual(listProof.viewHeight);
+    expect(listProof.posterHeight).toBeCloseTo(proof.posterHeight,0);
     for(const ratio of listProof.ratios)expect(ratio).toBeCloseTo(592/841,2);
     expect(listProof.posterHeight).toBeGreaterThan(180);
   }
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
-  await expect(gizmoGrid).not.toHaveAttribute('data-list-short','true');
+  await expect(gizmoGrid).toHaveCSS('grid-template-columns',/^(\S+\s+){4}\S+$/);
   await page.setViewportSize({width:1360,height:936});
   await expect(watch).toHaveCount(5);
   const art=(await watch.first().locator('.artwork').boundingBox())!;
@@ -756,6 +761,40 @@ test('Short desktop preserves full width, portrait proportions, header B and com
   await expect(page.locator('#movie-grid>li[data-id]')).toHaveCount(15);
   await page.getByRole('button',{name:'Suggestions',exact:true}).click();
   await expect(short).toHaveCount(5);
+  // Geometry, subtitle type, and control availability must be independent of tab,
+  // short viewport height, missing posters, and different title lengths.
+  for(const viewport of [{width:1120,height:465},{width:1360,height:936},{width:360,height:800},{width:390,height:844},{width:430,height:900}]){
+    await page.setViewportSize(viewport);
+    const geometry=()=>page.evaluate(()=>{
+      const bounds=(selector:string)=>document.querySelector<HTMLElement>(selector)!.getBoundingClientRect();
+      const nav=bounds('.control-tabs'),title=bounds('#movie-view-title'),item=bounds('#movie-grid>li:has(.film)'),art=bounds('#movie-grid>li .artwork');
+      const style=getComputedStyle(document.querySelector<HTMLElement>('#movie-view-title')!);
+      return {navX:nav.x,navY:nav.y,titleX:title.x,titleY:title.y,cardY:item.y,cardWidth:item.width,cardHeight:item.height,posterWidth:art.width,posterHeight:art.height,font:style.fontSize,weight:style.fontWeight,columns:getComputedStyle(document.querySelector('#movie-grid')!).gridTemplateColumns.split(/\s+/).length};
+    });
+    let baseline:Awaited<ReturnType<typeof geometry>>|undefined;
+    for(const tab of ['Suggestions','Watchlist','Shortlist','♡ Gizmo','Suggestions']){
+      await page.getByRole('button',{name:tab,exact:true}).click();
+      await expect(page.locator('#movie-grid>li:has(.film)').first()).toBeVisible();
+      const current=await geometry();
+      expect(current.columns).toBe(viewport.width>700?5:2);
+      expect(current.posterWidth/current.posterHeight).toBeCloseTo(592/841,2);
+      expect(current.posterWidth).toBeGreaterThan(viewport.width>700?180:140);
+      if(baseline){
+        for(const key of ['navX','navY','titleX','titleY','cardY','cardWidth','cardHeight','posterWidth','posterHeight'] as const)expect(Math.abs(current[key]-baseline[key]),viewport.width+' '+tab+' '+key).toBeLessThan(1);
+        expect(current.font).toBe(baseline.font);expect(current.weight).toBe(baseline.weight);
+      }else baseline=current;
+      if(tab==='Suggestions')await expect(page.locator('#movie-search')).toBeHidden();
+      else await expect(page.locator('#movie-search')).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    }
+    await page.screenshot({path:'test-results/movies-stable-'+viewport.width+'x'+viewport.height+'.png'});
+  }
+  await page.getByRole('button',{name:'Shortlist',exact:true}).click();
+  await page.locator('#movie-search').fill('title-that-does-not-exist');
+  await expect(page.locator('#movie-grid>li:has(.film)')).toHaveCount(0);
+  await expect(page.locator('#movie-search')).toBeVisible();
+  await page.locator('#movie-search').clear();
+  await expect(page.locator('#movie-grid>li:has(.film)')).toHaveCount(15);
   expect(writes).toBe(0);
 });
 
@@ -832,10 +871,10 @@ test('Gizmo rotates six picks and opens a compact, non-resizing genre and synops
   expect(footerBoxes[1].x+footerBoxes[1].w).toBeLessThanOrEqual(footerBoxes[2].x+1);
   const alignment=await cards.first().evaluate(el=>{
     const runtime=el.querySelector('.runtime')!.getBoundingClientRect(),meta=el.querySelector('.metadata')!.getBoundingClientRect(),x=el.querySelector('.gizmo-dismiss')!,b=x.getBoundingClientRect();
-    return {space:b.left-runtime.right,centreDifference:Math.abs((b.top+b.height/2)-(meta.top+meta.height/2)),drawnCross:getComputedStyle(x,'::before').width};
+    return {space:b.top-meta.bottom,drawnCross:getComputedStyle(x,'::before').width,runtimeVisible:runtime.right<=meta.right};
   });
-  expect(alignment.space).toBeGreaterThanOrEqual(1);
-  expect(alignment.centreDifference).toBeLessThanOrEqual(2);
+  expect(alignment.space).toBeGreaterThanOrEqual(0);
+  expect(alignment.runtimeVisible).toBe(true);
   expect(alignment.drawnCross).toBe('13px');
   await page.setViewportSize({width:390,height:844});
   await openFilters(page);

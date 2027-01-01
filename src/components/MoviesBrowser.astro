@@ -15,9 +15,9 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body>
- <main class="cinema" data-manage={manage||guest?'yes':'no'} data-gizmo-guest={guest?'yes':'no'}>
+ <main class="cinema" data-manage={manage||guest?'yes':'no'} data-gizmo-guest={guest?'yes':'no'} data-owner-layout={manage?'stable':undefined}>
   <header class="heading">
-    <div>{!manage&&!guest&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>{guest?'♡ Gizmo':'Movies'}</h1><p class="intro" id="movie-count">Loading…</p></div>
+    <div>{!manage&&!guest&&<p class="eyebrow">MOVIE NIGHT / SHORTLIST</p>}<h1>{guest?'♡ Gizmo':'Movies'}</h1>{!manage&&<p class="intro" id="movie-count">Loading…</p>}</div>
     {manage&&<button type="button" class="shuffle-control" data-view="random" aria-label="Shuffle" aria-pressed="false" title="Shuffle the entire unwatched movie collection" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4-4 4 4-4 4"/></svg></button>}
     {guest?null:manage?<details class="utility-panel" id="movies-utility">
       <summary aria-label="More options">⋯ <span id="queue-badge" hidden></span></summary>
@@ -60,6 +60,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       <button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button>
       <button type="button" data-view="gizmo" aria-pressed="false">♡ Gizmo</button>
     </nav>
+    <div class="movie-view-band" id="movie-view-band"><h2 id="movie-view-title">Top Picks from Your Watchlist</h2><p class="intro" id="movie-count">Loading…</p><div id="movie-band-arrows"></div></div>
     <div class="search-filter-row">
       <input class="control-search" id="movie-search" type="search" placeholder="Search movies" aria-label="Search movies" />
       <details class="filter-panel" id="movie-filters">
@@ -78,9 +79,9 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
       </details>
     </div>
   </div>}
-  {manage&&<p class="queue-help" id="imdb-queue-help" hidden>Pending IMDb saves. Simpanssi processes this queue.</p>}
   <p class="notice" id="movies-notice" aria-live="polite"></p>
   <ul class="films" aria-label="Movie night candidates" id="movie-grid"></ul>
+  {manage&&<p class="queue-help" id="imdb-queue-help" hidden>Pending IMDb saves. Simpanssi processes this queue.</p>}
   {manage&&<button class="more" id="movies-more" type="button" hidden>Show more</button>}
   <footer><p>{guest?'Audience ratings are IMDb snapshots. Posters: ':'Click a movie card to open IMDb. IMDb ratings are snapshots from the source lists. Posters: '} <a href="https://www.justwatch.com/" rel="noopener noreferrer">JustWatch</a> and <a href="https://www.themoviedb.org/" rel="noopener noreferrer">TMDB</a>.</p><div class="tmdb-credit"><a href="https://www.themoviedb.org/" rel="noopener noreferrer"><img src="/images/tmdb-credit.svg" alt="TMDB" width="82" loading="lazy" decoding="async" /></a><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div></footer>
  </main>
@@ -287,9 +288,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .recommendation-heading h2 {font-size:clamp(17px,2vw,24px);}
   .recommendation-heading p {display:none;}
   .recommendation-count {font-size:11px;margin-left:6px;}
-  /* IMDb-style page navigation, only for Suggestions. The normal watchlist and
-     shortlist grid and the original poster proportions are unchanged. */
-  @media(min-width:1081px){.cinema[data-manage=yes] .films.recommendation-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+  /* IMDb-style page navigation, only for Suggestions. */
   .recommendation-grid .recommendation-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .recommendation-arrow{border:1px solid rgba(255,255,255,.7);background:rgba(18,18,18,.45);color:#fff;border-radius:4px;min-width:42px;width:42px;height:58px;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 10px #0006;}
   .recommendation-arrow svg{display:block;width:24px;height:24px;pointer-events:none;}
@@ -302,29 +301,6 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   .recommendation-mobile-nav .recommendation-arrow{width:32px;min-width:32px;height:32px;box-shadow:none;background:#242424;border-radius:6px;border-color:#999;}
   .recommendation-mobile-nav .recommendation-arrow svg{width:20px;height:20px;}
   .recommendation-mobile-nav .recommendation-arrow:hover{border-color:#f5cd70;}
-  /* Preserve full page width and full portrait artwork. Adapt column count,
-     never poster height or the page margins, to a short desktop browser. */
-  @media(min-width:701px){
-    .cinema[data-manage=yes] .films.recommendation-grid{grid-template-columns:repeat(var(--recommendation-columns,5),minmax(0,1fr));}
-    .recommendation-grid .recommendation-heading{margin-top:13px;padding-top:12px;}
-    .recommendation-grid .recommendation-heading:first-child{margin-top:0;padding-top:0;}
-    .cinema[data-manage=yes] .recommendation-grid[data-compact="true"] .film-info{padding:7px 8px;gap:4px;}
-    .recommendation-grid[data-compact="true"] .film-info h2{font-size:13px;line-height:1.16;}
-    .recommendation-grid[data-compact="true"] .metadata{font-size:11px;gap:3px;}
-    /* Short desktop screen: one title line and one metadata line under the full poster. */
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info{min-height:0;padding:6px 9px 4px;gap:2px;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info h2{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .metadata{flex-wrap:nowrap;overflow:hidden;font-size:12px;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info .gizmo-chip{display:none;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .card-actions{padding:0 8px 2px;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .text-action{min-height:28px;padding:2px 4px;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .recommendation-heading h2{font-size:18px;}
-    /* The entry type (TV Movie, TV Series...) joins the metadata line instead of adding a third row. */
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:7px;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .film-info h2{flex:0 0 100%;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .entry-type{flex:0 0 auto;white-space:nowrap;}
-    .cinema[data-manage=yes] .recommendation-grid[data-short="true"] .metadata{flex:1 1 0;min-width:0;margin-top:0;}
-  }
   .gizmo-chip {font-size:11px;border:0;border-radius:0;background:none;color:#f1adbf;padding:0;line-height:1.2;}
   .films li.has-actions .film {border-radius:15px 15px 0 0;flex:1;height:auto;}
   .films li.has-actions {align-self:stretch;}
@@ -495,22 +471,124 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
   @media(max-width:700px){
     .cinema .card-actions,.cinema .gizmo-footer{background:transparent;border:0;}
   }
-  /* Watchlist, Shortlist and Gizmo lists on a short desktop screen: full posters, one title and one metadata line,
-     and as many columns as needed for the first row to fit (set by fitListGrid). */
-  @media(min-width:701px){
-    .cinema[data-manage=yes] .films[data-list-short="true"]{grid-template-columns:repeat(var(--list-columns,5),minmax(0,1fr));}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info{min-height:0;padding:6px 9px 4px;gap:2px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info h2{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .metadata{flex-wrap:nowrap;overflow:hidden;font-size:12px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info .gizmo-chip{display:none;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer,
-    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .text-action,
-    .cinema[data-manage=yes] .films[data-list-short="true"] .gizmo-footer .card-menu>summary{min-height:30px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .card-actions{padding:0 8px 2px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .card-actions .text-action{min-height:28px;padding:2px 4px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:7px;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .film-info h2{flex:0 0 100%;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .entry-type{flex:0 0 auto;white-space:nowrap;}
-    .cinema[data-manage=yes] .films[data-list-short="true"] .metadata{flex:1 1 0;min-width:0;margin-top:0;}
+
+  /* Owner-approved Movies layout (1.1.2027): stable coordinates and larger
+     cards across views. Scope this to the owner, not the shared shortlist/Gizmo. */
+  html:has(.cinema[data-owner-layout=stable]){scrollbar-gutter:stable;}
+  .cinema[data-owner-layout=stable] .heading{display:grid;align-items:center;min-height:36px;margin-bottom:5px;}
+  .cinema[data-owner-layout=stable][data-header-preview=a] .heading{grid-template-columns:max-content minmax(0,1fr) 36px 42px;column-gap:13px;}
+  .cinema[data-owner-layout=stable] .heading h1{white-space:nowrap;}
+  .cinema[data-owner-layout=stable] .heading .shuffle-control{margin:0;justify-self:end;width:36px;height:36px;}
+  .cinema[data-owner-layout=stable] .heading .shuffle-control[hidden]{display:grid!important;visibility:hidden;}
+  .cinema[data-owner-layout=stable] .heading .utility-panel{width:42px;}
+  .cinema[data-owner-layout=stable] .utility-panel>summary{display:grid;place-items:center;position:relative;width:100%;padding:0;}
+  .cinema[data-owner-layout=stable] #queue-badge{position:absolute;top:1px;right:2px;font-size:9px;line-height:1;}
+  .cinema[data-owner-layout=stable][data-header-preview=b] .heading{grid-template-columns:minmax(0,1fr) 36px 42px;}
+  .cinema[data-owner-layout=stable] .controls,
+  .cinema[data-owner-layout=stable] .controls:has(.search-filter-row[hidden]){
+    display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:40px;
+    align-items:center;min-height:40px;gap:12px;margin:0 0 5px;
+  }
+  .cinema[data-owner-layout=stable][data-header-preview=b] .controls{grid-template-rows:auto 40px;}
+  .cinema[data-owner-layout=stable][data-header-preview=b] .controls .control-tabs{grid-column:1/-1;}
+  .cinema[data-owner-layout=stable] .movie-view-band{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap;}
+  .cinema[data-owner-layout=stable] .movie-view-band h2,
+  .cinema[data-owner-layout=stable] .recommendation-heading h2{
+    font-family:inherit;font-size:clamp(18px,1.65vw,24px);font-weight:620;line-height:1.2;
+    letter-spacing:-.025em;color:#f1f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;
+  }
+  .cinema[data-owner-layout=stable] .movie-view-band h2{flex:0 1 auto;}
+  .cinema[data-owner-layout=stable] .movie-view-band #movie-count,
+  .cinema[data-owner-layout=stable] .recommendation-heading .recommendation-count{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:500;
+    color:#9eabb2;letter-spacing:0;line-height:1.2;font-variant-numeric:tabular-nums;
+  }
+  .cinema[data-owner-layout=stable] .movie-view-band #movie-count{display:block;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cinema[data-owner-layout=stable] .recommendation-heading .recommendation-count{margin-left:9px;}
+  .cinema[data-owner-layout=stable] .controls .search-filter-row{justify-self:end;width:100%;min-width:0;margin:0!important;gap:7px;align-items:center;}
+  .cinema[data-owner-layout=stable] .controls .search-filter-row input,
+  .cinema[data-owner-layout=stable] .controls .search-filter-row summary{height:36px;min-height:36px;padding:6px 12px;}
+  .cinema[data-owner-layout=stable] .films .recommendation-heading{margin-top:22px;}
+  #movie-band-arrows:empty{display:none;}
+  .cinema[data-owner-layout=stable] #movie-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
+  @media(max-width:1049px){.cinema[data-owner-layout=stable] #movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+  @media(max-width:850px){.cinema[data-owner-layout=stable] #movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  @media(max-width:700px){.cinema[data-owner-layout=stable] #movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:330px){.cinema[data-owner-layout=stable] #movie-grid{grid-template-columns:minmax(0,1fr);}}
+  .cinema[data-owner-layout=stable] #movie-grid>li:has(.film){display:flex;flex-direction:column;}
+  .cinema[data-owner-layout=stable] #movie-grid>li .film{flex:0 0 auto!important;height:auto;}
+  .cinema[data-owner-layout=stable] #movie-grid .artwork{aspect-ratio:592 / 841;width:100%;flex:none;}
+  .cinema[data-owner-layout=stable] #movie-grid .film-info{
+    position:relative;height:82px;min-height:82px;flex:none;display:flex;flex-direction:column;
+    padding:8px 11px 6px;gap:4px;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .film-info h2{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:2.5em;min-height:2.5em;
+    max-height:2.5em;flex:none;line-height:1.25;font-size:clamp(14px,1.18vw,17px);white-space:normal;
+    overflow:hidden;overflow-wrap:anywhere;color:#f1f4f5;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .metadata{
+    flex:none;min-width:0;margin:0;white-space:nowrap;flex-wrap:nowrap;font-size:12px;
+    line-height:1.25;gap:4px 8px;overflow:hidden;padding-right:0;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .metadata .entry-type{display:inline;white-space:nowrap;font-size:inherit;overflow:hidden;text-overflow:ellipsis;}
+  .cinema[data-owner-layout=stable] #movie-grid .film-info>.gizmo-chip{
+    position:absolute;bottom:calc(100% + 5px);left:6px;background:#17151de6;padding:2px 5px;font-size:10px;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer{
+    position:relative;inset:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+    height:44px;min-height:44px;padding:0 3px;flex:none;background:#1b242d;border:1px solid #46535d;border-top-color:#2b3640;
+    pointer-events:auto;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer>*{grid-row:1;}
+  .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .text-action,
+  .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .card-menu>summary{min-height:40px;}
+  .cinema[data-owner-layout=stable] #movie-grid .placeholder:not(.poster-placeholder){grid-column:1/-1;}
+  .cinema[data-owner-layout=stable] #movie-grid .imdb-confirm{flex:none;}
+  @media(min-width:701px) and (max-height:759px){
+    .cinema[data-owner-layout=stable] #movie-grid .film-info{height:48px;min-height:48px;padding:6px 9px 4px;gap:2px;}
+    .cinema[data-owner-layout=stable] #movie-grid .film-info h2{
+      display:block;height:17.5px;min-height:17.5px;max-height:17.5px;font-size:14px;white-space:nowrap;text-overflow:ellipsis;
+    }
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer{height:31px;min-height:31px;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .text-action,
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .card-menu>summary{min-height:29px;height:29px;}
+  }
+  @media(max-width:700px){
+    .cinema[data-owner-layout=stable] .heading,
+    .cinema[data-owner-layout=stable][data-header-preview=a] .heading{grid-template-columns:minmax(0,1fr) 35px 38px;column-gap:5px;row-gap:5px;}
+    .cinema[data-owner-layout=stable][data-header-preview=a] .heading{min-height:71px;}
+    .cinema[data-owner-layout=stable] .heading .shuffle-control{grid-column:2;grid-row:1;width:35px;height:34px;}
+    .cinema[data-owner-layout=stable] .heading .utility-panel{grid-column:3;grid-row:1;width:38px;}
+    .cinema[data-owner-layout=stable] .heading .control-tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;width:100%;}
+    .cinema[data-owner-layout=stable] .controls,
+    .cinema[data-owner-layout=stable] .controls:has(.search-filter-row[hidden]){
+      grid-template-columns:minmax(0,1fr);grid-template-rows:24px 32px;height:61px;min-height:61px;gap:4px;
+    }
+    .cinema[data-owner-layout=stable][data-header-preview=b] .controls{grid-template-rows:auto 24px 32px;height:auto;}
+    .cinema[data-owner-layout=stable] .movie-view-band{height:24px;min-height:24px;align-self:stretch;align-items:center;gap:6px;}
+    .cinema[data-owner-layout=stable] .movie-view-band h2,
+    .cinema[data-owner-layout=stable] .recommendation-heading h2{font-size:clamp(14px,4.1vw,17px);}
+    .cinema[data-owner-layout=stable] .movie-view-band #movie-count,
+    .cinema[data-owner-layout=stable] .recommendation-heading .recommendation-count{font-size:10px;}
+    .cinema[data-owner-layout=stable] .controls .search-filter-row{align-self:center;}
+    .cinema[data-owner-layout=stable][data-header-preview=a] .controls .movie-view-band{grid-row:1;}
+    .cinema[data-owner-layout=stable][data-header-preview=a] .controls .search-filter-row{grid-row:2;}
+    .cinema[data-owner-layout=stable] .controls .search-filter-row input,
+    .cinema[data-owner-layout=stable] .controls .search-filter-row summary{height:32px;min-height:32px;padding:4px 7px;}
+    #movie-band-arrows{margin-left:auto;flex-shrink:0;height:24px;display:flex;align-items:center;}
+    #movie-band-arrows .recommendation-mobile-nav{height:24px;align-items:center;}
+    #movie-band-arrows .recommendation-arrow{height:24px;width:28px;min-width:28px;padding:0;display:grid;place-items:center;}
+    .cinema[data-owner-layout=stable] #movie-grid .film-info{height:60px;min-height:60px;padding:3px 7px 2px;gap:1px;}
+    .cinema[data-owner-layout=stable] #movie-grid .film-info h2{
+      height:29.64px;min-height:29.64px;max-height:29.64px;font-size:13px;line-height:1.14;
+    }
+    .cinema[data-owner-layout=stable] #movie-grid .metadata{min-height:26px;margin:0;font-size:10px;gap:3px;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer{height:36px;min-height:36px;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .text-action,
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .card-menu>summary{min-height:34px;height:34px;width:100%;justify-content:center;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .card-menu{width:100%;min-width:0;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .gizmo-watched{grid-column:2;}
+    .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .gizmo-remove{grid-column:1;}
   }
 </style>
