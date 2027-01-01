@@ -25,6 +25,7 @@ const workerFirstPaths = [
 
 const moviesWorkerFirstPaths = ['/api/current/movies', '/current/movies/manage', '/current/movies/manage/*', '/current/movies/gizmo', '/current/movies/gizmo/*'];
 const privateWorkerFirstPaths = ['/private-model', '/private-model/*'];
+const ownerIndexWorkerFirstPaths = ['/index', '/index/*'];
 
 const getOnlyWorkerPaths = workerFirstPaths.filter((path) => path !== '/api/current/hsl');
 
@@ -106,6 +107,7 @@ test('Wrangler sends every Current API route through the Worker first', () => {
     ...workerFirstPaths,
     ...moviesWorkerFirstPaths,
     ...privateWorkerFirstPaths,
+    ...ownerIndexWorkerFirstPaths,
   ]);
 });
 
@@ -116,6 +118,21 @@ test('Movies management paths fail closed before static fallback without Access 
     const response = await worker.fetch(new Request('https://preview.example.workers.dev' + path), env);
     expect(response.status).toBe(404);
   }
+  expect(assetReads).toBe(0);
+});
+
+test('Index and archive requests fail closed before Static Assets fallback', async () => {
+  let assetReads = 0;
+  const env = { ASSETS: { fetch: async () => { assetReads++; return new Response('asset'); } } };
+  for (const path of ['/index', '/index/', '/index/index.html', '/index/archive/', '/index/archive-build-data.json']) {
+    const response = await worker.fetch(new Request('https://aapopihkala.fi' + path), env);
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/');
+    expect(await response.text()).toBe('');
+    const preview = await worker.fetch(new Request('https://preview.example.workers.dev' + path), env);
+    expect(preview.status).toBe(404);
+  }
+  expect((await worker.fetch(new Request('https://aapopihkala.fi/current/movies/manage/index-login'),env)).status).toBe(404);
   expect(assetReads).toBe(0);
 });
 
