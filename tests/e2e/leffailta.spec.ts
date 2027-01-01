@@ -663,6 +663,93 @@ test('Watchlist picks draw a paged roster from the entire eligible movie library
   expect(writes).toBe(0);
 });
 
+test('Recommendation arrows slide only the chosen row for 280 ms and respect reduced motion',async({page})=>{
+  const movies:Movie[]=Array.from({length:36},(_,i)=>({
+    id:'tt'+String(97100000+i),title:'Eligible '+i,year:2000,rating:7.8,runtime:95,type:'Movie',genres:'Comedy',poster:null,status:'library'
+  }));
+  const discoveries:Movie[]=Array.from({length:12},(_,i)=>({
+    id:'tt'+String(97200000+i),title:'Discovery '+i,year:2000,rating:7.2,runtime:100,type:'Movie',genres:'Drama',poster:null,status:'suggested',origin:'discovery'
+  }));
+  const catalog:Catalog={version:1,movies:[...movies,...discoveries]};
+  let writes=0;
+  await page.route('**/current/movies/manage/api/library',route=>{
+    if(route.request().method()==='POST')writes++;
+    return route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:initialGizmo(),revision:'gizmo'}}));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1360,height:936});
+  await page.goto('/current/movies/manage/');
+  const grid=page.locator('#movie-grid');
+  const group=(key:string)=>grid.locator(':scope > li[data-recommendation-row="'+key+'"]');
+  const ids=(key:string)=>group(key).evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  const geometry=()=>page.evaluate(()=>{
+    const rect=(selector:string)=>document.querySelector<HTMLElement>(selector)!.getBoundingClientRect();
+    const card=rect('#movie-grid>li[data-recommendation-row="watchlist"]'),title=rect('#movie-view-title'),nav=rect('.control-tabs');
+    return [card.x,card.y,card.width,card.height,title.x,title.y,nav.x,nav.y];
+  });
+  const observeSlide=()=>grid.evaluate(element=>{
+    const grid=element as HTMLElement;
+    delete grid.dataset.motionProof;
+    const observer=new MutationObserver(()=>{
+      const clips=[...grid.querySelectorAll<HTMLElement>(':scope > .recommendation-motion-overlay')];
+      if(!clips.length)return;
+      const animations=clips.flatMap(clip=>Array.from(clip.querySelectorAll('.recommendation-motion-track')).flatMap(track=>track.getAnimations()));
+      if(!animations.length)return;
+      const proof={
+        groups:clips.map(clip=>clip.dataset.motionGroup),
+        clipCount:clips.length,
+        clipped:clips.every(clip=>getComputedStyle(clip).overflow==='hidden'&&clip.inert&&clip.getAttribute('aria-hidden')==='true'),
+        durations:animations.map(a=>a.effect?.getTiming().duration),
+        outgoing:(animations[0].effect as KeyframeEffect).getKeyframes().map(f=>String(f.transform)),
+        incoming:(animations[1].effect as KeyframeEffect).getKeyframes().map(f=>String(f.transform)),
+        duplicateMovies:clips.some(clip=>!!clip.querySelector('[data-id],[data-gizmo-id],[data-recommendation-row]')),
+        arrows:clips.some(clip=>!!clip.querySelector('.recommendation-arrow'))
+      };
+      grid.dataset.motionProof=JSON.stringify(proof);
+      observer.disconnect();
+    });
+    observer.observe(grid,{childList:true});
+  });
+  type Proof={groups:string[];clipCount:number;clipped:boolean;durations:number[];outgoing:string[];incoming:string[];duplicateMovies:boolean;arrows:boolean};
+  const getProof=async():Promise<Proof>=>{
+    await expect(grid).toHaveAttribute('data-motion-proof',/.+/);
+    return JSON.parse((await grid.getAttribute('data-motion-proof'))!);
+  };
+  const next=page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true});
+  const prev=page.getByRole('button',{name:'Previous Top Picks from Your Watchlist',exact:true});
+  const clip=grid.locator('.recommendation-motion-overlay');
+  for(const viewport of [{width:1360,height:936,columns:5,rows:1},{width:390,height:844,columns:6,rows:3}]){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await expect(group('watchlist')).toHaveCount(viewport.columns);
+    const first=await ids('watchlist'),other=await ids('discovery'),before=await geometry();
+    await observeSlide();await next.click();
+    const forward=await getProof();
+    expect(forward.clipCount).toBe(viewport.rows);expect(forward.groups.every(g=>g==='watchlist')).toBe(true);
+    expect(forward.clipped).toBe(true);expect(forward.duplicateMovies).toBe(false);expect(forward.arrows).toBe(false);
+    expect(forward.durations).toHaveLength(viewport.rows*2);expect(forward.durations.every(d=>d===280)).toBe(true);
+    expect(forward.outgoing[1]).toMatch(/translateX\(-/);expect(forward.incoming[0]).toMatch(/translateX\([1-9]/);
+    await expect(clip).toHaveCount(0);await expect(grid.locator('[data-recommendation-motion-hidden]')).toHaveCount(0);
+    expect((await ids('watchlist')).every(id=>!first.includes(id))).toBe(true);
+    expect(await ids('discovery')).toEqual(other);expect(await geometry()).toEqual(before);
+    await observeSlide();await prev.click();
+    const reverse=await getProof();
+    expect(reverse.outgoing[1]).toMatch(/translateX\([1-9]/);expect(reverse.incoming[0]).toMatch(/translateX\(-/);
+    await expect(clip).toHaveCount(0);expect(await ids('watchlist')).toEqual(first);
+    expect(await ids('discovery')).toEqual(other);expect(await geometry()).toEqual(before);
+    // A real tab change during or after a slide always cleans up temporary visuals.
+    await next.click();await page.getByRole('button',{name:'Watchlist',exact:true}).click();
+    await expect(clip).toHaveCount(0);await expect(grid.locator('[data-recommendation-motion-hidden]')).toHaveCount(0);
+    await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const before=await ids('watchlist');
+  await next.click();
+  await expect(clip).toHaveCount(0);expect((await ids('watchlist')).every(id=>!before.includes(id))).toBe(true);
+  await prev.click();expect(await ids('watchlist')).toEqual(before);
+  expect(writes).toBe(0);
+});
+
 test('Stable five-column desktop and mobile geometry across every main Movies view',async({page})=>{
   const catalog=initialCatalog();
   const added:Movie[]=Array.from({length:24},(_,i)=>({id:'tt'+String(98100000+i),title:['Hiroshima Mon Amour','Death Becomes Her','A Nightmare on Elm Street 3: Dream Warriors','The Extraordinary Adventures of Adèle Blanc-Sec'][i%4]+' '+i,year:2000,rating:7,runtime:95,type:i%3?'Movie':'TV Movie',genres:'Adventure',poster:null,status:'library'}));

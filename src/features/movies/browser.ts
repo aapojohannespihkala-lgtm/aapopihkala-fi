@@ -268,6 +268,86 @@ export function initializeMovies(){
   function drawRandom(fresh=false){
     randomIds=sampleMovieIds(matchingMovies(),12,fresh?randomIds:[]);
   }
+  // Owner-approved 280 ms horizontal page slide. Only visible cards in the
+  // selected recommendation group are animated; the actual grid and arrows
+  // stay in their settled positions. Respect the user's motion preference.
+  const recommendationMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const recommendationMotionMs=280;
+  let cancelRecommendationMotion=()=>{};
+  recommendationMotionPreference.addEventListener('change',()=>cancelRecommendationMotion());
+  type MotionCard={node:HTMLElement;clone:HTMLElement;x:number;y:number;width:number;height:number};
+  function captureRecommendationCards(group:RecommendationGroup):MotionCard[]{
+    if(recommendationMotionPreference.matches||typeof Element.prototype.animate!=='function')return [];
+    const base=grid.getBoundingClientRect();
+    return Array.from(grid.querySelectorAll<HTMLElement>(':scope > [data-recommendation-row]'))
+      .filter(node=>node.dataset.recommendationRow===group)
+      .map(node=>{
+        const box=node.getBoundingClientRect();
+        const clone=node.cloneNode(true) as HTMLElement;
+        // The temporary visual copy must never masquerade as a movie or a
+        // live navigation/control target, including in accessibility APIs.
+        for(const attribute of Array.from(clone.attributes)){
+          if(attribute.name.startsWith('data-')||attribute.name==='id')clone.removeAttribute(attribute.name);
+        }
+        clone.classList.remove('recommendation-edge');
+        clone.querySelectorAll('.recommendation-arrow').forEach(arrow=>arrow.remove());
+        clone.querySelectorAll('[id]').forEach(element=>element.removeAttribute('id'));
+        clone.querySelectorAll('details[open]').forEach(element=>element.removeAttribute('open'));
+        clone.querySelectorAll('img').forEach(image=>{image.loading='eager';});
+        return {node,clone,x:box.left-base.left,y:box.top-base.top,width:box.width,height:box.height};
+      });
+  }
+  function slideRecommendationPage(group:RecommendationGroup,direction:-1|1,before:MotionCard[]){
+    if(!before.length||recommendationMotionPreference.matches)return;
+    const after=captureRecommendationCards(group);
+    if(!after.length)return;
+    const overlays:HTMLElement[]=[],animations:Animation[]=[],hidden:HTMLElement[]=[];
+    const width=grid.getBoundingClientRect().width;
+    if(width<=0)return;
+    const rows=[...new Set(after.map(card=>Math.round(card.y)))];
+    let ended=false;
+    const cleanup=()=>{
+      if(ended)return;
+      ended=true;
+      for(const animation of animations)animation.cancel();
+      for(const overlay of overlays)overlay.remove();
+      for(const card of hidden)card.removeAttribute('data-recommendation-motion-hidden');
+      cancelRecommendationMotion=()=>{};
+    };
+    cancelRecommendationMotion=cleanup;
+    try{
+      // One clip per visual row keeps the same portrait size on phones.
+      // A partial final page can contain fewer rows; do not invent extra cards.
+      for(const y of rows){
+        const old=before.filter(card=>Math.abs(card.y-y)<2);
+        const next=after.filter(card=>Math.abs(card.y-y)<2);
+        if(!old.length||!next.length)continue;
+        const overlay=el('li','recommendation-motion-overlay');
+        overlay.dataset.motionGroup=group;
+        overlay.setAttribute('aria-hidden','true');
+        overlay.inert=true;
+        Object.assign(overlay.style,{left:'0px',top:next[0].y+'px',width:width+'px',height:Math.max(...next.map(card=>card.height))+'px'});
+        const track=(cards:MotionCard[])=>{
+          const strip=el('ul','recommendation-motion-track');
+          for(const card of cards){
+            Object.assign(card.clone.style,{left:card.x+'px',top:'0px',width:card.width+'px',height:card.height+'px'});
+            strip.append(card.clone);
+          }
+          overlay.append(strip);
+          return strip;
+        };
+        const outgoing=track(old),incoming=track(next);
+        grid.append(overlay);overlays.push(overlay);
+        for(const card of next){card.node.setAttribute('data-recommendation-motion-hidden','');hidden.push(card.node);}
+        const distance=width+12;
+        const options:KeyframeAnimationOptions={duration:recommendationMotionMs,easing:'cubic-bezier(.22,.72,.26,1)',fill:'both'};
+        animations.push(outgoing.animate([{transform:'translateX(0px)'},{transform:'translateX('+(-direction*distance)+'px)'}],options));
+        animations.push(incoming.animate([{transform:'translateX('+(direction*distance)+'px)'},{transform:'translateX(0px)'}],options));
+      }
+      if(!animations.length){cleanup();return;}
+      void Promise.allSettled(animations.map(animation=>animation.finished)).then(cleanup);
+    }catch{cleanup();}
+  }
   function recommendationRow<T>(key:RecommendationGroup,title:string,items:T[],size:number,makeCard:(item:T,index:number)=>HTMLElement,empty='No titles in this section.'){
     const last=Math.max(0,Math.ceil(items.length/size)-1);
     const page=recommendationPages[key]=Math.min(recommendationPages[key],last);
@@ -282,10 +362,13 @@ export function initializeMovies(){
     function makeArrow(direction:-1|1){
       const label=(direction===-1?'Previous ':'Next ')+title.replace('♡ ','');
       const arrow=button('',label,()=>{
+        cancelRecommendationMotion();
+        const before=captureRecommendationCards(key);
         recommendationPages[key]=page+direction;
         render();
         const all=[...root.querySelectorAll<HTMLButtonElement>('.recommendation-arrow')];
         (all.find(b=>b.dataset.group===key&&b.dataset.direction===String(direction))??all.find(b=>b.dataset.group===key))?.focus({preventScroll:true});
+        slideRecommendationPage(key,direction,before);
       },'recommendation-arrow '+(direction===-1?'recommendation-prev':'recommendation-next'));
       // A symmetric vector chevron avoids the font-dependent baseline of ‹ and ›.
       const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');
@@ -305,6 +388,7 @@ export function initializeMovies(){
     return {selection,children:[header,...(cards.length?cards:[el('li','recommendation-empty',empty)])]};
   }
   function render(){
+    cancelRecommendationMotion();
     const eligible=matchingMovies();
     let filtered=eligible;
     const random=view==='random';
