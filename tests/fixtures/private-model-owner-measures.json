@@ -1,5 +1,5 @@
 {
-  "glbSha256": "310b2442f3d1e5d6da654cc09df111765116676c96a1d3f276d31426641d01b6",
+  "glbSha256": "f98013f423df72c566e21cd8c058fec8468d8cf70d79e38fb6d7668cf82bd714",
   "register": [
     {
       "id": "SAVO600_LOWER_SHELL_TO_GLASS",
@@ -309,8 +309,8 @@
       "KPH_DOOR_CLEAR_1935": null
     }
   },
-  "version": "R190i",
-  "candidateId": "c80-r190i-310b2442-astrakorjaus24-sc19058-sc19061-work-test",
+  "version": "R190j",
+  "candidateId": "c80-r190j-f98013f4-astrakorjaus25-sc19062-sc19065-work-test",
   "viewFloors": {
     "1542": "BOTH",
     "1543": "BOTH",
