@@ -120,7 +120,7 @@ test('Shuffle samples the entire private catalog without repeats or writes',asyn
   const cards=page.locator('.films > li[data-id]');
   await expect(cards).toHaveCount(10);
   const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
-  const first=await ids();expect(new Set(first).size).toBe(12);
+  const first=await ids();expect(new Set(first).size).toBe(10);
   expect(first.every(id=>movies.some(m=>m.id===id&&m.type==='Movie'&&m.status!=='watched'&&m.status!=='dismissed'))).toBe(true);
   await page.getByRole('button',{name:'Shuffle again',exact:true}).click();
   const next=await ids();expect(next).toHaveLength(10);expect(next.every(id=>!first.includes(id))).toBe(true);
@@ -690,9 +690,11 @@ test('Stable five-column desktop and mobile geometry across every main Movies vi
     const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row="watchlist"]')];
     const g=grid.getBoundingClientRect();
     const images=cards.map(c=>c.querySelector<HTMLElement>('.artwork')!.getBoundingClientRect());
-    return {left:g.left,right:g.right,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),infoHeight:Math.max(...cards.map(c=>c.querySelector<HTMLElement>('.film-info')!.getBoundingClientRect().height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
+    return {left:g.left,right:g.right,viewWidth:innerWidth,bottom:Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)),ratios:images.map(b=>b.width/b.height),posterHeight:Math.min(...images.map(b=>b.height)),infoHeight:Math.max(...cards.map(c=>c.querySelector<HTMLElement>('.film-info')!.getBoundingClientRect().height)),titles:cards.map(c=>c.querySelector<HTMLElement>('.film-info h2')!.scrollHeight),viewHeight:innerHeight};
   });
-  expect(proof.left).toBeLessThan(50);expect(proof.right).toBeGreaterThan(1070);
+  expect(proof.left).toBeLessThan(50);
+  // The stable scrollbar gutter reserves up to 15px without shifting the left edge.
+  expect(Math.abs(proof.viewWidth-proof.right-proof.left)).toBeLessThanOrEqual(16);
   // Preserve complete portrait cards; scrolling is preferable to shrinking them.
   for(const ratio of proof.ratios)expect(ratio).toBeCloseTo(592/841,2);
   expect(proof.posterHeight).toBeGreaterThan(220);
