@@ -158,3 +158,51 @@ export const createViewerFrameProfiler = (config: {
 
   return { begin, mark, end };
 };
+
+/** Lightweight readout: count only primary scene frames actually submitted.
+ * Uses the existing animation timestamp, not an extra animation loop or the CPU profiler.
+ * A skipped main-scene redraw is an intentional idle state, not zero FPS.
+ */
+export const createViewerFpsMeter = (publish: (label: string) => void) => {
+  let startedAt: number | null = null;
+  let frames = 0;
+  let first = true;
+  let label = 'FPS —';
+  const emit = (next: string) => {
+    if (next === label) return;
+    label = next;
+    publish(next);
+  };
+  const clearSample = () => {
+    startedAt = null;
+    frames = 0;
+    first = true;
+  };
+  const reset = () => {
+    clearSample();
+    emit('FPS —');
+  };
+  const frame = (time: number, rendered: boolean) => {
+    if (!rendered) {
+      clearSample();
+      emit('IDLE');
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    if (startedAt === null || time < startedAt) {
+      startedAt = time;
+      frames = 0;
+      first = true;
+      return;
+    }
+    frames++;
+    const elapsed = time - startedAt;
+    // Give immediate feedback on a fresh active interval; then update at 1 Hz.
+    if (elapsed < (first ? 250 : 1000)) return;
+    emit(`FPS ${Math.round(frames * 1000 / elapsed)}`);
+    startedAt = time;
+    frames = 0;
+    first = false;
+  };
+  return { frame, reset };
+};

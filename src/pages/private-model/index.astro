@@ -212,6 +212,13 @@ const title = 'Private 3D viewer';
 
       .viewer-info .model-source-badge,
       .viewer-info .status { min-width: 0; overflow-wrap: anywhere; }
+      .viewer-info .viewer-fps {
+        flex: 0 0 8ch;
+        white-space: nowrap;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+        text-align: left;
+      }
       /* Owner 29.11.2026 21.39: the info footer must not grow to a third line when PIN/STATE
          appear (the viewport above resized and flickered). Two fixed single lines, cut at the end. */
       @media (min-width: 701px) {
@@ -2299,6 +2306,7 @@ const title = 'Private 3D viewer';
       </section>
       <footer id="viewer-info" class="viewer-info" aria-label="Katselutiedot">
         <span id="model-source-badge" class="model-source-badge" data-kind="current">CURRENT</span>
+        <span id="viewer-fps" class="viewer-fps" title="3D-näkymän piirretyt ruudut sekunnissa (IDLE: lepotila).">FPS —</span>
         <span id="viewer-status" class="status" role="status">Ladataan suojattua mallia...</span>
       </footer>
     </main>
@@ -2774,7 +2782,7 @@ const title = 'Private 3D viewer';
       import { createHeightScaleController } from '../../scripts/privateModelHeightScale';
       import { createOrientationGizmoController } from '../../scripts/privateModelOrientationGizmo';
       import { createOvenClock } from '../../scripts/privateModelOvenClock.mjs';
-      import { createViewerFrameProfiler } from '../../scripts/privateModelFrameProfiler';
+      import { createViewerFrameProfiler, createViewerFpsMeter } from '../../scripts/privateModelFrameProfiler';
       import { createUnifiedEdgeMemo } from '../../scripts/privateModelUnifiedEdgeMemo';
       import { surfaceLookKey } from '../../scripts/privateModelHiddenSeamEdges';
       import {
@@ -17429,7 +17437,12 @@ const title = 'Private 3D viewer';
         if (records.some((r) => r.attributeName !== 'data-viewer-idle-render')) markRenderDirty();
       }).observe(canvas, { attributes: true });
       markRenderDirty(3000);
-      renderer.setAnimationLoop(() => {
+      const fpsReadout = document.querySelector<HTMLElement>('#viewer-fps');
+      const fpsMeter = createViewerFpsMeter(label => {
+        if (fpsReadout) fpsReadout.textContent = label;
+      });
+      document.addEventListener('visibilitychange', fpsMeter.reset);
+      renderer.setAnimationLoop((time) => {
         frameProfiler?.begin(performance.now());
         mainViewScope?.enforce();
         frameProfiler?.mark('scope', performance.now());
@@ -17473,13 +17486,15 @@ const title = 'Private 3D viewer';
         const cameraKey = idleRenderSkipAllowed
           ? `${activeCamera.uuid}|${activeCamera.matrixWorld.elements.join(',')}|${activeCamera.projectionMatrix.elements.join(',')}|${canvas.width}x${canvas.height}`
           : '';
-        if (!idleRenderSkipAllowed || cameraKey !== lastRenderCameraKey || performance.now() <= renderDirtyUntil) {
+        const didRender = !idleRenderSkipAllowed || cameraKey !== lastRenderCameraKey || performance.now() <= renderDirtyUntil;
+        if (didRender) {
           renderer.render(scene, activeCamera);
           lastRenderCameraKey = cameraKey;
           if (canvas.dataset.viewerIdleRender !== 'active') canvas.dataset.viewerIdleRender = 'active';
         } else if (canvas.dataset.viewerIdleRender !== 'idle') {
           canvas.dataset.viewerIdleRender = 'idle';
         }
+        fpsMeter.frame(time, didRender);
         frameProfiler?.mark('render', performance.now());
         frameProfiler?.end(performance.now(), {
           drawCalls: renderer.info.render.calls,
