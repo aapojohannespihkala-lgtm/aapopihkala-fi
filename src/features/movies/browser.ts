@@ -1,4 +1,4 @@
-import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries,onImdbWatchlist} from './catalog';
+import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries,onImdbWatchlist,isMovieLibraryEntry} from './catalog';
 import {GIZMO_CATEGORIES,cleanGizmo,rotateGizmo,type GizmoMovie,type GizmoCatalog} from './gizmo';
 type View='gizmo'|'shortlist'|'library'|'suggested'|'watched'|'random'|'imdb-queue';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
@@ -517,7 +517,7 @@ export function initializeMovies(){
           if(res.status===409){await load();throw new Error('Library changed in another tab. Resume poster lookup to continue.');}
           if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Poster lookup unavailable. Try again later.');}
           const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean;posterLookup?:{checked:number;found:number;notFound:number;retry:number}};
-          movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;
+          movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;
           found+=data.posterLookup?.found??0;notFound+=data.posterLookup?.notFound??0;
           if(data.posterLookup?.retry)throw new Error('Some TMDB lookups temporarily unavailable. Resume later; completed work was saved.');
         }finally{busy=false;render();}
@@ -574,7 +574,7 @@ export function initializeMovies(){
     const res=await fetch(api,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
     if(!res.ok)throw new Error('Could not load movies ('+res.status+').');
     const data=await res.json();
-    if(manage){movies=data.catalog.movies as Movie[];revision=data.revision as string|null;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();}
+    if(manage){movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision as string|null;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();}
     else movies=(data.movies as PublicMovie[]).map(movie=>({...movie,type:'Movie',genres:'',status:'shortlist'}));
     render();
   }
@@ -586,7 +586,7 @@ export function initializeMovies(){
       if(res.status===409){await load();tell('The library changed in another tab. Please retry.',true);return;}
       if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Could not save changes.');}
       const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean};
-      movies=data.catalog.movies;revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();tell(change.action==='gizmo-personal'&&change.command==='queue'?'Queued for IMDb. Not added yet.':change.action==='imdb-watchlist'?(change.command==='queue'?'Queued for IMDb. Not added yet.':change.command==='cancel'?'IMDb request cancelled.':'IMDb save confirmed.'):'Saved.');
+      movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();tell(change.action==='gizmo-personal'&&change.command==='queue'?'Queued for IMDb. Not added yet.':change.action==='imdb-watchlist'?(change.command==='queue'?'Queued for IMDb. Not added yet.':change.command==='cancel'?'IMDb request cancelled.':'IMDb save confirmed.'):'Saved.');
       if(change.action==='import'&&posterLookupEnabled&&!posterPaused)setTimeout(()=>{if(!posterRunning&&!busy&&!posterPaused)void fillPosters(true);},150);
     }catch(error){tell(error instanceof Error?error.message:'Could not save changes.',true);}
     finally{busy=false;render();}

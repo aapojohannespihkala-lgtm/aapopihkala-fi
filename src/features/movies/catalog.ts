@@ -173,6 +173,11 @@ export const seedMovies: Movie[] = [
 export const isMovieStatus = (v: unknown): v is MovieStatus => v === 'library' || v === 'shortlist' || v === 'suggested' || v === 'watched' || v === 'dismissed';
 export const imdbUrl = (id: string) => 'https://www.imdb.com/title/' + id + '/';
 export const onImdbWatchlist = (movie: Movie) => movie.origin !== 'discovery' || movie.imdbWatchlist === 'saved';
+// TV series, miniseries and episodes are outside the Movies collection. Keep TV movies and shorts.
+export const isSeriesTitleType = (type: unknown) => typeof type === 'string' &&
+  ['tvseries','tvminiseries','miniseries','tvepisode','episode','series'].includes(type.trim().toLowerCase().replace(/[\s_-]+/g,''));
+export const isMovieLibraryEntry = (movie: Movie) => !isSeriesTitleType(movie.type);
+export const movieCatalogView = (catalog: Catalog): Catalog => ({version:1,movies:catalog.movies.filter(isMovieLibraryEntry)});
 export const initialCatalog = (): Catalog => ({version:1,movies:seedMovies.map(m=>({...m}))});
 export const isRecord = (x: unknown): x is Record<string,unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x: unknown, limit: number) => typeof x === 'string' ? x.trim().slice(0,limit) : '';
@@ -203,10 +208,14 @@ export function mergeImport(current: Catalog, source: unknown[], kind: 'library'
   if (!Array.isArray(source) || source.length === 0 || source.length > 2000) return null;
   const next = new Map((kind==='imdb-sync'?current.movies:stabilizeDiscoveryOrder(current.movies)).map(m => [m.id,m]));
   let discoveryOrder=Math.max(current.movies.length,...[...next.values()].map(m=>m.discoveryOrder??0));
+  let eligible=0;
   for (const raw of source) {
     const incoming = cleanMovie(raw,newStatus);
     if (!incoming) return null;
     const existing = next.get(incoming.id);
+    // Exclude series from new imports, but preserve any legacy archived record and its decisions.
+    if(!isMovieLibraryEntry(incoming)||(existing&&!isMovieLibraryEntry(existing)))continue;
+    eligible++;
     // Inbound sync: a verified IMDb export is additive, not a catalog replacement.
     // Existing discovery provenance, owner decisions and artwork stay intact.
     if(kind==='imdb-sync'){
@@ -219,19 +228,20 @@ export function mergeImport(current: Catalog, source: unknown[], kind: 'library'
       ? 'suggested' : existing?.status ?? newStatus;
     next.set(incoming.id, {...incoming,poster:incoming.poster ?? existing?.poster ?? null,status,...(existing?.posterCheckedAt?{posterCheckedAt:existing.posterCheckedAt}:{}),...(kind==='discovery'||existing?.origin==='discovery'?{origin:'discovery' as const,discoveryOrder:existing?.discoveryOrder??++discoveryOrder}:{}),...(existing?.imdbWatchlist?{imdbWatchlist:existing.imdbWatchlist}:{})});
   }
+  if(!eligible)return current;
   return next.size <= 3000 ? {version:1,movies:[...next.values()]} : null;
 }
 export function setMovieStatus(catalog: Catalog,id: string,status: MovieStatus): Catalog | null {
   const movies=stabilizeDiscoveryOrder(catalog.movies);
   const match=movies.find(m=>m.id===id);
-  if (!match) return null;
+  if (!match||!isMovieLibraryEntry(match)) return null;
   if(match.status===status) return catalog;
   return {version:1,movies:[...movies.filter(m=>m.id!==id),{...match,status}]};
 }
 // Queue state is separate from shortlist/watched decisions. It is not a claim that IMDb changed.
 export function setImdbWatchlist(catalog:Catalog,id:string,action:ImdbWatchlistAction):Catalog|null {
   const match=catalog.movies.find(m=>m.id===id);
-  if(!match||match.origin!=='discovery')return null;
+  if(!match||!isMovieLibraryEntry(match)||match.origin!=='discovery')return null;
   let imdbWatchlist:ImdbWatchlistState|undefined;
   if(action==='queue'){
     if(match.imdbWatchlist==='saved'||match.status==='watched'||match.status==='dismissed')return null;
@@ -250,7 +260,7 @@ export function setImdbWatchlist(catalog:Catalog,id:string,action:ImdbWatchlistA
   })};
 }
 export function publicShortlist(catalog: Catalog) {
-  return catalog.movies.filter(m=>m.status==='shortlist').map(({id,title,year,rating,runtime,poster})=>({id,title,year,rating,runtime,poster}));
+  return catalog.movies.filter(m=>isMovieLibraryEntry(m)&&m.status==='shortlist').map(({id,title,year,rating,runtime,poster})=>({id,title,year,rating,runtime,poster}));
 }
 export function parseImdbCsv(csv: string): Movie[] {
   // Standard CSV quoting, including commas and newlines in ignored description fields.
@@ -272,8 +282,9 @@ export function parseImdbCsv(csv: string): Movie[] {
   for(const r of table){
     const movie=cleanMovie({id:r[idx('Const')],title:r[idx('Title')],year:number(r[idx('Year')]),rating:number(r[idx('IMDb Rating')]),runtime:number(r[idx('Runtime (mins)')]),type:r[idx('Title Type')],genres:r[idx('Genres')]});
     if(!movie)throw new Error('Invalid title row in CSV.');
-    unique.set(movie.id,movie);
+    if(isMovieLibraryEntry(movie))unique.set(movie.id,movie);
   }
+  if(!unique.size&&table.length)throw new Error('No movie titles found. TV series, miniseries and episodes are excluded.');
   if(!unique.size||unique.size>2000)throw new Error('Import between 1 and 2000 titles.');
   return [...unique.values()];
 }
