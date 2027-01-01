@@ -2942,6 +2942,7 @@ const title = 'Private 3D viewer';
       } from '../../scripts/privateModelDesktopToolbar.mjs';
       import { mountPrivateModelViewportPanels } from '../../scripts/privateModelViewportPanels';
       import { createDFocusGhost, dFootprintFromScope, dStoreyFootprint, dApartmentOpenFootprint } from '../../scripts/privateModelDFocusGhost';
+      import { createMotionEdges } from '../../scripts/privateModelMotionEdges.mjs';
       import { resolveDInteractions, createDInteractionPresentation, createDInteractionEffect, dInteractionEase } from '../../scripts/privateModelDInteractions.mjs';
       import { resolveDDoorPoses, createDDoorPosePresentation, resolveDBalconyGlass, createDBalconyGlassPresentation, D_CABINET_POSE_SPECS, D_DOOR_HANDLE_TRIAL, dInteractionRingVisible, dDoorHandleToggleTarget, dDoorHandleTurn, dDoorPoseDelta } from '../../scripts/privateModelDDoorPoses.mjs';
 
@@ -4881,6 +4882,9 @@ const title = 'Private 3D viewer';
         canvas.dataset.edgeBuildState = 'idle';
       };
 
+      const motionEdges = createMotionEdges(THREE, scene, makeEdgeMaterial, VIEWER_EDGE_CREASE_DEGREES);
+      let movingOwners: (root: any) => any[] = () => [];
+      let splitOverlay = false;
       const unifiedEdgeMemo = createUnifiedEdgeMemo(6);
 
       const buildUnifiedEdgeGeometry = (meshes: any[]) => {
@@ -5011,7 +5015,12 @@ const title = 'Private 3D viewer';
         syncOtherFloorReference();
         // Owner 31.12.2026: opening a door with edges on blanked every edge for the ~9 s rebuild. In the unified
         // modes the previous overlay of the same model stays until mountUnifiedEdges swaps in the new one.
-        const keepPreviousEdges = (edgeMode === 'unified' || edgeMode === 'visible') &&
+        const owners = edgeMode === 'none' ? [] : movingOwners(root);
+        // An older combined buffer can contain closed leaves. Never retain it
+        // across the first partition or the reverse transition.
+        const samePartition = splitOverlay === !!owners.length;
+        splitOverlay = !!owners.length;
+        const keepPreviousEdges = samePartition && (edgeMode === 'unified' || edgeMode === 'visible') &&
           edgeOverlayVersion === modelLoadVersion && edgeOverlayGroup.children.length > 0;
         if (!keepPreviousEdges) clearEdgeOverlay();
         if (edgeMode !== 'unified' && edgeMode !== 'visible') cancelEdges();
@@ -5050,9 +5059,11 @@ const title = 'Private 3D viewer';
         canvas.dataset.edgeTJunctionSuppressedCount = '0';
         const depthTest = edgeMode === 'visible';
 
+        const fixed = motionEdges.bind(meshes, owners, depthTest);
+        canvas.dataset.motionEdgeSegments = String(motionEdges.segments);
         if (edgeMode === 'object') {
           const material = makeEdgeMaterial(false);
-          for (const mesh of meshes) {
+          for (const mesh of fixed) {
             const geometry = new THREE.EdgesGeometry(mesh.geometry, VIEWER_EDGE_CREASE_DEGREES);
             const positions = geometry.getAttribute('position');
             if (!positions || positions.count === 0) {
@@ -5068,7 +5079,7 @@ const title = 'Private 3D viewer';
           }
           if (edgeOverlayGroup.children.length === 0) material.dispose();
         } else if (edgeMode === 'unified' || edgeMode === 'visible') {
-          const geometry = buildUnifiedEdgeGeometry(meshes);
+          const geometry = buildUnifiedEdgeGeometry(fixed);
           if (geometry) segmentCount = mountUnifiedEdges(geometry, depthTest);
         }
 
@@ -15316,6 +15327,7 @@ const title = 'Private 3D viewer';
       let dInteractions: ReturnType<typeof createDInteractionPresentation> | null = null;
       const dInteractionState = new Map<string, number>();
       const dInteractionEffects = new Map<string, ReturnType<typeof createDInteractionEffect>>();
+      let resetRingMotion = () => {};
       const stopDInteractionEffects = () => { for (const fx of dInteractionEffects.values()) fx.dispose(); dInteractionEffects.clear(); };
       let dCabinetMode: 'closed' | 'open' = 'closed';
       let dCabinets: ReturnType<typeof createDDoorPosePresentation> | null = null;
@@ -15403,6 +15415,8 @@ const title = 'Private 3D viewer';
           delete canvas.dataset.dFocusGhost;
           delete canvas.dataset.dFocusFootprint;
         }
+        resetRingMotion();
+        motionEdges.clear();
         dDoorPoses?.dispose();
         dDoorPoses = null;
         delete canvas.dataset.dDoorPoses;
@@ -15510,6 +15524,12 @@ const title = 'Private 3D viewer';
           const reapplyDFocus = !!dFocusLabel && deskDFocus.active &&
             dFocusCoordinates.length === 4 && dFocusCoordinates.every(Number.isFinite);
           if (reapplyDFocus) deskDFocus.restore();
+          // Selection and layer changes rebind the same scene. Never carry a
+          // choice through a new model, a new floor or a failed receipt.
+          const resume = verified && root && root === dInteractions?.root ? {
+            doors: [...dDoorTurns], cabinets: [...dCabinetTurns],
+            parts: [...new Map([...dInteractionState, ...motionTargets])], effects: [...dInteractionEffects.keys()],
+          } : null;
           disposeLayersPresentation();
           technicalReviewInput.disabled = false;
           layersContextInput.disabled = false;
@@ -15634,9 +15654,7 @@ const title = 'Private 3D viewer';
             const doorSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
             if (doorSource) {
               dDoorPoses = createDDoorPosePresentation(doorSource);
-              dDoorPoses.apply(dDoorPoseMode);
               dDoorTurns.clear();
-              canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
             }
             dDoorPoseChanged();
             const cabinetSource = resolveDDoorPoses(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt, D_CABINET_POSE_SPECS as any);
@@ -15651,6 +15669,15 @@ const title = 'Private 3D viewer';
               dInteractions = createDInteractionPresentation(THREE, interactionSource);
               dInteractionState.clear();
               canvas.dataset.dInteractions = [...dInteractions.keys, ...dInteractions.effects.map((fx: any) => fx.spec.key)].join(',');
+            }
+            if (dDoorPoses) {
+              dDoorPoses.apply(dDoorPoseMode);
+              canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
+            }
+            if (resume) {
+              for (const [k, t] of resume.doors) if (dDoorPoses?.turnDoor(k, t)) dDoorTurns.set(k,t);
+              for (const [k, t] of resume.cabinets) if (dCabinets?.turnDoor(k, t)) dCabinetTurns.set(k, t);
+              for (const [k, t] of resume.parts) if (dInteractions?.set(k, dInteractionEase(t))) dInteractionState.set(k, t);
             }
             const glassSource = resolveDBalconyGlass(source, root, sceneIndex, layersLoadedSha, layersExpectedSha, r31ViewerLayerSceneReceipt);
             if (glassSource) {
@@ -16395,6 +16422,16 @@ const title = 'Private 3D viewer';
         const deskPresetPanel = deskPresetMenu.querySelector<HTMLElement>('.toolbar-menu-panel');
         const deskGrid = document.createElement('div');
         deskGrid.className = 'desk-preset-grid';
+        const refreshPoseEdges = (focusWasActive: boolean) => {
+          if (!splitOverlay || focusWasActive) {
+            refreshEdgeRendering(modelRoot.children[0] ?? null);
+            return;
+          }
+          motionEdges.sync();
+          ringOcclusion.clear();
+          scheduleRings();
+          markRenderDirty();
+        };
         const deskGridButton = (icon: string, label: string, short: string, onClick: () => void) => {
           const button = document.createElement('button');
           button.type = 'button';
@@ -16504,6 +16541,7 @@ const title = 'Private 3D viewer';
         deskDoorNote.className = 'desk-preset-grid-note';
         deskDoorNote.setAttribute('aria-live', 'polite');
         const setDeskDoorPose = (mode: 'model' | 'closed' | 'open' | 'storage') => {
+          if (dDoorPoses?.doorKeys.some((k: string) => ringAnimating.has(k))) return;
           dDoorPoseMode = mode;
           dDoorTurns.clear();
           if (dDoorPoses) {
@@ -16512,7 +16550,7 @@ const title = 'Private 3D viewer';
             dDoorPoses.apply(mode);
             if (dFocusWasActive) deskDFocus.reapply();
             canvas.dataset.dDoorPoses = `${dDoorPoses.mode}:${dDoorPoses.doorKeys.join(',')}`;
-            refreshEdgeRendering(modelRoot.children[0] ?? null);
+            refreshPoseEdges(dFocusWasActive);
           }
           dDoorPoseChanged();
         };
@@ -16523,6 +16561,7 @@ const title = 'Private 3D viewer';
         }
         const deskGridCabinetButtons = new Map<string, HTMLButtonElement>();
         const setDeskCabinets = (mode: 'closed' | 'open') => {
+          if (dCabinets?.doorKeys.some((k: string) => ringAnimating.has(k))) return;
           dCabinetMode = mode;
           dCabinetTurns.clear();
           if (dCabinets) {
@@ -16531,7 +16570,7 @@ const title = 'Private 3D viewer';
             dCabinets.apply(mode === 'open' ? 'open' : 'model');
             if (dFocusWasActive) deskDFocus.reapply();
             canvas.dataset.dCabinets = `${dCabinetMode}:${dCabinets.doorCount}`;
-            refreshEdgeRendering(modelRoot.children[0] ?? null);
+            refreshPoseEdges(dFocusWasActive);
           }
           dDoorPoseChanged();
         };
@@ -16558,7 +16597,7 @@ const title = 'Private 3D viewer';
             dBalconyGlass.apply(mode);
             if (dFocusWasActive) deskDFocus.reapply();
             canvas.dataset.dBalconyGlass = `${dBalconyGlass.mode}:${dBalconyGlass.paneCount}`;
-            refreshEdgeRendering(modelRoot.children[0] ?? null);
+            refreshPoseEdges(dFocusWasActive);
           }
           dDoorPoseChanged();
         };
@@ -16969,6 +17008,34 @@ const title = 'Private 3D viewer';
       const ringOcclusion = new Map<string, { key: string; occluded: boolean }>();
       const ringRay = new THREE.Raycaster();
       const ringAnimating = new Set<string>();
+      let motionEpoch = 0;
+      const motionTargets = new Map<string, number>();
+      resetRingMotion = () => {
+        motionEpoch++;
+        ringAnimating.clear();
+        motionTargets.clear();
+        hideRings();
+      };
+      movingOwners = root => {
+        if (!root || !dInteractions || root !== dInteractions.root || layersLoadedSha !== C80_R190J_SOURCE.glbSha256) return [];
+        const owners: any[] = [];
+        for (const p of [dDoorPoses, dCabinets]) {
+          for (const key of p?.doorKeys ?? []) owners.push(...(p?.door(key)?.objects ?? []));
+        }
+        for (const key of dInteractions.keys) owners.push(...dInteractions.part(key).objects);
+        if (dBalconyGlass) owners.push(...dBalconyGlass.objects);
+        return owners;
+      };
+      const paintMove = () => {
+        if (splitOverlay) motionEdges.sync();
+        markRenderDirty(100);
+        scheduleRings();
+      };
+      const finishMove = () => {
+        ringOcclusion.clear();
+        if (!splitOverlay && edgeMode !== 'none') refreshEdgeRendering(modelRoot.children[0] ?? null);
+        scheduleRings();
+      };
       const leafWorldBox = (object: THREE.Object3D) => { object.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(object); };
       // Handle point of a turning leaf: 90 % of the way from the hinge axis to the far edge, 1.0 m above its foot.
       const leafHandlePoint = (root: THREE.Object3D, axis: number[], leaf: THREE.Object3D) => {
@@ -17024,16 +17091,23 @@ const title = 'Private 3D viewer';
                   if (Math.abs(otherFrom - closed) >= 1) moves.push([otherKey, other, otherFrom, closed]);
                 }
               }
-              const start = performance.now();
-              for (const [k] of moves) ringAnimating.add(k);
+              if (moves.some(([k]) => ringAnimating.has(k))) return;
+              const epoch = motionEpoch;
+              let start: number | undefined;
+              for (const [k, , , end] of moves) { ringAnimating.add(k); turns.set(k, end); }
               const step = (now: number) => {
+                if (epoch !== motionEpoch || p !== presentation()) return;
+                start ??= now;
                 const t = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
-                for (const [k, , a, b] of moves) presentation()?.turnDoor(k, dDoorHandleTurn(a, b, t));
-                scheduleRings();
+                for (const [k, , a, b] of moves) {
+                  const angle = dDoorHandleTurn(a,b,t);
+                  p.turnDoor(k,angle);
+                }
+                paintMove();
                 if (t < 1) { requestAnimationFrame(step); return; }
                 for (const [k, , , b] of moves) { turns.set(k, b); ringAnimating.delete(k); }
                 canvas.dataset.interactionRingLast = `${kind}:${key}:${opening ? 'open' : 'closed'}`;
-                refreshEdgeRendering(modelRoot.children[0] ?? null);
+                finishMove();
               };
               requestAnimationFrame(step);
             },
@@ -17055,18 +17129,23 @@ const title = 'Private 3D viewer';
             act: () => {
               if (!dInteractions || ringAnimating.has(key)) return;
               const from = dInteractionState.get(key) ?? 0, to = from > 0.5 ? 0 : 1;
-              const start = performance.now();
+              const epoch = motionEpoch;
+              let start: number | undefined;
               ringAnimating.add(key);
+              motionTargets.set(key, to);
               const step = (now: number) => {
+                if (epoch !== motionEpoch) return;
+                start ??= now;
                 const u = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
                 const t = from + (to - from) * u;
                 dInteractionState.set(key, t);
                 dInteractions?.set(key, dInteractionEase(t));
-                scheduleRings();
+                paintMove();
                 if (u < 1) { requestAnimationFrame(step); return; }
                 ringAnimating.delete(key);
+                motionTargets.delete(key);
                 canvas.dataset.interactionRingLast = `part:${key}:${to ? 'open' : 'closed'}`;
-                refreshEdgeRendering(modelRoot.children[0] ?? null);
+                finishMove();
               };
               requestAnimationFrame(step);
             },
@@ -17148,6 +17227,20 @@ const title = 'Private 3D viewer';
         if (ringMoving || qaNoRings) return;
         const rect = canvas.getBoundingClientRect();
         const viewport = canvas.parentElement!.getBoundingClientRect();
+        // While a leaf moves only its own anchor changes. Recheck all
+        // occlusions once at rest, including objects revealed by the move.
+        if (ringAnimating.size) {
+          for (const ring of interactionRings()) {
+            if (!ringAnimating.has(ring.key.split(':')[1])) continue;
+            const button = ringButtons.get(ring.key);
+            const point = ring.point();
+            if (!button || button.hidden || !point) continue;
+            const p = point.project(camera);
+            button.style.left = `${rect.left - viewport.left + (p.x + 1) / 2 * rect.width}px`;
+            button.style.top = `${rect.top - viewport.top + (1 - p.y) / 2 * rect.height}px`;
+          }
+          return;
+        }
         const shown = new Set<string>();
         if (activeCamera === camera && !activePlanFloor) {
           for (const ring of interactionRings()) {
@@ -17194,6 +17287,7 @@ const title = 'Private 3D viewer';
           if (!dInteractionEffects.size) return;
           const dt = Math.min(0.1, (now - effectLast) / 1000); effectLast = now;
           for (const fx of dInteractionEffects.values()) fx.update(dt);
+          markRenderDirty(100);
           effectFrame = requestAnimationFrame(tick);
         };
         effectFrame = requestAnimationFrame(tick);
@@ -17280,6 +17374,8 @@ const title = 'Private 3D viewer';
               groups: scene.children.filter(o => o.name.startsWith('D_INTERACTION_EFFECT_')).map(o => ({
                 key: o.name.slice('D_INTERACTION_EFFECT_'.length), visible: o.visible,
                 lights: o.children.filter((c: any) => c.isSpotLight && c.visible && c.intensity > 0).length,
+                streams: o.children.filter((c: any) => c.isLineSegments && c.visible).map((c: any) =>
+                  [c.geometry.attributes.position.count, c.geometry.attributes.position.version]),
                 points: o.children.filter((c: any) => c.isPoints && c.visible).map((c: any) =>
                   [c.geometry.attributes.position.count, c.geometry.attributes.position.version])
               })) };
@@ -17306,9 +17402,16 @@ const title = 'Private 3D viewer';
 
       canvas.addEventListener('pointerdown', (event) => {
         if (canvas.dataset.interactionMode === 'point-measure') clearPointMeasurePreview();
-        pointerDown = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+        pointerDown = event.isPrimary === false ? null : { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       });
 
+      // A drag returning to its origin is still a drag. A second touch
+      // cancels picking for the whole gesture.
+      canvas.addEventListener('pointermove', (event) => {
+        if (pointerDown?.pointerId === event.pointerId &&
+            Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > pickDragThresholdPx)
+          pointerDown = null;
+      });
       canvas.addEventListener('pointerup', (event) => {
         if (!pointerDown || pointerDown.pointerId !== event.pointerId) return;
 

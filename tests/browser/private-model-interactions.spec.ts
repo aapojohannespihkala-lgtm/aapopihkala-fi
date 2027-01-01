@@ -13,7 +13,7 @@ declare global {
       fx(): {
         active: string[];
         ticking: boolean;
-        groups: { key: string; visible: boolean; lights: number; points: number[][] }[];
+        groups: { key: string; visible: boolean; lights: number; streams: number[][]; points: number[][] }[];
       };
     };
     __trace: Trace;
@@ -511,8 +511,27 @@ for (const k of [...D, ...K, ...P])
     if (k.startsWith('part:varasto-')) expect(base.length).toBe(2);
     if (k.startsWith('part:pa1-')) expect.soft(base.map((x) => x.n)).toEqual([12, k.endsWith('yla') ? 120 : 48]);
 
+    const build = (await data(p)).edgeBuildMs;
     await toggle(p, k, true);
     match(await pose(p, k), base, motion[k], k);
+    if (J) {
+      expect(Number((await data(p)).motionEdgeSegments)).toBeGreaterThan(0);
+      expect((await data(p)).edgeBuildMs, 'no static rebuild').toBe(build);
+    }
+    if (J && k === 'part:uuni') {
+      const rect = (await p.locator(C).boundingBox())!;
+      const x = rect.x + rect.width * .55, y = rect.y + rect.height * .6;
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(x + 75, y, {steps: 3});
+      await p.mouse.move(x, y, {steps: 3});
+      await p.mouse.up();
+      await settle(p);
+      match(await pose(p,k),base,motion[k],'orbit preserves oven door');
+      await p.mouse.click(x,y);
+      await settle(p);
+      match(await pose(p,k),base,motion[k],'selection preserves oven door');
+    }
     await toggle(p, k, false);
     match(await pose(p, k), base, null, k);
   });
@@ -633,15 +652,18 @@ for (const k of F)
       expect((await data(p)).interactionRingLast).toBe(k + ':on');
       if (name === 'savo-valo') expect(a.groups[0].lights).toBe(1);
       else {
-        const [count, v] = a.groups[0].points[0];
-        expect(count).toBe(name === 'ilp' ? 135 : 90);
+        const channel = name === 'ilp' ? 'streams' : 'points';
+        if (name === 'ilp') expect(a.groups[0].points).toEqual([]);
+        const [count, v] = a.groups[0][channel][0];
+        expect(count).toBe(name === 'ilp' ? 900 : 90);
         await frames(p, 5);
-        expect((await fx(p)).groups[0].points[0][1]).toBeGreaterThan(v);
+        expect((await fx(p)).groups[0][channel][0][1]).toBeGreaterThan(v);
       }
       expect.soft(await pixelDelta(p, base), 'visible effect').toBeGreaterThan(8);
       await ring(p, k).click();
       await p.mouse.move(2, 2);
       await frames(p, 12);
+      if (name === 'ilp') await expect.poll(async () => (await fx(p)).ticking).toBe(false);
       expect((await data(p)).interactionRingLast).toBe(k + ':off');
       expect(await fx(p)).toEqual({ active: [], groups: [], ticking: false });
       expect.soft(await pixelDelta(p, base), 'residual pixels').toBeLessThanOrEqual(10);

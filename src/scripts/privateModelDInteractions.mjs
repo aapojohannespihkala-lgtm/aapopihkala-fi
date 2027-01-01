@@ -219,7 +219,7 @@ export function createDInteractionPresentation(THREE, resolved) {
   const set = (key, t) => {
     const part = moving.get(key); const root = resolved?.root;
     if (!part || !root) return false;
-    root.updateWorldMatrix(true, true);
+    for (const object of part.objects) object.parent?.updateWorldMatrix(true, false);
     const local = new THREE.Matrix4().fromArray(dInteractionLocalMatrix(part.spec, t));
     const world = root.matrixWorld.clone().multiply(local).multiply(root.matrixWorld.clone().invert());
     for (const object of part.objects) { remember(object); restore(object); }
@@ -318,22 +318,35 @@ export function createDInteractionEffect(THREE, fx, toWorld, reach) {
       const o = toWorld(start), dir = toWorld(end).sub(o).normalize();
       streams.push({ o, dir, length: Math.max(0.1, reach(o, dir, fx.lengthMm / 1000)) });
     }
-    const per = 9, n = streams.length * per, positions = new Float32Array(n * 3), life = [];
-    for (let k = 0; k < n; k++) life[k] = Math.random();
-    const geometry = keep(new THREE.BufferGeometry()); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const material = keep(new THREE.PointsMaterial({ color: 0x7fb8e6, size: 0.016, transparent: true, opacity: 0.8, depthWrite: false }));
-    group.add(new THREE.Points(geometry, material));
-    update = (dt) => {
-      for (let k = 0; k < n; k++) {
-        const s = streams[Math.floor(k / per)];
-        life[k] += dt * 1.3 / s.length; if (life[k] > 1) life[k] -= 1;
-        // Fade: the last fifth thins out by dropping particles beyond a per-particle threshold.
-        const cut = 0.8 + (k % per) / per * 0.2;
-        const d = life[k] > cut ? 1e6 : life[k] * s.length;
-        const p = s.o.clone().addScaledVector(s.dir, d);
-        positions.set([p.x, p.y, p.z], k * 3);
+    // Continuous tapered streamlines, fading into the room. One buffer,
+    // no per-frame vector allocation or particles sent to infinity.
+    const steps = 30, count = streams.length * steps * 2;
+    const geometry = keep(new THREE.BufferGeometry());
+    const pos = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+    const color = new THREE.BufferAttribute(new Float32Array(count * 4), 4);
+    geometry.setAttribute('position', pos);
+    geometry.setAttribute('color', color);
+    const material = keep(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    const lines = new THREE.LineSegments(geometry, material);
+    lines.frustumCulled = false;
+    group.add(lines);
+    const up = unit([0,0,0], [0,0,1000]);
+    const v = new THREE.Vector3();
+    let time = 0;
+    update = dt => {
+      time += dt;
+      let i = 0;
+      for (const [k, stream] of streams.entries()) {
+        for (let j = 0; j < steps; j++) for (let side = 0; side < 2; side++) {
+          const u = (j+side)/steps;
+          const phase = 7 * (stream.length * u - time * .85) + k * .23;
+          v.copy(stream.o).addScaledVector(stream.dir, u * stream.length)
+            .addScaledVector(up, stream.length * u * (1-u) * (.025 * Math.sin(phase) - .08));
+          pos.setXYZ(i, v.x,v.y,v.z);
+          color.setXYZW(i++, .23,.58,.94, (1-u*u) * (.44 + .23*Math.cos(phase)));
+        }
       }
-      geometry.attributes.position.needsUpdate = true;
+      pos.needsUpdate = color.needsUpdate = true;
     };
     update(0);
   }
