@@ -48,6 +48,9 @@ test('only signed exact owner can read Index or archive and guest is silently re
     const valid=await handleOwnerIndexRequest(new Request(origin+'/index/',{headers:cookie(good)}),env);
     expect(valid.status).toBe(200);expect(await valid.text()).toContain('data-icon="rosa"');
     expect(valid.headers.get('X-Robots-Tag')).toContain('noindex');expect(valid.headers.get('Referrer-Policy')).toBe('no-referrer');
+    const csp=valid.headers.get('Content-Security-Policy')!;
+    expect(csp.match(/'sha256-[A-Za-z0-9+/=]+'/g)).toHaveLength(2);
+    expect(csp.match(/script-src[^;]+/)?.[0]).not.toContain('unsafe-inline');
     const passive=await handleOwnerIndexRequest(new Request(origin+'/index/',{headers:{Cookie:'CF_Authorization='+good}}),env);
     expect(passive.status).toBe(200);
     const archive=await handleOwnerIndexRequest(new Request(origin+'/index/archive/?lang=en',{headers:cookie(good)}),env);
@@ -112,4 +115,54 @@ test('eight approved main icons and geometry fit one view on desktop and phone',
   }
   for(const path of ['/index','/index/','/index/index.html','/index/archive/','/index/archive-build-data.json',OWNER_INDEX_LOGIN])expect(isOwnerIndexPath(path)).toBe(true);
   for(const path of ['/','/index.html','/current/widget/','/current/movies/manage/','/private-model/'])expect(isOwnerIndexPath(path)).toBe(false);
+});
+
+
+test('Index and Archive reuse the actual homepage chrome in both modes and keep the chosen theme across navigation', async({page})=>{
+  // Exercise the real Worker HTML and its strict CSP at the same origin as the
+  // public Astro homepage. Only authentication is substituted by this fixture.
+  await page.route('**/index/**', async route=>{
+    const url=new URL(route.request().url());
+    const response=await handleOwnerIndexRequest(new Request(origin+url.pathname+url.search,{headers:{Cookie:OWNER_INDEX_COOKIE+'=test.header.signature'}}),env,async()=>true);
+    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers.entries()),body:await response.text()});
+  });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const toggle=page.locator('.night-mode-toggle');
+  const getChrome=()=>page.evaluate(()=>{
+    const css=(selector:string)=>getComputedStyle(document.querySelector(selector)!);
+    const header=css('.topbar');
+    const nav=css('.topbar-inner');
+    return {page:css('body').backgroundColor,ink:css('body').color,bar:header.backgroundColor,
+      border:header.borderBottomColor,height:nav.height,padding:nav.paddingLeft,
+      logoSize:css('.topbar-name').fontSize,logoColor:css('.topbar-name').color,
+      logoFont:css('.topbar-name').fontFamily,languageColor:css('.language-switch').color,
+      iconColor:css('.linkedin-link').color,gap:css('.topbar-actions').gap,
+      iconWidth:css('.linkedin-icon').width,toggleWidth:css('.night-mode-toggle').width};
+  });
+  for(const [width,height] of [[1363,936],[390,844]]){
+    await page.setViewportSize({width,height});
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await expect(toggle).toBeVisible();
+    if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed','true');
+    const night=await getChrome();
+    expect(night.page).toBe('rgb(32, 42, 52)');
+    await page.locator('.topbar-name').click();
+    await expect(page.locator('.destination')).toHaveCount(8);
+    await expect(toggle).toHaveAttribute('aria-pressed','true');
+    await expect.poll(getChrome).toEqual(night);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('html')).not.toHaveClass(/site-night-mode/);
+    const day=await getChrome();
+    expect(day.page).toBe('rgb(255, 255, 255)');
+    await page.getByRole('link',{name:'Archive',exact:true}).click();
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await expect.poll(getChrome).toEqual(day);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await page.locator('.topbar-name').click();
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await expect.poll(getChrome).toEqual(day);
+  }
 });

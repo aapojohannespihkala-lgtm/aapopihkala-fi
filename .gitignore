@@ -8,3 +8,5 @@ __pycache__/
 
 # Private archive content is generated from the canonical collection at build time.
 worker/ownerIndexArchive.generated.mjs
+# Shared public site chrome compiled for the private Worker at build time.
+worker/ownerIndexChrome.generated.mjs

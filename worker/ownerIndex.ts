@@ -1,6 +1,6 @@
 import { verifyMoviesOwner, type MoviesEnv } from './movies';
 import { OWNER_INDEX_LOGIN, ownerIndexTokens, verifiedOwnerIndexCookie, isOwnerIndexHost } from './ownerIndexSession';
-import { renderOwnerArchive, renderOwnerIndex, type OwnerArchiveEntry } from './ownerIndexPage';
+import { renderOwnerArchive, renderOwnerIndex, ownerIndexScriptSources, type OwnerArchiveEntry } from './ownerIndexPage';
 import archive from './ownerIndexArchive.generated.mjs';
 import type { SiteLanguage } from '../src/config/site';
 
@@ -10,7 +10,7 @@ const headers: Record<string,string> = {
   'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'no-referrer',
-  'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src " + ownerIndexScriptSources + "; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
 };
 const indexRoot = '/index';
 const archivePath = '/index/archive';
