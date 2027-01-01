@@ -36,6 +36,7 @@ test('mobile Music UI imports, saves vinyl ownership across reload, and confirms
  await page.goto(base+'/');await expect(page.getByText('All caught up').first()).toBeVisible();
  await page.locator('#review-toggle').click();await page.locator('#import-file').setInputFiles({name:'albums.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({albums:[{...album,group:'discovery'},{...album,id:'album-b',title:'Second album'}]}))});
  await expect(page.getByRole('heading',{name:album.title,exact:true})).toBeVisible();
+ await expect(page.locator('#review-info')).toBeHidden();
  await page.getByRole('button',{name:'Add Test album to Vinyl Wishlist'}).click();await expect(page.getByRole('button',{name:'Remove Test album from Vinyl Wishlist'})).toBeVisible();
  await page.getByRole('button',{name:'Wishlist',exact:true}).click();await page.getByRole('button',{name:'Mark Test album as owned on vinyl'}).click();await expect(page.getByText('Moved to Vinyl collection')).toBeVisible();
  await page.getByRole('button',{name:'Vinyl',exact:true}).click();await expect(page.getByRole('heading',{name:album.title,exact:true})).toBeVisible();
