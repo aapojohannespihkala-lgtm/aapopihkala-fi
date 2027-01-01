@@ -1,4 +1,5 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
+import { verifiedOwnerIndexCookie } from './ownerIndexSession';
 import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,type Catalog,type Movie} from '../src/features/movies/catalog';
 
 import {initialGizmo,cleanGizmo,mergeGizmo,changeGizmo,type GizmoCatalog,type GizmoMovie} from '../src/features/movies/gizmo';
@@ -213,6 +214,9 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     if(request.method!=='GET'&&request.method!=='HEAD')return reply({error:'Method not allowed'},405);
     const asset=await env.ASSETS.fetch(request);
     const h=new Headers(asset.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);
+    // The owner check above succeeded; silently recognize this existing session at the Index.
+    // No change to library routes, data, guest Gizmo, or Access policy.
+    if(asset.ok){const cookie=verifiedOwnerIndexCookie(request);if(cookie)h.append('Set-Cookie',cookie);}
     return new Response(asset.body,{status:asset.status,headers:h});
   }
   const posterLookupEnabled=!!env.MOVIES_TMDB_READ_TOKEN?.trim();

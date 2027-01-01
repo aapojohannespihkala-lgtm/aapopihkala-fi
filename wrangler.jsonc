@@ -4,7 +4,9 @@
   "compatibility_date": "2026-09-06",
   "keep_vars": true,
   "secrets": {
-    "required": ["DIGITRANSIT_API_KEY"]
+    "required": [
+      "DIGITRANSIT_API_KEY"
+    ]
   },
   "assets": {
     "directory": "./dist",
@@ -25,7 +27,9 @@
       "/current/movies/gizmo",
       "/current/movies/gizmo/*",
       "/private-model",
-      "/private-model/*"
+      "/private-model/*",
+      "/index",
+      "/index/*"
     ]
   },
   "r2_buckets": [
