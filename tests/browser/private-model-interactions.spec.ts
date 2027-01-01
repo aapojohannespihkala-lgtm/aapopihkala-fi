@@ -27,16 +27,19 @@ const PRODUCTION = process.env.YLIS_PRODUCTION === '1' && new URL(url).hostname 
 const accessId = process.env.CF_ACCESS_VIEWER_PROBE_CLIENT_ID, accessSecret = process.env.CF_ACCESS_VIEWER_PROBE_CLIENT_SECRET;
 if (PRODUCTION && !(accessId && accessSecret)) throw Error('Production run needs the read-only Access probe credentials');
 if (!PRODUCTION && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) throw Error('Local test only');
-const I = process.env.YLIS_MODEL === 'R190i';
+const J = process.env.YLIS_MODEL === 'R190j';
+const I = J || process.env.YLIS_MODEL === 'R190i';
 const H = I || process.env.YLIS_MODEL === 'R190h';
 const G = H || process.env.YLIS_MODEL === 'R190g';
-const sha = I
-  ? '310b2442f3d1e5d6da654cc09df111765116676c96a1d3f276d31426641d01b6'
-  : H
-    ? '719c1f92a3ebca3cbf9d6d1866976604b2961922da3746252fc331feebfc7086'
-    : G
-      ? 'b7d591b69ff1b6f69bda8327417c422eab4ca398af3321eb6319dbe6e29d4614'
-      : '308819ed791aef3304a96a8c7054deab91ef77b3c7df7a4667637bc8cbdf1a2d';
+const sha = J
+  ? 'f98013f423df72c566e21cd8c058fec8468d8cf70d79e38fb6d7668cf82bd714'
+  : I
+    ? '310b2442f3d1e5d6da654cc09df111765116676c96a1d3f276d31426641d01b6'
+    : H
+      ? '719c1f92a3ebca3cbf9d6d1866976604b2961922da3746252fc331feebfc7086'
+      : G
+        ? 'b7d591b69ff1b6f69bda8327417c422eab4ca398af3321eb6319dbe6e29d4614'
+        : '308819ed791aef3304a96a8c7054deab91ef77b3c7df7a4667637bc8cbdf1a2d';
 const C = '#private-model-canvas',
   R = 'button.interaction-ring[data-ring]';
 const cams: Record<string, [number[], number[], number[]]> = {
