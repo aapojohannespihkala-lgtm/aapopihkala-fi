@@ -137,7 +137,7 @@ test('Index and Archive reuse the actual homepage chrome in both modes and keep 
       logoSize:css('.topbar-name').fontSize,logoColor:css('.topbar-name').color,
       logoFont:css('.topbar-name').fontFamily,languageColor:css('.language-switch').color,
       iconColor:css('.linkedin-link').color,gap:css('.topbar-actions').gap,
-      iconWidth:css('.linkedin-icon').width,toggleWidth:css('.night-mode-toggle').width};
+      iconWidth:css('.linkedin-icon').width,linkedinPath:document.querySelector('.linkedin-icon path')?.getAttribute('d'),toggleWidth:css('.night-mode-toggle').width};
   });
   for(const [width,height] of [[1363,936],[390,844]]){
     await page.setViewportSize({width,height});

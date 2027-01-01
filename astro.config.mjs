@@ -18,6 +18,7 @@ async function writeOwnerIndexChrome() {
   ]);
   const headerCss = onlyBlock(header, /<style>([\s\S]*?)<\/style>/g, 'header style')
     .replace(/:global\(([^()]*)\)/g, '$1');
+  const linkedinSvg = onlyBlock(header, /(<svg\b[\s\S]*?<\/svg>)/g, 'LinkedIn SVG');
   const nightCss = onlyBlock(theme, /<style is:global>([\s\S]*?)<\/style>/g, 'night-mode style');
   const toggleMarkup = onlyBlock(theme, /(<button\b[\s\S]*?<\/button>)/g, 'night-mode toggle');
   const toggleScript = onlyBlock(theme, /<script is:inline>([\s\S]*?)<\/script>/g, 'night-mode script');
@@ -27,7 +28,7 @@ async function writeOwnerIndexChrome() {
     throw new Error('Unsafe raw-text delimiter in shared site chrome');
   }
   const scriptHashes = [bootScript, toggleScript].map(script => `sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}`);
-  await writeFile(new URL('./worker/ownerIndexChrome.generated.mjs', import.meta.url), 'export default ' + JSON.stringify({ css, toggleMarkup, bootScript, toggleScript, scriptHashes }) + ';\n');
+  await writeFile(new URL('./worker/ownerIndexChrome.generated.mjs', import.meta.url), 'export default ' + JSON.stringify({ css, linkedinSvg, toggleMarkup, bootScript, toggleScript, scriptHashes }) + ';\n');
 }
 
 const noindexRoutePrefixes = ['/current/', '/current2/', '/lab/', '/private-model/', '/index/'];
