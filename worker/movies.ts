@@ -1,6 +1,6 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
 import { verifiedOwnerIndexCookie } from './ownerIndexSession';
-import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,type Catalog,type Movie} from '../src/features/movies/catalog';
+import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,isMovieLibraryEntry,movieCatalogView,type Catalog,type Movie} from '../src/features/movies/catalog';
 
 import {initialGizmo,cleanGizmo,mergeGizmo,changeGizmo,type GizmoCatalog,type GizmoMovie} from '../src/features/movies/gizmo';
 
@@ -225,7 +225,7 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
   try{
     if(request.method==='GET'){
       const {catalog,revision}=await readCatalog(bucket,isPublic);
-      return isPublic?reply({movies:publicShortlist(catalog)}):reply({catalog,revision,posterLookupEnabled});
+      return isPublic?reply({movies:publicShortlist(catalog)}):reply({catalog:movieCatalogView(catalog),revision,posterLookupEnabled});
     }
     if(isPublic||request.method!=='POST')return reply({error:'Method not allowed'},405);
     // Browser sends Origin on same-origin POST; never accept cross-site or originless writes.
@@ -257,17 +257,17 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     }else if(body.action==='poster'&&typeof body.id==='string'){
       const poster=cleanPoster(body.poster);
       const movie=current.catalog.movies.find(m=>m.id===body.id);
-      if(movie&&poster)next={version:1,movies:current.catalog.movies.map(m=>m.id===body.id?{...m,poster}:m)};
+      if(movie&&isMovieLibraryEntry(movie)&&poster)next={version:1,movies:current.catalog.movies.map(m=>m.id===body.id?{...m,poster}:m)};
     }else if(body.action==='lookup-posters'){
       const token=env.MOVIES_TMDB_READ_TOKEN?.trim();
       if(!token)return reply({error:'TMDB poster lookup is not configured'},503);
       const ids=body.ids;
       if(!Array.isArray(ids)||ids.length===0||ids.length>POSTER_BATCH||ids.some(id=>typeof id!=='string'||!/^tt\d{7,12}$/.test(id)))return reply({error:'Invalid poster batch'},400);
       const requested=new Set(ids as string[]);
-      // Every ID must belong to the authenticated catalog. No general-purpose API proxy.
-      if([...requested].some(id=>!current.catalog.movies.some(m=>m.id===id)))return reply({error:'Unknown movie ID'},400);
+      // Every ID must belong to the visible authenticated movie catalog. No general-purpose API proxy.
+      if([...requested].some(id=>!current.catalog.movies.some(m=>m.id===id&&isMovieLibraryEntry(m))))return reply({error:'Unknown movie ID'},400);
       const candidates=current.catalog.movies.filter(m=>requested.has(m.id)&&needsPosterLookup(m));
-      if(!candidates.length)return reply({catalog:current.catalog,revision:current.revision,posterLookupEnabled,posterLookup:{checked:0,found:0,notFound:0,retry:0}});
+      if(!candidates.length)return reply({catalog:movieCatalogView(current.catalog),revision:current.revision,posterLookupEnabled,posterLookup:{checked:0,found:0,notFound:0,retry:0}});
       const results=await Promise.all(candidates.map(m=>lookupPoster(m,token,fetcher)));
       const successful=results.filter(r=>!r.retry),found=successful.filter(r=>!!r.poster).length;
       posterLookup={checked:successful.length,found,notFound:successful.length-found,retry:results.length-successful.length};
@@ -279,12 +279,13 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
       })};
     }
     if(!next)return reply({error:'Invalid update'},400);
+    if(next===current.catalog)return reply({catalog:movieCatalogView(current.catalog),revision:current.revision,posterLookupEnabled});
     const serialized=JSON.stringify(next);
     if(new TextEncoder().encode(serialized).byteLength>MAX_BYTES)return reply({error:'Library size limit reached'},413);
     const onlyIf=new Headers(current.revision?{'If-Match':current.revision}:{'If-None-Match':'*'});
     const saved=await bucket.put(KEY,serialized,{onlyIf,httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
     if(saved===null)return reply({error:'The library changed. Refresh and retry.'},409);
     const committed=await readCatalog(bucket);
-    return reply({catalog:committed.catalog,revision:committed.revision,posterLookupEnabled,...(posterLookup?{posterLookup}:{})});
+    return reply({catalog:movieCatalogView(committed.catalog),revision:committed.revision,posterLookupEnabled,...(posterLookup?{posterLookup}:{})});
   }catch{return reply({error:'Movie storage is unavailable'},503);}
 }

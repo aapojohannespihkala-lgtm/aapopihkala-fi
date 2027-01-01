@@ -54,6 +54,12 @@ Keep the browser/Worker boundary explicit. Use same-origin Worker routes when di
 
 For external sources, preserve bounded failure handling and source contracts. When parsing upstream HTML or feeds, prefer regression fixtures or contract checks when practical.
 
+## Movies library
+
+Use `src/features/movies/catalog.ts`, `src/features/movies/browser.ts`, `worker/movies.ts` and relevant tests for catalogue changes.
+
+The owner's Movies views and shared shortlist exclude TV series, miniseries and episodes, including future IMDb/JSON imports. Feature-length TV movies and other non-series types keep their existing behavior. Existing series records may remain privately archived with their earlier decisions, but are not returned in the active catalogue. Never delete or edit the owner's IMDb source list just to implement a Movies display rule.
+
 ## Articles and editorial content
 
 Start with:
