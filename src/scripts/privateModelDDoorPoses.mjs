@@ -194,7 +194,8 @@ export function createDDoorPosePresentation(resolved, modes = D_DOOR_POSE_MODES)
   const turnDoor = (key, delta) => {
     const door = resolved?.doors.find(item => item.spec.key === key);
     if (!door) return false;
-    resolved.root.updateWorldMatrix(true, true);
+    // A single hinge needs only its ancestor chain, never every sibling.
+    for (const object of door.objects) object.parent?.updateWorldMatrix(true, false);
     for (const object of door.objects) remember(object);
     for (const object of door.objects) restoreObject(object);
     if (delta) {
