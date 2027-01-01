@@ -1,7 +1,7 @@
 import { verifyMoviesOwner, type MoviesEnv } from './movies';
 import { OWNER_INDEX_LOGIN, ownerIndexTokens, verifiedOwnerIndexCookie, isOwnerIndexHost } from './ownerIndexSession';
 import { renderOwnerArchive, renderOwnerIndex, type OwnerArchiveEntry } from './ownerIndexPage';
-import archive from './ownerIndexArchive.generated.json';
+import archive from './ownerIndexArchive.generated.mjs';
 import type { SiteLanguage } from '../src/config/site';
 
 const headers: Record<string,string> = {

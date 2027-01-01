@@ -40,7 +40,7 @@ export default defineConfig({
           const parsed = JSON.parse(data.toString('utf8'));
           if (!Array.isArray(parsed)) throw new Error('Owner archive build data is invalid');
           await unlink(intermediate);
-          await writeFile(new URL('./worker/ownerIndexArchive.generated.json', import.meta.url), data);
+          await writeFile(new URL('./worker/ownerIndexArchive.generated.mjs', import.meta.url), 'export default ' + JSON.stringify(parsed) + ';\n');
         },
       },
     },

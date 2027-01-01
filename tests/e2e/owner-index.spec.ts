@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import archiveData from '../../worker/ownerIndexArchive.generated.mjs';
 import { handleOwnerIndexRequest, isOwnerIndexPath } from '../../worker/ownerIndex';
 import { OWNER_INDEX_COOKIE, OWNER_INDEX_LOGIN, ownerIndexTokens } from '../../worker/ownerIndexSession';
 import { handleMoviesRequest, type MoviesEnv } from '../../worker/movies';
@@ -85,8 +86,8 @@ test('public homepage has only the approved aapo entry; archive data is never a 
   await page.goto('/about/',{waitUntil:'domcontentloaded'});
   await expect(page.locator('.topbar-name')).toHaveAttribute('href','/');
   expect(existsSync(new URL('../../dist/index/archive-build-data.json',import.meta.url))).toBe(false);
-  const exported=JSON.parse(readFileSync(new URL('../../worker/ownerIndexArchive.generated.json',import.meta.url),'utf8'));
-  expect(Array.isArray(exported)).toBe(true);expect(exported.length).toBeGreaterThan(0);
+  expect(existsSync(new URL('../../worker/ownerIndexArchive.generated.mjs',import.meta.url))).toBe(true);
+  expect(Array.isArray(archiveData)).toBe(true);expect((archiveData as unknown[]).length).toBeGreaterThan(0);
   const raw=await request.get('/index/archive-build-data.json');expect(raw.status()).toBe(404);
   const sitemapIndex=await request.get('/sitemap-index.xml');
   for(const [,location] of (await sitemapIndex.text()).matchAll(/<loc>([^<]+)<\/loc>/g)){

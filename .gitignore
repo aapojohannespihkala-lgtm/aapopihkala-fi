@@ -7,4 +7,4 @@ __pycache__/
 *.pyc
 
 # Private archive content is generated from the canonical collection at build time.
-worker/ownerIndexArchive.generated.json
+worker/ownerIndexArchive.generated.mjs
