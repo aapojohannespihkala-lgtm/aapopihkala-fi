@@ -591,4 +591,23 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .gizmo-watched{grid-column:2;}
     .cinema[data-owner-layout=stable] #movie-grid .gizmo-footer .gizmo-remove{grid-column:1;}
   }
+
+  /* 280 ms recommendation-page slide, clipped to each row. The original
+     poster geometry, view header, arrow positions and all controls stay fixed. */
+  .cinema[data-owner-layout=stable] #movie-grid{position:relative;}
+  .cinema[data-owner-layout=stable] #movie-grid>.recommendation-motion-overlay{
+    position:absolute!important;display:block!important;z-index:3;overflow:hidden;
+    pointer-events:none;margin:0;padding:0;list-style:none;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .recommendation-motion-track{
+    position:absolute;inset:0;display:block;margin:0;padding:0;list-style:none;will-change:transform;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid .recommendation-motion-track>li{
+    position:absolute!important;list-style:none;margin:0;
+  }
+  .cinema[data-owner-layout=stable] #movie-grid>[data-recommendation-motion-hidden]>.film,
+  .cinema[data-owner-layout=stable] #movie-grid>[data-recommendation-motion-hidden]>.movie-bookmark,
+  .cinema[data-owner-layout=stable] #movie-grid>[data-recommendation-motion-hidden]>.gizmo-footer{
+    visibility:hidden;
+  }
 </style>
