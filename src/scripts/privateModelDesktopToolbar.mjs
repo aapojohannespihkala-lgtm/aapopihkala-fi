@@ -87,6 +87,7 @@
  * 30.12.2026: R189x 6f21732a (Astra kuvasovitus 2: D/C-tikkaiden johteet ja koukut X 6175/6625, Y -1800, R185); rollback R189w ede97b3c.
  * 30.12.2026: R189y efa17a35 (B/A D-referenssin mukaan: laudoitus 2708, tikkaat ja koukut D/C:n mukaan); rollback R189x 6f21732a.
  * 30.12.2026: R189z cb23eec5 (Astra etelajulkisivu: C/B/A kynnykset, 1F pikkuikkunat ja ovitaustat, koukkujen liitos); rollback R189y efa17a35.
+ * 1.1.2027: R190j f98013f4 (Astra 25, ylä-WC:n putkitilat ja itäseinän läpiviennit). Rollback R190i 310b2442.
  * 31.12.2026: R190i 310b2442 (Astra 24, sahkokeskuksen huoltoasento ja saarekkeen pistorasia); rollback R190h 719c1f92.
  * 31.12.2026: R190h 719c1f92 (Astra 23, KIV-lapiviennit ja parvekeovien lasitilat); rollback R190g b7d591b6.
  * 31.12.2026: R190g b7d591b6 (Astra 22, VH, johdot, ovet, tuuletusluukut ja ulkorasiat); rollback R190f 308819ed.
@@ -97,7 +98,7 @@
  * 30.12.2026: R190b e2ef075b (C/B/A 2F lasiovet D:n mukaan, nakyva lasi 680 x 1460, saranatuet ja reittien paat); rollback R190a ab9c722a.
  * 30.12.2026: R190a ab9c722a (Astra kuvat 16: makuuhuoneen ovi 825 ja saranat, varaston pistorasia, eteisen laitteet); rollback R189z cb23eec5.
  */
-export const DESKTOP_START_CANDIDATE_ID = 'c80-r190i-310b2442-astrakorjaus24-sc19058-sc19061-work-test';
+export const DESKTOP_START_CANDIDATE_ID = 'c80-r190j-f98013f4-astrakorjaus25-sc19062-sc19065-work-test';
 
 // The renderer can die during a large model load before the viewer's catch
 // block runs. A reload in that tab gets one recovery attempt with CURRENT.

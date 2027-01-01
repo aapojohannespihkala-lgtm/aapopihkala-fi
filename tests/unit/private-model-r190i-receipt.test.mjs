@@ -207,10 +207,9 @@ test('R190i appends two service variants and only replaces their roots in BOTH_S
   assert.equal(isC80R32HSceneSource(json, sha, 1543, role, floor), false);
 });
 
-test('R190i is the desktop default and the pinned camera source', async () => {
+test('R190i remains available for rollback after R190j', async () => {
   const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
-  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R190I_WORK_TEST_ID);
-  const viewer = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
-  assert.ok(viewer.includes('expectedSha256: C80_R190I_SOURCE.glbSha256'));
-  assert.ok(viewer.includes('requestedCameraLink.sha256 !== C80_R190I_SOURCE.glbSha256'));
+  const id = C80_R190I_WORK_TEST_ID;
+  assert.notEqual(DESKTOP_START_CANDIDATE_ID, id);
+  assert.equal(r31WorkTestReview({id, path: `/private-model/work-test/${id}.glb`}).source, C80_R190I_SOURCE);
 });

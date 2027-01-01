@@ -203,3 +203,11 @@ test('R190j replaces only the WC wall in each active root list and keeps both se
     assert.equal(isC80R32HSceneSource(json, sha, sceneIndex, role, floor), false);
   }
 });
+
+test('R190j is the desktop default and the pinned camera source', async () => {
+  const {DESKTOP_START_CANDIDATE_ID} = await import('../../src/scripts/privateModelDesktopToolbar.mjs');
+  assert.equal(DESKTOP_START_CANDIDATE_ID, C80_R190J_WORK_TEST_ID);
+  const viewer = readFileSync(new URL('../../src/pages/private-model/index.astro', import.meta.url), 'utf8');
+  assert.ok(viewer.includes('expectedSha256: C80_R190J_SOURCE.glbSha256'));
+  assert.ok(viewer.includes('requestedCameraLink.sha256 !== C80_R190J_SOURCE.glbSha256'));
+});
