@@ -13,29 +13,18 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      replay_pr:
-        description: 'Owner PR number after bot refresh (empty for normal dispatch)'
-        type: string
-        required: false
-      replay_sha:
-        description: 'Exact refreshed PR head commit SHA'
-        type: string
-        required: false
-      replay_round:
-        description: 'Bounded automatic refresh count (1 or 2)'
-        type: string
-        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-check-${{ inputs.replay_pr || github.event.pull_request.number || github.ref }}
+  group: build-check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    # Manual dispatch is only for full main validation, never a PR merge gate.
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     # Keep browser dependencies off the observed 26.04 font-mirror stall.
     runs-on: ubuntu-24.04
     env:
@@ -44,39 +33,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # Dispatch runs on the PR branch and carries its exact head SHA so the
-      # GitHub Actions check is attached to that commit, not an older green SHA.
-      - name: Verify trusted bot-refresh replay
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay_pr != '' }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPLAY_PR: ${{ inputs.replay_pr }}
-          REPLAY_SHA: ${{ inputs.replay_sha }}
-          REPLAY_ROUND: ${{ inputs.replay_round }}
-        run: |
-          set -euo pipefail
-          [[ "$REPLAY_PR" =~ ^[1-9][0-9]*$ ]]
-          [[ "$REPLAY_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$REPLAY_ROUND" =~ ^[12]$ ]]
-          [[ "$GITHUB_SHA" == "$REPLAY_SHA" ]] || { echo "::error::Replay ref SHA changed"; exit 1; }
-          pr="$(gh api "/repos/${GITHUB_REPOSITORY}/pulls/${REPLAY_PR}")"
-          jq -e --arg repo "$GITHUB_REPOSITORY" --arg owner "${GITHUB_REPOSITORY%%/*}" \
-            --arg sha "$REPLAY_SHA" --arg branch "$GITHUB_REF_NAME" \
-            '.state=="open" and .draft==false and .base.ref=="main" and
-             .head.repo.full_name==$repo and .user.login==$owner and
-             .head.sha==$sha and .head.ref==$branch' <<< "$pr" >/dev/null
-          changed="$(gh api --paginate "/repos/${GITHUB_REPOSITORY}/pulls/${REPLAY_PR}/files" --jq '.[].filename')"
-          if grep -Eq '^\.github/workflows/' <<< "$changed"; then
-            echo "::error::Workflow-changing PRs cannot use bot replay" >&2
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.replay_pr != '' && inputs.replay_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Classify validation mode
         id: changes
@@ -87,8 +48,6 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
-          GH_TOKEN: ${{ github.token }}
-          REPLAY_PR: ${{ inputs.replay_pr }}
         run: |
           set -euo pipefail
 
@@ -97,8 +56,6 @@ jobs:
 
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             mapfile -t changed_files < <(git diff --name-only "$PR_BASE_SHA...$PR_HEAD_SHA")
-          elif [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$REPLAY_PR" ]]; then
-            mapfile -t changed_files < <(gh api --paginate "/repos/${GITHUB_REPOSITORY}/pulls/${REPLAY_PR}/files" --jq '.[].filename')
           elif [[ "$EVENT_NAME" == "push" && -n "$PUSH_BEFORE_SHA" && "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
             mapfile -t changed_files < <(git diff --name-only "$PUSH_BEFORE_SHA" "$CURRENT_SHA")
           else
@@ -138,7 +95,7 @@ jobs:
       - name: Verify browser test selection
         run: python3 .github/scripts/test-select-browser-tests.py
 
-      - name: Verify bot-refresh replay policy
+      - name: Verify eligible PR refresh policy
         run: python3 .github/scripts/test-build-check-bot-refresh.py
 
       - name: Verify WORK_TEST publisher contract
@@ -522,8 +479,7 @@ jobs:
 
       - name: Selected browser guards
         if: >-
-          (github.event_name == 'pull_request' ||
-           (github.event_name == 'workflow_dispatch' && inputs.replay_pr != '')) &&
+          github.event_name == 'pull_request' &&
           steps.changes.outputs.browser_tests != ''
         env:
           BROWSER_TESTS: ${{ steps.changes.outputs.browser_tests }}
@@ -547,7 +503,7 @@ jobs:
             npx playwright test "${specs[@]}"
 
       - name: Browser regression tests
-        if: steps.changes.outputs.docs_only != 'true' && github.event_name != 'pull_request' && inputs.replay_pr == ''
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -569,12 +525,10 @@ jobs:
   merge:
     needs: build
     if: >-
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.draft == false &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       github.event.pull_request.user.login == github.repository_owner) ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.replay_pr != '' && inputs.replay_sha != '')
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -585,15 +539,14 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.replay_pr }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.replay_sha }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          REPLAY_ROUND: ${{ inputs.replay_round || '0' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          RUN_ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$REPLAY_ROUND" =~ ^[0-2]$ ]]
 
           # Recheck authorization, requested SHA and origin after browser tests.
           pr="$(gh api "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
@@ -615,25 +568,37 @@ jobs:
             d1f_probe_changed=true
           fi
 
-          state="$(gh api "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.mergeable_state')"
+          refresh_if_behind() {
+            local current state changed_pr_paths refreshed poll
+            current="$(gh api "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+            state="$(jq -r '.mergeable_state' <<< "$current")"
+            [[ "$state" == "behind" ]] || return 0
 
-          if [[ "$state" == "behind" ]]; then
-            # GitHub Actions GITHUB_TOKEN cannot refresh a stale PR that edits workflow files.
-            # Keep the gate closed and require an authorized GitHub branch update instead.
+            # Recheck the exact authorized head before mutating a stale branch.
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg owner "${GITHUB_REPOSITORY%%/*}" \
+              --arg sha "$HEAD_SHA" --arg branch "$HEAD_REF" \
+              '.state=="open" and .draft==false and .base.ref=="main" and
+               .head.repo.full_name==$repo and .user.login==$owner and
+               .head.sha==$sha and .head.ref==$branch' <<< "$current" >/dev/null
+
             changed_pr_paths="$(gh api --paginate "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
             if grep -Eq '^\.github/workflows/' <<< "$changed_pr_paths"; then
-              echo "::error::This PR edits GitHub Actions workflows and is behind main. GITHUB_TOKEN cannot update workflow-file branches (403). Use the GitHub Update branch action with an authorized identity; then CI will re-run." >&2
+              echo "::error::This PR edits GitHub Actions workflows and is behind main. Use GitHub Update branch with an authorized identity to start a new pull_request run." >&2
               exit 1
             fi
-            if (( REPLAY_ROUND >= 2 )); then
-              echo "::error::PR still behind main after two replay cycles; fail closed" >&2
+            if [[ "$RUN_ACTOR" == "github-actions[bot]" ]]; then
+              echo "::error::A bot-refreshed PR is behind again. Update the branch with an authorized identity to start a new pull_request run; no recursive refresh." >&2
               exit 1
             fi
+
             gh api --method PUT \
               "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/update-branch" \
               --raw-field expected_head_sha="$HEAD_SHA"
-            # GITHUB_TOKEN branch updates do not emit pull_request synchronize.
-            # Dispatch explicitly on the updated PR branch: check attaches to new SHA.
+
+            # A GITHUB_TOKEN update can create a true pull_request synchronize
+            # run that needs owner approval. Do not start a workflow_dispatch
+            # replay: its checks cannot satisfy this branch's required build,
+            # and it can supersede the genuine PR run in the concurrency group.
             refreshed=""
             for poll in $(seq 1 15); do
               refreshed="$(gh api "/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
@@ -641,19 +606,14 @@ jobs:
               sleep 2
             done
             [[ "$refreshed" =~ ^[0-9a-f]{40}$ && "$refreshed" != "$HEAD_SHA" ]] || {
-              echo "::error::Updated branch SHA not observed; no replay" >&2
+              echo "::error::Updated branch SHA not observed; wait for a normal PR update" >&2
               exit 1
             }
-            # Use a bracketed input map for the REST dispatch endpoint.
-            gh api --method POST \
-              "/repos/${GITHUB_REPOSITORY}/actions/workflows/build-check.yml/dispatches" \
-              --raw-field ref="$HEAD_REF" \
-              -f "inputs[replay_pr]=$PR_NUMBER" \
-              -f "inputs[replay_sha]=$refreshed" \
-              -f "inputs[replay_round]=$((REPLAY_ROUND + 1))"
-            echo "PR refresh replay dispatched for exact new SHA $refreshed"
+            echo "::notice::PR branch updated to $refreshed. Wait for the new pull_request build; if GitHub requires approval, use Approve workflows to run."
             exit 0
-          fi
+          }
+
+          refresh_if_behind
 
           if [[ "$android_changed" == "true" ]]; then
             echo "Waiting for Android Snapshot Widget PR validation for ${HEAD_SHA}."
@@ -752,6 +712,8 @@ jobs:
               fi
             fi
 
+            # Main may have advanced while this run was testing or merging.
+            refresh_if_behind
             if [[ "$attempt" -lt 15 ]]; then
               echo "Merge attempt ${attempt} did not pass repository rule propagation yet; retrying in 10 seconds."
               sleep 10
@@ -770,9 +732,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'aapojohannespihkala-lgtm/aapopihkala-fi' &&
-      github.ref == 'refs/heads/main' &&
-      inputs.replay_pr == '' &&
-      inputs.replay_sha == ''
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -786,4 +746,5 @@ jobs:
           gh api --method POST \
             "/repos/${GITHUB_REPOSITORY}/actions/workflows/d-view-regression.yml/dispatches" \
             --raw-field ref=main
+
 

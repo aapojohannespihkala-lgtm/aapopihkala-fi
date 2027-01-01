@@ -25,6 +25,7 @@ const workerFirstPaths = [
 
 const moviesWorkerFirstPaths = ['/api/current/movies', '/current/movies/manage', '/current/movies/manage/*', '/current/movies/gizmo', '/current/movies/gizmo/*'];
 const privateWorkerFirstPaths = ['/private-model', '/private-model/*'];
+const musicAliasWorkerFirstPaths = ['/current/music', '/current/music/'];
 const ownerIndexWorkerFirstPaths = ['/index', '/index/*'];
 
 const getOnlyWorkerPaths = workerFirstPaths.filter((path) => path !== '/api/current/hsl');
@@ -107,6 +108,7 @@ test('Wrangler sends every Current API route through the Worker first', () => {
     ...workerFirstPaths,
     ...moviesWorkerFirstPaths,
     ...privateWorkerFirstPaths,
+    ...musicAliasWorkerFirstPaths,
     ...ownerIndexWorkerFirstPaths,
   ]);
 });

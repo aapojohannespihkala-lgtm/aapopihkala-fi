@@ -54,6 +54,16 @@ Keep the browser/Worker boundary explicit. Use same-origin Worker routes when di
 
 For external sources, preserve bounded failure handling and source contracts. When parsing upstream HTML or feeds, prefer regression fixtures or contract checks when practical.
 
+## Music library
+
+Owner-only album-first Music lives at `/index/music/` (alias `/current/music/`) with an Index destination. Use `worker/music.ts` and `public/index/music/` for the established four tabs: Suggestions, Wishlist, Favorites, Vinyl. The existing verified Index session protects all catalogue, artwork and UI routes; data is stored in the separate `music/` prefix of the private R2 bucket. Never commit personal lists or listening history into the repository/static build. Import album candidates privately via the owner API, preserve selections and dismissals, and never infer ownership or favorites from listening or saved streaming albums. Wish and Fav are independent; marking a record owned removes it from Wishlist.
+
+## Movies library
+
+Use `src/features/movies/catalog.ts`, `src/features/movies/browser.ts`, `worker/movies.ts` and relevant tests for catalogue changes.
+
+The owner's Movies views and shared shortlist exclude TV series, miniseries and episodes, including future IMDb/JSON imports. Feature-length TV movies and other non-series types keep their existing behavior. Existing series records may remain privately archived with their earlier decisions, but are not returned in the active catalogue. Never delete or edit the owner's IMDb source list just to implement a Movies display rule.
+
 ## Articles and editorial content
 
 Start with:
@@ -168,3 +178,4 @@ Before the first write on a visually sensitive change, check the applicable item
 Prototype the layout at the target size before opening the pull request (for example by applying the CSS to the live page in a browser and measuring). Encode the owner's acceptance criterion as a measurable regression assertion, such as a minimum poster size or a maximum card count, not only an implementation by-product such as "the row fits". Report a visual change as done only after inspecting a screenshot at that size; tests, merge, deployment and visual approval are separate states.
 
 Batch small changes that clearly belong to the same visual goal into one coherent pull request when they can be validated together.
+
