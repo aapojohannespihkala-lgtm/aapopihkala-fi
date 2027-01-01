@@ -64,9 +64,9 @@ export function initializeMovies(){
   const manage=root.dataset.manage==='yes';
   // Owner 30.12.2026 21.28: one header row, title first and then the buttons (A).
   // B (title on its own row) stays only as an explicit comparison URL.
-  // A phone keeps its original two-row chrome unless A is asked for explicitly.
+  // A is the approved stable layout; its phone version still has two rows.
   const headerParam=new URLSearchParams(location.search).get('header');
-  const headerPreview=manage?(headerParam==='b'?'b':headerParam==='a'||window.innerWidth>700?'a':'b'):null;
+  const headerPreview=manage?(headerParam==='b'?'b':'a'):null;
   if(headerPreview==='a'||headerPreview==='b'){
     root.dataset.headerPreview=headerPreview;
     if(headerPreview==='a'){
@@ -80,6 +80,9 @@ export function initializeMovies(){
   const gizmoApi='/current/movies/manage/api/gizmo';
   const grid=root.querySelector<HTMLUListElement>('#movie-grid')!;
   const count=root.querySelector<HTMLElement>('#movie-count')!;
+  const band=root.querySelector<HTMLElement>('#movie-view-band');
+  const bandTitle=root.querySelector<HTMLElement>('#movie-view-title');
+  const bandArrows=root.querySelector<HTMLElement>('#movie-band-arrows');
   const notice=root.querySelector<HTMLElement>('#movies-notice')!;
   const order=root.querySelector<HTMLSelectElement>('#movie-order')!;
   const search=root.querySelector<HTMLInputElement>('#movie-search');
@@ -94,47 +97,10 @@ export function initializeMovies(){
   if(manage)rememberOwnerView(view);
   type RecommendationGroup='watchlist'|'discovery'|'shortlist'|'gizmo';
   const recommendationPages:Record<RecommendationGroup,number>={watchlist:0,discovery:0,shortlist:0,gizmo:0};
-  // Keep the two-column phone layout. Desktop normally shows five, but a
-  // short wide viewport may use more columns so full portrait cards fit.
-  function baseRecommendationSize(){return window.innerWidth>1080?5:window.innerWidth>850?4:window.innerWidth>700?3:6;}
-  let recommendationViewport='',recommendationColumns=baseRecommendationSize(),fittedGridTop=-1,settleRefitScheduled=false;
-  // Owner 30.12.2026: keep the large poster on a short desktop screen. There the
-  // text block under the poster is one title line and one metadata line, so the
-  // whole card fits in the first screen with as few columns as possible.
-  function shortDesktop(){return window.innerWidth>700&&window.innerHeight<760;}
-  function recommendationSize(){
-    if(window.innerWidth<=700)return 6;
-    const viewport=window.innerWidth+'x'+window.innerHeight;
-    if(recommendationViewport!==viewport){
-      recommendationViewport=viewport;
-      const top=grid.getBoundingClientRect().top+window.scrollY;
-      const space=Math.max(100,window.innerHeight-top-48-(shortDesktop()?84:142));
-      const targetWidth=Math.max(104,space*592/841);
-      recommendationColumns=Math.min(12,Math.max(baseRecommendationSize(),Math.ceil((grid.clientWidth+16)/(targetWidth+16))));
-    }
-    return recommendationColumns;
-  }
-  // Owner 30.12.2026: on a short desktop screen the Watchlist, Shortlist and Gizmo lists must
-  // not cut their first row either. Same rule as Suggestions: full posters, more columns rather than smaller art.
-  function listFitView(){return view==='gizmo'||view==='library'||view==='shortlist';}
-  function fitListGrid(){
-    const on=manage&&listFitView()&&shortDesktop();
-    if(!on){delete grid.dataset.listShort;grid.style.removeProperty('--list-columns');return;}
-    grid.dataset.listShort='true';
-    const firstRowBottom=()=>{
-      const items=[...grid.children].filter((n):n is HTMLElement=>n instanceof HTMLElement&&n.querySelector('.film')!==null);
-      const first=items[0];if(!first)return 0;
-      const top=first.getBoundingClientRect().top;
-      return Math.max(...items.filter(n=>Math.abs(n.getBoundingClientRect().top-top)<2).map(n=>n.getBoundingClientRect().bottom))+window.scrollY;
-    };
-    const limit=window.innerHeight-2;
-    let size=baseRecommendationSize();
-    grid.style.setProperty('--list-columns',String(size));
-    for(let attempt=0;attempt<7;attempt++){
-      if(firstRowBottom()<=limit||size>=12||grid.clientWidth/(size+1)<99)break;
-      size++;grid.style.setProperty('--list-columns',String(size));
-    }
-  }
+  // Width alone determines card columns. Mobile Suggestions still page in six-title batches.
+  function recommendationSize(){return window.innerWidth<=700?6:window.innerWidth>1049?5:window.innerWidth>850?4:3;}
+  const searchable=(v:View)=>v==='library'||v==='shortlist'||v==='gizmo'||v==='watched';
+  const viewTitles:Record<View,string>={suggested:'Top Picks from Your Watchlist',library:'Watchlist',shortlist:'Shortlist',gizmo:'♡ Gizmo',watched:'Watched',random:'Shuffle','imdb-queue':'IMDb Queue'};
   let gizmos:GizmoMovie[]=[],gizmoRevision:string|null=null,gizmoBusy=false,gizmoReady=false,gizmoUnavailable=false,gizmoPosterEnabled=false,gizmoPosterRunning=false;
   const gizmoPanel=root.querySelector<HTMLElement>('#gizmo-panel');
   const gPreviousKey='movies-recent-gizmo-picks';
@@ -189,10 +155,9 @@ export function initializeMovies(){
       image.addEventListener('error',placeholder,{once:true});image.src=movie.poster;art.append(image);
     }else placeholder();
     const info=el('div','film-info');const name=el('h2','',title);name.title=title;info.append(name);
-    if(manage&&movie.type!=='Movie')info.append(el('div','entry-type',movie.type));
     const gizmo=manage?gizmos.find(g=>g.id===movie.id&&g.feedback!=='rejected'):undefined;
     if(gizmo&&showPersonalText)info.append(el('span','gizmo-chip',(gizmo.feedback==='favorite'?'♥':'♡')+' Gizmo'));
-    const meta=el('div','metadata');const rating=el('span','','');const star=el('span','rating-star','★ ');star.setAttribute('aria-hidden','true');rating.append(star,el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)));rating.setAttribute('aria-label','IMDb '+(movie.rating?.toFixed(1)??'unrated'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));info.append(meta);link.append(art,info);li.append(link);
+    const meta=el('div','metadata');const rating=el('span','','');const star=el('span','rating-star','★ ');star.setAttribute('aria-hidden','true');rating.append(star,el('strong','',movie.rating===null?'—':movie.rating.toFixed(1)));rating.setAttribute('aria-label','IMDb '+(movie.rating?.toFixed(1)??'unrated'));meta.append(rating,el('span','runtime',movie.runtime===null?'— min':movie.runtime+' min'));if(manage&&movie.type!=='Movie')meta.append(el('span','entry-type',movie.type));info.append(meta);link.append(art,info);li.append(link);
     if(ownerActions){
       // Left: separate IMDb queue, visibly pending until the actual IMDb addition is confirmed.
       if(movie.origin==='discovery'){
@@ -275,9 +240,10 @@ export function initializeMovies(){
     return rows.reverse();
   }
   function matchingMovies(){
-    const term=view==='library'?(search?.value.trim().toLowerCase()??''):'';
-    const chosenGenre=view==='library'?genre?.value.toLowerCase():'';
-    const maxRuntime=view==='library'?Number(runtime?.value||0):0;
+    const libraryFilters=searchable(view)&&view!=='gizmo';
+    const term=libraryFilters?(search?.value.trim().toLowerCase()??''):'';
+    const chosenGenre=libraryFilters?genre?.value.toLowerCase():'';
+    const maxRuntime=libraryFilters?Number(runtime?.value||0):0;
     return movies.filter(m=>{
       const matchView=view==='imdb-queue'?m.imdbWatchlist==='queued':view==='random'?m.status==='library'||m.status==='shortlist'||m.status==='suggested':view==='library'?m.status==='library'||m.status==='dismissed'||(onImdbWatchlist(m)&&m.status==='suggested'):view==='suggested'?(!onImdbWatchlist(m)&&m.status==='suggested')||watchlistCandidate(m):m.status===view;
       const matchType=view!=='random'||m.type==='Movie'||m.type==='TV Movie';
@@ -318,7 +284,7 @@ export function initializeMovies(){
       const arrow=button('',label,()=>{
         recommendationPages[key]=page+direction;
         render();
-        const all=[...grid.querySelectorAll<HTMLButtonElement>('.recommendation-arrow')];
+        const all=[...root.querySelectorAll<HTMLButtonElement>('.recommendation-arrow')];
         (all.find(b=>b.dataset.group===key&&b.dataset.direction===String(direction))??all.find(b=>b.dataset.group===key))?.focus({preventScroll:true});
       },'recommendation-arrow '+(direction===-1?'recommendation-prev':'recommendation-next'));
       // A symmetric vector chevron avoids the font-dependent baseline of ‹ and ›.
@@ -349,7 +315,8 @@ export function initializeMovies(){
       lastRandomSize=randomSize();
     }else if(manage&&view==='shortlist'){
       filtered=shuffledShortlist(filtered);
-    }else if(!manage||view==='library'){
+    }
+    if(!manage||view==='library'||view==='watched'||view==='shortlist'){
       if(order.value==='rating')filtered.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
       if(order.value==='runtime')filtered.sort((a,b)=>(a.runtime??Infinity)-(b.runtime??Infinity));
       if(order.value==='title')filtered.sort((a,b)=>a.title.localeCompare(b.title));
@@ -358,16 +325,16 @@ export function initializeMovies(){
     count.textContent=random?filtered.length+' random picks · '+eligible.length+' eligible':
       filtered.length+' '+(view==='imdb-queue'?'pending IMDb Watchlist requests':view==='library'?'titles':'movies')+(lengths.length&&view==='shortlist'?' · '+Math.min(...lengths)+'–'+Math.max(...lengths)+' min':'');
     count.title=random?movies.length+' total titles in your collection':'';
-    if(manage)count.hidden=view==='suggested';
-    if(searchRow)searchRow.hidden=!(view==='library'||view==='gizmo');
-    if(libraryPanel)libraryPanel.hidden=view!=='library';
+    if(bandTitle)bandTitle.textContent=viewTitles[view];
+    if(band){delete band.dataset.recommendationGroup;bandArrows?.replaceChildren();}
+    if(searchRow)searchRow.hidden=!searchable(view);
+    if(search)search.placeholder='Search '+(view==='gizmo'?'Gizmo':viewTitles[view]);
+    if(libraryPanel)libraryPanel.hidden=!searchable(view)||view==='gizmo';
     if(gizmoPanel)gizmoPanel.hidden=view!=='gizmo';
     const queueHelp=root.querySelector<HTMLElement>('#imdb-queue-help');
     if(queueHelp)queueHelp.hidden=view!=='imdb-queue';
     const suggestions=manage&&view==='suggested';
     grid.classList.toggle('recommendation-grid',suggestions);
-    if(!suggestions||window.innerWidth<=700){grid.style.removeProperty('--recommendation-columns');delete grid.dataset.compact;delete grid.dataset.short;}
-    if(!listFitView()){delete grid.dataset.listShort;grid.style.removeProperty('--list-columns');}
     if(suggestions){
       // Stable session rosters; only the page size depends on the window.
       const eligibleIds=new Set(eligible.map(m=>m.id));
@@ -378,57 +345,28 @@ export function initializeMovies(){
       const unavailable=new Set(movies.filter(m=>m.status==='watched'||m.status==='dismissed').map(m=>m.id));
       const pool=gizmos.filter(m=>gMatch(m)&&!otherIds.has(m.id)&&!unavailable.has(m.id));
       const gizmoPicks=rotateGizmo(pool,30,previousGizmoIds,gizmoRandom);
-      let size=recommendationSize();
-      function drawRows(size:number){
-        if(window.innerWidth>700){
-          grid.style.setProperty('--recommendation-columns',String(size));
-          grid.dataset.compact=String(size>baseRecommendationSize());
-          grid.dataset.short=String(shortDesktop());
-        }
-        const watchlistRow=recommendationRow('watchlist','Top Picks from Your Watchlist',watchlist,size,(m,i)=>card(m,i));
-        const discoveryRow=recommendationRow('discovery','Top Picks',discoveries,size,(m,i)=>card(m,i));
-        const children=[...watchlistRow.children,...discoveryRow.children];
-        const displayed=[...watchlistRow.selection,...discoveryRow.selection];
-        if(shortlisted.length){
-          const row=recommendationRow('shortlist','Shortlist',shortlisted,size,(m,i)=>card(m,i));
-          children.push(...row.children);displayed.push(...row.selection);
-        }
-        if(gizmos.length){
-          const row=recommendationRow('gizmo','♡ Gizmo',gizmoPicks,size,gizmoCard,'No matching unwatched Gizmo picks.');
-          children.push(...row.children);count.textContent=(displayed.length+row.selection.length)+' picks';
-        }
-        visiblePosterIds=displayed.map(m=>m.id);
-        grid.replaceChildren(...children);
+      const size=recommendationSize();
+      const watchlistRow=recommendationRow('watchlist','Top Picks from Your Watchlist',watchlist,size,(m,i)=>card(m,i));
+      const discoveryRow=recommendationRow('discovery','Top Picks',discoveries,size,(m,i)=>card(m,i));
+      // The first heading occupies the same fixed band as every collection heading.
+      if(band&&bandTitle){
+        band.dataset.recommendationGroup='watchlist';
+        count.textContent=String(watchlist.length);
+        const arrows=watchlistRow.children[0].querySelector('.recommendation-mobile-nav');
+        if(arrows)bandArrows?.append(arrows);
       }
-      drawRows(size);
-      // The estimate above is only a starting point. Measure rendered titles,
-      // metadata, action bars and all visible posters before settling on a row.
-      // Keep using the chosen size while paging to avoid gratuitous reshuffling.
-      if(window.innerWidth>700){
-        // Measure the real bottom of the first row (page coordinates) against the first screen.
-        const firstRowBottom=()=>{
-          const cards=[...grid.querySelectorAll<HTMLElement>('[data-recommendation-row]')];
-          const first=cards[0];if(!first)return 0;
-          const firstRow=cards.filter(m=>m.dataset.recommendationRow===first.dataset.recommendationRow);
-          return Math.max(...firstRow.map(m=>m.getBoundingClientRect().bottom))+window.scrollY;
-        };
-        const limit=window.innerHeight-2;
-        // A size chosen while something above the grid was still loading must not stick:
-        // go back towards the normal five large cards whenever they fit now.
-        while(size>baseRecommendationSize()){
-          drawRows(size-1);
-          if(firstRowBottom()<=limit){size--;}else{drawRows(size);break;}
-        }
-        for(let attempt=0;attempt<7;attempt++){
-          if(firstRowBottom()<=limit||size>=12||grid.clientWidth/(size+1)<99)break;
-          size++;drawRows(size);
-        }
-        recommendationColumns=size;
-        fittedGridTop=grid.getBoundingClientRect().top+window.scrollY;
-        // The first fit can run while the page is still settling (observed in production:
-        // 6 columns on load, 5 on the next render). Fit once more shortly after the first draw.
-        if(!settleRefitScheduled){settleRefitScheduled=true;setTimeout(()=>{if(view==='suggested')render();},900);}
+      const children=[...watchlistRow.children.slice(1),...discoveryRow.children];
+      const displayed=[...watchlistRow.selection,...discoveryRow.selection];
+      if(shortlisted.length){
+        const row=recommendationRow('shortlist','Shortlist',shortlisted,size,(m,i)=>card(m,i));
+        children.push(...row.children);displayed.push(...row.selection);
       }
+      if(gizmos.length){
+        const row=recommendationRow('gizmo','♡ Gizmo',gizmoPicks,size,gizmoCard,'No matching unwatched Gizmo picks.');
+        children.push(...row.children);
+      }
+      visiblePosterIds=displayed.map(m=>m.id);
+      grid.replaceChildren(...children);
       try{sessionStorage.setItem(recentPicksKey,JSON.stringify(watchlist.slice(0,size).map(m=>m.id)));}catch{}
       if(gizmos.length)try{sessionStorage.setItem(gPreviousKey,JSON.stringify(gizmoPicks.slice(0,size).map(m=>m.id)));}catch{}
       if(more)more.hidden=true;
@@ -445,7 +383,6 @@ export function initializeMovies(){
         header.append(title);grid.append(header,...watched.slice(0,limit).map(gizmoCard));
       }
       if(!rows.length)grid.append(el('li','recommendation-empty',gizmoUnavailable?'Gizmo is unavailable. Try refreshing.':gizmoReady?'No matching Gizmo movies.':'Loading Gizmo…'));
-      fitListGrid();
       if(more)more.hidden=upcoming.length<=limit&&watched.length<=limit;
     }else{
       const displayed=random?filtered:filtered.slice(0,limit);
@@ -453,7 +390,6 @@ export function initializeMovies(){
       grid.replaceChildren(...displayed.map((m,i)=>card(m,i)));
       if(!filtered.length)grid.append(el('li','placeholder',view==='imdb-queue'?'No pending IMDb Watchlist requests.':'No titles in this view.'));
       if(more)more.hidden=random||filtered.length<=limit;
-      fitListGrid();
     }
     const queueCount=movies.filter(m=>m.imdbWatchlist==='queued').length;
     const badge=root.querySelector<HTMLElement>('#queue-badge');if(badge){badge.hidden=queueCount===0;badge.textContent=queueCount?'('+queueCount+')':'';}
@@ -579,7 +515,7 @@ export function initializeMovies(){
       if(view==='random')drawRandom(true);
       else{view='random';drawRandom();}
     }else{
-      if(next!==view){recommendationPages.watchlist=recommendationPages.discovery=recommendationPages.shortlist=recommendationPages.gizmo=0;if(search)search.value='';}
+      if(next!==view){recommendationPages.watchlist=recommendationPages.discovery=recommendationPages.shortlist=recommendationPages.gizmo=0;if(search)search.value='';if(genre)genre.value='';if(runtime)runtime.value='';order.value='curated';}
       view=next;
     }
     if(manage)rememberOwnerView(view);
@@ -588,25 +524,7 @@ export function initializeMovies(){
   order.addEventListener('change',()=>{limit=48;render()});
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));
-  window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||view==='suggested')render();else if(listFitView())fitListGrid();});
-  // Fonts and late page assets change the card text height after the first fit: fit the row again.
-  const refitSuggestions=()=>{if(view==='suggested')render();else if(listFitView())fitListGrid();};
-  document.fonts?.ready?.then(refitSuggestions).catch(()=>{});
-  window.addEventListener('load',refitSuggestions,{once:true});
-  // A status line or panel above the grid that appears or disappears after the fit
-  // (for example the poster lookup notice) moves the first row: fit it again.
-  if(typeof ResizeObserver==='function'){
-    let pending=0;
-    const watchAbove=new ResizeObserver(()=>{
-      if(view!=='suggested'||window.innerWidth<=700||pending)return;
-      pending=requestAnimationFrame(()=>{
-        pending=0;
-        const top=grid.getBoundingClientRect().top+window.scrollY;
-        if(fittedGridTop>=0&&Math.abs(top-fittedGridTop)>1)render();
-      });
-    });
-    for(const above of root.querySelectorAll<HTMLElement>('.heading, .controls, #movies-notice'))watchAbove.observe(above);
-  }
+  window.addEventListener('resize',()=>{if((view==='random'&&randomSize()!==lastRandomSize)||view==='suggested')render();});
   more?.addEventListener('click',()=>{limit+=48;render()});
   posterSync?.addEventListener('click',()=>{if(posterRunning){posterPaused=true;if(posterStatus)posterStatus.textContent='Pausing after the current batch…';}else{posterPaused=false;void fillPosters(true);}});
   root.querySelector<HTMLFormElement>('#movie-import')?.addEventListener('submit',async e=>{
