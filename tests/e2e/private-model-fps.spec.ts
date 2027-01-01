@@ -36,7 +36,7 @@ test('FPS readout remains visible and compact in desktop and mobile viewer layou
   await page.goto('/private-model/?c70=1');
   const readout = page.locator('#viewer-fps');
   await expect(readout).toBeVisible();
-  await expect(readout).toHaveText(/^FPS \\d+$/, { timeout: 20000 });
+  await expect(readout).toHaveText(/^FPS \d+$/, { timeout: 20000 });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(readout).toBeInViewport();
