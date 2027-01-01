@@ -15,7 +15,9 @@ const idOK=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$
 const cleanText=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length<=max?x.trim():'';
 const groups=['discovery','library-discovery','favorite-candidate','personal'] as const;
 type Group=typeof groups[number];
-export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean};
+export const MUSIC_GENRES=["Rock","Hard rock","Metal","Psychedelic rock","Progressive rock","Alternative","Punk","Electronic","Ambient","Pop","Hip-hop","Jazz","Soul & funk","Blues","Folk & country","Classical","Soundtrack","Other"] as const;
+export type MusicGenre=typeof MUSIC_GENRES[number];
+export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean;genres?:MusicGenre[]};
 export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[]};
 const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[],dismissed:[]});
 const lists=['wish','favorites','vinyl','dismissed'] as const;
@@ -26,6 +28,7 @@ const clean=(value:unknown):Album|null=>{
   if(!artist||!title||value.type!=='album'||!groups.includes(value.group as Group))return null;
   const album:Album={id:value.id,artist,title,type:'album',group:value.group as Group};
   const note=cleanText(value.note,250);if(note)album.note=note;
+  if(value.genres!==undefined){if(!Array.isArray(value.genres)||value.genres.length>4||value.genres.some(g=>!MUSIC_GENRES.includes(g as MusicGenre)))return null;const genres=[...new Set(value.genres as MusicGenre[])];if(genres.length)album.genres=genres;}
   if(typeof value.year==='number'&&Number.isInteger(value.year)&&value.year>=1900&&value.year<=2100)album.year=value.year;
   if(typeof value.ytm==='string'&&/^https:\/\/music\.youtube\.com\/browse\/[a-zA-Z0-9_-]{1,120}$/.test(value.ytm))album.ytm=value.ytm;
   if(value.cover===true)album.cover=true;
@@ -74,7 +77,7 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
         const existing=next.albums.find(x=>identity(x)===identity(a));
         if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
         const record=existing??a;
-        if(existing){if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}
+        if(existing){if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(a.genres?.length)record.genres=a.genres;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}
         else next.albums.push(record);
         if(art&&!record.cover){const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-None-Match':'*'}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved!==null||await bucket.get(coverKey(record.id)))record.cover=true;}
       }
