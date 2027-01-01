@@ -20,6 +20,7 @@ interface Props {
   finnishUrl: string;
   englishUrl: string;
   languageHref: string;
+  ownerEntry?: boolean;
   initialNightMode?: boolean;
   areaPolish?: boolean;
   includeDefaultSocialMeta?: boolean;
@@ -33,6 +34,7 @@ const {
   finnishUrl,
   englishUrl,
   languageHref,
+  ownerEntry = false,
   initialNightMode = false,
   areaPolish = false,
   includeDefaultSocialMeta = true,
@@ -139,7 +141,7 @@ const skipToContentLabel =
 
   <body>
     <a class="skip-link" href="#main-content">{skipToContentLabel}</a>
-    <SiteHeader lang={lang} languageHref={languageHref} />
+    <SiteHeader lang={lang} languageHref={languageHref} ownerEntry={ownerEntry} />
     <SiteInteractionLayer areaPolish={areaPolish} />
     <slot />
     <Analytics lang={lang} />

@@ -7,11 +7,13 @@ import {
 interface Props {
   lang: SiteLanguage;
   languageHref: string;
+  ownerEntry?: boolean;
 }
 
 const {
   lang,
   languageHref,
+  ownerEntry = false,
 } = Astro.props;
 
 const content = {
@@ -40,7 +42,7 @@ const alternateLanguage = lang === 'fi' ? site.languages.en : site.languages.fi;
 
 <header class="topbar">
   <nav class="topbar-inner" aria-label={t.navLabel}>
-    <a class="topbar-name" href={currentLanguage.homePath} aria-label={t.homeLabel}>
+    <a class="topbar-name" href={ownerEntry ? '/index/?lang=' + lang : currentLanguage.homePath} aria-label={t.homeLabel}>
       aapo
     </a>
 

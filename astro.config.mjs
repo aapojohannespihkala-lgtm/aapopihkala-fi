@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
 
-const noindexRoutePrefixes = ['/current/', '/current2/', '/lab/', '/private-model/'];
+const noindexRoutePrefixes = ['/current/', '/current2/', '/lab/', '/private-model/', '/index/'];
 
 // Deployment refresh: 2026-09-04 portrait lab
 // 31.12.2026: the private viewer's page script reached 25.2 MiB with the R190f layer receipts and
@@ -28,6 +29,21 @@ export default defineConfig({
     },
   },
   integrations: [
+    // Archive HTML is rendered by the Worker only after verifying the owner. Never deploy
+    // the intermediate content export as a public Static Asset, even on a bare Astro build.
+    {
+      name: 'private-owner-index-archive',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const intermediate = new URL('index/archive-build-data.json', dir);
+          const data = await readFile(intermediate);
+          const parsed = JSON.parse(data.toString('utf8'));
+          if (!Array.isArray(parsed)) throw new Error('Owner archive build data is invalid');
+          await unlink(intermediate);
+          await writeFile(new URL('./worker/ownerIndexArchive.generated.json', import.meta.url), data);
+        },
+      },
+    },
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;

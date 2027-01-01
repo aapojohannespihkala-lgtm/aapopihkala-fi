@@ -24,6 +24,7 @@ import { handlePrivateSourceReferenceRequest, isPrivateSourceReferencePath } fro
 import { handlePrivatePlacementReviewRequest, isPrivatePlacementReviewPath } from './privateReviewPlacement';
 
 import { handleMoviesRequest, isMoviesPath, type MoviesEnv } from './movies';
+import { handleOwnerIndexRequest, isOwnerIndexPath } from './ownerIndex';
 
 type WorkerEnv = PrivateModelEnv & MoviesEnv & { DIGITRANSIT_API_KEY?: string };
 type ResponseCache = {
@@ -785,6 +786,7 @@ export const shareWidgetMarkets = (
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx?: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (isOwnerIndexPath(url.pathname)) return handleOwnerIndexRequest(request, env);
     if (isMoviesPath(url.pathname)) return handleMoviesRequest(request, env);
     const snapshotRequest = isSnapshotRequest(request);
     if (isPrivateAiStatusPath(url.pathname)) {
