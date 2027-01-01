@@ -98,7 +98,7 @@ Rakennusvaiheen CI on tarkoituksella nopea ennen mergeä:
 
 CSS-only-muutoksessa tuotantobuild on edelleen blokkaava ennen mergeä. Muissa suoritettavissa muutoksissa sekä `npm run check` että tuotantobuild ovat blokkaavia. Chromium asennetaan PR:ssä vain, kun valitsin palauttaa selaintestejä. Muutettujen osioiden testit yhdistetään ilman duplikaatteja. Muutettu olemassa oleva selaintesti ajetaan myös yksinään. Valitsimen kevyt regressiotarkistus ajetaan Pythonilla ilman Node- tai selainasennusta.
 
-Omistajan samasta repositoriosta avaamat ei-draft pull requestit squash-mergataan automaattisesti heti onnistuneen pakollisen `build`-tarkistuksen jälkeen. Jos repositorion strict `main` -sääntö huomaa branchin jääneen jälkeen, workflow päivittää branchin ja seuraava CI-kierros jatkaa automaattisesti ilman manuaalista merge- tai polling-vaihetta.
+Omistajan samasta repositoriosta avaamat ei-draft pull requestit squash-mergataan automaattisesti heti onnistuneen pakollisen `build`-tarkistuksen jälkeen. Jos strict `main` -sääntö toteaa tavallisen omistajan PR:n jääneen jälkeen, workflow päivittää tarkan headin kerran ja odottaa uutta aitoa `pull_request`-tarkistusta. GitHub voi edellyttää omistajan hyväksyntää; workflow-tiedostoja muuttava tai uudelleen vanhentunut botin päivittämä PR päivitetään valtuutetulla identiteetillä. `workflow_dispatch` on vain `main`-validointiin: sen tarkistukset eivät täytä PR:n pakollista build-ehtoa. Älä käynnistä korvaavaa replay-buildia, joka voi syrjäyttää oikean PR-ajon.
 
 **Automaation luomien PR:ien hyväksyntäpoikkeus:** Jos GitHub Actionsin `GITHUB_TOKEN` luo tai päivittää pull requestin, GitHub voi merkitä `pull_request`-workflow'n tilaan `action_required` ennen ensimmäistäkään jobia. Tämä on hyväksyntäportti, ei epäonnistunut testi. Repositorion kirjoitusoikeuden haltija hyväksyy odottavan ajon PR:n tai Actions-ajon **Approve workflows to run** -toiminnolla; hyväksynnän ja onnistuneen vaaditun `build`-tarkistuksen jälkeen normaali automerge voi jatkua. Älä merkitse hyväksyntää odottavaa PR:ää CI-hyväksytyksi, äläkä korvaa PR-kohtaista pre-merge-CI:tä onnistuneella `main`- tai tuotantosmokella.
 
@@ -254,3 +254,4 @@ Dokumentaatio päivitetään silloin, kun dokumentoitu sopimus, kehitysprosessi 
 Yksittäinen toteutusdetalji ei automaattisesti vaadi dokumentaatiomuutosta. Esimerkiksi uuden regressiotestin, uuden saman arkkitehtuurin mukaisen komponentin tai animaatioparametrin muutoksen tarkka dokumentaatio kuuluu ensisijaisesti koodiin ja testeihin.
 
 Merkittävät keskeneräiset kehitystarpeet kirjataan `ROADMAP.md`-tiedostoon.
+
