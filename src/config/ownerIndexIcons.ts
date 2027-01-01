@@ -97,6 +97,7 @@ export const ownerIndexIconVariants = {
       "<path d=\"M4.4 10.3H19.6V19.2H4.4zM4.4 10.3 19 4.4\" stroke-linecap=\"round\"/><path d=\"M3.9 8.2 18.2 2.5\" stroke=\"var(--icon-muted)\" stroke-width=\".9\"/>"
     ]
   ],
+  "music": [["A", "Vinyyli", "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\" class=\"face\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><path class=\"detail\" d=\"M6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 0 6-6\"/>"]],
   "widget": [
     [
       "A",
@@ -441,7 +442,7 @@ export const archivedOwnerIndexIconVariants = {
     ]
   ]
 } as const;
-export const ownerIndexIconSelection = {home:1,current:0,movies:9,widget:1,viewer:0,lab:1,archive:8,rosa:11} as const;
+export const ownerIndexIconSelection = {home:1,current:0,movies:9,music:0,widget:1,viewer:0,lab:1,archive:8,rosa:11} as const;
 export type OwnerIndexIcon = keyof typeof ownerIndexIconSelection;
 export function ownerIndexIcon(key: OwnerIndexIcon): string {
   const variants: readonly (readonly [string,string,string])[] = ownerIndexIconVariants[key];
@@ -449,3 +450,4 @@ export function ownerIndexIcon(key: OwnerIndexIcon): string {
   if (!selected) throw new Error('Invalid owner icon selection');
   return selected[2];
 }
+

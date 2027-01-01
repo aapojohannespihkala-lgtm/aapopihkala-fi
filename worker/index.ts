@@ -25,6 +25,7 @@ import { handlePrivatePlacementReviewRequest, isPrivatePlacementReviewPath } fro
 
 import { handleMoviesRequest, isMoviesPath, type MoviesEnv } from './movies';
 import { handleOwnerIndexRequest, isOwnerIndexPath } from './ownerIndex';
+import { handleMusicRequest, isMusicPath } from './music';
 
 type WorkerEnv = PrivateModelEnv & MoviesEnv & { DIGITRANSIT_API_KEY?: string };
 type ResponseCache = {
@@ -786,6 +787,7 @@ export const shareWidgetMarkets = (
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx?: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (isMusicPath(url.pathname)) return handleMusicRequest(request, env);
     if (isOwnerIndexPath(url.pathname)) return handleOwnerIndexRequest(request, env);
     if (isMoviesPath(url.pathname)) return handleMoviesRequest(request, env);
     const snapshotRequest = isSnapshotRequest(request);
@@ -866,3 +868,4 @@ const worker = {
 };
 
 export default worker;
+

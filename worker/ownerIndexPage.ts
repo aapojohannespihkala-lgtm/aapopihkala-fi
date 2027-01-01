@@ -13,6 +13,7 @@ export const ownerIndexDestinations: ReadonlyArray<{key:OwnerIndexIcon;label:str
   {key:'home',label:'Public',path:'/'},
   {key:'current',label:'Current',path:'/current/'},
   {key:'movies',label:'Movies',path:'/current/movies/manage/'},
+  {key:'music',label:'Music',path:'/index/music/'},
   {key:'widget',label:'Widget',path:'/current/widget/'},
   {key:'viewer',label:'Viewer',path:'/private-model/'},
   {key:'lab',label:'Lab',path:'/lab/'},
@@ -36,12 +37,12 @@ body{min-height:100vh}
 .destination:focus-visible,summary:focus-visible{outline:2px solid var(--lichen);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 main.index{max-width:620px;margin:auto;padding:27px 25px 28px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--index-rule);border-bottom:1px solid var(--index-rule)}
-.item{min-width:0;min-height:105px;border-right:1px solid var(--index-rule);border-bottom:1px solid var(--index-rule);padding:7px;display:grid;align-content:stretch}.item:nth-child(4n){border-right:0}.item:nth-child(n+5){border-bottom:0}
+.item{min-width:0;min-height:105px;border-right:1px solid var(--index-rule);border-bottom:1px solid var(--index-rule);padding:7px;display:grid;align-content:stretch}.item:nth-child(4n){border-right:0}.item:nth-last-child(-n+1){border-bottom:0}
 .destination{width:100%;display:grid;align-content:center;justify-items:center;gap:8px;min-height:94px;padding:10px 0;border:1px solid transparent;color:var(--ink)}.destination:hover,.destination:focus-visible{background:var(--icon-hover);border-color:var(--icon-muted)}
 .glyph{width:40px;height:40px;display:block;fill:none;stroke:var(--icon-ink);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.glyph .face{fill:var(--icon-fill);stroke:none;opacity:.48}.glyph .solid{fill:var(--icon-ink);stroke:none}.glyph .detail{stroke:var(--icon-muted)}.destination[data-icon="movies"] .glyph,.destination[data-icon="widget"] .glyph,.destination[data-icon="archive"] .glyph,.destination[data-icon="rosa"] .glyph{stroke-width:1.35}
 .label{font:400 13px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:.015em}
 main.archive{max-width:768px;margin:auto;padding:32px 32px 60px}.archive-top{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--stone)}.archive h1{font:400 42px/1.1 "Times New Roman",Times,serif;margin:23px 0 24px}.archive-list{border-top:1px solid var(--index-rule)}.archive details{border-bottom:1px solid var(--index-rule)}.archive summary{cursor:pointer;min-height:44px;padding:12px 0}.archive summary time{color:var(--stone);font:12px ui-monospace,monospace;display:block}.article{padding:0 0 24px}.article p{line-height:1.75;color:var(--ink)}.article h2{font-size:15px;margin-top:24px;color:var(--stone)}.article a{color:var(--moss-deep);text-decoration:underline;text-underline-offset:3px}.article img{max-width:100%;height:auto}.article ul{padding-left:20px}
-@media(max-width:620px){main.index{padding:16px 18px 24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item:nth-child(n){min-height:88px;padding:3px;border-right:1px solid var(--index-rule);border-bottom:1px solid var(--index-rule)}.item:nth-child(2n){border-right:0}.item:nth-child(n+7){border-bottom:0}.destination{min-height:83px;padding:4px 0;gap:5px}.glyph{width:37px;height:37px}main.archive{padding:24px 18px 50px}}
+@media(max-width:620px){main.index{padding:16px 18px 24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item:nth-child(n){min-height:88px;padding:3px;border-right:1px solid var(--index-rule);border-bottom:1px solid var(--index-rule)}.item:nth-child(2n){border-right:0}.item:nth-last-child(-n+1){border-bottom:0}.destination{min-height:83px;padding:4px 0;gap:5px}.glyph{width:37px;height:37px}main.archive{padding:24px 18px 50px}}
 @media(max-width:355px){main.index{padding-inline:12px}}
 `;
 function localePath(path:string,lang:SiteLanguage) {
@@ -77,3 +78,4 @@ export function renderOwnerArchive(lang:SiteLanguage,articles:readonly OwnerArch
   }).join('');
   return page(lang,title,`<main class="archive"><div class="archive-top"><a href="/index/?lang=${lang}">Index</a><span>${articles.length} ${fi?'artikkelia':'articles'}</span></div><h1>${title}</h1><div class="archive-list">${body}</div></main>`,true);
 }
+

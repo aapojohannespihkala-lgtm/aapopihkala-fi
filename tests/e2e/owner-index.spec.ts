@@ -99,15 +99,15 @@ test('public homepage has only the approved aapo entry; archive data is never a 
 });
 
 test('eight approved main icons and geometry fit one view on desktop and phone',async({page})=>{
-  expect(ownerIndexIconSelection).toEqual({home:1,current:0,movies:9,widget:1,viewer:0,lab:1,archive:8,rosa:11});
+  expect(ownerIndexIconSelection).toEqual({home:1,current:0,movies:9,music:0,widget:1,viewer:0,lab:1,archive:8,rosa:11});
   expect(ownerIndexIconVariants.movies).toHaveLength(12);expect(archivedOwnerIndexIconVariants.moviesRound2).toHaveLength(12);
   for(const [width,height,columns] of [[1363,936,4],[1120,465,4],[390,844,2],[360,800,2]]){
     await page.setViewportSize({width,height});
     await page.setContent(renderOwnerIndex('fi'));
     const destinations=page.locator('.destination');
-    await expect(destinations).toHaveCount(8);
-    await expect(page.locator('.destination svg')).toHaveCount(8);
-    expect(await destinations.evaluateAll(elements=>elements.map(e=>e.getAttribute('href')))).toEqual(ownerIndexDestinations.map(d=>d.key==='archive'?d.path+'?lang=fi':d.path));
+    await expect(destinations).toHaveCount(9);
+    await expect(page.locator('.destination svg')).toHaveCount(9);
+    expect(await destinations.evaluateAll(elements=>elements.map(e=>e.getAttribute('href')))).toEqual(ownerIndexDestinations.map(d=>d.path.startsWith('/index/')?d.path+'?lang=fi':d.path));
     const boxes=await destinations.evaluateAll(elements=>elements.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom};}));
     expect(new Set(boxes.map(b=>b.x)).size).toBe(columns);
     expect(Math.max(...boxes.map(b=>b.b))).toBeLessThanOrEqual(height);
@@ -148,7 +148,7 @@ test('Index and Archive reuse the actual homepage chrome in both modes and keep 
     const night=await getChrome();
     expect(night.page).toBe('rgb(32, 42, 52)');
     await page.locator('.topbar-name').click();
-    await expect(page.locator('.destination')).toHaveCount(8);
+    await expect(page.locator('.destination')).toHaveCount(9);
     await expect(toggle).toHaveAttribute('aria-pressed','true');
     await expect.poll(getChrome).toEqual(night);
     await toggle.click();
@@ -166,3 +166,4 @@ test('Index and Archive reuse the actual homepage chrome in both modes and keep 
     await expect.poll(getChrome).toEqual(day);
   }
 });
+

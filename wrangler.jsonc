@@ -28,6 +28,8 @@
       "/current/movies/gizmo/*",
       "/private-model",
       "/private-model/*",
+      "/current/music",
+      "/current/music/",
       "/index",
       "/index/*"
     ]
@@ -46,3 +48,4 @@
     "enabled": true
   }
 }
+

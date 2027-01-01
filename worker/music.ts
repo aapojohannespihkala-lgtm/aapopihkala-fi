@@ -1,0 +1,99 @@
+import { verifyOwnerIndexRequest } from './ownerIndex';
+import type { MoviesEnv } from './movies';
+
+// The existing owner Index session is the identity authority. The shared private
+// bucket uses a separate prefix, never the Movies/Gizmo catalogue keys.
+const ROOT='/index/music';
+const KEY='music/catalog-v1.json';
+const LIMIT=2_000_000;
+const IMAGE_LIMIT=350_000;
+const HEADERS={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer','Vary':'Cookie','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
+const json=(data:unknown,status=200)=>Response.json(data,{status,headers:HEADERS});
+const denied=()=>json({error:'Not found'},404);
+const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const idOK=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
+const cleanText=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length<=max?x.trim():'';
+const groups=['discovery','library-discovery','favorite-candidate','personal'] as const;
+type Group=typeof groups[number];
+export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean};
+export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[]};
+const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[],dismissed:[]});
+const lists=['wish','favorites','vinyl','dismissed'] as const;
+const identity=(a:Pick<Album,'artist'|'title'>)=>[a.artist,a.title].map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).join('\0');
+const clean=(value:unknown):Album|null=>{
+  if(!obj(value)||!idOK(value.id))return null;
+  const artist=cleanText(value.artist,120),title=cleanText(value.title,180);
+  if(!artist||!title||value.type!=='album'||!groups.includes(value.group as Group))return null;
+  const album:Album={id:value.id,artist,title,type:'album',group:value.group as Group};
+  const note=cleanText(value.note,250);if(note)album.note=note;
+  if(typeof value.year==='number'&&Number.isInteger(value.year)&&value.year>=1900&&value.year<=2100)album.year=value.year;
+  if(typeof value.ytm==='string'&&/^https:\/\/music\.youtube\.com\/browse\/[a-zA-Z0-9_-]{1,120}$/.test(value.ytm))album.ytm=value.ytm;
+  if(value.cover===true)album.cover=true;
+  return album;
+};
+const cleanCatalog=(raw:unknown):MusicCatalog=>{
+  if(!obj(raw)||raw.version!==1||!Array.isArray(raw.albums)||raw.albums.length>15000)throw new Error('shape');
+  const catalog=empty(),ids=new Set<string>(),keys=new Set<string>();
+  for(const entry of raw.albums){const a=clean(entry);if(!a||ids.has(a.id)||keys.has(identity(a)))throw new Error('album');catalog.albums.push(a);ids.add(a.id);keys.add(identity(a));}
+  for(const list of lists){const values=raw[list];if(!Array.isArray(values)||values.some(v=>!idOK(v)||!ids.has(v))||new Set(values).size!==values.length)throw new Error('selection');catalog[list]=values as string[];}
+  if(catalog.vinyl.some(id=>catalog.wish.includes(id)))throw new Error('ownership');
+  return catalog;
+};
+type Bucket=NonNullable<MoviesEnv['MOVIES_BUCKET']>;
+const read=async(bucket:Bucket)=>{const entry=await bucket.get(KEY);if(!entry)return {catalog:empty(),revision:null};if(entry.size>LIMIT)throw new Error('size');return {catalog:cleanCatalog(JSON.parse(await entry.text())),revision:entry.httpEtag};};
+const coverKey=(id:string)=>'music/covers/'+id+'.base64';
+const image=(x:unknown)=>typeof x==='string'&&x.length<=IMAGE_LIMIT&&/^\/9j\/[a-zA-Z0-9+/=]+$/.test(x)?x:null;
+export const isMusicPath=(p:string)=>p===ROOT||p.startsWith(ROOT+'/')||p==='/current/music'||p==='/current/music/';
+export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=verifyOwnerIndexRequest):Promise<Response>{
+  const url=new URL(request.url),path=url.pathname;
+  if(path==='/current/music'||path==='/current/music/')return new Response(null,{status:302,headers:{...HEADERS,Location:ROOT+'/'}});
+  if(!await verify(request,env))return denied();
+  if(path===ROOT)return new Response(null,{status:302,headers:{...HEADERS,Location:ROOT+'/'}});
+  if(path===ROOT+'/'||path===ROOT+'/index.html'||path===ROOT+'/style.css'||path===ROOT+'/music.js'){
+    if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);
+    const asset=await env.ASSETS.fetch(request);const h=new Headers(asset.headers);for(const [k,v] of Object.entries(HEADERS))h.set(k,v);
+    return new Response(asset.body,{status:asset.status,headers:h});
+  }
+  const bucket=env.MOVIES_BUCKET;if(!bucket)return json({error:'Music storage is not configured'},503);
+  try{
+    const cover=path.match(/^\/index\/music\/cover\/([a-zA-Z0-9_-]{1,100})$/);
+    if(cover){if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);const entry=await bucket.get(coverKey(cover[1]));if(!entry||entry.size>IMAGE_LIMIT)return denied();const b64=image(await entry.text());if(!b64)return denied();const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Response(request.method==='HEAD'?null:bytes,{headers:{...HEADERS,'Content-Type':'image/jpeg','Cache-Control':'private, no-store'}});}
+    if(path!==ROOT+'/api')return denied();
+    const current=await read(bucket);
+    if(request.method==='GET')return json(current);
+    if(request.method!=='POST')return json({error:'Method not allowed'},405);
+    if(request.headers.get('origin')!==url.origin)return json({error:'Forbidden'},403);
+    const raw=await request.text();if(new TextEncoder().encode(raw).byteLength>LIMIT)return json({error:'Request too large'},413);
+    let body:unknown;try{body=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}
+    if(!obj(body)||body.revision!==current.revision)return json({error:'Library changed. Refresh and retry.'},409);
+    const next=current.catalog;
+    if(body.action==='import'&&Array.isArray(body.albums)&&body.albums.length>0&&body.albums.length<=30){
+      const prepared:{a:Album;art:string|null}[]=[];
+      for(const row of body.albums){if(!obj(row))return json({error:'Unknown album format'},400);const a=clean(row);if(!a)return json({error:'Invalid album'},400);delete a.cover;const art=row.coverData===undefined?null:image(row.coverData);if(row.coverData!==undefined&&!art)return json({error:'Invalid cover'},400);prepared.push({a,art});}
+      for(const {a,art} of prepared){
+        const existing=next.albums.find(x=>identity(x)===identity(a));
+        if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
+        const record=existing??a;
+        if(existing){if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}
+        else next.albums.push(record);
+        if(art&&!record.cover){const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-None-Match':'*'}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved!==null||await bucket.get(coverKey(record.id)))record.cover=true;}
+      }
+    }else if(body.action==='add'&&obj(body.album)&&(body.list==='wish'||body.list==='vinyl')){
+      const a=clean({...body.album,type:'album',group:'personal'});if(!a)return json({error:'Invalid album'},400);delete a.cover;
+      const existing=next.albums.find(x=>identity(x)===identity(a));if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
+      if(!existing)next.albums.push(a);const id=(existing??a).id;
+      if(body.list==='vinyl'){if(!next.vinyl.includes(id))next.vinyl.push(id);next.wish=next.wish.filter(x=>x!==id);}
+      else if(!next.vinyl.includes(id)&&!next.wish.includes(id))next.wish.push(id);
+    }else if(body.action==='select'&&idOK(body.id)&&next.albums.some(a=>a.id===body.id)&&typeof body.selected==='boolean'&&lists.includes(body.list as typeof lists[number])){
+      const list=body.list as typeof lists[number],id=body.id;
+      if(body.selected&&!(list==='wish'&&next.vinyl.includes(id))&&!next[list].includes(id))next[list].push(id);
+      else if(!body.selected)next[list]=next[list].filter(x=>x!==id);
+      if(list==='vinyl'&&body.selected)next.wish=next.wish.filter(x=>x!==id);
+      if(list==='vinyl'&&!body.selected&&body.back===true&&!next.wish.includes(id))next.wish.push(id);
+    }else return json({error:'Invalid update'},400);
+    const serialized=JSON.stringify(cleanCatalog(next));if(new TextEncoder().encode(serialized).byteLength>LIMIT)return json({error:'Library size limit reached'},413);
+    const saved=await bucket.put(KEY,serialized,{onlyIf:new Headers(current.revision?{'If-Match':current.revision}:{'If-None-Match':'*'}),httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+    if(saved===null)return json({error:'Library changed. Refresh and retry.'},409);
+    return json(await read(bucket));
+  }catch{return json({error:'Music storage is unavailable'},503);}
+}
