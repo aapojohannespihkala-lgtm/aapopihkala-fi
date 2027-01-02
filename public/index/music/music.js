@@ -26,7 +26,7 @@ function rank(list){
  const latest=new Map();for(const event of feedback)if(event.goal===goal)latest.set(event.id+'\0'+event.list,event);
  const context={};for(const x of latest.values()){if(!x.selected||!state[x.list]?.includes(x.id))continue;const weight=x.list==='dismissed'?-.4:x.list==='listened'?.2:.3;for(const g of find(x.id)?.genres||[])context[g]=(context[g]||0)+weight;}
  const picked=new Set(profile?.selected?.[goal]||[]);
- const scored=list.map((a,i)=>{const genres=a.genres||[],history=avg(genres,profile?.history),recent=avg(genres,profile?.recent),f=avg(genres,favorites),o=avg(genres,owned),w=avg(genres,wishes),l=avg(genres,listens),test=avg(genres,profile?.goals?.[goal]),unseen=known.has(a.id)?0:1;const score=goal==='now'?.9*recent+.5*history+.4*f+.4*test+.25*l+.35*unseen:goal==='collection'?.7*history+.6*recent+1.6*o+.7*w+.55*test+.35*unseen:.35*history+.2*recent+.25*f+.45*test+1.1*unseen;return {a,i,score:score+.14*(picked.has(a.id)?1:0)+.16*Math.max(-1,Math.min(1,avg(genres,context)))+shuffleNoise(a.id)};});
+ const scored=list.map((a,i)=>{const genres=a.genres||[],history=avg(genres,profile?.history),recent=avg(genres,profile?.recent),f=avg(genres,favorites),o=avg(genres,owned),w=avg(genres,wishes),l=avg(genres,listens),test=avg(genres,profile?.goals?.[goal]),unseen=known.has(a.id)?0:1;const score=goal==='now'?.9*recent+.5*history+.4*f+.4*test+.25*l+.35*unseen:goal==='collection'?.7*history+.6*recent+1.6*o+.7*w+.55*test+.35*unseen:.35*history+.2*recent+.25*f+.45*test+1.1*unseen;return {a,i,score:score+(goal==='collection'&&has1LP(a)?.65:0)+.14*(picked.has(a.id)?1:0)+.16*Math.max(-1,Math.min(1,avg(genres,context)))+shuffleNoise(a.id)};});
  scored.sort((a,b)=>b.score-a.score||a.i-b.i);
  // Greedy diversity within a bounded candidate window, not a quadratic scan of the entire library.
  const pool=scored.splice(0,75),out=[],genresSeen=Object.create(null),artistsSeen=Object.create(null);
@@ -37,7 +37,7 @@ function inSuggestions(a,type){
  if(!a||a.type!=='album'||state.dismissed.includes(a.id)||!matchesAlbumFilters(a))return false;
  if(goal==='collection'&&(state.vinyl.includes(a.id)||state.wish.includes(a.id)))return false;
  if(goal==='discovery'&&(state.vinyl.includes(a.id)||state.listened.includes(a.id)))return false;
- return type==='library'?a.group==='library-discovery':a.group==='discovery'||(goal==='now'&&(a.group==='favorite-candidate'||state.vinyl.includes(a.id)||state.favorites.includes(a.id))&&a.group!=='library-discovery');
+ return type==='library'?a.group==='library-discovery':a.group==='discovery'||((goal==='now'||goal==='collection')&&(a.group==='favorite-candidate'||state.vinyl.includes(a.id)||state.favorites.includes(a.id))&&a.group!=='library-discovery');
 }
 function toggle(list,id){const yes=state[list].includes(id);void mutate({action:'select',id,list,selected:!yes},(yes?'Removed from ':'Added to ')+(list==='wish'?'Vinyl Wishlist':'Favorites'))}
 function action(name,label,fn,selected=false){const b=e('button','card-action');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(selected)b.classList.add('selected');b.append(icon(name));b.onclick=fn;return b}
