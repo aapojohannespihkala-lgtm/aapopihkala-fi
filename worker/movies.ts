@@ -1,6 +1,6 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
 import { verifiedOwnerIndexCookie } from './ownerIndexSession';
-import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,isMovieLibraryEntry,movieCatalogView,type Catalog,type Movie} from '../src/features/movies/catalog';
+import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,isMovieLibraryEntry,movieCatalogView,cleanRecommendationProfile,cleanRecommendationFeedback,setMovieStatusWithFeedback,type Catalog,type Movie} from '../src/features/movies/catalog';
 
 import {initialGizmo,cleanGizmo,mergeGizmo,changeGizmo,type GizmoCatalog,type GizmoMovie} from '../src/features/movies/gizmo';
 
@@ -64,7 +64,9 @@ const readCatalog=async(bucket:MoviesBucket,shortlistOnly=false):Promise<{catalo
     if(!movie||ids.has(movie.id))throw new Error('movie');
     movies.push(movie); ids.add(movie.id);
   }
-  return {catalog:{version:1,movies},revision:object.httpEtag};
+  const profile=shortlistOnly?null:cleanRecommendationProfile(raw.recommendationProfile);
+  const feedback=shortlistOnly?[]:cleanRecommendationFeedback(raw.recommendationFeedback);
+  return {catalog:{version:1,movies,...(profile?{recommendationProfile:profile}:{}),...(feedback.length?{recommendationFeedback:feedback}:{})},revision:object.httpEtag};
 };
 async function readJson(request:Request):Promise<unknown> {
   const type=request.headers.get('content-type')?.split(';')[0];
@@ -238,7 +240,10 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     let next:Catalog|null=null;
     let posterLookup:{checked:number;found:number;notFound:number;retry:number}|undefined;
     if(body.action==='status'&&typeof body.id==='string'&&isMovieStatus(body.status)){
-      next=setMovieStatus(current.catalog,body.id,body.status);
+      next=setMovieStatusWithFeedback(current.catalog,body.id,body.status,body.goal);
+    }else if(body.action==='recommendation-profile'){
+      const profile=cleanRecommendationProfile(body.profile);
+      if(profile)next={...current.catalog,recommendationProfile:profile};
     }else if(body.action==='imdb-watchlist'&&typeof body.id==='string'&&(body.command==='queue'||body.command==='cancel'||body.command==='confirm')){
       next=setImdbWatchlist(current.catalog,body.id,body.command);
     }else if(body.action==='gizmo-personal'&&typeof body.id==='string'&&(body.command==='shortlist'||body.command==='queue')){
@@ -257,7 +262,7 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     }else if(body.action==='poster'&&typeof body.id==='string'){
       const poster=cleanPoster(body.poster);
       const movie=current.catalog.movies.find(m=>m.id===body.id);
-      if(movie&&isMovieLibraryEntry(movie)&&poster)next={version:1,movies:current.catalog.movies.map(m=>m.id===body.id?{...m,poster}:m)};
+      if(movie&&isMovieLibraryEntry(movie)&&poster)next={...current.catalog,movies:current.catalog.movies.map(m=>m.id===body.id?{...m,poster}:m)};
     }else if(body.action==='lookup-posters'){
       const token=env.MOVIES_TMDB_READ_TOKEN?.trim();
       if(!token)return reply({error:'TMDB poster lookup is not configured'},503);
@@ -274,7 +279,7 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
       if(!successful.length)return reply({error:'TMDB lookup temporarily unavailable; retry later'},502);
       const resolved=new Map(successful.map(r=>[r.id,r]));
       const now=Date.now();
-      next={version:1,movies:current.catalog.movies.map(m=>{
+      next={...current.catalog,movies:current.catalog.movies.map(m=>{
         const result=resolved.get(m.id);return result?{...m,poster:result.poster,posterCheckedAt:now}:m;
       })};
     }
