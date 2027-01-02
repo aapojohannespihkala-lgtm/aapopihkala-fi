@@ -1,6 +1,6 @@
 import {verifyPrivateModelAccessToken} from './privateModel';
 import { verifiedOwnerIndexCookie } from './ownerIndexSession';
-import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,isMovieLibraryEntry,movieCatalogView,cleanRecommendationProfile,cleanRecommendationFeedback,cleanMovieClassification,setMovieStatusWithFeedback,type Catalog,type Movie} from '../src/features/movies/catalog';
+import {initialCatalog,isRecord,isMovieStatus,mergeImport,publicShortlist,setMovieStatus,setImdbWatchlist,cleanMovie,cleanPoster,needsPosterLookup,isMovieLibraryEntry,movieCatalogView,cleanRecommendationProfile,cleanRecommendationFeedback,cleanMovieClassification,cleanMovieNovelty,setMovieStatusWithFeedback,type Catalog,type Movie} from '../src/features/movies/catalog';
 
 import {initialGizmo,cleanGizmo,mergeGizmo,changeGizmo,type GizmoCatalog,type GizmoMovie} from '../src/features/movies/gizmo';
 
@@ -67,7 +67,8 @@ const readCatalog=async(bucket:MoviesBucket,shortlistOnly=false):Promise<{catalo
   const profile=shortlistOnly?null:cleanRecommendationProfile(raw.recommendationProfile);
   const feedback=shortlistOnly?[]:cleanRecommendationFeedback(raw.recommendationFeedback);
   const classification=shortlistOnly?null:cleanMovieClassification(raw.recommendationClassification);
-  return {catalog:{version:1,movies,...(profile?{recommendationProfile:profile}:{}),...(feedback.length?{recommendationFeedback:feedback}:{}),...(classification?{recommendationClassification:classification}:{})},revision:object.httpEtag};
+  const novelty=shortlistOnly?null:cleanMovieNovelty(raw.recommendationNovelty);
+  return {catalog:{version:1,movies,...(profile?{recommendationProfile:profile}:{}),...(feedback.length?{recommendationFeedback:feedback}:{}),...(classification?{recommendationClassification:classification}:{}),...(novelty?{recommendationNovelty:novelty}:{})},revision:object.httpEtag};
 };
 async function readJson(request:Request):Promise<unknown> {
   const type=request.headers.get('content-type')?.split(';')[0];
@@ -248,6 +249,9 @@ export async function handleMoviesRequest(request:Request,env:MoviesEnv,verify=v
     }else if(body.action==='recommendation-classification'){
       const classification=cleanMovieClassification(body.classification);
       if(classification)next={...current.catalog,recommendationClassification:classification};
+    }else if(body.action==='recommendation-novelty'){
+      const novelty=cleanMovieNovelty(body.novelty);
+      if(novelty)next={...current.catalog,recommendationNovelty:novelty};
     }else if(body.action==='imdb-watchlist'&&typeof body.id==='string'&&(body.command==='queue'||body.command==='cancel'||body.command==='confirm')){
       next=setImdbWatchlist(current.catalog,body.id,body.command);
     }else if(body.action==='gizmo-personal'&&typeof body.id==='string'&&(body.command==='shortlist'||body.command==='queue')){

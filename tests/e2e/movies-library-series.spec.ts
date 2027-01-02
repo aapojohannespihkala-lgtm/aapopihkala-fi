@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { isSeriesTitleType, mergeImport, movieCatalogView, parseImdbCsv, publicShortlist, setMovieStatus, setImdbWatchlist, rankMovieRecommendations, cleanRecommendationProfile, cleanMovieClassification, predictMovieGoal, type Catalog, type Movie } from '../../src/features/movies/catalog';
+import { isSeriesTitleType, mergeImport, movieCatalogView, parseImdbCsv, publicShortlist, setMovieStatus, setImdbWatchlist, rankMovieRecommendations, cleanRecommendationProfile, cleanMovieClassification, predictMovieGoal, cleanMovieNovelty, predictMovieNovelty, type Catalog, type Movie } from '../../src/features/movies/catalog';
 import { handleMoviesRequest, type MoviesEnv } from '../../worker/movies';
 
 const movie = (id: string, type: string, status: Movie['status'] = 'library'): Movie => ({
@@ -145,12 +145,24 @@ test('private movie classifications weight goals without changing status or resu
   expect((await update({action:'recommendation-classification',classification:raw})).status).toBe(200);
   expect(JSON.parse(data).recommendationClassification).toEqual(classification);
   expect(JSON.parse(data).movies).toEqual(catalog.movies);
+  const rawNovelty={version:1,recentCount:200,genres:{comedy:1},pairs:{},eras:{pre1970:1},runtimes:{under90:0},distribution:[-.5,0,.5,1],scores:{[primary.id]:.8}};
+  const novelty=cleanMovieNovelty(rawNovelty)!;
+  expect(novelty).toBeTruthy();
+  expect((await update({action:'recommendation-novelty',novelty:rawNovelty},async()=>false)).status).toBe(404);
+  expect((await update({action:'recommendation-novelty',novelty:rawNovelty},async()=>true,'https://example.com')).status).toBe(403);
+  expect((await update({action:'recommendation-novelty',novelty:{...rawNovelty,distribution:[.5,-.5]}})).status).toBe(400);
+  expect((await update({action:'recommendation-novelty',novelty:rawNovelty})).status).toBe(200);
+  expect(JSON.parse(data).recommendationNovelty).toEqual(novelty);
+  expect(JSON.parse(data).recommendationClassification).toEqual(classification);
+  expect(JSON.parse(data).movies).toEqual(catalog.movies);
   expect((await update({action:'status',id:primary.id,status:'shortlist',goal:'now'})).status).toBe(200);
   expect((await update({action:'import',kind:'discovery',movies:[removed]})).status).toBe(200);
   expect(JSON.parse(data).recommendationClassification).toEqual(classification);
   expect(JSON.parse(data).movies.find((m:Movie)=>m.id===removed.id).status).toBe('dismissed');
   const get=await handleMoviesRequest(new Request(api),env,async()=>true);
-  expect((await get.json()).catalog.recommendationClassification).toEqual(classification);
+  const ownerPayload=(await get.json()).catalog;
+  expect(ownerPayload.recommendationClassification).toEqual(classification);
+  expect(ownerPayload.recommendationNovelty).toEqual(novelty);
   const guest=await handleMoviesRequest(new Request(host+'/api/current/movies'),env,async()=>false);
   expect(await guest.json()).toEqual({movies:[{id:primary.id,title:primary.title,year:primary.year,rating:primary.rating,runtime:primary.runtime,poster:null}]});
 });
@@ -190,4 +202,43 @@ test('all eligible movies are selectable in every intent; direct labels boost od
   expect(rankMovieRecommendations(pool,'now',undefined,[],6,history,()=>.5,classification).every(m=>!history.flat().includes(m.id))).toBe(true);
   const small=rankMovieRecommendations(pool.slice(0,5),'now',undefined,[],3,history,()=>.5,classification);
   expect(new Set(small.map(m=>m.id))).toEqual(new Set([pool[4].id,pool[2].id,pool[3].id]));
+});
+
+test('novelty uses bounded private aggregate features, exact known percentile and future-title CDF',()=>{
+  const known={...movie('tt4100001','Movie'),genres:'Biography, Music',year:1960,runtime:150};
+  const future={...known,id:'tt4100002'};
+  const common={...future,id:'tt4100003',genres:'Thriller',year:2024,runtime:100};
+  const raw={version:1,recentCount:200,genres:{biography:1.5,music:1.5,thriller:-1},pairs:{'biography|music':1.3},eras:{pre1970:1.4,'2020s':-.8},runtimes:{'90-119':-.4,'150plus':1},distribution:[-1,-.5,0,.5,1,1.5],scores:{[known.id]:.9}};
+  const novelty=cleanMovieNovelty(raw)!;
+  expect(novelty).toBeTruthy();
+  expect(predictMovieNovelty(known,novelty)).toBe(.9);
+  expect(predictMovieNovelty(future,novelty)).toBeGreaterThan(predictMovieNovelty(common,novelty));
+  expect(cleanMovieNovelty({...raw,genres:{music:2.6}})).toBeNull();
+  expect(cleanMovieNovelty({...raw,pairs:{'music|biography':1}})).toBeNull();
+  expect(cleanMovieNovelty({...raw,distribution:[1,0]})).toBeNull();
+  expect(cleanMovieNovelty({...raw,scores:{[known.id]:1.1}})).toBeNull();
+});
+test('Discover favors unusual but relevant films and Must-see concentrates fit more than Right now',()=>{
+  const high={...movie('tt4200001','Movie'),genres:'Drama'},low={...movie('tt4200002','Movie'),genres:'Drama'};
+  const model={features:['genre:drama'],members:[{intercept:0,coefficients:[0]}]};
+  const classification=cleanMovieClassification({version:1,labels:{tt4200003:{primary:null,goals:[]}},scores:{[high.id]:[.92,.92,.6],[low.id]:[.3,.3,.6]},predictors:{now:model,collection:model,discovery:model}})!;
+  const novelty=cleanMovieNovelty({version:1,recentCount:200,genres:{},pairs:{},eras:{},runtimes:{},distribution:[0],scores:{[high.id]:.85,[low.id]:.15}})!;
+  function wins(goal:'now'|'collection'|'discovery'){
+    let state=12345678,highWins=0;
+    const random=()=>{state=(1664525*state+1013904223)>>>0;return (state+1)/4294967297};
+    for(let i=0;i<800;i++){
+      const pick=rankMovieRecommendations([high,low],goal,undefined,[],1,[],()=>random(),classification,novelty)[0];
+      if(pick.id===high.id)highWins++;
+    }
+    return highWins;
+  }
+  const now=wins('now'),mustSee=wins('collection'),discover=wins('discovery');
+  expect(mustSee).toBeGreaterThan(now);
+  expect(discover).toBeGreaterThan(650);
+  expect(mustSee).toBeLessThan(800);
+  expect(discover).toBeLessThan(800);
+  for(const goal of ['now','collection','discovery'] as const){
+    expect(rankMovieRecommendations([high,low],goal,undefined,[],1,[],id=>id===low.id ? .999999 : .000001,classification,novelty)[0].id).toBe(low.id);
+    expect(rankMovieRecommendations([high,low],goal,undefined,[],1,[[high.id]],()=>.5,classification,novelty)[0].id).toBe(low.id);
+  }
 });
