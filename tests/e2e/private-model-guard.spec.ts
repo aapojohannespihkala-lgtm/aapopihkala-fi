@@ -6674,10 +6674,10 @@ test('private viewer keeps the primary toolbar compact and exposes legacy action
   await expect(page.getByRole('button', { name: 'Sovita näkymään' })).toBeHidden();
 
   await openToolbarMenu(page, '#preset-menu');
-  await expect(page.getByRole('button', { name: 'Koko rakennus' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'D-asunto' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'D 1F' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'D 2F' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Koko rakennus', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'D-asunto', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'D 1F', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'D 2F', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tontti' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Infra' })).toBeVisible();
   await page.locator('#preset-menu > summary').click();

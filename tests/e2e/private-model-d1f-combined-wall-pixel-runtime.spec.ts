@@ -154,7 +154,9 @@ test('actual automerge selector requests the fixed main D1F probe only for relev
   const {readFileSync}=await import('node:fs');
   const {spawnSync}=await import('node:child_process');
   const source=readFileSync('.github/workflows/build-check.yml','utf8');
-  const selected=source.split('          d1f_probe_changed=false')[1].split('          state=')[0]
+  // Only the file-list condition: it ends at its own `fi` (a later helper also declares `state`).
+  const tail=source.split('          d1f_probe_changed=false')[1];
+  const selected=tail.slice(0,tail.indexOf('\n          fi\n')+'\n          fi\n'.length)
     .split('\n').map(l=>l.replace(/^          /,'')).join('\n');
   const script='function gh() { printf "%s\\n" "$TEST_D1F_CHANGED_FILES"; }\n'+
     'd1f_probe_changed=false'+selected+'\nprintf "%s" "$d1f_probe_changed"';
