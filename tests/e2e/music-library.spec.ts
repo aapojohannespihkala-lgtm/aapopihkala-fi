@@ -48,3 +48,21 @@ test('mobile Music UI imports, saves vinyl ownership across reload, and confirms
  await page.reload();await expect(page.getByRole('button',{name:'Wishlist',exact:true})).toBeVisible();await page.getByRole('button',{name:'Vinyl',exact:true}).click();await expect(page.getByRole('heading',{name:album.title,exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Favorites',exact:true}).click();await page.getByText('Filters',{exact:true}).click();await genre.selectOption('Jazz');await expect(page.getByRole('heading',{name:'Second album',exact:true})).toHaveCount(0);await genre.selectOption('Electronic');await expect(page.getByRole('heading',{name:'Second album',exact:true})).toBeVisible();await page.getByText('Filters',{exact:true}).click();await page.getByRole('button',{name:'Add Second album to Favorites'}).click();await expect(page.getByRole('button',{name:'Remove Second album from Favorites'})).toBeVisible();
 });
+
+test('Music cover replacement is explicit, exact-ID, same-origin and preserves selections',async()=>{
+ const {call,objects}=harness();const art='/9j/AAAA',replacement='/9j/BBBB';
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:[{...album,coverData:art}]})).json();
+ r=await (await call(base+'/api',{revision:r.revision,action:'select',id:album.id,list:'vinyl',selected:true})).json();
+ const rev=r.revision;
+ expect((await call(base+'/api',{revision:rev,action:'import',albums:[{...album,id:'wrong-id',coverData:replacement,replaceCover:true}]})).status).toBe(400);
+ expect((await call(base+'/api',{revision:rev,action:'import',albums:[{...album,replaceCover:true}]})).status).toBe(400);
+ expect((await call(base+'/api',{revision:rev,action:'import',albums:[{...album,coverData:replacement,replaceCover:true}]},false)).status).toBe(404);
+ expect((await call(base+'/api',{revision:rev,action:'import',albums:[{...album,coverData:replacement,replaceCover:true}]},true,'https://example.invalid')).status).toBe(403);
+ r=await (await call(base+'/api',{revision:rev,action:'import',albums:[{...album,coverData:replacement}]})).json();
+ expect(objects.get('music/covers/album-a.base64')?.text).toBe(art);
+ expect((await call(base+'/api',{revision:rev,action:'import',albums:[{...album,coverData:replacement,replaceCover:true}]})).status).toBe(409);
+ r=await (await call(base+'/api',{revision:r.revision,action:'import',albums:[{...album,coverData:replacement,replaceCover:true}]})).json();
+ expect(objects.get('music/covers/album-a.base64')?.text).toBe(replacement);
+ expect(r.catalog.albums).toHaveLength(1);expect(r.catalog.vinyl).toEqual([album.id]);expect(r.catalog.albums[0].cover).toBe(true);
+ expect(new Uint8Array(await (await call(base+'/cover/album-a')).arrayBuffer())).toEqual(Uint8Array.from(atob(replacement),c=>c.charCodeAt(0)));
+});
