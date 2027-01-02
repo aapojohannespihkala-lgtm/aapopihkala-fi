@@ -76,7 +76,7 @@ export const D_INTERACTION_EFFECTS = Object.freeze([
   { key: 'savo-imu', label: 'Liesituulettimen imu', kind: 'suction', node: 17571, name: 'SAVO_I7603_V23_SAVO_FILTER_LONG_FRAME_BOTTOM',
     ring: [4019, 3475, 4261.46], box: { x: [3911, 4127], y: [3487, 3613], z: [3690, 4255] } },
   { key: 'ilp', label: 'Ilmalämpöpumppu', kind: 'airflow', node: 25028, name: 'R188U_T34_D1F_TOSHIBA_ILP_INDOOR_UNIT',
-    ring: [4680, 8618.94, 2100], emitter: { x: [4320, 5040], y: 8600, z: 2050 }, lengthMm: 590 },
+    ring: [4680, 8618.94, 2100], emitter: { x: [4320, 5040], y: 8600, z: 2050 }, lengthMm: 1650 },
 ]);
 
 /** Smoothstep easing u^2 (3 - 2u) (Astra ASENNOT2 viewer note). */
@@ -313,67 +313,33 @@ export function createDInteractionEffect(THREE, fx, toWorld, reach) {
     const mid = toWorld([(fx.lenses[0][0] + fx.lenses[1][0]) / 2, fx.lenses[0][1], fx.lenses[0][2] - 2]);
     const light = new THREE.SpotLight(0xfff1d0, 4, 1.6, 0.8, 0.7, 1.5);
     light.position.copy(mid); light.target.position.copy(mid.clone().add(down)); group.add(light, light.target);
-  } else if (fx.kind === 'suction') {
-    const n = 90, positions = new Float32Array(n * 3), state = [];
-    const { x, y, z } = fx.box;
-    const spawn = (k, anyHeight) => {
-      state[k] = { x: x[0] + Math.random() * (x[1] - x[0]), y: y[0] + Math.random() * (y[1] - y[0]),
-        z: anyHeight ? z[0] + Math.random() * (z[1] - z[0]) : z[0], v: 260 + Math.random() * 180 };
-    };
-    for (let k = 0; k < n; k++) spawn(k, true);
-    const geometry = keep(new THREE.BufferGeometry()); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const material = keep(new THREE.PointsMaterial({ color: 0x8f9ba3, size: 0.012, transparent: true, opacity: 0.75, depthWrite: false }));
-    group.add(new THREE.Points(geometry, material));
-    update = (dt) => {
-      for (let k = 0; k < n; k++) {
-        const s = state[k]; s.z += s.v * dt;
-        // Particles converge to the filter as they rise.
-        const f = Math.min(1, (s.z - z[0]) / (z[1] - z[0]));
-        const cx = (x[0] + x[1]) / 2, cy = (y[0] + y[1]) / 2;
-        if (s.z > z[1]) spawn(k, false);
-        const p = toWorld([s.x + (cx - s.x) * f * 0.35, s.y + (cy - s.y) * f * 0.35, s.z]);
-        positions.set([p.x, p.y, p.z], k * 3);
-      }
-      geometry.attributes.position.needsUpdate = true;
-    };
-    update(0);
-  } else if (fx.kind === 'airflow') {
-    // Three curved wind arrows. Bake one indexed mesh at switch-on, then
-    // pass a highlight along it without moving the tips or emitting particles.
+  } else if (fx.kind === 'airflow' || fx.kind === 'suction') {
+    // One static mesh. Only the highlight travels, never the arrowheads.
     const vertices = [], indices = [], progress = [];
     const side = unit([0,0,0], [1000,0,0]);
-    const forward = unit([0,0,0], [0,-1000,0]);
-    const down = unit([0,0,0], [0,0,-1000]);
-    const [left, right] = fx.emitter.x;
     const steps = 18, sides = 8;
-    for (const lane of [-1, 0, 1]) {
-      const x = (left + right) / 2 + lane * (right - left) * .34;
-      const origin = toWorld([x, fx.emitter.y, fx.emitter.z + 38]);
-      const run = forward.clone().addScaledVector(side, lane * .18).normalize();
-      const across = run.clone().cross(down).normalize();
-      const at = (u, length) => origin.clone().addScaledVector(run, length * (.92*u - .26*u*u))
-        .addScaledVector(down, length * (.2*u + .49*u*u));
-      const length = fx.lengthMm / 1000 * (lane ? .86 : 1);
-      // Probe the bend and the flared tip, once. Avoid a minimum-length
-      // arrow which could poke through a very close obstacle.
-      let scale = 1;
-      for (const [u, offset] of [[.42,0],[.75,0],[1,0],[.88,-.093],[.88,.093]]) {
-        const d = at(u, length).addScaledVector(across, offset * length).sub(origin);
-        const max = d.length() + .018;
-        scale = Math.min(scale, reach(origin, d.normalize(), max) / max);
+    const arrow = (at, direction, length, radius) => {
+      const origin = toWorld(at);
+      const run = unit([0,0,0], direction);
+      const normal = run.clone().cross(side).normalize();
+      const across = side;
+      // Check the whole arrow envelope once, including the flared tip.
+      let size = length;
+      for (const [axis, offset] of [[side,0],[side,radius],[side,-radius],[normal,radius*.32],[normal,-radius*.32]]) {
+        const probe = origin.clone().addScaledVector(axis, offset);
+        size = Math.min(size, reach(probe, run, length + .015) - .015);
       }
-      const size = length * scale;
-      if (size < .11) continue;
+      if (size < .11) return;
+      const widthScale = Math.min(radius, size * .17);
+      const neck = 1 - 1.65 * widthScale / size;
       const start = progress.length;
       const section = (u, width, thickness) => {
-        const center = at(u, size);
-        const tangent = run.clone().multiplyScalar(.92 - .52*u).addScaledVector(down,.2 + .98*u);
-        const normal = tangent.cross(across).normalize();
+        const center = origin.clone().addScaledVector(run, u * size);
         const base = progress.length;
         for (let j = 0; j < sides; j++) {
           const angle = j * Math.PI * 2 / sides;
-          const p = center.clone().addScaledVector(across, width * size * Math.cos(angle))
-            .addScaledVector(normal, thickness * size * Math.sin(angle));
+          const p = center.clone().addScaledVector(across, width * widthScale * Math.cos(angle))
+            .addScaledVector(normal, thickness * widthScale * Math.sin(angle));
           vertices.push(p.x,p.y,p.z);
           progress.push(u);
           if (base > start) {
@@ -383,11 +349,23 @@ export function createDInteractionEffect(THREE, fx, toWorld, reach) {
         }
       };
       for (let j = 0; j <= steps; j++) {
-        const r = .024 * Math.min(j/3,1);
-        section(.87*j/steps, r, r*.75);
+        const r = .28 * Math.min(j/3,1);
+        section(neck*j/steps, r, r*.75);
       }
-      section(.87, .093, .022);
+      section(neck, 1, .26);
       section(1, 0, 0);
+    };
+    if (fx.kind === 'airflow') {
+      const { x: [left,right], y, z } = fx.emitter;
+      const angle = fx.pitch ?? Math.PI / 4;
+      for (const lane of [-1,0,1]) {
+        const x = (left + right) / 2 + lane * (right - left) * .34;
+        arrow([x,y,z], [0,-Math.cos(angle),-Math.sin(angle)], fx.lengthMm / 1000, .089);
+      }
+    } else {
+      const { x, y, z } = fx.box;
+      arrow([(x[0]+x[1])/2, (y[0]+y[1])/2, z[0]], [0,0,1], (z[1]-z[0])/1000, .077);
+      for (const vent of fx.returns ?? []) arrow(vent.at, [0,vent.sign,0], .68, .067);
     }
     if (progress.length) {
       const geometry = keep(new THREE.BufferGeometry());

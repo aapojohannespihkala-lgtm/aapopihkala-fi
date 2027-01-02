@@ -74,7 +74,7 @@ test('ILP uses three stationary wind arrows, pulses color only and respects a bl
   blocked.dispose();
 });
 
-test('ILP closed blade covers the entire grille, opens as one piece and returns exactly', () => {
+test('ILP leaves meet across the outlet, open in parallel on separate shafts and return exactly', () => {
   const root = new T.Group(), indoor = new T.Group();
   root.add(indoor);
   const block = (width, depth, height, y, z) => new T.Mesh(
@@ -85,23 +85,47 @@ test('ILP closed blade covers the entire grille, opens as one piece and returns 
     block(.78,.09,.003,.057,-.012), block(.72,.04,.019,.04,-.02), block(.79,.1,.08,.02,-.05));
   const originals = indoor.children.map(o => o.geometry);
   const detail = new Map([[25028,indoor]]);
-  const p = createDInteractionPresentation(T, {root, detail, groups:new Map(), parts:[], effects:[]});
+  const air = { spec: D_INTERACTION_EFFECTS.find(f => f.key === 'ilp') };
+  const p = createDInteractionPresentation(T, {root, detail, groups:new Map(), parts:[], effects:[air]});
   const outlet = p.detail.outlet;
-  const blade = outlet.children.find(o => o.children.length);
+  const [front,rear] = outlet.children.slice(-2);
+  assert.ok(front.children.length);
+  const corners = mesh => Array.from({length: 24}, (_,i) =>
+    new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.position, i).applyMatrix4(mesh.matrixWorld));
   const under = (x,y) => new T.Raycaster(new T.Vector3(x,-.3,-y), new T.Vector3(0,1,0))
     .intersectObjects(indoor.children.slice(2), true)[0]?.object;
   const closed = () => {
     root.updateMatrixWorld(true);
     for (const x of [-.388,-.19,0,.19,.388])
-      for (const y of [.01,.035,.065,.09]) assert.equal(under(x,y)?.uuid, blade.uuid);
+      for (const y of [.01,.035,.065,.09]) assert.equal(under(x,y)?.uuid, (y < .05 ? front : rear).uuid);
+    const seam = corners(front).filter(v => corners(rear).some(w => v.distanceTo(w) < 1e-7));
+    assert.equal(new Set(seam.map(v => v.toArray().join())).size, 4);
   };
   closed();
   for (const t of [.6,.21,1,0,1,0]) {
     p.detail.air(t);
     if (!t) {
-      assert.ok(blade.matrix.equals(new T.Matrix4()));
+      for (const leaf of [front,rear]) assert.ok(leaf.matrix.equals(new T.Matrix4()));
       closed();
-    } else if (t === 1) assert.notEqual(under(0,.01)?.uuid,blade.uuid);
+    } else {
+      assert.ok(front.quaternion.angleTo(rear.quaternion) < 1e-6);
+      assert.ok(front.position.distanceTo(rear.position) > .001);
+      if (t === 1) {
+        const flow = createDInteractionEffect(T, air.spec, xyz => new T.Vector3(...g1ToGltf(xyz)), (_,__,max) => max);
+        const pos = flow.group.children[0].geometry.attributes.position;
+        const axis = new T.Vector3(0,0,1).applyAxisAngle(new T.Vector3(1,0,0), -Math.atan2(28,102))
+          .applyQuaternion(front.quaternion);
+        for (let lane = 0; lane < 3; lane++) {
+          const start = lane * 21 * 8;
+          const at = i => new T.Vector3().fromBufferAttribute(pos, start+i);
+          const tip = at(160).sub(at(0));
+          assert.ok(tip.length() > 1.5 && tip.angleTo(axis) < 1e-5);
+          for (let i=8; i<160; i+=8)
+            assert.ok(at(i).lerp(at(i+4),.5).sub(at(0)).angleTo(axis) < 1e-5);
+        }
+        flow.dispose();
+      }
+    }
   }
   p.dispose();
   for (const [k, mesh] of indoor.children.entries()) {
@@ -209,6 +233,24 @@ test('Savo K07 panel owns the two ON/OFF pairs without moving the emitters or ex
     [fan.spec.ring, fan.spec.offRing, light.spec.ring, light.spec.offRing].map((point) => point[2]),
     [100.75, 72.35, 35.35, 7.75],
   );
+  assert.deepEqual(fan.spec.returns, []);
+  for (const [i, role] of ['NEGATIVE_Z_LIVING_ROOMS', 'POSITIVE_Z_BALCONY'].entries()) {
+    const vent = bind(50+i, {name: 'OM_KORJ7_01_SAVO_VENT_' + role + '_TEST'});
+    vent.geometry = new T.BoxGeometry(.14,.05,.016);
+    vent.position.set(1,1,i ? .2 : -.2);
+  }
+  const spec = resolve().effects[1].spec;
+  const flow = createDInteractionEffect(T, spec, xyz => new T.Vector3(...g1ToGltf(xyz)), (_,__,max) => max);
+  const pos = flow.group.children[0].geometry.attributes.position;
+  assert.equal(pos.count, 3*21*8);
+  const at = i => new T.Vector3().fromBufferAttribute(pos,i);
+  assert.ok(at(160).sub(at(0)).y > .5);
+  for (const [i, sign] of [1,-1].entries()) {
+    const start = (i+1)*21*8;
+    assert.ok(Math.abs(at(start).z + sign*.213) < 1e-6);
+    assert.ok(at(start+160).sub(at(start)).z * sign < -.6);
+  }
+  flow.dispose();
   const initial = fan.spec.ring;
   panel.position.x += 0.5;
   assert.equal(resolve().effects[1].spec.ring[0], initial[0] + 500);

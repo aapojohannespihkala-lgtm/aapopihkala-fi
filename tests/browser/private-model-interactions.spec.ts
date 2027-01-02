@@ -585,6 +585,28 @@ for (const k of ['door:h3', 'cabinet:kaappi-3', 'part:uuni', 'part:pa1-ala'])
     await toggle(p, k, false, true);
     match(await pose(p, k), base, null, k);
   });
+if (J) test('washer and sauna door clear each other in both directions', async ({ page: p }) => {
+  const washer = 'part:pyykinpesukone', sauna = 'door:sauna';
+  const base = { [washer]: await pose(p, washer), [sauna]: await pose(p, sauna) };
+  await p.evaluate(({ washer, sauna, base }) => {
+    const sample = () => {
+      const qa = window.__ylisQA;
+      if (qa.tick().anim.length && [washer, sauna].every(key =>
+        qa.pose(key)[0].m.some((n, i) => Math.abs(n - base[key][0].m[i]) > 1e-6))) {
+        throw Error('Overlapping sauna door and washer strokes');
+      }
+      requestAnimationFrame(sample);
+    };
+    sample();
+  }, { washer, sauna, base });
+  for (const key of [washer, sauna, washer]) {
+    await toggle(p, key, true);
+    for (const k of [washer, sauna]) match(await pose(p,k), base[k], k === key ? motion[k] : null, k);
+  }
+  await choose(p, 'open');
+  match(await pose(p, washer), base[washer], null, washer);
+  match(await pose(p, sauna), base[sauna], motion[sauna], sauna);
+});
 test('native double click', async ({ page: p }) => {
   const k = 'part:uuni',
     base = await pose(p, k);
@@ -704,12 +726,11 @@ for (const k of F)
       expect((await data(p)).interactionRingLast).toBe(k + ':on');
       if (name === 'savo-valo') expect(a.groups[0].lights).toBe(1);
       else {
-        const channel = name === 'ilp' ? 'streams' : 'points';
-        if (name === 'ilp') expect(a.groups[0].points).toEqual([]);
-        const [count, v] = a.groups[0][channel][0];
-        expect(count).toBe(name === 'ilp' ? 3 * 21 * 8 : 90);
+        expect(a.groups[0].points).toEqual([]);
+        const [count, v] = a.groups[0].streams[0];
+        expect(count).toBe((name === 'ilp' || J ? 3 : 1) * 21 * 8);
         await frames(p, 5);
-        expect((await fx(p)).groups[0][channel][0][1]).toBeGreaterThan(v);
+        expect((await fx(p)).groups[0].streams[0][1]).toBeGreaterThan(v);
       }
       expect.soft(await pixelDelta(p, base), 'visible effect').toBeGreaterThan(8);
       await ring(p, k).click();

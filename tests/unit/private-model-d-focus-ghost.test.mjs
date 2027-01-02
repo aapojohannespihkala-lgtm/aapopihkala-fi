@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BackSide, Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { DoubleSide, BackSide, Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_FOCUS_CLIP_EPSILON, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
@@ -266,4 +266,25 @@ test('storey views: the west gable ladder is faint context; the whole-D view kee
   ghost.apply(root, F);
   assert.notEqual(ladder.material.opacity, 0.1);
   ghost.restore();
+});
+
+test('clipped finishes keep both faces and separate edges without changing a shared wall material', () => {
+  const root = new Group();
+  const finish = meshAt(5, -2, 4), wall = meshAt(5, -4, 4);
+  const source = wall.material;
+  source.side = DoubleSide;
+  finish.material = source;
+  root.add(wall, finish);
+  const ghost = createDFocusGhost(.1, { isFinish: mesh => mesh === finish });
+  ghost.apply(root, dStoreyFootprint(F, '1F', false));
+  assert.deepEqual(ghost.finishes, [finish]);
+  assert.equal(finish.material.side, DoubleSide);
+  assert.ok(finish.material.clippingPlanes.length >= 5);
+  assert.equal(finish.userData.viewerSuppressEdgeOverlay, true);
+  assert.ok(!finish.children.some(c => c.userData.dFocusSectionFill));
+  assert.ok(wall.children.some(c => c.userData.dFocusSectionFill));
+  ghost.restore();
+  assert.equal(ghost.finishes.length, 0);
+  assert.equal(finish.material, source);
+  assert.equal(finish.userData.viewerSuppressEdgeOverlay, undefined);
 });
