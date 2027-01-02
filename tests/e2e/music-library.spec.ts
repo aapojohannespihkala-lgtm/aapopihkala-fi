@@ -280,3 +280,109 @@ test('Music Shuffle samples the entire eligible album pool, avoids repeat draws 
  expect((await titles()).every(x=>!['Random album 0','Random album 1','Random album 3'].includes(x))).toBe(true);
  expect((await (await call()).json()).catalog).toEqual(initial);
 });
+
+test('Classification model import is atomic, owner-only and preserves existing private selections',async()=>{
+ const {call,objects}=harness();
+ const data=[{...album,group:'discovery',coverData:'/9j/AAAA',genres:['Metal']},{...album,id:'second',title:'Second',group:'discovery'}];
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:data})).json();
+ const update=async(payload:Record<string,unknown>)=>{r=await (await call(base+'/api',{revision:r.revision,...payload})).json();};
+ await update({action:'select',id:album.id,list:'favorites',selected:true,goal:'now'});
+ await update({action:'select',id:album.id,list:'wish',selected:true,goal:'collection'});
+ const profile={version:1,history:{Metal:.5},recent:{Metal:1},goals:{now:{},collection:{},discovery:{}},selected:{now:[album.id],collection:[],discovery:[]}};
+ await update({action:'recommendationProfile',profile});
+ const previous=r.catalog;
+ const predictor={threshold:.7,intercept:0,includeSourceGroup:true,coefficients:{'year_scaled':.2,'genre:Metal':1,'artist:test artist':.5,'source:discovery':.2}};
+ const model={version:1,direct:{[album.id]:{action:'classify',goals:['now','collection'],primary:'now'},second:{action:'none',goals:[],primary:null}},models:{now:predictor,discovery:predictor}};
+ const payload={revision:r.revision,action:'classificationModel',model};
+ expect((await call(base+'/api',payload,false)).status).toBe(404);
+ expect((await call(base+'/api',payload,true,'https://example.invalid')).status).toBe(403);
+ for(const invalid of [
+  {...model,version:2},
+  {...model,direct:{...model.direct,unknown:{action:'none',goals:[],primary:null}}},
+  {...model,direct:{...model.direct,second:{action:'none',goals:['now'],primary:'now'}}},
+  {...model,direct:{...model.direct,second:{action:'classify',goals:['now','now'],primary:'now'}}},
+  {...model,direct:{...model.direct,second:{action:'classify',goals:['now'],primary:'collection'}}},
+  {...model,models:{...model.models,collection:predictor}},
+  {...model,models:{...model.models,now:{...predictor,threshold:1}}},
+  {...model,models:{...model.models,now:{...predictor,coefficients:{'genre:made up':1}}}},
+  {...model,models:{...model.models,now:{...predictor,coefficients:{'artist:test artist':999}}}},
+ ])expect((await call(base+'/api',{...payload,model:invalid})).status).toBe(400);
+ expect((await (await call()).json()).catalog).toEqual(previous);
+ await update({action:'classificationModel',model});
+ expect(r.catalog.classificationModel).toEqual(model);
+ const {classificationModel,...rest}=r.catalog;expect(rest).toEqual(previous);
+ expect(objects.get('music/covers/album-a.base64')?.text).toBe('/9j/AAAA');
+ const revision=r.revision;
+ expect((await call(base+'/api',payload)).status).toBe(409);
+ expect((await call(base+'/api',{revision:r.revision,action:'classificationModel',model:{...model,direct:{second:{action:'none',goals:[],primary:null}}}})).status).toBe(400);
+ await update({action:'classificationModel',model});expect(r.catalog.classificationModel).toEqual(model);
+ await update({action:'import',albums:[{...album,id:'future',title:'Future title',group:'discovery'}]});
+ expect(r.catalog.classificationModel).toEqual(model);expect(r.catalog.recommendationProfile).toEqual(profile);
+ expect(r.catalog.vinyl).toEqual([]);expect(r.catalog.wish).toEqual([album.id]);expect(r.catalog.favorites).toEqual([album.id]);expect(r.catalog.listened).toEqual([]);
+ expect(r.revision).not.toBe(revision);expect((await call(base+'/api',undefined,false)).status).toBe(404);
+});
+test('Direct classifications override inferred scores and vinyl requires verified evidence',async({page})=>{
+ const {call}=harness();await page.addInitScript(()=>{Math.random=()=>.5;});
+ const edition={discCount:1,source:'Discogs',releaseId:'1234',sourceUrl:'https://www.discogs.com/release/1234-Test-album'};
+ const make=(id:string,title:string,genre:string,group='discovery',verified=false)=>({...album,id,title,artist:'Artist '+id,genres:[genre],group,...(verified?{vinylEdition:edition}:{})});
+ const data=[
+  ...Array.from({length:5},(_,i)=>make('now'+i,'Direct now '+i,'Jazz')),
+  make('secondary','Secondary now','Metal'),make('none','Explicit none','Metal'),
+  make('wrong','Direct discover','Metal','favorite-candidate'),
+  make('owned','Owned record','Metal','discovery',true),make('dismissed','Dismissed record','Metal','discovery',true),
+  make('wished','Wished record','Metal','discovery',true),make('verified','Verified choice','Jazz','discovery',true),
+  make('pending','Unknown pressing','Metal'),make('listened','Listened record','Metal'),
+  make('future-high','Future high','Metal','discovery',true),make('future-low','Future low','Jazz'),
+ ];
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:data})).json();
+ for(const [id,list] of [['owned','vinyl'],['dismissed','dismissed'],['wished','wish'],['listened','listened'],['none','favorites']]){
+  r=await (await call(base+'/api',{revision:r.revision,action:'select',id,list,selected:true})).json();
+ }
+ const original=r.catalog;
+ const label=(goals:string[],primary:string|null)=>({action:goals.length?'classify':'none',goals,primary});
+ const direct={...Object.fromEntries(Array.from({length:5},(_,i)=>['now'+i,label(['now'],'now')])),secondary:label(['now','discovery'],'discovery'),none:label([],null),wrong:label(['discovery'],'discovery'),owned:label(['now','collection','discovery'],'collection'),dismissed:label(['now','collection','discovery'],'now'),wished:label(['collection'],'collection'),verified:label(['collection'],'collection'),pending:label(['collection'],'collection'),listened:label(['discovery'],'discovery')};
+ const predictor={threshold:.7,intercept:-2,includeSourceGroup:false,coefficients:{'genre:Metal':5,'genre:Jazz':-3}};
+ const model={version:1,direct,models:{now:predictor,discovery:predictor}};
+ await page.setViewportSize({width:1363,height:900});
+ await page.route('**/index/music/api',async route=>{const response=await call(base+'/api',route.request().method()==='POST'?route.request().postDataJSON():undefined);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
+ await page.goto(base+'/');
+ await expect(page.locator('.album').first()).toBeVisible();
+ await page.locator('#review-toggle').click();
+ await page.locator('#import-file').setInputFiles({name:'classification.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({classificationModel:model}))});
+ await expect(page.getByText('Classification model imported. Existing selections preserved.')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Future high',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Direct now 0',exact:true})).toBeVisible();
+ for(const name of ['Explicit none','Direct discover','Dismissed record','Future low','Unknown pressing'])await expect(page.getByRole('heading',{name,exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'On vinyl',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Verified choice',exact:true})).toBeVisible();
+ for(const name of ['Owned record','Dismissed record','Wished record','Unknown pressing','Future high','Explicit none'])await expect(page.getByRole('heading',{name,exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Shuffle',exact:true}).click();
+ await expect(page.locator('#view-period')).toHaveText('1 random picks · 1 eligible');
+ await expect(page.getByRole('heading',{name:'Verified choice',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+ await page.getByRole('button',{name:'Discover',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Direct discover',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Secondary now',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Future high',exact:true})).toBeVisible();
+ for(const name of ['Owned record','Dismissed record','Listened record','Future low','Explicit none','Direct now 0'])await expect(page.getByRole('heading',{name,exact:true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Discover',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('heading',{name:'Direct discover',exact:true})).toBeVisible();
+ // Existing Favorites still shows the explicitly bookmarked album; a label is not a bookmark or dismissal.
+ await page.getByRole('button',{name:'Favorites',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Explicit none',exact:true})).toBeVisible();
+ const saved=(await (await call()).json()).catalog;const {classificationModel,...rest}=saved;
+ expect(rest).toEqual(original);expect(classificationModel).toEqual(model);
+});
+test('A classification model with no qualifying future titles explains empty goals without promoting them',async({page})=>{
+ const {call}=harness();let r=await (await call(base+'/api',{revision:null,action:'import',albums:[{...album,group:'discovery'},{...album,id:'future',title:'Future title',group:'discovery'}]})).json();
+ const predictor={threshold:.9,intercept:-5,includeSourceGroup:false,coefficients:{'year_scaled':.1}};
+ r=await (await call(base+'/api',{revision:r.revision,action:'classificationModel',model:{version:1,direct:{[album.id]:{action:'none',goals:[],primary:null}},models:{now:predictor,discovery:predictor}}})).json();
+ await page.route('**/index/music/api',async route=>{const response=await call(base+'/api',route.request().method()==='POST'?route.request().postDataJSON():undefined);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
+ await page.goto(base+'/');
+ await expect(page.getByText('No matching recommendations').first()).toBeVisible();
+ await expect(page.locator('.album')).toHaveCount(0);
+ await page.getByRole('button',{name:'On vinyl',exact:true}).click();
+ await expect(page.getByText('No verified one-LP matches').first()).toBeVisible();
+ await expect(page.locator('.album')).toHaveCount(0);
+});
