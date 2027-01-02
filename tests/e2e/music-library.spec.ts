@@ -83,7 +83,7 @@ test('Music recommendation profile is private, bounded and never sets ownership 
  const select=async(id:string,list:string,selected:boolean,goal:string)=>{r=await (await call(base+'/api',{revision:r.revision,action:'select',id,list,selected,goal})).json()};
  await select(album.id,'vinyl',true,'collection');await select('second','listened',true,'now');await select('second','dismissed',true,'discovery');
  expect(r.catalog.vinyl).toEqual([album.id]);expect(r.catalog.listened).toEqual(['second']);expect(r.catalog.dismissed).toEqual(['second']);
- expect(r.catalog.recommendationEvents.map(({id,list,goal})=>[id,list,goal])).toEqual([[album.id,'vinyl','collection'],['second','listened','now'],['second','dismissed','discovery']]);
+ expect(r.catalog.recommendationEvents.map(({id,list,goal}: {id:string;list:string;goal:string})=>[id,list,goal])).toEqual([[album.id,'vinyl','collection'],['second','listened','now'],['second','dismissed','discovery']]);
  await select('second','dismissed',true,'discovery');expect(r.catalog.recommendationEvents).toHaveLength(3);
  expect([...objects.keys()]).toEqual(['music/catalog-v1.json']);
  expect((await (await call()).json()).catalog).toEqual(r.catalog);
