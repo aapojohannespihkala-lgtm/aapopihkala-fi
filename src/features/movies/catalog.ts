@@ -11,7 +11,8 @@ type MovieProbability=[number,number,number];
 type MovieClassifierMember={intercept:number;coefficients:number[];calibration?:{a:number;b:number}};
 type MovieClassifier={features:string[];members:MovieClassifierMember[]};
 export type MovieClassification={version:1;labels:Record<string,MovieClassificationLabel>;scores:Record<string,MovieProbability>;predictors:Record<MovieGoal,MovieClassifier>};
-export type Catalog = { version: 1; movies: Movie[]; recommendationProfile?:RecommendationProfile; recommendationFeedback?:RecommendationFeedback[]; recommendationClassification?:MovieClassification };
+export type MovieNovelty={version:1;recentCount:number;genres:Record<string,number>;pairs:Record<string,number>;eras:Record<string,number>;runtimes:Record<string,number>;distribution:number[];scores:Record<string,number>};
+export type Catalog = { version: 1; movies: Movie[]; recommendationProfile?:RecommendationProfile; recommendationFeedback?:RecommendationFeedback[]; recommendationClassification?:MovieClassification; recommendationNovelty?:MovieNovelty };
 export const seedMovies: Movie[] = [
   {
     "id": "tt18270542",
@@ -248,6 +249,53 @@ export function cleanMovieClassification(raw:unknown):MovieClassification|null{
   const now=cleanMovieClassifier(raw.predictors.now),collection=cleanMovieClassifier(raw.predictors.collection),discovery=cleanMovieClassifier(raw.predictors.discovery);
   return now&&collection&&discovery?{version:1,labels,scores,predictors:{now,collection,discovery}}:null;
 }
+// The aggregate novelty profile is independent of the existing private classifier.
+// No viewing-history rows, title IDs or personalised ratios are part of the static code.
+const noveltyEras=new Set(['pre1970','1970-89','1990-2009','2010s','2020s']);
+const noveltyRuntimes=new Set(['under90','90-119','120-149','150plus']);
+const isNoveltyRatio=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<=2.500001;
+function cleanNoveltyRatios(value:unknown,valid:(key:string)=>boolean,limit:number):Record<string,number>|null{
+  if(!isRecord(value))return null;
+  const entries=Object.entries(value);
+  if(entries.length>limit)return null;
+  const result:Record<string,number>={};
+  for(const [key,ratio] of entries){
+    if(!valid(key)||!isNoveltyRatio(ratio))return null;
+    result[key]=ratio;
+  }
+  return result;
+}
+const isNoveltyPair=(key:string)=>{const [a,b,...rest]=key.split('|');return !!a&&!!b&&!rest.length&&a<b&&recognizedGenres.has(a)&&recognizedGenres.has(b);};
+export function cleanMovieNovelty(raw:unknown):MovieNovelty|null{
+  if(!isRecord(raw)||raw.version!==1||typeof raw.recentCount!=='number'||!Number.isInteger(raw.recentCount)||raw.recentCount<1||raw.recentCount>10000||!isRecord(raw.scores)||!Array.isArray(raw.distribution)||!raw.distribution.length||raw.distribution.length>3000||!raw.distribution.every(isNoveltyRatio))return null;
+  const distribution:number[]=raw.distribution;
+  if(distribution.some((value,i)=>i>0&&value<distribution[i-1]))return null;
+  const genres=cleanNoveltyRatios(raw.genres,key=>recognizedGenres.has(key),32);
+  const pairs=cleanNoveltyRatios(raw.pairs,isNoveltyPair,512);
+  const eras=cleanNoveltyRatios(raw.eras,key=>noveltyEras.has(key),5);
+  const runtimes=cleanNoveltyRatios(raw.runtimes,key=>noveltyRuntimes.has(key),4);
+  if(!genres||!pairs||!eras||!runtimes)return null;
+  const entries=Object.entries(raw.scores),scores:Record<string,number>={};
+  if(entries.length>3000)return null;
+  for(const [id,value] of entries){if(!validMovieId(id)||!isProbability(value))return null;scores[id]=value;}
+  return {version:1,recentCount:raw.recentCount,genres,pairs,eras,runtimes,distribution:[...distribution],scores};
+}
+const movieEra=(year:number|null)=>year===null?'':year<1970?'pre1970':year<1990?'1970-89':year<2010?'1990-2009':year<2020?'2010s':'2020s';
+const movieRuntimeBucket=(runtime:number|null)=>runtime===null?'':runtime<90?'under90':runtime<120?'90-119':runtime<150?'120-149':'150plus';
+export function predictMovieNovelty(movie:Movie,profile:MovieNovelty):number{
+  const saved=profile.scores[movie.id];
+  if(typeof saved==='number')return saved;
+  // Reuse the aggregate watchlist/recent-viewing likelihood ratios and CDF for
+  // new films. Missing or unknown metadata contributes a neutral log ratio.
+  const genres=[...new Set(movie.genres.split(',').map(normalizeMovieGenre).filter(Boolean))].sort();
+  const pairs:string[]=[];
+  for(let i=0;i<genres.length;i++)for(let j=i+1;j<genres.length;j++)pairs.push(genres[i]+'|'+genres[j]);
+  const avg=(keys:string[],ratios:Record<string,number>)=>keys.length?keys.reduce((sum,key)=>sum+(ratios[key]??0),0)/keys.length:0;
+  const score=.45*avg(genres,profile.genres)+.30*avg(pairs,profile.pairs)+.20*(profile.eras[movieEra(movie.year)]??0)+.05*(profile.runtimes[movieRuntimeBucket(movie.runtime)]??0);
+  let lo=0,hi=profile.distribution.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(profile.distribution[mid]<=score+1e-10)lo=mid+1;else hi=mid;}
+  return lo/profile.distribution.length;
+}
 const movieScale=(value:number|null,mean:number,range:number)=>value===null?0:Math.max(-3,Math.min(3,(value-mean)/range));
 const sigmoid=(z:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,z))));
 export function predictMovieGoal(movie:Movie,goal:MovieGoal,classification:MovieClassification):number{
@@ -407,7 +455,7 @@ export function freshRecommendationOrder<T extends {id:string}>(items:readonly T
 // Weighted sampling without replacement from the entire eligible pool, not a
 // pre-ranked shortlist. Every goal is an intent, never an exclusive category.
 // New loads draw a new roster; the browser supplies stable randomness for rerenders.
-export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:MovieRecommendationHistory=[],randomFor:(id:string)=>number=()=>Math.random(),classification?:MovieClassification):Movie[]{
+export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:MovieRecommendationHistory=[],randomFor:(id:string)=>number=()=>Math.random(),classification?:MovieClassification,noveltyProfile?:MovieNovelty):Movie[]{
   const recency=movieRecommendationRecency(previous),byId=new Map(pool.map(m=>[m.id,m]));
   const tags=(m:Movie)=>m.genres.split(',').map(normalizeMovieGenre).filter(Boolean);
   const mean=(weights:Record<string,number>|undefined,g:string[])=>g.length?g.reduce((sum,key)=>sum+(weights?.[key]??0),0)/g.length:0;
@@ -431,39 +479,60 @@ export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,pr
     const intent=mean(profile?.goals[goal],g);
     const adapted=mean(signals,g);
     const selected=profile?.selected[goal].includes(movie.id)?.12:0;
-    const novelty=(movie.discoveryOrder??0)/freshest;
+    const freshness=(movie.discoveryOrder??0)/freshest;
     const familiar=g.some(key=>preferred.has(key))?.35:0;
-    const base=goal==='now'? .5*audience+.55*duration+.12*taste+.25*recent+.3*intent+.1*familiar:
+    const base=goal==='now'? .4*audience+.25*duration+.21*taste+.25*recent+.3*intent:
       goal==='collection'? .8*audience+.4*taste+.12*recent+.5*intent+.22*(movie.year!==null&&movie.year<2000?1:0):
-      .55*audience+.28*duration+.24*familiar+.15*taste+.25*intent+.2*novelty;
+      .55*audience+.28*duration+.24*familiar+.15*taste+.25*intent+.2*freshness;
     const baseline=base+selected+.25*adapted;
-    const baselineWeight=.45+2.8*sigmoid(baseline);
-    let weight=baselineWeight;
-    if(classification){
-      const label=classification.labels[movie.id],p=predictMovieGoal(movie,goal,classification);
-      const inferred=.4+3.2*p*p;
-      // Weak Discover evidence still relies mostly on established baseline affinities.
-      weight=goal==='discovery'?.6*baselineWeight+.4*inferred:.85*inferred+.15*baselineWeight;
-      // Direct positive choices are stronger signals, but not pinned cards. Other
-      // choices (including none) are weaker signals, never removal from the pool.
-      weight*=label?(label.primary===goal?8:label.goals.includes(goal)?4:.55):1;
+    const baselineFit=sigmoid(baseline),baselineWeight=.45+2.8*baselineFit;
+    const label=classification?.labels[movie.id];
+    const p=classification?predictMovieGoal(movie,goal,classification):baselineFit;
+    const primary=label?.primary===goal,secondary=label?.goals.includes(goal)===true&&!primary;
+    let weight:number;
+    if(goal==='now'){
+      // Varied moods: intent dominates, but neither comedy nor a short runtime
+      // is a requirement. Moderate concentration keeps unexpected fit possible.
+      const fit=.72*p+.28*baselineFit;
+      weight=(.22+4*Math.pow(fit,1.65))*(primary ? 4 : secondary ? 2.2 : label ? .7 : 1);
+    }else if(goal==='collection'){
+      // Must-see is more predictable: concentrate on the stronger intent signal,
+      // with a small positive floor and a soft boost for explicit positive labels.
+      const fit=.88*p+.12*baselineFit;
+      const boosted=fit+(1-fit)*(primary ? .18 : secondary ? .09 : 0);
+      weight=(.012+8*Math.pow(boosted,4))*(label&&!primary&&!secondary ? .72 : 1);
+    }else if(noveltyProfile){
+      // Discover means a relevant departure from actual recent viewing habits,
+      // not simply a highly rated title or uniform random surprise.
+      const fit=.65*predictMovieNovelty(movie,noveltyProfile)+.35*p;
+      weight=(.015+8*Math.pow(fit,4))*(primary ? 1.35 : secondary ? 1.15 : label ? .92 : 1);
+    }else{
+      // Backward-compatible fallback while the separate private novelty profile
+      // is unavailable: blend the weaker Discover classifier with baseline.
+      weight=classification ? .6*baselineWeight+.4*(.4+3.2*p*p) : baselineWeight;
+      weight*=primary ? 1.35 : secondary ? 1.15 : label ? .92 : 1;
     }
     const random=Math.max(Number.EPSILON,Math.min(1,randomFor(movie.id)));
     // Exponential-race weighted sampling: all positive weights have a nonzero
     // chance, every item appears at most once in the roster.
-    const key=-Math.log(random)/Math.max(.05,weight);
-    return {movie,genre:g[0]??'',key,recency:recency.get(movie.id)??0};
+    const key=-Math.log(random)/Math.max(.001,weight);
+    return {movie,genre:g[0]??'',signature:[...new Set(g)].sort().join('|'),era:movieEra(movie.year),key,recency:recency.get(movie.id)??0};
   }).sort((a,b)=>a.recency-b.recency||a.key-b.key||a.movie.id.localeCompare(b.movie.id));
-  const results:Movie[]=[],used=new Set<string>(),genres=new Map<string,number>();
+  const results:Movie[]=[],used=new Set<string>(),genres=new Map<string,number>(),eras=new Map<string,number>(),signatures=new Set<string>();
   // Finish all fresher batches before repeating recent items; within each age
   // group, use soft genre diversity on the first visible batch (desktop/mobile).
   for(const age of [...new Set(ranked.map(entry=>entry.recency))])for(const relax of [false,true]){
     for(const item of ranked){
       if(results.length>=size)return results;
       if(item.recency!==age||used.has(item.movie.id))continue;
-      if(!relax&&results.length<6&&item.genre&&(genres.get(item.genre)??0)>=2)continue;
+      if(!relax&&results.length<6){
+        if(item.genre&&(genres.get(item.genre)??0)>=2)continue;
+        if(goal==='discovery'&&((item.era&&(eras.get(item.era)??0)>=3)||(item.signature&&signatures.has(item.signature))))continue;
+      }
       results.push(item.movie);used.add(item.movie.id);
       if(item.genre)genres.set(item.genre,(genres.get(item.genre)??0)+1);
+      if(item.era)eras.set(item.era,(eras.get(item.era)??0)+1);
+      if(item.signature)signatures.add(item.signature);
     }
   }
   return results;

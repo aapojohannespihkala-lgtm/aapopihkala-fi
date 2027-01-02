@@ -1,5 +1,5 @@
 import { expect,test,type Page,type Locator } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,cleanMovieClassification,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,cleanMovieClassification,cleanMovieNovelty,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {cleanGizmo,mergeGizmo,changeGizmo,initialGizmo,GIZMO_CATEGORIES,type GizmoCatalog} from '../../src/features/movies/gizmo';
 import {handleMoviesRequest,ownerClaimError,sharedGizmoClaimError,isMoviesPath,verifySharedGizmo,type MoviesEnv} from '../../worker/movies';
 
@@ -1107,8 +1107,9 @@ test('owner imports private goal classification through Movies tools without loc
   await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:{version:1,movies:[]},revision:null}}));
   await page.route('**/current/movies/manage/api/library',async route=>{
     if(route.request().method()==='POST'){
-      const change=route.request().postDataJSON();expect(change.action).toBe('recommendation-classification');writes++;
-      catalog={...catalog,recommendationClassification:cleanMovieClassification(change.classification)!};
+      const change=route.request().postDataJSON();writes++;
+      if(change.action==='recommendation-classification')catalog={...catalog,recommendationClassification:cleanMovieClassification(change.classification)!};
+      else {expect(change.action).toBe('recommendation-novelty');catalog={...catalog,recommendationNovelty:cleanMovieNovelty(change.novelty)!};}
     }
     await route.fulfill({json:{catalog,revision:'"version"'}});
   });
@@ -1127,9 +1128,21 @@ test('owner imports private goal classification through Movies tools without loc
   expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
   await page.locator('[data-movie-goal="discovery"]').click();
   expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
+  // A separate novelty import adds the aggregate without replacing the private classifier.
+  await openOptions(page);
+  if(await page.locator('.import-panel').getAttribute('open')===null)await page.getByText('Library tools',{exact:true}).click();
+  await page.locator('#movie-import-kind').selectOption('recommendation-novelty');
+  const novelty={version:1,recentCount:200,genres:{comedy:.2},pairs:{},eras:{'2010s':.5},runtimes:{'90-119':0},distribution:[-.5,0,.5,1],scores:{[other]:.9,[inferred]:.1}};
+  await page.locator('#movie-file').setInputFiles({name:'novelty.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({recommendationNovelty:novelty}))});
+  await page.getByRole('button',{name:'Import',exact:true}).click();
+  await expect(page.locator('#movies-notice')).toHaveText('Saved.');
+  await page.locator('#movies-utility > summary').click();
+  expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
+  expect(catalog.recommendationClassification).toEqual(cleanMovieClassification(raw));
+  expect(catalog.recommendationNovelty).toEqual(cleanMovieNovelty(novelty));
   await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('#movie-grid li[data-id="'+other+'"]')).toHaveCount(1);
-  expect(writes).toBe(1);
+  expect(writes).toBe(2);
 });
 
 for(const withClassifier of [false,true])for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
@@ -1142,18 +1155,19 @@ for(const withClassifier of [false,true])for(const viewport of [{width:1280,heig
     const classifier={features:['genre:comedy'],members:[{intercept:0,coefficients:[1]}]};
     const labels:Record<string,{primary:string|null;goals:string[]}>=Object.fromEntries(watch.slice(0,18).map((m,i)=>[m.id,i%4===0?{primary:null,goals:[]}:{primary:['now','collection','discovery'][i%3],goals:[['now','collection','discovery'][i%3]]}]));
     const classification=cleanMovieClassification({version:1,labels,scores:{},predictors:{now:classifier,collection:classifier,discovery:classifier}})!;
-    let writes=0;const catalog:Catalog={version:1,movies:[...watch,...discoveries,...shortlist,...ineligible],...(withClassifier?{recommendationClassification:classification}:{})};
+    const novelty=cleanMovieNovelty({version:1,recentCount:200,genres:{comedy:-.8,drama:.9},pairs:{},eras:{pre1970:1,'2020s':-.5},runtimes:{'90-119':0},distribution:[-1,-.5,0,.5,1],scores:Object.fromEntries(watch.map((m,i)=>[m.id,(i+1)/watch.length]))})!;
+    let writes=0;const catalog:Catalog={version:1,movies:[...watch,...discoveries,...shortlist,...ineligible],...(withClassifier?{recommendationClassification:classification,recommendationNovelty:novelty}:{})};
     await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:{version:1,movies:[]},revision:null}}));
     await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
     await page.setViewportSize(viewport);
     await page.goto('/current/movies/manage/');
-    await page.locator('[data-movie-goal="collection"]').click();
+    await page.locator('[data-movie-goal="discovery"]').click();
     const groups=['watchlist','discovery','shortlist'] as const;
     const seen:Record<typeof groups[number],Set<string>>={watchlist:new Set(),discovery:new Set(),shortlist:new Set()};
     const size=viewport.width<=700?6:5;
     const read=async(row:string)=>page.locator('#movie-grid > li[data-recommendation-row="'+row+'"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
     for(let i=0;i<5;i++){
-      await expect(page.locator('[data-movie-goal="collection"]')).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('[data-movie-goal="discovery"]')).toHaveAttribute('aria-pressed','true');
       for(const row of groups){
         await expect(page.locator('#movie-grid > li[data-recommendation-row="'+row+'"]')).toHaveCount(size);
         const ids=await read(row);
