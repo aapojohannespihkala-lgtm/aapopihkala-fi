@@ -989,3 +989,40 @@ test('paired orbit FPS', async ({ page: p }, info) => {
   });
   expect(ratio).toBeGreaterThanOrEqual(0.8);
 });
+
+if (J) test('desktop presets retain poses and suspend controls outside the visible floor', async ({page: p}) => {
+  const view = async (label: string) => {
+    await p.locator('.desk-preset-grid button[aria-label="Esiasetus: ' + label + '"]').first()
+      .evaluate(el => (el as HTMLButtonElement).click());
+    await settle(p);
+    await ready(p);
+  };
+  const washer = 'part:pyykinpesukone', heat = 'fx:ilp', hood = 'fx:savo-imu';
+  const base = await pose(p, washer);
+  await target(p, washer);
+  await ring(p, washer).click();
+  await settle(p);
+  await view('D alakerta');
+  match(await pose(p, washer), base, motion[washer], washer);
+  await target(p, washer, true);
+  await target(p, heat);
+  await ring(p, heat).click();
+  await expect.poll(async () => (await fx(p)).active).toEqual(['ilp']);
+  await view('Koko D katolla');
+  await expect(ring(p, heat)).toHaveAttribute('aria-pressed', 'true');
+  await view('D yläkerta');
+  await expect(ring(p, heat)).toBeHidden();
+  await expect.poll(async () => fx(p)).toEqual({ active: [], groups: [], ticking: false });
+  await target(p, hood);
+  await ring(p, hood).click();
+  await view('Koko D, katto piilossa');
+  expect((await fx(p)).active).toEqual(['ilp', 'savo-imu']);
+  await view('D alakerta');
+  await expect(ring(p, hood)).toBeHidden();
+  await expect(ring(p, 'fx:savo-valo')).toBeHidden();
+  expect((await fx(p)).active).toEqual(['ilp']);
+  await view('Koko rakennus');
+  expect((await fx(p)).active).toEqual(['ilp', 'savo-imu']);
+  await expect(ring(p, hood)).toHaveAttribute('aria-pressed', 'true');
+  match(await pose(p, washer), base, motion[washer], washer);
+});
