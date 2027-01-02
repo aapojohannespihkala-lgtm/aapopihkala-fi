@@ -470,8 +470,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
             : insideCenter(box, footprint) ? 'inside' : 'outside');
       // Hidden-above cut: a part inside D that pokes above the cut (the 2F D|C wall ends at
       // 5.28/5.29 m, 98.4 % inside) is clipped at the same height as everything else.
-      if (Number.isFinite(footprint.hideFromY) && Number.isFinite(footprint.y1) &&
-          (mode === 'inside' || (finish && overlap > 0)) &&
+      if (mode === 'inside' && Number.isFinite(footprint.hideFromY) && Number.isFinite(footprint.y1) &&
           box.max.y > footprint.y1! + D_FOCUS_CLIP_EPSILON) mode = 'split';
       if (mode === 'inside') { inside += 1; continue; }
       const snapshot: Snapshot = {

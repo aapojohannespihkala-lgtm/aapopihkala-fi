@@ -304,12 +304,17 @@ test('open D retains verified high fittings and clips glazing without an opaque 
   glass.material.side = DoubleSide;
   glass.material.transparent = true;
   glass.material.opacity = .25;
-  const finishes = new Set([grille, valve, glass, attic]);
+  // A copied panel can share the finish name across the party wall.
+  const neighbour = part(3.905, 5.285);
+  neighbour.position.x = F.x1 + .1999;
+  const finishes = new Set([grille, valve, glass, attic, neighbour]);
   const focus = createDFocusGhost(.1, { isFinish: m => finishes.has(m) });
   focus.apply(root, dApartmentOpenFootprint(F));
   assert.equal(ceiling.visible, false);
   assert.equal(attic.visible, false);
   assert.equal(grille.visible, true);
+  assert.equal(neighbour.material.opacity, .1);
+  assert.ok(!focus.finishes.includes(neighbour));
   assert.equal(glass.material.side, DoubleSide);
   assert.equal(glass.material.opacity, .25);
   for (const mesh of [valve, glass]) {
