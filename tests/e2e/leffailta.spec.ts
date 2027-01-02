@@ -1,5 +1,5 @@
 import { expect,test,type Page,type Locator } from '@playwright/test';
-import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,type Movie,type Catalog} from '../../src/features/movies/catalog';
+import {initialCatalog,parseImdbCsv,publicShortlist,mergeImport,setMovieStatus,setImdbWatchlist,cleanPoster,cleanMovie,needsPosterLookup,newestDiscoveries,cleanMovieClassification,type Movie,type Catalog} from '../../src/features/movies/catalog';
 import {cleanGizmo,mergeGizmo,changeGizmo,initialGizmo,GIZMO_CATEGORIES,type GizmoCatalog} from '../../src/features/movies/gizmo';
 import {handleMoviesRequest,ownerClaimError,sharedGizmoClaimError,isMoviesPath,verifySharedGizmo,type MoviesEnv} from '../../worker/movies';
 
@@ -1095,4 +1095,39 @@ test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no per
   await page.locator('#guest-filters summary').click();await expect(page.locator('#guest-filters select')).toHaveCount(2);await page.getByRole('combobox',{name:'Gizmo status'}).selectOption('removed');
   await expect(second).toHaveCount(1);await page.locator('#guest-filters summary').click();await second.getByRole('button',{name:'Restore Gizmo film 1 to Gizmo'}).click();await expect(second).toHaveCount(0);
   expect(privateCalls).toBe(0);expect(writes).toBe(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('owner imports private goal classification through Movies tools and sees direct choices ahead of predictions',async({page})=>{
+  const id='tt92000001',secondary='tt92000002',inferred='tt92000003',other='tt92000004',dismissed='tt92000005';
+  const base=(id:string,title:string,status:Movie['status']='library'):Movie=>({id,title,status,year:2010,rating:7,runtime:100,type:'Movie',genres:'Comedy',poster:null});
+  let catalog:Catalog={version:1,movies:[base(id,'Primary'),base(secondary,'Also suitable'),base(inferred,'Inferred'),base(other,'Other goal'),base(dismissed,'Dismissed','dismissed')]};
+  const classifier={features:['genre:comedy'],members:[{intercept:0,coefficients:[1]}]};
+  const raw={version:1,labels:{[id]:{primary:'now',goals:['now']},[secondary]:{primary:'collection',goals:['collection','now']},[other]:{primary:'discovery',goals:['discovery']},[dismissed]:{primary:'now',goals:['now']}},scores:{[id]:[.05,.2,.1],[secondary]:[.1,.7,.1],[inferred]:[.99,.4,.5]},predictors:{now:classifier,collection:classifier,discovery:classifier}};
+  let writes=0;
+  await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:{version:1,movies:[]},revision:null}}));
+  await page.route('**/current/movies/manage/api/library',async route=>{
+    if(route.request().method()==='POST'){
+      const change=route.request().postDataJSON();expect(change.action).toBe('recommendation-classification');writes++;
+      catalog={...catalog,recommendationClassification:cleanMovieClassification(change.classification)!};
+    }
+    await route.fulfill({json:{catalog,revision:'"version"'}});
+  });
+  await page.goto('/current/movies/manage/');
+  await expect(page.locator('[data-recommendation-group="watchlist"]')).toBeVisible();
+  await openOptions(page);
+  await page.getByText('Library tools',{exact:true}).click();
+  await page.locator('#movie-import-kind').selectOption('recommendation-classification');
+  await page.locator('#movie-file').setInputFiles({name:'classification.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({recommendationClassification:raw}))});
+  await page.getByRole('button',{name:'Import',exact:true}).click();
+  await expect(page.locator('#movies-notice')).toHaveText('Saved.');
+  await page.locator('#movies-utility > summary').click();
+  const list=()=>page.locator('#movie-grid li[data-recommendation-row="watchlist"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
+  expect(await list()).toEqual([id,secondary,inferred]);
+  await page.locator('[data-movie-goal="collection"]').click();
+  expect(await list()).toEqual([secondary,inferred]);
+  await page.locator('[data-movie-goal="discovery"]').click();
+  expect(await list()).toEqual([other,inferred]);
+  await page.getByRole('button',{name:'Watchlist',exact:true}).click();
+  await expect(page.locator('#movie-grid li[data-id="'+other+'"]')).toHaveCount(1);
+  expect(writes).toBe(1);
 });

@@ -30,7 +30,7 @@ import {GIZMO_CATEGORIES} from '../features/movies/gizmo';
     <div class="poster-sync-panel"><button id="poster-sync" type="button" class="action-button" disabled>Fill missing posters</button><span id="poster-sync-status" role="status" aria-live="polite"></span></div>
     <form id="movie-import">
       <input id="movie-file" type="file" accept=".csv,.json" aria-label="Import file" required />
-      <select id="movie-import-kind" aria-label="Import as"><option value="library">Library</option><option value="imdb-sync">IMDb Watchlist sync (CSV)</option><option value="suggested">From Your Watchlist</option><option value="discovery">Top Picks (new discoveries)</option><option value="gizmo">Gizmo (Gizmo Edition JSON)</option><option value="recommendation-profile">Recommendation profile (JSON)</option></select>
+      <select id="movie-import-kind" aria-label="Import as"><option value="library">Library</option><option value="imdb-sync">IMDb Watchlist sync (CSV)</option><option value="suggested">From Your Watchlist</option><option value="discovery">Top Picks (new discoveries)</option><option value="gizmo">Gizmo (Gizmo Edition JSON)</option><option value="recommendation-profile">Recommendation profile (JSON)</option><option value="recommendation-classification">Recommendation classification (JSON)</option></select>
       <button type="submit">Import</button>
     </form>
     <p>Private imports preserve existing decisions. IMDb Watchlist sync only adds titles or confirms existing IMDb membership; it never removes titles.</p>
