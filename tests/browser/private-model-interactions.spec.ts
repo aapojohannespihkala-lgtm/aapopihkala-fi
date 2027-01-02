@@ -9,6 +9,7 @@ declare global {
       aim(eye: number[], at: number[]): void;
       rings(on: boolean): void;
       tick(): { busy: boolean; frame: number; anim: string[]; edge: boolean };
+      anchor(key: string): number[];
       pose(key: string): Pose;
       fx(): {
         active: string[];
@@ -218,6 +219,24 @@ if (G)
       [574, -240, 3909.5],
     ],
   });
+// Only relative camera offsets and hinge offsets belong in the repository.
+// Recompute the absolute test fixtures in memory for each verified page.
+const relativeCams: typeof cams = J ? {
+  'fx:savo-imu': [[780.8, 0, -405.86], [0.0, 0, 0.0], [0.0, 0, -28.4]],
+  'fx:savo-valo': [[780.8, 0, -340.46], [0.0, 0, 0.0], [0.0, 0, -27.6]],
+  'part:keskus': [[1473, -422, -71], [0, 0, 0], [476, 530, 0]],
+  'part:suihku-a': [[-350, -690, 193], [0, 0, 0], [-525, 207, 0]],
+  'part:suihku-b': [[-490, -487, 193], [0, 0, 0], [252, -525, 0]],
+  'part:pyykinpesukone': [[570, 309, 710], [0, 0, 0], [448, -448, 0]],
+  'part:astianpesukone': [[-971, -332, 460], [0, 0, 0], [-673, 0, -673]],
+  'part:jaakaappi': [[-959.7, -95, 80], [0.0, 0, 0], [-508.7, -509, 0]],
+  'part:pakastin': [[-939.7, -40, 10], [0.0, 0, 0], [-508.7, 509, 0]],
+  'part:terassi-kansi': [[14, -396, -97], [0, 0, 0], [0, -91, 91]],
+  'part:terassi-kansi-2': [[26, -406, -81], [0, 0, 0], [0, -91, 91]],
+  'part:parveke-kansi': [[4, -406, -111], [0, 0, 0], [0, -91, 91]],
+  'part:parveke-kansi-2': [[26, -406, -111], [0, 0, 0], [0, -91, 91]],
+} : {};
+Object.assign(cams, relativeCams);
 const keys = Object.keys(cams),
   group = (t: string) => keys.filter((k) => k.startsWith(t + ':'));
 const D = group('door'),
@@ -248,6 +267,19 @@ const motion: Record<string, Move> = {
   'part:s1': [893, 210, 80],
   'part:terassi-kansi': [-130, 1115, -90, 'X'],
   'part:parveke-kansi': [-130, 3885, -90, 'X'],
+};
+const relativeMotion: Record<string, Move> = {
+  'part:keskus': [-27, 503, 90],
+  'part:suihku-a': [-75.8, 577.76, -58],
+  'part:suihku-b': [599.71, -34.8, 58],
+  'part:pyykinpesukone': [0, -448, -90],
+  'part:astianpesukone': [0, -673, -90, 'Y'],
+  'part:jaakaappi': [0.0, -508.7, 90],
+  'part:pakastin': [0.0, 508.7, -90],
+  'part:terassi-kansi': [0, 90.9, -90, 'X'],
+  'part:terassi-kansi-2': [0, 90.9, -90, 'X'],
+  'part:parveke-kansi': [0, 90.9, -90, 'X'],
+  'part:parveke-kansi-2': [0, 90.9, -90, 'X'],
 };
 K.forEach(
   (k, i) =>
@@ -378,6 +410,15 @@ test.beforeEach(async ({ page: p }) => {
   await choose(p, 'kc');
   await choose(p, 'gc');
   await ready(p);
+  for (const [k,[eye,at,end]] of Object.entries(relativeCams)) {
+    const origin = await p.evaluate(key => window.__ylisQA.anchor(key), k);
+    const add = (offset: number[]) => offset.map((v, i) => origin[i] + v);
+    cams[k] = [add(eye),add(at),add(end)];
+    const v = relativeMotion[k];
+    if (!v || v.length === 1) continue;
+    const [i,j] = v[3] === 'X' ? [1,2] : v[3] === 'Y' ? [0,2] : [0,1];
+    motion[k] = [v[0]+origin[i],v[1]+origin[j],v[2],v[3]];
+  }
 });
 test.afterEach(async ({ page: p }) => {
   expect(errors.get(p)).toEqual([]);
@@ -518,7 +559,8 @@ for (const k of [...D, ...K, ...P])
       expect(Number((await data(p)).motionEdgeSegments)).toBeGreaterThan(0);
       expect((await data(p)).edgeBuildMs, 'no static rebuild').toBe(build);
     }
-    if (J && k === 'part:uuni') {
+    if (k === 'part:keskus' || (J && k === 'part:uuni')) {
+      if(k === 'part:keskus') expect(base.length).toBe(3);
       const rect = (await p.locator(C).boundingBox())!;
       const x = rect.x + rect.width * .55, y = rect.y + rect.height * .6;
       await p.mouse.move(x, y);
@@ -527,10 +569,10 @@ for (const k of [...D, ...K, ...P])
       await p.mouse.move(x, y, {steps: 3});
       await p.mouse.up();
       await settle(p);
-      match(await pose(p,k),base,motion[k],'orbit preserves oven door');
+      match(await pose(p,k),base,motion[k],'orbit preserves moving parts');
       await p.mouse.click(x,y);
       await settle(p);
-      match(await pose(p,k),base,motion[k],'selection preserves oven door');
+      match(await pose(p,k),base,motion[k],'selection preserves moving parts');
     }
     await toggle(p, k, false);
     match(await pose(p, k), base, null, k);
@@ -642,11 +684,21 @@ for (const k of F)
     await target(p, k);
     const name = k.slice(3),
       base = await captureCanvas(p);
+    const panel = J && name.startsWith('savo-');
+    const onPad = await ring(p,k).boundingBox();
+    if (panel) {
+      expect(await p.locator('#preset-menu button[aria-label^="Liesituulettimen"]').count()).toBe(0);
+      await expect(ring(p,k)).toHaveAttribute('aria-pressed','false');
+    }
     for (let n = 0; n < 2; n++) {
       await ring(p, k).click();
       await frames(p, 5);
       const a = await fx(p);
       expect(a.active).toEqual([name]);
+      if (panel) {
+        await expect(ring(p,k)).toHaveAttribute('aria-pressed','true');
+        expect((await ring(p,k).boundingBox())!.y).toBeGreaterThan(onPad!.y + 3);
+      }
       expect(a.groups).toHaveLength(1);
       expect(a.groups[0]).toMatchObject({ key: name, visible: true });
       expect((await data(p)).interactionRingLast).toBe(k + ':on');
@@ -665,6 +717,10 @@ for (const k of F)
       await frames(p, 12);
       if (name === 'ilp') await expect.poll(async () => (await fx(p)).ticking).toBe(false);
       expect((await data(p)).interactionRingLast).toBe(k + ':off');
+      if (panel) {
+        await expect(ring(p,k)).toHaveAttribute('aria-pressed','false');
+        expect(Math.abs((await ring(p,k).boundingBox())!.y - onPad!.y)).toBeLessThan(1);
+      }
       expect(await fx(p)).toEqual({ active: [], groups: [], ticking: false });
       expect.soft(await pixelDelta(p, base), 'residual pixels').toBeLessThanOrEqual(10);
     }

@@ -3,6 +3,7 @@
 // effects (Savo light and suction, ILP airflow). Presentation only: transforms and viewer-owned
 // geometry copies; the GLB, materials and shared geometry are never changed and every change is
 // restored by dispose(). Coordinates are YLIS-G1 mm (+X east, +Y north, +Z up).
+import { fitR190j, fittingGroups, hoodControl } from './privateModelR190jMotion.mjs';
 import { applyWorldTurn, resolveNodeObjects } from './privateModelDDoorPoses.mjs';
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -110,9 +111,13 @@ const partNode = (part) => (typeof part === 'number' ? part : part.node);
 export function resolveDInteractions(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt) {
   const additions = hasR190gInteractionFit(gltf?.parser?.json) ? D_INTERACTION_R190G : [];
   const specs = [...D_INTERACTION_PARTS, ...additions];
+  const detailed = loadedSha === 'f98013f423df72c566e21cd8c058fec8468d8cf70d79e38fb6d7668cf82bd714' &&
+    (sceneIndex === 1542 || sceneIndex === 1544) && typeof receipt === 'function';
   const wanted = new Set([...specs.flatMap(s => s.parts.map(partNode)),
     ...additions.map(s => s.fixed), ...D_INTERACTION_EFFECTS.map(fx => fx.node)]);
-  const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, wanted);
+  // Only collect roles from nodes reachable in this specific verified scene.
+  const selected = detailed ? { has: Number.isInteger } : wanted;
+  const found = resolveNodeObjects(gltf, scene, sceneIndex, loadedSha, expectedSha, receipt, selected);
   if (!found) return null;
   const { json, objects } = found;
   const named = (node, prefix) => objects.get(node) && (!prefix || String(json?.nodes?.[node]?.name ?? '').startsWith(prefix));
@@ -125,8 +130,26 @@ export function resolveDInteractions(gltf, scene, sceneIndex, loadedSha, expecte
     if (pieces.some((piece) => piece.tris && !piece.object.isMesh)) continue;
     parts.push({ spec, pieces });
   }
-  const effects = D_INTERACTION_EFFECTS.filter((fx) => named(fx.node, fx.name)).map((fx) => ({ spec: fx, object: objects.get(fx.node) }));
-  return parts.length || effects.length ? { root: scene, parts, effects } : null;
+  // Savo K07 face, verified against the model's reference photo. Fan ON/+ and
+  // OFF/- are above the lamp ON and OFF. Keep the actual light and suction
+  // origins under the hood. A missing panel must not move controls to a lens.
+  const groups = detailed ? fittingGroups(json, objects) : null;
+  const effects = [];
+  for (const fx of D_INTERACTION_EFFECTS) {
+    if (!named(fx.node, fx.name)) continue;
+    const object = objects.get(fx.node);
+    if (!detailed || !fx.key.startsWith('savo-')) {
+      effects.push({spec:fx,object,panel:null});
+      continue;
+    }
+    const control = hoodControl(scene,groups,fx);
+    if (control) effects.push({object,...control});
+  }
+  if (!parts.length && !effects.length) return null;
+  if (!detailed) return { root: scene, parts, effects };
+  const detail = new Map();
+  for (const id of [...wanted, 23784, 23786, 24239, 24242]) detail.set(id, objects.get(id));
+  return { root: scene, parts, effects, detail, groups };
 }
 
 /** Copy of triangles [first, last] of a geometry, and the remainder (indexed or not). */
@@ -172,6 +195,9 @@ function partitionTriangles(THREE, geometry, ranges) {
  * viewer copies and gives every mesh its original geometry back.
  */
 export function createDInteractionPresentation(THREE, resolved) {
+  // A second mount of the same receipt must start without prior display copies.
+  if (resolved?.detail) resolved = { ...resolved, parts: resolved.parts.map(p => ({ ...p, spec:{...p.spec} })) };
+  const detail = resolved?.detail ? fitR190j(THREE, resolved, splitTriangles) : null;
   const originals = new Map();
   const splits = [];
   const moving = new Map();
@@ -224,9 +250,11 @@ export function createDInteractionPresentation(THREE, resolved) {
     const world = root.matrixWorld.clone().multiply(local).multiply(root.matrixWorld.clone().invert());
     for (const object of part.objects) { remember(object); restore(object); }
     if (t !== 0) for (const object of part.objects) applyWorldTurn(object, world);
+    detail?.handle(key,t);
     return true;
   };
   return {
+    detail,
     get keys() { return [...moving.keys()]; },
     get root() { return resolved?.root ?? null; },
     get effects() { return resolved?.effects ?? []; },
@@ -251,6 +279,7 @@ export function createDInteractionPresentation(THREE, resolved) {
     dispose() {
       for (const object of originals.keys()) restore(object);
       originals.clear();
+      detail?.dispose();
       for (const { mesh, geometry, keep, children } of splits) {
         mesh.geometry = geometry;
         keep.dispose();
