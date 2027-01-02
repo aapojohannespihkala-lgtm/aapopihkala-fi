@@ -24,12 +24,15 @@ const recommendationGoals=['now','collection','discovery'] as const;
 type RecommendationGoal=typeof recommendationGoals[number];
 type GenreWeights=Partial<Record<MusicGenre,number>>;
 type RecommendationProfile={version:1;history:GenreWeights;recent:GenreWeights;goals:Record<RecommendationGoal,GenreWeights>;selected:Record<RecommendationGoal,string[]>};
+type ClassificationLabel={goals:RecommendationGoal[];primary:RecommendationGoal|null;action:'classify'|'none'};
+type FutureIntentModel={threshold:number;intercept:number;includeSourceGroup:boolean;coefficients:Record<string,number>};
+export type MusicClassificationModel={version:1;direct:Record<string,ClassificationLabel>;models:Record<'now'|'discovery',FutureIntentModel>};
 type Selection='wish'|'favorites'|'vinyl'|'dismissed'|'listened';
 type RecommendationEvent={id:string;list:Selection;selected:boolean;goal:RecommendationGoal|null;at:number};
-export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[];listened:string[];recommendationProfile?:RecommendationProfile;recommendationEvents:RecommendationEvent[]};
+export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[];listened:string[];recommendationProfile?:RecommendationProfile;classificationModel?:MusicClassificationModel;recommendationEvents:RecommendationEvent[]};
 const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[],dismissed:[],listened:[],recommendationEvents:[]});
 const lists=['wish','favorites','vinyl','dismissed','listened'] as const;
-const EVENT_LIMIT=300,PROFILE_ID_LIMIT=300;
+const EVENT_LIMIT=300,PROFILE_ID_LIMIT=300,CLASSIFICATION_LABEL_LIMIT=15000,CLASSIFICATION_FEATURE_LIMIT=15000;
 const identity=(a:Pick<Album,'artist'|'title'>)=>[a.artist,a.title].map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).join('\0');
 const cleanEdition=(value:unknown):VinylEdition|null=>{
   if(!obj(value)||value.discCount!==1||!editionSources.includes(value.source as VinylEdition['source']))return null;
@@ -73,6 +76,33 @@ const cleanProfile=(x:unknown,ids:Set<string>):RecommendationProfile|null=>{
   for(const goal of recommendationGoals){const weights=cleanWeights(x.goals[goal]),picks=x.selected[goal];if(!weights||!Array.isArray(picks)||picks.length>PROFILE_ID_LIMIT||picks.some(v=>!idOK(v)))return null;goals[goal]=weights;selected[goal]=[...new Set(picks.filter(v=>ids.has(v)))] as string[];}
   return {version:1,history,recent,goals,selected};
 };
+const finiteBounded=(x:unknown,max:number):x is number=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=max;
+const cleanFutureIntent=(x:unknown):FutureIntentModel|null=>{
+  if(!obj(x)||!finiteBounded(x.threshold,1)||x.threshold<=0||x.threshold>=1||!finiteBounded(x.intercept,30)||typeof x.includeSourceGroup!=='boolean'||!obj(x.coefficients))return null;
+  const entries=Object.entries(x.coefficients);if(entries.length<1||entries.length>CLASSIFICATION_FEATURE_LIMIT)return null;
+  const coefficients:Record<string,number>=Object.create(null);
+  for(const [key,value] of entries){
+    const genre=key.startsWith('genre:')&&MUSIC_GENRES.includes(key.slice(6) as MusicGenre);
+    const artist=key.startsWith('artist:')&&key.slice(7).length>0&&key.slice(7).length<=240&&!/[\x00-\x1f\x7f]/.test(key.slice(7))&&key.slice(7).trim()===key.slice(7);
+    const group=x.includeSourceGroup&&key.startsWith('source:')&&groups.includes(key.slice(7) as Group);
+    if(!(key==='year_scaled'||genre||artist||group)||!finiteBounded(value,30))return null;
+    coefficients[key]=value;
+  }
+  return {threshold:x.threshold,intercept:x.intercept,includeSourceGroup:x.includeSourceGroup,coefficients};
+};
+const cleanClassificationModel=(x:unknown,ids:Set<string>):MusicClassificationModel|null=>{
+  if(!obj(x)||x.version!==1||!obj(x.direct)||!obj(x.models)||Object.keys(x.models).length!==2)return null;
+  const entries=Object.entries(x.direct);if(entries.length<1||entries.length>CLASSIFICATION_LABEL_LIMIT)return null;
+  const direct:Record<string,ClassificationLabel>=Object.create(null);
+  for(const [id,value] of entries){
+    if(!idOK(id)||!ids.has(id)||!obj(value)||(value.action!=='classify'&&value.action!=='none')||!Array.isArray(value.goals)||value.goals.length>recommendationGoals.length||value.goals.some(g=>!recommendationGoals.includes(g as RecommendationGoal))||new Set(value.goals).size!==value.goals.length)return null;
+    const goalList=value.goals as RecommendationGoal[],primary=value.primary;
+    if((value.action==='none'&&(goalList.length!==0||primary!==null))||(value.action==='classify'&&(!goalList.length||(primary!==null&&!goalList.includes(primary as RecommendationGoal)))))return null;
+    direct[id]={action:value.action,goals:goalList,primary:primary as RecommendationGoal|null};
+  }
+  const now=cleanFutureIntent(x.models.now),discovery=cleanFutureIntent(x.models.discovery);if(!now||!discovery)return null;
+  return {version:1,direct,models:{now,discovery}};
+};
 const cleanEvent=(x:unknown,ids:Set<string>):RecommendationEvent|null=>{
   if(!obj(x)||!idOK(x.id)||!ids.has(x.id)||!lists.includes(x.list as Selection)||typeof x.selected!=='boolean'||(x.goal!==null&&!recommendationGoals.includes(x.goal as RecommendationGoal))||typeof x.at!=='number'||!Number.isFinite(x.at))return null;
   return {id:x.id,list:x.list as Selection,selected:x.selected,goal:x.goal as RecommendationGoal|null,at:x.at};
@@ -88,6 +118,7 @@ const cleanCatalog=(raw:unknown):MusicCatalog=>{
   for(const list of lists){const values=raw[list]??(list==='listened'?[]:undefined);if(!Array.isArray(values)||values.some(v=>!idOK(v)||!ids.has(v))||new Set(values).size!==values.length)throw new Error('selection');catalog[list]=values as string[];}
   if(catalog.vinyl.some(id=>catalog.wish.includes(id)))throw new Error('ownership');
   if(raw.recommendationProfile!==undefined){const profile=cleanProfile(raw.recommendationProfile,ids);if(!profile)throw new Error('profile');catalog.recommendationProfile=profile;}
+  if(raw.classificationModel!==undefined){const model=cleanClassificationModel(raw.classificationModel,ids);if(!model)throw new Error('classification model');catalog.classificationModel=model;}
   if(raw.recommendationEvents!==undefined){if(!Array.isArray(raw.recommendationEvents)||raw.recommendationEvents.length>EVENT_LIMIT)throw new Error('events');for(const entry of raw.recommendationEvents){const event=cleanEvent(entry,ids);if(!event)throw new Error('event');catalog.recommendationEvents.push(event);}}
   return catalog;
 };
@@ -119,7 +150,11 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
     let body:unknown;try{body=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}
     if(!obj(body)||body.revision!==current.revision)return json({error:'Library changed. Refresh and retry.'},409);
     const next=current.catalog;
-    if(body.action==='recommendationProfile'){
+    if(body.action==='classificationModel'){
+      const model=cleanClassificationModel(body.model,new Set(next.albums.map(a=>a.id)));if(!model)return json({error:'Invalid classification model or unknown album ID'},400);
+      if(next.classificationModel&&Object.keys(next.classificationModel.direct).some(id=>!Object.prototype.hasOwnProperty.call(model.direct,id)))return json({error:'Classification import omits previously labelled albums'},400);
+      next.classificationModel=model;
+    }else if(body.action==='recommendationProfile'){
       const p=cleanProfile(body.profile,new Set(next.albums.map(a=>a.id)));if(!p)return json({error:'Invalid recommendation profile'},400);next.recommendationProfile=p;
     }else if(body.action==='import'&&Array.isArray(body.albums)&&body.albums.length>0&&body.albums.length<=30){
       const prepared:{a:Album;art:string|null;replace:boolean}[]=[];
