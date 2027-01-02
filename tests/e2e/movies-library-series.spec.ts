@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { isSeriesTitleType, mergeImport, movieCatalogView, parseImdbCsv, publicShortlist, setMovieStatus, setImdbWatchlist, type Catalog, type Movie } from '../../src/features/movies/catalog';
+import { isSeriesTitleType, mergeImport, movieCatalogView, parseImdbCsv, publicShortlist, setMovieStatus, setImdbWatchlist, rankMovieRecommendations, cleanRecommendationProfile, type Catalog, type Movie } from '../../src/features/movies/catalog';
 import { handleMoviesRequest, type MoviesEnv } from '../../worker/movies';
 
 const movie = (id: string, type: string, status: Movie['status'] = 'library'): Movie => ({
@@ -63,4 +63,41 @@ test('worker filters owner GET, owner mutations and public shortlist but preserv
   expect(JSON.parse(data).movies.find((m:Movie)=>m.id===series.id)).toEqual(series);
   const oldCard=await handleMoviesRequest(new Request(api,{method:'POST',headers:{'content-type':'application/json',origin:host},body:JSON.stringify({revision,action:'status',id:series.id,status:'watched'})}),env,verify);
   expect(oldCard.status).toBe(400);
+});
+
+test('goal-specific recommendations and explicit owner feedback remain private and persistent',async()=>{
+  const action={...movie('tt2000001','Movie'),genres:'Action'};
+  const drama={...movie('tt2000002','Movie'),genres:'Drama'};
+  const dismissed=movie('tt2000003','Movie','dismissed');
+  const watched=movie('tt2000004','Movie','watched');
+  const catalog:Catalog={version:1,movies:[action,drama,dismissed,watched,series]};
+  const raw={version:1,history:{Action:5},recent:{'Science fiction':-2},goals:{now:{Action:1},collection:{Drama:1},discovery:{}},selected:{now:[action.id,'invalid'],collection:[],discovery:[]}};
+  const profile=cleanRecommendationProfile(raw)!;
+  expect(profile.history).toEqual({action:1});
+  expect(profile.recent).toEqual({'sci-fi':-1});
+  expect(profile.selected.now).toEqual([action.id]);
+  expect(rankMovieRecommendations(catalog.movies,'now',profile,[],30,[],()=>.5)[0].id).toBe(action.id);
+  expect(rankMovieRecommendations(catalog.movies,'collection',profile,[],30,[],()=>.5)[0].id).toBe(drama.id);
+  for(const goal of ['now','collection','discovery'] as const)expect(new Set(rankMovieRecommendations(catalog.movies,goal,profile,[],30,[],()=>.5).map(m=>m.id))).toEqual(new Set([action.id,drama.id]));
+  let data=JSON.stringify(catalog),revision='"one"',sequence=0;
+  const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('unused')},MOVIES_BUCKET:{
+    get:async()=>({size:new TextEncoder().encode(data).length,httpEtag:revision,text:async()=>data}),
+    put:async(_key,value)=>{data=value;revision='"'+(++sequence)+'"';return {};},
+  }};
+  const host='https://aapopihkala.fi',api=host+'/current/movies/manage/api/library';
+  const update=(body:Record<string,unknown>,verify=async()=>true,origin=host)=>handleMoviesRequest(new Request(api,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({revision,...body})}),env,verify);
+  expect((await update({action:'recommendation-profile',profile:raw},async()=>false)).status).toBe(404);
+  expect((await update({action:'recommendation-profile',profile:raw},async()=>true,'https://example.com')).status).toBe(403);
+  expect((await update({action:'recommendation-profile',profile:raw})).status).toBe(200);
+  expect(JSON.parse(data).recommendationProfile).toEqual(profile);
+  expect((await update({action:'status',id:action.id,status:'shortlist',goal:'now'})).status).toBe(200);
+  expect(JSON.parse(data).recommendationFeedback).toEqual([{id:action.id,goal:'now',action:'shortlist'}]);
+  expect(JSON.parse(data).movies.find((m:Movie)=>m.id===action.id).rating).toBe(action.rating);
+  expect((await update({action:'status',id:action.id,status:'shortlist',goal:'now'})).status).toBe(200);
+  expect(JSON.parse(data).recommendationFeedback).toHaveLength(1);
+  expect((await update({action:'import',kind:'discovery',movies:[dismissed]})).status).toBe(200);
+  expect(JSON.parse(data).recommendationProfile).toEqual(profile);
+  expect(JSON.parse(data).movies.find((m:Movie)=>m.id===dismissed.id).status).toBe('dismissed');
+  const publicResponse=await handleMoviesRequest(new Request(host+'/api/current/movies'),env,async()=>true);
+  expect(await publicResponse.json()).toEqual({movies:[{id:action.id,title:action.title,year:action.year,rating:action.rating,runtime:action.runtime,poster:null}]});
 });

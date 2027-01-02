@@ -18,9 +18,16 @@ type Group=typeof groups[number];
 export const MUSIC_GENRES=["Rock","Hard rock","Metal","Psychedelic rock","Progressive rock","Alternative","Punk","Electronic","Ambient","Pop","Hip-hop","Jazz","Soul & funk","Blues","Folk & country","Classical","Soundtrack","Other"] as const;
 export type MusicGenre=typeof MUSIC_GENRES[number];
 export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean;genres?:MusicGenre[]};
-export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[]};
-const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[],dismissed:[]});
-const lists=['wish','favorites','vinyl','dismissed'] as const;
+const recommendationGoals=['now','collection','discovery'] as const;
+type RecommendationGoal=typeof recommendationGoals[number];
+type GenreWeights=Partial<Record<MusicGenre,number>>;
+type RecommendationProfile={version:1;history:GenreWeights;recent:GenreWeights;goals:Record<RecommendationGoal,GenreWeights>;selected:Record<RecommendationGoal,string[]>};
+type Selection='wish'|'favorites'|'vinyl'|'dismissed'|'listened';
+type RecommendationEvent={id:string;list:Selection;selected:boolean;goal:RecommendationGoal|null;at:number};
+export type MusicCatalog={version:1;albums:Album[];wish:string[];favorites:string[];vinyl:string[];dismissed:string[];listened:string[];recommendationProfile?:RecommendationProfile;recommendationEvents:RecommendationEvent[]};
+const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[],dismissed:[],listened:[],recommendationEvents:[]});
+const lists=['wish','favorites','vinyl','dismissed','listened'] as const;
+const EVENT_LIMIT=300,PROFILE_ID_LIMIT=300;
 const identity=(a:Pick<Album,'artist'|'title'>)=>[a.artist,a.title].map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).join('\0');
 const clean=(value:unknown):Album|null=>{
   if(!obj(value)||!idOK(value.id))return null;
@@ -34,12 +41,35 @@ const clean=(value:unknown):Album|null=>{
   if(value.cover===true)album.cover=true;
   return album;
 };
+const cleanWeights=(x:unknown):GenreWeights|null=>{
+  if(!obj(x))return null;
+  const out:GenreWeights={};
+  for(const [g,w] of Object.entries(x)){if(!MUSIC_GENRES.includes(g as MusicGenre)||typeof w!=='number'||!Number.isFinite(w))return null;out[g as MusicGenre]=Math.max(-1,Math.min(1,w));}
+  return out;
+};
+const cleanProfile=(x:unknown,ids:Set<string>):RecommendationProfile|null=>{
+  if(!obj(x)||x.version!==1||!obj(x.goals)||!obj(x.selected))return null;
+  const history=cleanWeights(x.history),recent=cleanWeights(x.recent);if(!history||!recent)return null;
+  const goals={} as RecommendationProfile['goals'],selected={} as RecommendationProfile['selected'];
+  for(const goal of recommendationGoals){const weights=cleanWeights(x.goals[goal]),picks=x.selected[goal];if(!weights||!Array.isArray(picks)||picks.length>PROFILE_ID_LIMIT||picks.some(v=>!idOK(v)))return null;goals[goal]=weights;selected[goal]=[...new Set(picks.filter(v=>ids.has(v)))] as string[];}
+  return {version:1,history,recent,goals,selected};
+};
+const cleanEvent=(x:unknown,ids:Set<string>):RecommendationEvent|null=>{
+  if(!obj(x)||!idOK(x.id)||!ids.has(x.id)||!lists.includes(x.list as Selection)||typeof x.selected!=='boolean'||(x.goal!==null&&!recommendationGoals.includes(x.goal as RecommendationGoal))||typeof x.at!=='number'||!Number.isFinite(x.at))return null;
+  return {id:x.id,list:x.list as Selection,selected:x.selected,goal:x.goal as RecommendationGoal|null,at:x.at};
+};
+const recordSelection=(catalog:MusicCatalog,id:string,list:Selection,selected:boolean,context:unknown)=>{
+  const goal=recommendationGoals.includes(context as RecommendationGoal)?context as RecommendationGoal:null;
+  catalog.recommendationEvents.push({id,list,selected,goal,at:Date.now()});catalog.recommendationEvents=catalog.recommendationEvents.slice(-EVENT_LIMIT);
+};
 const cleanCatalog=(raw:unknown):MusicCatalog=>{
   if(!obj(raw)||raw.version!==1||!Array.isArray(raw.albums)||raw.albums.length>15000)throw new Error('shape');
   const catalog=empty(),ids=new Set<string>(),keys=new Set<string>();
   for(const entry of raw.albums){const a=clean(entry);if(!a||ids.has(a.id)||keys.has(identity(a)))throw new Error('album');catalog.albums.push(a);ids.add(a.id);keys.add(identity(a));}
-  for(const list of lists){const values=raw[list];if(!Array.isArray(values)||values.some(v=>!idOK(v)||!ids.has(v))||new Set(values).size!==values.length)throw new Error('selection');catalog[list]=values as string[];}
+  for(const list of lists){const values=raw[list]??(list==='listened'?[]:undefined);if(!Array.isArray(values)||values.some(v=>!idOK(v)||!ids.has(v))||new Set(values).size!==values.length)throw new Error('selection');catalog[list]=values as string[];}
   if(catalog.vinyl.some(id=>catalog.wish.includes(id)))throw new Error('ownership');
+  if(raw.recommendationProfile!==undefined){const profile=cleanProfile(raw.recommendationProfile,ids);if(!profile)throw new Error('profile');catalog.recommendationProfile=profile;}
+  if(raw.recommendationEvents!==undefined){if(!Array.isArray(raw.recommendationEvents)||raw.recommendationEvents.length>EVENT_LIMIT)throw new Error('events');for(const entry of raw.recommendationEvents){const event=cleanEvent(entry,ids);if(!event)throw new Error('event');catalog.recommendationEvents.push(event);}}
   return catalog;
 };
 type Bucket=NonNullable<MoviesEnv['MOVIES_BUCKET']>;
@@ -70,7 +100,9 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
     let body:unknown;try{body=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}
     if(!obj(body)||body.revision!==current.revision)return json({error:'Library changed. Refresh and retry.'},409);
     const next=current.catalog;
-    if(body.action==='import'&&Array.isArray(body.albums)&&body.albums.length>0&&body.albums.length<=30){
+    if(body.action==='recommendationProfile'){
+      const p=cleanProfile(body.profile,new Set(next.albums.map(a=>a.id)));if(!p)return json({error:'Invalid recommendation profile'},400);next.recommendationProfile=p;
+    }else if(body.action==='import'&&Array.isArray(body.albums)&&body.albums.length>0&&body.albums.length<=30){
       const prepared:{a:Album;art:string|null;replace:boolean}[]=[];
       for(const row of body.albums){if(!obj(row))return json({error:'Unknown album format'},400);const a=clean(row);if(!a)return json({error:'Invalid album'},400);delete a.cover;const art=row.coverData===undefined?null:image(row.coverData);if(row.coverData!==undefined&&!art)return json({error:'Invalid cover'},400);const replace=row.replaceCover===true;if(replace&&(!art||body.albums.length!==1||!next.albums.some(x=>x.id===a.id&&identity(x)===identity(a)&&x.cover)))return json({error:'Cover replacement requires one existing album with matching ID and artwork'},400);prepared.push({a,art,replace});}
       for(const {a,art,replace} of prepared){
@@ -86,14 +118,15 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
       const a=clean({...body.album,type:'album',group:'personal'});if(!a)return json({error:'Invalid album'},400);delete a.cover;
       const existing=next.albums.find(x=>identity(x)===identity(a));if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
       if(!existing)next.albums.push(a);const id=(existing??a).id;
-      if(body.list==='vinyl'){if(!next.vinyl.includes(id))next.vinyl.push(id);next.wish=next.wish.filter(x=>x!==id);}
-      else if(!next.vinyl.includes(id)&&!next.wish.includes(id))next.wish.push(id);
+      if(body.list==='vinyl'){if(!next.vinyl.includes(id)){next.vinyl.push(id);recordSelection(next,id,'vinyl',true,body.goal);}next.wish=next.wish.filter(x=>x!==id);}
+      else if(!next.vinyl.includes(id)&&!next.wish.includes(id)){next.wish.push(id);recordSelection(next,id,'wish',true,body.goal);}
     }else if(body.action==='select'&&idOK(body.id)&&next.albums.some(a=>a.id===body.id)&&typeof body.selected==='boolean'&&lists.includes(body.list as typeof lists[number])){
-      const list=body.list as typeof lists[number],id=body.id;
+      const list=body.list as typeof lists[number],id=body.id,wasSelected=next[list].includes(id);
       if(body.selected&&!(list==='wish'&&next.vinyl.includes(id))&&!next[list].includes(id))next[list].push(id);
       else if(!body.selected)next[list]=next[list].filter(x=>x!==id);
+      if(wasSelected!==next[list].includes(id))recordSelection(next,id,list,next[list].includes(id),body.goal);
       if(list==='vinyl'&&body.selected)next.wish=next.wish.filter(x=>x!==id);
-      if(list==='vinyl'&&!body.selected&&body.back===true&&!next.wish.includes(id))next.wish.push(id);
+      if(list==='vinyl'&&!body.selected&&body.back===true&&!next.wish.includes(id)){next.wish.push(id);recordSelection(next,id,'wish',true,body.goal);}
     }else return json({error:'Invalid update'},400);
     const serialized=JSON.stringify(cleanCatalog(next));if(new TextEncoder().encode(serialized).byteLength>LIMIT)return json({error:'Library size limit reached'},413);
     const saved=await bucket.put(KEY,serialized,{onlyIf:new Headers(current.revision?{'If-Match':current.revision}:{'If-None-Match':'*'}),httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});

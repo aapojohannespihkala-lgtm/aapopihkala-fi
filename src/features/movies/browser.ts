@@ -1,4 +1,4 @@
-import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries,onImdbWatchlist,isMovieLibraryEntry} from './catalog';
+import {imdbUrl,parseImdbCsv,type Movie,type Catalog,type MovieStatus,cleanMovie,isRecord,needsPosterLookup,newestDiscoveries,onImdbWatchlist,isMovieLibraryEntry,rankMovieRecommendations,cleanRecommendationProfile,type MovieGoal,type RecommendationProfile,type RecommendationFeedback} from './catalog';
 import {GIZMO_CATEGORIES,cleanGizmo,rotateGizmo,type GizmoMovie,type GizmoCatalog} from './gizmo';
 type View='gizmo'|'shortlist'|'library'|'suggested'|'watched'|'random'|'imdb-queue';
 type PublicMovie=Pick<Movie,'id'|'title'|'year'|'rating'|'runtime'|'poster'>;
@@ -93,6 +93,12 @@ export function initializeMovies(){
   const more=root.querySelector<HTMLButtonElement>('#movies-more');
   const posterSync=root.querySelector<HTMLButtonElement>('#poster-sync');
   const posterStatus=root.querySelector<HTMLElement>('#poster-sync-status');
+  let profile:RecommendationProfile|undefined,feedback:RecommendationFeedback[]=[];
+  let goal:MovieGoal='now';
+  try{const saved=sessionStorage.getItem('movies-recommendation-goal');if(saved==='now'||saved==='collection'||saved==='discovery')goal=saved;}catch{}
+  const goalButtons=root.querySelectorAll<HTMLButtonElement>('[data-movie-goal]');
+  const goalNav=root.querySelector<HTMLElement>('#movie-goals');
+  const movieFilters=root.querySelector<HTMLElement>('#movie-filters');
   let movies:Movie[]=[],revision:string|null=null,view:View=manage?restoreOwnerView():'shortlist',limit=48,busy=false;
   if(manage)rememberOwnerView(view);
   type RecommendationGroup='watchlist'|'discovery'|'shortlist'|'gizmo';
@@ -411,7 +417,12 @@ export function initializeMovies(){
     count.title=random?movies.length+' total titles in your collection':'';
     if(bandTitle)bandTitle.textContent=viewTitles[view];
     if(band){delete band.dataset.recommendationGroup;bandArrows?.replaceChildren();}
-    if(searchRow)searchRow.hidden=!searchable(view);
+    const goalVisible=manage&&view==='suggested';
+    if(searchRow)searchRow.hidden=!searchable(view)&&!goalVisible;
+    if(search)search.hidden=!searchable(view);
+    if(movieFilters)movieFilters.hidden=!searchable(view);
+    if(goalNav)goalNav.hidden=!goalVisible;
+    goalButtons.forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.movieGoal===goal)));
     if(search)search.placeholder='Search '+(view==='gizmo'?'Gizmo':viewTitles[view]);
     if(libraryPanel)libraryPanel.hidden=!searchable(view)||view==='gizmo';
     if(gizmoPanel)gizmoPanel.hidden=view!=='gizmo';
@@ -422,8 +433,11 @@ export function initializeMovies(){
     if(suggestions){
       // Stable session rosters; only the page size depends on the window.
       const eligibleIds=new Set(eligible.map(m=>m.id));
-      const discoveries=newestDiscoveries(movies).filter(m=>!onImdbWatchlist(m)&&eligibleIds.has(m.id));
-      const watchlist=curateWatchlist(eligible,30,previousWatchlistIds,stableRandom);
+      const discoveryPool=newestDiscoveries(movies).filter(m=>!onImdbWatchlist(m)&&eligibleIds.has(m.id));
+      const watchlistPool=eligible.filter(watchlistCandidate);
+      // Supply the complete catalog to feedback scoring while ranking only each eligible row.
+      const watchlist=rankMovieRecommendations([...watchlistPool,...movies.filter(m=>m.status==='watched'||m.status==='dismissed'||m.status==='shortlist')],goal,profile,feedback,30,previousWatchlistIds,stableRandom);
+      const discoveries=rankMovieRecommendations([...discoveryPool,...movies.filter(m=>m.status==='watched'||m.status==='dismissed'||m.status==='shortlist')],goal,profile,feedback,discoveryPool.length,[],stableRandom);
       const shortlisted=shuffledShortlist(movies.filter(m=>m.status==='shortlist'));
       const otherIds=new Set([...watchlist,...discoveries].map(m=>m.id));
       const unavailable=new Set(movies.filter(m=>m.status==='watched'||m.status==='dismissed').map(m=>m.id));
@@ -517,7 +531,7 @@ export function initializeMovies(){
           if(res.status===409){await load();throw new Error('Library changed in another tab. Resume poster lookup to continue.');}
           if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Poster lookup unavailable. Try again later.');}
           const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean;posterLookup?:{checked:number;found:number;notFound:number;retry:number}};
-          movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;
+          profile=data.catalog.recommendationProfile;feedback=data.catalog.recommendationFeedback??[];movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;
           found+=data.posterLookup?.found??0;notFound+=data.posterLookup?.notFound??0;
           if(data.posterLookup?.retry)throw new Error('Some TMDB lookups temporarily unavailable. Resume later; completed work was saved.');
         }finally{busy=false;render();}
@@ -574,19 +588,20 @@ export function initializeMovies(){
     const res=await fetch(api,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
     if(!res.ok)throw new Error('Could not load movies ('+res.status+').');
     const data=await res.json();
-    if(manage){movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision as string|null;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();}
+    if(manage){profile=data.catalog.recommendationProfile;feedback=data.catalog.recommendationFeedback??[];movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision as string|null;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();}
     else movies=(data.movies as PublicMovie[]).map(movie=>({...movie,type:'Movie',genres:'',status:'shortlist'}));
     render();
   }
   async function update(change:Record<string,unknown>){
     if(!manage||busy||gizmoBusy)return;
+    const scopedChange=change.action==='status'&&view==='suggested'?{...change,goal}:change;
     busy=true;render();tell('Saving…');
     try{
-      const res=await fetch(api,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...change,revision})});
+      const res=await fetch(api,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...scopedChange,revision})});
       if(res.status===409){await load();tell('The library changed in another tab. Please retry.',true);return;}
       if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||'Could not save changes.');}
       const data=await res.json() as {catalog:Catalog;revision:string|null;posterLookupEnabled?:boolean};
-      movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();tell(change.action==='gizmo-personal'&&change.command==='queue'?'Queued for IMDb. Not added yet.':change.action==='imdb-watchlist'?(change.command==='queue'?'Queued for IMDb. Not added yet.':change.command==='cancel'?'IMDb request cancelled.':'IMDb save confirmed.'):'Saved.');
+      profile=data.catalog.recommendationProfile;feedback=data.catalog.recommendationFeedback??[];movies=(data.catalog.movies as Movie[]).filter(isMovieLibraryEntry);revision=data.revision;posterLookupEnabled=data.posterLookupEnabled===true;updateGenreOptions();tell(change.action==='gizmo-personal'&&change.command==='queue'?'Queued for IMDb. Not added yet.':change.action==='imdb-watchlist'?(change.command==='queue'?'Queued for IMDb. Not added yet.':change.command==='cancel'?'IMDb request cancelled.':'IMDb save confirmed.'):'Saved.');
       if(change.action==='import'&&posterLookupEnabled&&!posterPaused)setTimeout(()=>{if(!posterRunning&&!busy&&!posterPaused)void fillPosters(true);},150);
     }catch(error){tell(error instanceof Error?error.message:'Could not save changes.',true);}
     finally{busy=false;render();}
@@ -605,6 +620,14 @@ export function initializeMovies(){
     if(manage)rememberOwnerView(view);
     limit=48;render();
   }));
+  goalButtons.forEach(node=>node.addEventListener('click',()=>{
+    const next=node.dataset.movieGoal;
+    if(next!=='now'&&next!=='collection'&&next!=='discovery')return;
+    if(next===goal)return;
+    goal=next;recommendationPages.watchlist=recommendationPages.discovery=0;
+    try{sessionStorage.setItem('movies-recommendation-goal',goal);}catch{}
+    render();
+  }));
   order.addEventListener('change',()=>{limit=48;render()});
   search?.addEventListener('input',()=>{limit=48;if(view==='random')drawRandom();render()});
   [genre,runtime].forEach(element=>element?.addEventListener('change',()=>{limit=48;render();}));
@@ -617,6 +640,14 @@ export function initializeMovies(){
     const kind=root.querySelector<HTMLSelectElement>('#movie-import-kind')!.value;
     if(!file||file.size>900000){tell('Choose a CSV or JSON file below 900 KB.',true);return;}
     try{
+      if(kind==='recommendation-profile'){
+        if(file.name.toLowerCase().endsWith('.csv'))throw new Error('Recommendation profile requires JSON.');
+        const raw:unknown=JSON.parse(await file.text());
+        const profile=cleanRecommendationProfile(isRecord(raw)&&'recommendationProfile' in raw?raw.recommendationProfile:raw);
+        if(!profile)throw new Error('Invalid recommendation profile.');
+        await update({action:'recommendation-profile',profile});
+        return;
+      }
       if(kind==='gizmo'){
         if(file.name.toLowerCase().endsWith('.csv'))throw new Error('Gizmo requires JSON with category and compatibility fields.');
         const raw:unknown=JSON.parse(await file.text());

@@ -58,11 +58,15 @@ For external sources, preserve bounded failure handling and source contracts. Wh
 
 Owner-only album-first Music lives at `/index/music/` (alias `/current/music/`) with an Index destination. Use `worker/music.ts` and `public/index/music/` for the established four tabs: Suggestions, Wishlist, Favorites, Vinyl. The existing verified Index session protects all catalogue, artwork and UI routes; data is stored in the separate `music/` prefix of the private R2 bucket. Never commit personal lists or listening history into the repository/static build. Import album candidates privately via the owner API, preserve selections and dismissals, and never infer ownership or favorites from listening or saved streaming albums. Wish and Fav are independent; marking a record owned removes it from Wishlist. Optional album `genres` are controlled, broad multi-label categories; imported genre metadata preserves all decisions and absent genres never overwrite existing labels. Filter genres across all four tabs; unclassified albums remain visible under All genres.
 
+Suggestions supports explicit goals Right now / On vinyl / Discover. Goal-specific weights and bounded explicit feedback live only in the owner catalogue, never the static build. A standalone private JSON `recommendationProfile` import seeds history/recent, per-goal genre preferences and weak selected-title signals; none are implicit favorites, ownership or listening. Opening a streaming link is not evidence of listening. Do not rank explicit dismissals again or suggest already-owned records for vinyl acquisition. Optional pressing-format metadata must be edition-specific and verified; do not infer disc count from duration.
+
 ## Movies library
 
 Use `src/features/movies/catalog.ts`, `src/features/movies/browser.ts`, `worker/movies.ts` and relevant tests for catalogue changes.
 
 The owner's Movies views and shared shortlist exclude TV series, miniseries and episodes, including future IMDb/JSON imports. Feature-length TV movies and other non-series types keep their existing behavior. Existing series records may remain privately archived with their earlier decisions, but are not returned in the active catalogue. Never delete or edit the owner's IMDb source list just to implement a Movies display rule.
+
+The owner-only Suggestions goal modes are Right now / Must-see / Discover. Keep recommendation profile and bounded explicit feedback private in the owner catalogue; private profile import is backward-compatible. Preserve existing IMDb watchlist/shortlist/watched actions, avoid resurrecting dismissed or watched titles, and keep Gizmo/shared payloads and behavior separate. Viewing an IMDb link is not a watched or rated event.
 
 ## Articles and editorial content
 
