@@ -587,7 +587,7 @@ for (const k of ['door:h3', 'cabinet:kaappi-3', 'part:uuni', 'part:pa1-ala'])
   });
 if (J) test('washer and sauna door clear each other in both directions', async ({ page: p }) => {
   const washer = 'part:pyykinpesukone', sauna = 'door:sauna';
-  const base = { [washer]: await pose(p, washer), [sauna]: await pose(p, sauna) };
+  const base: Record<string, Pose> = { [washer]: await pose(p, washer), [sauna]: await pose(p, sauna) };
   await p.evaluate(({ washer, sauna, base }) => {
     const sample = () => {
       const qa = window.__ylisQA;
