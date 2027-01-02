@@ -34,6 +34,8 @@ test('Music is private, validates same-origin writes, preserves explicit choices
 test('manual vinyl addition deduplicates an existing candidate',async()=>{const {call}=harness();let payload=await (await call(base+'/api',{revision:null,action:'import',albums:[album]})).json();payload=await (await call(base+'/api',{revision:payload.revision,action:'add',album:{id:'manual',artist:album.artist,title:album.title},list:'vinyl'})).json();expect(payload.catalog.albums).toHaveLength(1);expect(payload.catalog.vinyl).toEqual([album.id]);});
 
 test('mobile Music UI imports, saves vinyl ownership across reload, and confirms a favorite',async({page})=>{
+ // Freeze exploration for this test of non-random selection behavior.
+ await page.addInitScript(()=>{Math.random=()=>.5;});
  const {call}=harness();await page.setViewportSize({width:390,height:844});
  await page.route('**/index/music/api',async route=>{const data=route.request().method()==='POST'?route.request().postDataJSON():undefined;const response=await call(base+'/api',data);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
  await page.goto(base+'/');await expect(page.getByText('All caught up').first()).toBeVisible();
@@ -89,6 +91,8 @@ test('Music recommendation profile is private, bounded and never sets ownership 
  expect((await (await call()).json()).catalog).toEqual(r.catalog);
 });
 test('Music goal filters are distinct, do not resurrect dismissals, and keep geometry stable',async({page})=>{
+ // Freeze exploration for this test of non-random selection behavior.
+ await page.addInitScript(()=>{Math.random=()=>.5;});
  const {call}=harness();
  const data=[{...album,group:'discovery',genres:['Metal']},{...album,id:'second',artist:'Jazz artist',title:'Second',group:'discovery',genres:['Jazz']},{...album,id:'third',artist:'Rock artist',title:'Third',group:'discovery',genres:['Rock']},{...album,id:'fourth',artist:'Owned artist',title:'Owned',group:'favorite-candidate',genres:['Metal']}];
  let r=await (await call(base+'/api',{revision:null,action:'import',albums:data})).json();
@@ -152,6 +156,8 @@ test('Verified single-LP edition evidence is optional, exact-release, idempotent
  expect((await call(base+'/api',undefined,false)).status).toBe(404);
 });
 test('Single-LP evidence has a small marker, source link and independent filter in Music',async({page})=>{
+ // Freeze exploration for this test of non-random selection behavior.
+ await page.addInitScript(()=>{Math.random=()=>.5;});
  const {call}=harness();
  const edition={discCount:1,source:'Discogs',releaseId:'1234',sourceUrl:'https://www.discogs.com/release/1234-Test-album'};
  const second={...album,id:'album-b',title:'Unknown edition',group:'discovery'};
@@ -184,6 +190,8 @@ test('Single-LP evidence has a small marker, source link and independent filter 
 });
 
 test('On vinyl includes familiar unowned albums and prioritizes verified single-LP editions',async({page})=>{
+ // Freeze exploration for this test of non-random selection behavior.
+ await page.addInitScript(()=>{Math.random=()=>.5;});
  const {call}=harness();
  const edition={discCount:1,source:'Discogs',releaseId:'1234',sourceUrl:'https://www.discogs.com/release/1234-Test-album'};
  const unknown={...album,id:'unknown',title:'Unverified favorite'};
@@ -207,4 +215,68 @@ test('On vinyl includes familiar unowned albums and prioritizes verified single-
  await page.getByRole('combobox',{name:'Vinyl edition'}).selectOption('1lp');
  await expect(page.getByRole('heading',{name:verified.title,exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:unknown.title,exact:true})).toHaveCount(0);
+});
+
+test('Music restores the owner tab on reload and keeps the selected suggestion goal',async({page})=>{
+ const {call}=harness();
+ const data=[{...album,group:'discovery',genres:['Metal']}];
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:data})).json();
+ r=await (await call(base+'/api',{revision:r.revision,action:'select',id:album.id,list:'favorites',selected:true})).json();
+ await page.route('**/index/music/api',async route=>{const response=await call(base+'/api',route.request().method()==='POST'?route.request().postDataJSON():undefined);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
+ await page.goto(base+'/');
+ await page.getByRole('button',{name:'On vinyl',exact:true}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'On vinyl',exact:true})).toHaveAttribute('aria-pressed','true');
+ for(const tab of ['Favorites','Wishlist','Vinyl']){
+   await page.getByRole('button',{name:tab,exact:true}).click();
+   await page.reload();
+   await expect(page.getByRole('button',{name:tab,exact:true})).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('#goals')).toBeHidden();
+ }
+ await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+ await expect(page.getByRole('button',{name:'On vinyl',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Favorites',exact:true}).click();
+ await page.goto('about:blank');
+ await page.goto(base+'/');
+ await expect(page.getByRole('button',{name:'Suggestions',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('button',{name:'On vinyl',exact:true})).toHaveAttribute('aria-pressed','true');
+});
+test('Music Shuffle samples the entire eligible album pool, avoids repeat draws and keeps two rows',async({page})=>{
+ const {call}=harness();
+ await page.addInitScript(()=>{let seed=123456;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}});
+ const data=Array.from({length:36},(_,i)=>({...album,id:'random-'+i,title:'Random album '+i,artist:'Random artist '+i,group:i%3===0?'library-discovery':'discovery',genres:[i%2===0?'Metal':'Jazz']}));
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:data.slice(0,30)})).json();
+ r=await (await call(base+'/api',{revision:r.revision,action:'import',albums:data.slice(30)})).json();
+ for(const [id,list] of [['random-0','dismissed'],['random-1','vinyl'],['random-2','wish'],['random-3','listened']])r=await (await call(base+'/api',{revision:r.revision,action:'select',id,list,selected:true})).json();
+ const initial=r.catalog;
+ await page.route('**/index/music/api',async route=>{const response=await call(base+'/api',route.request().method()==='POST'?route.request().postDataJSON():undefined);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
+ await page.setViewportSize({width:1363,height:900});
+ await page.goto(base+'/');
+ await page.getByRole('button',{name:'On vinyl',exact:true}).click();
+ await page.getByText('Filters',{exact:true}).click();
+ await page.getByRole('combobox',{name:'Genre'}).selectOption('Metal');
+ await page.getByText('Filters',{exact:true}).click();
+ await page.getByRole('button',{name:'Shuffle',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Shuffle',exact:true})).toBeVisible();
+ await expect(page.locator('#view-period')).toHaveText('10 random picks · 33 eligible');
+ const titles=()=>page.locator('.album-title').allTextContents();
+ const first=await titles();
+ expect(first).toHaveLength(10);expect(new Set(first).size).toBe(10);
+ expect(first.every(x=>!['Random album 0','Random album 1','Random album 2'].includes(x))).toBe(true);
+ await page.getByRole('button',{name:'Shuffle again',exact:true}).click();
+ const second=await titles();
+ expect(second).toHaveLength(10);expect(second.every(x=>!first.includes(x))).toBe(true);
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('.album')).toHaveCount(4);
+ expect(await titles()).toEqual(second.slice(0,4));
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Shuffle',exact:true})).toBeVisible();
+ await expect(page.locator('#view-period')).toHaveText('4 random picks · 33 eligible');
+ await page.getByRole('button',{name:'Suggestions',exact:true}).click();
+ await expect(page.getByRole('button',{name:'On vinyl',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Discover',exact:true}).click();
+ await page.getByRole('button',{name:'Shuffle',exact:true}).click();
+ await expect(page.locator('#view-period')).toHaveText('4 random picks · 33 eligible');
+ expect((await titles()).every(x=>!['Random album 0','Random album 1','Random album 3'].includes(x))).toBe(true);
+ expect((await (await call()).json()).catalog).toEqual(initial);
 });
