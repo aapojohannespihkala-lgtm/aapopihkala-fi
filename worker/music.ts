@@ -17,7 +17,9 @@ const groups=['discovery','library-discovery','favorite-candidate','personal'] a
 type Group=typeof groups[number];
 export const MUSIC_GENRES=["Rock","Hard rock","Metal","Psychedelic rock","Progressive rock","Alternative","Punk","Electronic","Ambient","Pop","Hip-hop","Jazz","Soul & funk","Blues","Folk & country","Classical","Soundtrack","Other"] as const;
 export type MusicGenre=typeof MUSIC_GENRES[number];
-export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean;genres?:MusicGenre[]};
+const editionSources=['Discogs','MusicBrainz','Label','Retailer'] as const;
+export type VinylEdition={discCount:1;source:typeof editionSources[number];releaseId:string;sourceUrl:string};
+export type Album={id:string;artist:string;title:string;type:'album';group:Group;note?:string;year?:number;ytm?:string;cover?:boolean;genres?:MusicGenre[];vinylEdition?:VinylEdition};
 const recommendationGoals=['now','collection','discovery'] as const;
 type RecommendationGoal=typeof recommendationGoals[number];
 type GenreWeights=Partial<Record<MusicGenre,number>>;
@@ -29,6 +31,22 @@ const empty=():MusicCatalog=>({version:1,albums:[],wish:[],favorites:[],vinyl:[]
 const lists=['wish','favorites','vinyl','dismissed','listened'] as const;
 const EVENT_LIMIT=300,PROFILE_ID_LIMIT=300;
 const identity=(a:Pick<Album,'artist'|'title'>)=>[a.artist,a.title].map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).join('\0');
+const cleanEdition=(value:unknown):VinylEdition|null=>{
+  if(!obj(value)||value.discCount!==1||!editionSources.includes(value.source as VinylEdition['source']))return null;
+  const releaseId=cleanText(value.releaseId,180),sourceUrl=cleanText(value.sourceUrl,1024);
+  if(!releaseId||!sourceUrl)return null;
+  let url:URL;try{url=new URL(sourceUrl)}catch{return null;}
+  if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||url.pathname==='/'||url.port)return null;
+  const host=url.hostname.toLowerCase();
+  if(value.source==='Discogs'){
+    const match=(host==='discogs.com'||host==='www.discogs.com')?url.pathname.match(/^\/release\/(\d+)(?:[-/].*)?$/):host==='api.discogs.com'?url.pathname.match(/^\/releases\/(\d+)\/?$/):null;
+    if(!match||match[1]!==releaseId)return null;
+  }else if(value.source==='MusicBrainz'){
+    const match=(host==='musicbrainz.org'||host==='www.musicbrainz.org')?url.pathname.match(/^\/release\/([a-f0-9-]{36})\/?$/i):null;
+    if(!match||match[1].toLowerCase()!==releaseId.toLowerCase())return null;
+  }
+  return {discCount:1,source:value.source as VinylEdition['source'],releaseId,sourceUrl:url.href};
+};
 const clean=(value:unknown):Album|null=>{
   if(!obj(value)||!idOK(value.id))return null;
   const artist=cleanText(value.artist,120),title=cleanText(value.title,180);
@@ -38,6 +56,7 @@ const clean=(value:unknown):Album|null=>{
   if(value.genres!==undefined){if(!Array.isArray(value.genres)||value.genres.length>4||value.genres.some(g=>!MUSIC_GENRES.includes(g as MusicGenre)))return null;const genres=[...new Set(value.genres as MusicGenre[])];if(genres.length)album.genres=genres;}
   if(typeof value.year==='number'&&Number.isInteger(value.year)&&value.year>=1900&&value.year<=2100)album.year=value.year;
   if(typeof value.ytm==='string'&&/^https:\/\/music\.youtube\.com\/browse\/[a-zA-Z0-9_-]{1,120}$/.test(value.ytm))album.ytm=value.ytm;
+  if(value.vinylEdition!==undefined){const edition=cleanEdition(value.vinylEdition);if(!edition)return null;album.vinylEdition=edition;}
   if(value.cover===true)album.cover=true;
   return album;
 };
@@ -107,9 +126,10 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
       for(const row of body.albums){if(!obj(row))return json({error:'Unknown album format'},400);const a=clean(row);if(!a)return json({error:'Invalid album'},400);delete a.cover;const art=row.coverData===undefined?null:image(row.coverData);if(row.coverData!==undefined&&!art)return json({error:'Invalid cover'},400);const replace=row.replaceCover===true;if(replace&&(!art||body.albums.length!==1||!next.albums.some(x=>x.id===a.id&&identity(x)===identity(a)&&x.cover)))return json({error:'Cover replacement requires one existing album with matching ID and artwork'},400);prepared.push({a,art,replace});}
       for(const {a,art,replace} of prepared){
         const existing=next.albums.find(x=>identity(x)===identity(a));
+        if(a.vinylEdition&&existing&&existing.id!==a.id)return json({error:'Vinyl edition requires matching album ID and identity'},400);
         if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
         const record=existing??a;
-        if(existing){if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(a.genres?.length)record.genres=a.genres;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}
+        if(existing){if(a.vinylEdition){if(!record.vinylEdition)record.vinylEdition=a.vinylEdition;}else{if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(a.genres?.length)record.genres=a.genres;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}}
         else next.albums.push(record);
         if(art&&replace){const prior=await bucket.get(coverKey(record.id));if(!prior)return json({error:'Cover no longer exists. Reload and retry.'},409);const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-Match':prior.httpEtag}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved===null)return json({error:'Cover changed. Reload and retry.'},409);record.cover=true;}
         else if(art&&!record.cover){const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-None-Match':'*'}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved!==null||await bucket.get(coverKey(record.id)))record.cover=true;}
