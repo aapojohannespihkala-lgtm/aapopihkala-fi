@@ -182,3 +182,29 @@ test('Single-LP evidence has a small marker, source link and independent filter 
  await expect(unknown).toBeVisible();
  await expect(page.getByRole('button',{name:'Vinyl',exact:true})).toBeVisible();
 });
+
+test('On vinyl includes familiar unowned albums and prioritizes verified single-LP editions',async({page})=>{
+ const {call}=harness();
+ const edition={discCount:1,source:'Discogs',releaseId:'1234',sourceUrl:'https://www.discogs.com/release/1234-Test-album'};
+ const unknown={...album,id:'unknown',title:'Unverified favorite'};
+ const verified={...album,id:'verified',title:'Verified favorite',vinylEdition:edition};
+ const owned={...album,id:'owned',title:'Owned favorite',vinylEdition:edition};
+ const wished={...album,id:'wished',title:'Already wished',vinylEdition:edition};
+ const dismissed={...album,id:'dismissed',title:'Dismissed favorite',vinylEdition:edition};
+ let r=await (await call(base+'/api',{revision:null,action:'import',albums:[unknown,verified,owned,wished,dismissed]})).json();
+ for(const [id,list] of [[owned.id,'vinyl'],[wished.id,'wish'],[dismissed.id,'dismissed']]){
+  r=await (await call(base+'/api',{revision:r.revision,action:'select',id,list,selected:true})).json();
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/index/music/api',async route=>{const response=await call(base+'/api',route.request().method()==='POST'?route.request().postDataJSON():undefined);await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});});
+ await page.goto(base+'/');
+ await expect(page.getByRole('heading',{name:unknown.title,exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'On vinyl',exact:true}).click();
+ await expect(page.locator('.album h3').first()).toHaveText(verified.title);
+ await expect(page.getByRole('heading',{name:unknown.title,exact:true})).toBeVisible();
+ for(const a of [owned,wished,dismissed])await expect(page.getByRole('heading',{name:a.title,exact:true})).toHaveCount(0);
+ await page.getByText('Filters',{exact:true}).click();
+ await page.getByRole('combobox',{name:'Vinyl edition'}).selectOption('1lp');
+ await expect(page.getByRole('heading',{name:verified.title,exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:unknown.title,exact:true})).toHaveCount(0);
+});
