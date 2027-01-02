@@ -437,7 +437,7 @@ export function initializeMovies(){
       const watchlistPool=eligible.filter(watchlistCandidate);
       // Supply the complete catalog to feedback scoring while ranking only each eligible row.
       const watchlist=rankMovieRecommendations([...watchlistPool,...movies.filter(m=>m.status==='watched'||m.status==='dismissed'||m.status==='shortlist')],goal,profile,feedback,30,previousWatchlistIds,stableRandom,classification);
-      const discoveries=rankMovieRecommendations([...discoveryPool,...movies.filter(m=>m.status==='watched'||m.status==='dismissed'||m.status==='shortlist')],goal,profile,feedback,discoveryPool.length,[],stableRandom,classification);
+      const discoveries=classification?rankMovieRecommendations([...discoveryPool,...movies.filter(m=>m.status==='watched'||m.status==='dismissed'||m.status==='shortlist')],goal,profile,feedback,discoveryPool.length,[],stableRandom,classification):discoveryPool;
       const shortlisted=shuffledShortlist(movies.filter(m=>m.status==='shortlist'));
       const otherIds=new Set([...watchlist,...discoveries].map(m=>m.id));
       const unavailable=new Set(movies.filter(m=>m.status==='watched'||m.status==='dismissed').map(m=>m.id));

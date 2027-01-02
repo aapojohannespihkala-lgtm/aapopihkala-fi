@@ -129,6 +129,8 @@ test('private movie classifications outrank predictions without changing status 
   expect(rankMovieRecommendations(catalog.movies,'now',undefined,[],30,[],()=>.5,classification).map(m=>m.id)).toEqual([primary.id,secondary.id,inferred.id,future.id]);
   expect(rankMovieRecommendations(catalog.movies,'collection',undefined,[],30,[],()=>.5,classification)[0].id).toBe(secondary.id);
   expect(rankMovieRecommendations(catalog.movies,'discovery',undefined,[],30,[],()=>.5,classification)[0].id).toBe(other.id);
+  expect(rankMovieRecommendations(catalog.movies,'now',undefined,[],2,[primary.id,secondary.id],()=>.5,classification).map(m=>m.id)).toEqual([primary.id,secondary.id]);
+  expect(rankMovieRecommendations(catalog.movies,'now',undefined,[],2,[primary.id,secondary.id],()=>.5).every(m=>![primary.id,secondary.id].includes(m.id))).toBe(true);
   let data=JSON.stringify(catalog),revision='"one"',sequence=0;
   const env:MoviesEnv={ASSETS:{fetch:async()=>new Response('unused')},MOVIES_BUCKET:{
     get:async()=>({size:new TextEncoder().encode(data).length,httpEtag:revision,text:async()=>data}),

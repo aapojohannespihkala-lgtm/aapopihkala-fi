@@ -429,23 +429,24 @@ export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,pr
     // Primary and additional direct categories always retain priority. A direct selection of
     // other categories is not a dismissal, but is not a recommendation for this goal.
     const tier=label?(label.primary===goal?0:label.goals.includes(goal)?1:3):2;
-    if(!classification)return {movie,genre:g[0]??'',score:baseline,tier:2};
+    const repeat=old.has(movie.id)?1:0;
+    if(!classification)return {movie,genre:g[0]??'',score:baseline,tier:2,repeat};
     const probability=predictMovieGoal(movie,goal,classification);
     // Keep direct and model ranks clearly distinct, with only a small session variation.
     const directVariation=(Math.max(0,Math.min(1,randomFor(movie.id)))-.5)*.02-(old.has(movie.id)?.025:0);
     // Discover has weaker validation than the other goals: use majority baseline exploration
     // for unseen titles, not a confident categorical assignment.
     const inferred=goal==='discovery'?.4*probability+.6*sigmoid(baseline):probability+.05*sigmoid(baseline)+directVariation;
-    return {movie,genre:g[0]??'',score:tier<2?probability+directVariation:inferred,tier};
-  }).filter(item=>!classification||item.tier<3).sort((a,b)=>a.tier-b.tier||b.score-a.score||a.movie.id.localeCompare(b.movie.id));
+    return {movie,genre:g[0]??'',score:tier<2?probability+directVariation:inferred,tier,repeat};
+  }).filter(item=>!classification||item.tier<3).sort((a,b)=>a.tier-b.tier||a.repeat-b.repeat||b.score-a.score||a.movie.id.localeCompare(b.movie.id));
   const results:Movie[]=[],selected=new Set<string>(),genres=new Map<string,number>();
   // Soft genre diversity in the visible first five; fill pages without hard exclusions.
-  // Diversity can change order within a tier, never promote a prediction over a direct label.
-  // With no private classifier, the same single tier exactly preserves the existing baseline.
-  for(const tier of [0,1,2])for(const phase of [0,1]){
+  // Preserve fresh-first session rotation inside each tier; diversity relaxes before repeats.
+  // Never promote a prediction over a direct label, even during a refresh.
+  for(const tier of [0,1,2])for(const repeat of [0,1])for(const phase of [0,1]){
     for(const item of ranked){
       if(results.length>=size)return results;
-      if(item.tier!==tier||selected.has(item.movie.id))continue;
+      if(item.tier!==tier||item.repeat!==repeat||selected.has(item.movie.id))continue;
       if(phase===0&&results.length<5&&item.genre&&(genres.get(item.genre)??0)>=2)continue;
       results.push(item.movie);selected.add(item.movie.id);
       if(item.genre)genres.set(item.genre,(genres.get(item.genre)??0)+1);
