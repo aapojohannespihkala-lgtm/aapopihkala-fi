@@ -71,15 +71,16 @@ export async function handleMusicRequest(request:Request,env:MoviesEnv,verify=ve
     if(!obj(body)||body.revision!==current.revision)return json({error:'Library changed. Refresh and retry.'},409);
     const next=current.catalog;
     if(body.action==='import'&&Array.isArray(body.albums)&&body.albums.length>0&&body.albums.length<=30){
-      const prepared:{a:Album;art:string|null}[]=[];
-      for(const row of body.albums){if(!obj(row))return json({error:'Unknown album format'},400);const a=clean(row);if(!a)return json({error:'Invalid album'},400);delete a.cover;const art=row.coverData===undefined?null:image(row.coverData);if(row.coverData!==undefined&&!art)return json({error:'Invalid cover'},400);prepared.push({a,art});}
-      for(const {a,art} of prepared){
+      const prepared:{a:Album;art:string|null;replace:boolean}[]=[];
+      for(const row of body.albums){if(!obj(row))return json({error:'Unknown album format'},400);const a=clean(row);if(!a)return json({error:'Invalid album'},400);delete a.cover;const art=row.coverData===undefined?null:image(row.coverData);if(row.coverData!==undefined&&!art)return json({error:'Invalid cover'},400);const replace=row.replaceCover===true;if(replace&&(!art||body.albums.length!==1||!next.albums.some(x=>x.id===a.id&&identity(x)===identity(a)&&x.cover)))return json({error:'Cover replacement requires one existing album with matching ID and artwork'},400);prepared.push({a,art,replace});}
+      for(const {a,art,replace} of prepared){
         const existing=next.albums.find(x=>identity(x)===identity(a));
         if(!existing&&next.albums.some(x=>x.id===a.id))return json({error:'Album ID collision'},400);
         const record=existing??a;
         if(existing){if(a.ytm)record.ytm=a.ytm;if(a.year)record.year=a.year;if(a.note)record.note=a.note;if(a.genres?.length)record.genres=a.genres;if(record.group==='personal'||(a.group==='favorite-candidate'&&record.group==='library-discovery'))record.group=a.group;}
         else next.albums.push(record);
-        if(art&&!record.cover){const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-None-Match':'*'}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved!==null||await bucket.get(coverKey(record.id)))record.cover=true;}
+        if(art&&replace){const prior=await bucket.get(coverKey(record.id));if(!prior)return json({error:'Cover no longer exists. Reload and retry.'},409);const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-Match':prior.httpEtag}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved===null)return json({error:'Cover changed. Reload and retry.'},409);record.cover=true;}
+        else if(art&&!record.cover){const saved=await bucket.put(coverKey(record.id),art,{onlyIf:new Headers({'If-None-Match':'*'}),httpMetadata:{contentType:'text/plain',cacheControl:'private, no-store'}});if(saved!==null||await bucket.get(coverKey(record.id)))record.cover=true;}
       }
     }else if(body.action==='add'&&obj(body.album)&&(body.list==='wish'||body.list==='vinyl')){
       const a=clean({...body.album,type:'album',group:'personal'});if(!a)return json({error:'Invalid album'},400);delete a.cover;
