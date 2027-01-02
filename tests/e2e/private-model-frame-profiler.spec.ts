@@ -141,7 +141,7 @@ test('WP1 viewer instrumentation is URL opt-in and preserves the render pipeline
   const source = readFileSync('src/pages/private-model/index.astro', 'utf8');
   expect(source).toContain("get('viewerPerf') === '1'");
   expect(source).toContain('createViewerFrameProfiler');
-  expect(source).toContain('renderer.setAnimationLoop(() => {');
+  expect(source).toMatch(/renderer\.setAnimationLoop\(\((time)?\) => \{/); // #2757 passes the frame timestamp
   expect(source).toContain('refreshEdgeRendering(root)');
   expect(source).toContain('renderer.render(scene, activeCamera)');
   expect(source).toContain('layersRuntime?.enforce(modelRoot.children[0] ?? null, layersLoadedSha)');
