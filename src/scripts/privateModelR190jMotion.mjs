@@ -462,30 +462,55 @@ export function fitR190j(T, resolved, splitTriangles) {
     batch(oven, steel, tone(0x9ca5ac));
   }
 
-  const outlet = get(25028)?.children[4];
-  if (outlet) {
-    const back = split(outlet, 12, 23);
-    const front = child(outlet, outlet.geometry.clone());
-    const [a, b, base, , , top] = bounds(front);
-    const y = base + 28,
-      z = top - 1;
-    const mid = (a + b) / 2;
-    replace(outlet, box(mid - 385.5, mid + 385.5, y + 75, y + 78, z - 29, z - 27));
-    for (const [blade, dy, dz, angle] of [
-      [front, 0, 0, 42],
-      [back, 76, -28, 45],
-    ]) {
-      const m = local(outlet).multiply(new T.Matrix4().makeTranslation(mid, y + dy, z + dz));
-      const inverse = m.clone().invert();
-      vanes.push((t) => {
-        blade.matrix
-          .copy(m)
-          .multiply(new T.Matrix4().makeRotationX((-angle * t * Math.PI) / 180))
-          .multiply(inverse);
-        blade.matrix.decompose(blade.position, blade.quaternion, blade.scale);
-        blade.updateMatrixWorld(true);
-      });
+  // The source is already open. Rebuild the outlet in its own closed frame.
+  // Daiseikai 8, SVM-14016 §8 and p.107: one horizontal louver, internal fan.
+  // Hinge depth, ribs and operating angle are display estimates.
+  const indoor = get(25028);
+  const outlet = indoor?.children[4];
+  const duct = indoor?.children[2], vanesInside = indoor?.children[3];
+  if (outlet?.isMesh && duct?.isMesh && vanesInside?.isMesh && indoor.children[0]?.isMesh) {
+    const [a, b, y, , , top] = bounds(duct);
+    const [, , front] = bounds(indoor.children[0]);
+    const depth = y - front + 90;
+    const drop = 28;
+    const span = Math.hypot(depth, drop);
+    const rear = front + depth, z = top + 8 - drop;
+    // Local Y runs from the rear shaft toward the front (-Y). Keep the
+    // dark recess and the vertical guides entirely behind the white skin.
+    const slope = -Math.atan2(drop, depth);
+    const profile = (x0, x1, u, v, lo, hi) =>
+      box(x0, x1, u, v, lo, hi).rotateX(slope).translate(0, rear, z);
+    replace(duct, profile(a, b, -span + 4, -2, -4, -2));
+    replace(vanesInside, profile(a + 5, b - 5, -span + 7, -5, -5, -4));
+    paint(vanesInside, tone(0x42484a));
+    const guides = [];
+    for (let k = 0; k < 16; k++) {
+      const x = a + 15 + k * (b - a - 30) / 15;
+      guides.push(profile(x - 1, x + 1, -span + 33, -10, -12, -5));
     }
+    batch(vanesInside, guides, tone(0x85898a));
+    replace(outlet, profile(a - 10, b + 10, -span, -span + 4, -18, 5));
+    batch(outlet, [
+      profile(a - 10, b + 10, -2, 2, -18, 5),
+      profile(a - 10, a, -span + 4, -2, -18, 5),
+      profile(b, b + 10, -span + 4, -2, -18, 5),
+    ], outlet.material);
+    const blade = piece(outlet, profile(a, b, -span + 4, -2, -18, -15), outlet.material);
+    const brace = [profile(a + 5, b - 5, -span + 17, -span + 20, -8, -6)];
+    for (let k = 0; k <= 10; k++) {
+      const x = a + 7 + k * (b - a - 14) / 10;
+      brace.push(profile(x - 1, x + 1, -span + 16, -span + 21, -15, -8));
+    }
+    batch(blade, brace, blade.material);
+    const pivot = new T.Vector3(0, -2, -18).applyAxisAngle(new T.Vector3(...X), slope);
+    const m = local(outlet).multiply(new T.Matrix4().makeTranslation(0, rear + pivot.y, z + pivot.z));
+    const inverse = m.clone().invert();
+    vanes.push((t) => {
+      if (t <= 0) blade.matrix.identity();
+      else blade.matrix.copy(m).multiply(new T.Matrix4().makeRotationX(Math.min(t, 1) * Math.PI / 3)).multiply(inverse);
+      blade.matrix.decompose(blade.position, blade.quaternion, blade.scale);
+      blade.updateMatrixWorld(true);
+    });
   }
   function handle(key, fraction) {
     for (const turn of grips.get(key) ?? []) turn(Math.min(1, Math.max(0, fraction * 3)));

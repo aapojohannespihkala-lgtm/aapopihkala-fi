@@ -15536,7 +15536,7 @@ const title = 'Private 3D viewer';
           // choice through a new model, a new floor or a failed receipt.
           const resume = verified && root && root === dInteractions?.root ? {
             doors: [...dDoorTurns], cabinets: [...dCabinetTurns],
-            parts: [...new Map([...dInteractionState, ...motionTargets])], effects: [...dInteractionEffects.keys()],
+            parts: [...new Map([...dInteractionState, ...motionTargets])], effects: [...dInteractionEffects.keys()], vaneFraction,
           } : null;
           disposeLayersPresentation();
           technicalReviewInput.disabled = false;
@@ -15742,6 +15742,20 @@ const title = 'Private 3D viewer';
                 : dFocusLabel === 'd-apartment' ? dApartmentOpenFootprint(currentFootprint) : currentFootprint;
               const counts = deskDFocus.apply(root, focusFootprint);
             canvas.dataset.dFocusGhost = `${dFocusLabel}|in:${counts.inside}|out:${counts.outside}|split:${counts.split}`;
+          }
+          // Same verified scene only. Resume from the saved pose even if a
+          // selection refresh arrived while the louver was closing. Rebuild
+          // only effects present in the new receipt, never simulate a click.
+          if (resume && dInteractions && dInteractions.root === root) {
+            if (dInteractions.detail?.outlet) {
+              vaneFraction = resume.vaneFraction;
+              dInteractions.detail.air(dInteractionEase(vaneFraction));
+              if (vaneFraction) runDInteractionEffects();
+            }
+            for (const effect of dInteractions.effects) {
+              if (resume.effects.includes(effect.spec.key)) startInteractionEffect(effect);
+            }
+            scheduleRings();
           }
           refreshEdgeRendering(root);
           if (selectedObject && !isEffectivelyVisible(selectedObject, modelRoot)) clearSelection();
@@ -17129,6 +17143,21 @@ const title = 'Private 3D viewer';
         }
         return list;
       };
+      const startInteractionEffect = (effect: {spec: any; object: THREE.Object3D}) => {
+        const fx = effect.spec;
+        if (!dInteractions || dInteractionEffects.has(fx.key)) return;
+        const ilpOwn = new Set<THREE.Object3D>(); effect.object.traverse((child: THREE.Object3D) => ilpOwn.add(child));
+        const reach = (origin: THREE.Vector3, dir: THREE.Vector3, maxM: number) => {
+          ringRay.set(origin, dir); ringRay.near = 0; ringRay.far = maxM;
+          const hit = ringRay.intersectObjects(modelRoot.children, true).find((h: any) => h.object?.isMesh && !ilpOwn.has(h.object) && isEffectivelyVisible(h.object, modelRoot) &&
+            !(Array.isArray(h.object.material) ? false : h.object.material?.transparent && h.object.material.opacity < 0.5));
+          return hit ? hit.distance : maxM;
+        };
+        const created = createDInteractionEffect(THREE, fx, (g1: number[]) => dInteractions!.world(g1)!, reach);
+        scene.add(created.group);
+        dInteractionEffects.set(fx.key, created);
+        runDInteractionEffects();
+      };
       const interactionRings = (): InteractionRing[] => {
         const rings = [
           ...turnRings(() => dDoorPoses, dDoorTurns, () => dDoorPoseMode, 'door'),
@@ -17176,20 +17205,9 @@ const title = 'Private 3D viewer';
             act: () => {
               const running = dInteractionEffects.get(fx.key);
               if (running) { running.dispose(); dInteractionEffects.delete(fx.key); scheduleRings(); canvas.dataset.interactionRingLast = `fx:${fx.key}:off`; return; }
-              if (!dInteractions) return;
-              const ilpOwn = new Set<THREE.Object3D>(); effect.object.traverse((child: THREE.Object3D) => ilpOwn.add(child));
-              const reach = (origin: THREE.Vector3, dir: THREE.Vector3, maxM: number) => {
-                ringRay.set(origin, dir); ringRay.near = 0; ringRay.far = maxM;
-                const hit = ringRay.intersectObjects(modelRoot.children, true).find((h: any) => h.object?.isMesh && !ilpOwn.has(h.object) && isEffectivelyVisible(h.object, modelRoot) &&
-                  !(Array.isArray(h.object.material) ? false : h.object.material?.transparent && h.object.material.opacity < 0.5));
-                return hit ? hit.distance : maxM;
-              };
-              const created = createDInteractionEffect(THREE, fx, (g1: number[]) => dInteractions!.world(g1)!, reach);
-              scene.add(created.group);
-              dInteractionEffects.set(fx.key, created);
+              startInteractionEffect(effect);
               scheduleRings();
               canvas.dataset.interactionRingLast = `fx:${fx.key}:on`;
-              runDInteractionEffects();
             },
           });
         }
@@ -17276,9 +17294,21 @@ const title = 'Private 3D viewer';
               button.type = 'button';
               button.className = 'interaction-ring';
               button.dataset.ring = ring.key;
+              // A drag that starts on a ring can end on the same button.
+              // Only activate a stationary primary press or a keyboard click.
+              let press: PointerEvent | null = null;
+              button.addEventListener('pointerdown', e => { press = e.isPrimary && e.button === 0 ? e : null; });
+              button.addEventListener('pointercancel', () => { press = null; });
+              button.addEventListener('pointerleave', e => { if (e.buttons) press = null; });
+              button.addEventListener('pointermove', e => {
+                if (press && (e.pointerId !== press.pointerId ||
+                    Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > pickDragThresholdPx)) press = null;
+              });
               button.addEventListener('click', (event) => {
                 event.stopPropagation();
-                if (button!.hidden || ringMoving || qaNoRings) return;
+                const tap = press && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) <= pickDragThresholdPx;
+                press = null;
+                if (button!.hidden || ringMoving || qaNoRings || (event.detail > 0 && !tap)) return;
                 interactionRings().find(item => item.key === button!.dataset.ring)?.act();
               });
               ringLayer.append(button);
@@ -17304,7 +17334,7 @@ const title = 'Private 3D viewer';
         const tick = (now: number) => {
           effectFrame = 0;
           if (!dInteractionEffects.size && !vaneFraction) return;
-          const dt = Math.min(0.1, (now - effectLast) / 1000); effectLast = now;
+          const dt = Math.max(0, Math.min(0.1, (now - effectLast) / 1000)); effectLast = now;
           const goal = dInteractionEffects.has('ilp') ? 1 : 0;
           if (vaneFraction !== goal && dInteractions?.detail?.outlet) {
             vaneFraction += Math.sign(goal-vaneFraction)*Math.min(Math.abs(goal-vaneFraction),dt/.38);
@@ -17408,8 +17438,8 @@ const title = 'Private 3D viewer';
               groups: scene.children.filter(o => o.name.startsWith('D_INTERACTION_EFFECT_')).map(o => ({
                 key: o.name.slice('D_INTERACTION_EFFECT_'.length), visible: o.visible,
                 lights: o.children.filter((c: any) => c.isSpotLight && c.visible && c.intensity > 0).length,
-                streams: o.children.filter((c: any) => c.isLineSegments && c.visible).map((c: any) =>
-                  [c.geometry.attributes.position.count, c.geometry.attributes.position.version]),
+                streams: o.children.filter((c: any) => c.name === 'D_AIRFLOW_ARROWS' && c.visible).map((c: any) =>
+                  [c.geometry.attributes.position.count, c.geometry.attributes.color.version]),
                 points: o.children.filter((c: any) => c.isPoints && c.visible).map((c: any) =>
                   [c.geometry.attributes.position.count, c.geometry.attributes.position.version])
               })) };
