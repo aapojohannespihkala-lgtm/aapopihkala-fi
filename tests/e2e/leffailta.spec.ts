@@ -1097,7 +1097,7 @@ test('shared Gizmo mobile UI only shows Gizmo, and persists feedback with no per
   expect(privateCalls).toBe(0);expect(writes).toBe(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('owner imports private goal classification through Movies tools and sees direct choices ahead of predictions',async({page})=>{
+test('owner imports private goal classification through Movies tools without locking titles to one category',async({page})=>{
   const id='tt92000001',secondary='tt92000002',inferred='tt92000003',other='tt92000004',dismissed='tt92000005';
   const base=(id:string,title:string,status:Movie['status']='library'):Movie=>({id,title,status,year:2010,rating:7,runtime:100,type:'Movie',genres:'Comedy',poster:null});
   let catalog:Catalog={version:1,movies:[base(id,'Primary'),base(secondary,'Also suitable'),base(inferred,'Inferred'),base(other,'Other goal'),base(dismissed,'Dismissed','dismissed')]};
@@ -1122,12 +1122,55 @@ test('owner imports private goal classification through Movies tools and sees di
   await expect(page.locator('#movies-notice')).toHaveText('Saved.');
   await page.locator('#movies-utility > summary').click();
   const list=()=>page.locator('#movie-grid li[data-recommendation-row="watchlist"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')));
-  expect(await list()).toEqual([id,secondary,inferred]);
+  expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
   await page.locator('[data-movie-goal="collection"]').click();
-  expect(await list()).toEqual([secondary,inferred]);
+  expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
   await page.locator('[data-movie-goal="discovery"]').click();
-  expect(await list()).toEqual([other,inferred]);
+  expect(new Set(await list())).toEqual(new Set([id,secondary,inferred,other]));
   await page.getByRole('button',{name:'Watchlist',exact:true}).click();
   await expect(page.locator('#movie-grid li[data-id="'+other+'"]')).toHaveCount(1);
   expect(writes).toBe(1);
 });
+
+for(const withClassifier of [false,true])for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+  test('Suggestions rotates all eligible rows across four reloads: '+(withClassifier?'classified':'fallback')+' '+viewport.width,async({page})=>{
+    const make=(i:number,status:Movie['status'],origin?:'discovery'):Movie=>({id:'tt'+String(93000000+i),title:'Title '+i,year:1990+i%35,rating:5+i%5,runtime:70+i%100,type:i%7===0?'Short':'Movie',genres:['Comedy','Drama','Action','Thriller','Adventure','Mystery'][i%6],poster:null,status,...(origin?{origin,discoveryOrder:i+1}:{})});
+    const watch=Array.from({length:100},(_,i)=>make(i,'library'));
+    const discoveries=Array.from({length:40},(_,i)=>make(100+i,'suggested','discovery'));
+    const shortlist=Array.from({length:32},(_,i)=>make(140+i,'shortlist'));
+    const ineligible=[make(172,'watched'),make(173,'dismissed'),{...make(174,'library'),type:'TV Series'}];
+    const classifier={features:['genre:comedy'],members:[{intercept:0,coefficients:[1]}]};
+    const labels:Record<string,{primary:string|null;goals:string[]}>=Object.fromEntries(watch.slice(0,18).map((m,i)=>[m.id,i%4===0?{primary:null,goals:[]}:{primary:['now','collection','discovery'][i%3],goals:[['now','collection','discovery'][i%3]]}]));
+    const classification=cleanMovieClassification({version:1,labels,scores:{},predictors:{now:classifier,collection:classifier,discovery:classifier}})!;
+    let writes=0;const catalog:Catalog={version:1,movies:[...watch,...discoveries,...shortlist,...ineligible],...(withClassifier?{recommendationClassification:classification}:{})};
+    await page.route('**/current/movies/manage/api/gizmo',route=>route.fulfill({json:{catalog:{version:1,movies:[]},revision:null}}));
+    await page.route('**/current/movies/manage/api/library',route=>{if(route.request().method()==='POST')writes++;return route.fulfill({json:{catalog,revision:'"version"'}});});
+    await page.setViewportSize(viewport);
+    await page.goto('/current/movies/manage/');
+    await page.locator('[data-movie-goal="collection"]').click();
+    const groups=['watchlist','discovery','shortlist'] as const;
+    const seen:Record<typeof groups[number],Set<string>>={watchlist:new Set(),discovery:new Set(),shortlist:new Set()};
+    const size=viewport.width<=700?6:5;
+    const read=async(row:string)=>page.locator('#movie-grid > li[data-recommendation-row="'+row+'"]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-id')!));
+    for(let i=0;i<5;i++){
+      await expect(page.locator('[data-movie-goal="collection"]')).toHaveAttribute('aria-pressed','true');
+      for(const row of groups){
+        await expect(page.locator('#movie-grid > li[data-recommendation-row="'+row+'"]')).toHaveCount(size);
+        const ids=await read(row);
+        expect(new Set(ids).size).toBe(size);
+        expect(ids.every(id=>!seen[row].has(id))).toBe(true);
+        ids.forEach(id=>seen[row].add(id));
+        expect(ids.every(id=>!ineligible.some(m=>m.id===id))).toBe(true);
+      }
+      if(i<4)await page.reload();
+    }
+    // Page arrows still move within a stable roster without duplicating cards.
+    const first=await read('watchlist');
+    await page.getByRole('button',{name:'Next Top Picks from Your Watchlist',exact:true}).click();
+    const second=await read('watchlist');expect(second.every(id=>!first.includes(id))).toBe(true);
+    await page.getByRole('button',{name:'Previous Top Picks from Your Watchlist',exact:true}).click();
+    expect(await read('watchlist')).toEqual(first);
+    expect(writes).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  });
+}

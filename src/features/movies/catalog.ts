@@ -391,23 +391,37 @@ export function parseImdbCsv(csv: string): Movie[] {
   return [...unique.values()];
 }
 
-// Intent-specific ranking without changing the catalog or making implicit decisions.
-// A stable random input makes rerenders identical; a fresh session can discover different titles.
-export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:readonly string[]=[],randomFor:(id:string)=>number=()=>Math.random(),classification?:MovieClassification):Movie[]{
-  const old=new Set(previous),byId=new Map(pool.map(m=>[m.id,m]));
+// Recent visible batches are newest first. Unseen entries lead; if the pool is
+// small, use the oldest previous batch before repeating the most recent screen.
+export type MovieRecommendationHistory=readonly string[]|readonly (readonly string[])[];
+export function movieRecommendationRecency(previous:MovieRecommendationHistory=[]):Map<string,number>{
+  const batches:readonly (readonly string[])[]=previous.length&&typeof previous[0]==='string'?[previous as readonly string[]]:previous as readonly (readonly string[])[];
+  const ranks=new Map<string,number>();
+  for(let i=0;i<batches.length;i++)for(const id of batches[i])if(!ranks.has(id))ranks.set(id,batches.length-i);
+  return ranks;
+}
+export function freshRecommendationOrder<T extends {id:string}>(items:readonly T[],previous:MovieRecommendationHistory=[]):T[]{
+  const recency=movieRecommendationRecency(previous);
+  return [...items].sort((a,b)=>(recency.get(a.id)??0)-(recency.get(b.id)??0));
+}
+// Weighted sampling without replacement from the entire eligible pool, not a
+// pre-ranked shortlist. Every goal is an intent, never an exclusive category.
+// New loads draw a new roster; the browser supplies stable randomness for rerenders.
+export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:MovieRecommendationHistory=[],randomFor:(id:string)=>number=()=>Math.random(),classification?:MovieClassification):Movie[]{
+  const recency=movieRecommendationRecency(previous),byId=new Map(pool.map(m=>[m.id,m]));
   const tags=(m:Movie)=>m.genres.split(',').map(normalizeMovieGenre).filter(Boolean);
   const mean=(weights:Record<string,number>|undefined,g:string[])=>g.length?g.reduce((sum,key)=>sum+(weights?.[key]??0),0)/g.length:0;
   const preferred=new Set(['animation','comedy','crime','fantasy','mystery','sci-fi','thriller']);
   const signals:Record<string,number>={};
-  // A shortlist is interest, dismiss is rejection, watched is completion only.
-  // Never treat a completed film as a rating. Cap influence and use recent bounded events.
+  // Explicit shortlist and dismissal feedback adjust genre affinities only; a
+  // completed title is not a rating, and existing statuses remain authoritative.
   for(const event of feedback){
     if(event.goal!==goal||event.action==='watched')continue;
     const source=byId.get(event.id);
     if(!source)continue;
     for(const genre of tags(source))signals[genre]=Math.max(-1,Math.min(1,(signals[genre]??0)+(event.action==='shortlist'?.1:-.1)));
   }
-  const eligible=pool.filter(m=>isMovieLibraryEntry(m)&&(m.status==='library'||m.status==='suggested'));
+  const eligible=[...byId.values()].filter(m=>isMovieLibraryEntry(m)&&(m.status==='library'||m.status==='suggested'));
   const freshest=Math.max(1,...eligible.map(m=>m.discoveryOrder??0));
   const ranked=eligible.map(movie=>{
     const g=tags(movie),rating=movie.rating??6,runtime=movie.runtime??105;
@@ -422,33 +436,33 @@ export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,pr
     const base=goal==='now'? .5*audience+.55*duration+.12*taste+.25*recent+.3*intent+.1*familiar:
       goal==='collection'? .8*audience+.4*taste+.12*recent+.5*intent+.22*(movie.year!==null&&movie.year<2000?1:0):
       .55*audience+.28*duration+.24*familiar+.15*taste+.25*intent+.2*novelty;
-    // Keep an exploration component even for strong personal signals.
-    const exploration=(Math.max(0,Math.min(1,randomFor(movie.id)))-.5)*(goal==='now'?1.5:goal==='collection'?1.05:1.35);
-    const baseline=base+selected+.25*adapted+exploration-(old.has(movie.id)?.16:0);
-    const label=classification?.labels[movie.id];
-    // Primary and additional direct categories always retain priority. A direct selection of
-    // other categories is not a dismissal, but is not a recommendation for this goal.
-    const tier=label?(label.primary===goal?0:label.goals.includes(goal)?1:3):2;
-    const repeat=old.has(movie.id)?1:0;
-    if(!classification)return {movie,genre:g[0]??'',score:baseline,tier:2,repeat};
-    const probability=predictMovieGoal(movie,goal,classification);
-    // Keep direct and model ranks clearly distinct, with only a small session variation.
-    const directVariation=(Math.max(0,Math.min(1,randomFor(movie.id)))-.5)*.02-(old.has(movie.id)?.025:0);
-    // Discover has weaker validation than the other goals: use majority baseline exploration
-    // for unseen titles, not a confident categorical assignment.
-    const inferred=goal==='discovery'?.4*probability+.6*sigmoid(baseline):probability+.05*sigmoid(baseline)+directVariation;
-    return {movie,genre:g[0]??'',score:tier<2?probability+directVariation:inferred,tier,repeat};
-  }).filter(item=>!classification||item.tier<3).sort((a,b)=>a.tier-b.tier||a.repeat-b.repeat||b.score-a.score||a.movie.id.localeCompare(b.movie.id));
-  const results:Movie[]=[],selected=new Set<string>(),genres=new Map<string,number>();
-  // Soft genre diversity in the visible first five; fill pages without hard exclusions.
-  // Preserve fresh-first session rotation inside each tier; diversity relaxes before repeats.
-  // Never promote a prediction over a direct label, even during a refresh.
-  for(const tier of [0,1,2])for(const repeat of [0,1])for(const phase of [0,1]){
+    const baseline=base+selected+.25*adapted;
+    const baselineWeight=.45+2.8*sigmoid(baseline);
+    let weight=baselineWeight;
+    if(classification){
+      const label=classification.labels[movie.id],p=predictMovieGoal(movie,goal,classification);
+      const inferred=.4+3.2*p*p;
+      // Weak Discover evidence still relies mostly on established baseline affinities.
+      weight=goal==='discovery'?.6*baselineWeight+.4*inferred:.85*inferred+.15*baselineWeight;
+      // Direct positive choices are stronger signals, but not pinned cards. Other
+      // choices (including none) are weaker signals, never removal from the pool.
+      weight*=label?(label.primary===goal?8:label.goals.includes(goal)?4:.55):1;
+    }
+    const random=Math.max(Number.EPSILON,Math.min(1,randomFor(movie.id)));
+    // Exponential-race weighted sampling: all positive weights have a nonzero
+    // chance, every item appears at most once in the roster.
+    const key=-Math.log(random)/Math.max(.05,weight);
+    return {movie,genre:g[0]??'',key,recency:recency.get(movie.id)??0};
+  }).sort((a,b)=>a.recency-b.recency||a.key-b.key||a.movie.id.localeCompare(b.movie.id));
+  const results:Movie[]=[],used=new Set<string>(),genres=new Map<string,number>();
+  // Finish all fresher batches before repeating recent items; within each age
+  // group, use soft genre diversity on the first visible batch (desktop/mobile).
+  for(const age of [...new Set(ranked.map(entry=>entry.recency))])for(const relax of [false,true]){
     for(const item of ranked){
       if(results.length>=size)return results;
-      if(item.tier!==tier||item.repeat!==repeat||selected.has(item.movie.id))continue;
-      if(phase===0&&results.length<5&&item.genre&&(genres.get(item.genre)??0)>=2)continue;
-      results.push(item.movie);selected.add(item.movie.id);
+      if(item.recency!==age||used.has(item.movie.id))continue;
+      if(!relax&&results.length<6&&item.genre&&(genres.get(item.genre)??0)>=2)continue;
+      results.push(item.movie);used.add(item.movie.id);
       if(item.genre)genres.set(item.genre,(genres.get(item.genre)??0)+1);
     }
   }
