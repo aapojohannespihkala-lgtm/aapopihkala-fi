@@ -45,25 +45,69 @@ test('motion overlay follows only moving meshes, never duplicates an old pose', 
   edges.clear();
 });
 
-test('ILP emits fading lines clipped to the room, without distant particles', () => {
+test('ILP uses three stationary wind arrows, pulses color only and respects a blocked outlet', () => {
   const ilp = D_INTERACTION_EFFECTS.find((f) => f.key === 'ilp');
-  const fx = createDInteractionEffect(
-    T,
-    ilp,
-    (xyz) => new T.Vector3(...g1ToGltf(xyz)),
-    () => 0.65,
+  const create = (limit) => createDInteractionEffect(
+    T, ilp, (xyz) => new T.Vector3(...g1ToGltf(xyz)), (_, __, max) => Math.min(max, limit),
   );
-  const lines = fx.group.children[0];
-  assert.ok(lines.isLineSegments);
-  const { position, color } = lines.geometry.attributes;
-  const initial = position.array.slice();
-  fx.update(0.05);
-  assert.notDeepEqual(position.array, initial);
-  for (let i = 0; i < position.count; i++) {
-    assert.ok(position.getZ(i) >= -8.601 && position.getZ(i) < -7.94);
-    if (i % 60 === 59) assert.equal(color.getW(i), 0);
+  const fx = create(.45);
+  assert.equal(fx.group.children.length, 1);
+  const arrows = fx.group.children[0];
+  assert.ok(arrows.isMesh);
+  const { position, color } = arrows.geometry.attributes;
+  const initial = position.array.slice(), colors = color.array.slice();
+  assert.equal(position.count, 3 * 21 * 8);
+  fx.update(.17);
+  assert.deepEqual(position.array, initial);
+  assert.notDeepEqual(color.array, colors);
+  const point = new T.Vector3();
+  for (let lane = 0; lane < 3; lane++) {
+    const start = lane * position.count / 3;
+    const origin = new T.Vector3().fromBufferAttribute(position, start);
+    for (let i = start; i < start + position.count / 3; i++)
+      assert.ok(point.fromBufferAttribute(position, i).distanceTo(origin) <= .45);
   }
   fx.dispose();
+  const blocked = create(.025);
+  assert.equal(blocked.group.children.length, 0);
+  blocked.update(.1);
+  blocked.dispose();
+});
+
+test('ILP closed blade covers the entire grille, opens as one piece and returns exactly', () => {
+  const root = new T.Group(), indoor = new T.Group();
+  root.add(indoor);
+  const block = (width, depth, height, y, z) => new T.Mesh(
+    new T.BoxGeometry(width,height,depth).translate(0,z,-y),
+    new T.MeshBasicMaterial({ side: T.DoubleSide }),
+  );
+  indoor.add(block(.83,.26,.29,.13,.145), block(.82,.01,.22,0,.15),
+    block(.78,.09,.003,.057,-.012), block(.72,.04,.019,.04,-.02), block(.79,.1,.08,.02,-.05));
+  const originals = indoor.children.map(o => o.geometry);
+  const detail = new Map([[25028,indoor]]);
+  const p = createDInteractionPresentation(T, {root, detail, groups:new Map(), parts:[], effects:[]});
+  const outlet = p.detail.outlet;
+  const blade = outlet.children.find(o => o.children.length);
+  const under = (x,y) => new T.Raycaster(new T.Vector3(x,-.3,-y), new T.Vector3(0,1,0))
+    .intersectObjects(indoor.children.slice(2), true)[0]?.object;
+  const closed = () => {
+    root.updateMatrixWorld(true);
+    for (const x of [-.388,-.19,0,.19,.388])
+      for (const y of [.01,.035,.065,.09]) assert.equal(under(x,y)?.uuid, blade.uuid);
+  };
+  closed();
+  for (const t of [.6,.21,1,0,1,0]) {
+    p.detail.air(t);
+    if (!t) {
+      assert.ok(blade.matrix.equals(new T.Matrix4()));
+      closed();
+    } else if (t === 1) assert.notEqual(under(0,.01)?.uuid,blade.uuid);
+  }
+  p.dispose();
+  for (const [k, mesh] of indoor.children.entries()) {
+    assert.equal(mesh.geometry, originals[k]);
+    assert.equal(mesh.children.length,0);
+  }
 });
 
 test('R190j cabinet door and latch rotate together without moving the switch, then unmount cleanly', () => {

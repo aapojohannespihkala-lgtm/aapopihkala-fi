@@ -707,7 +707,7 @@ for (const k of F)
         const channel = name === 'ilp' ? 'streams' : 'points';
         if (name === 'ilp') expect(a.groups[0].points).toEqual([]);
         const [count, v] = a.groups[0][channel][0];
-        expect(count).toBe(name === 'ilp' ? 900 : 90);
+        expect(count).toBe(name === 'ilp' ? 3 * 21 * 8 : 90);
         await frames(p, 5);
         expect((await fx(p)).groups[0][channel][0][1]).toBeGreaterThan(v);
       }
@@ -723,6 +723,43 @@ for (const k of F)
       }
       expect(await fx(p)).toEqual({ active: [], groups: [], ticking: false });
       expect.soft(await pixelDelta(p, base), 'residual pixels').toBeLessThanOrEqual(10);
+    }
+    // Compare pixels at the original fixed camera above. Then check state
+    // independently: an orbit can change the subpixel projection of every edge.
+    if (name === 'ilp' && J) {
+      await ring(p, k).click();
+      await expect(ring(p,k)).toHaveAttribute('aria-pressed','true');
+      const pad = (await ring(p,k).boundingBox())!;
+      const cx = pad.x + pad.width / 2, cy = pad.y + pad.height / 2;
+      await p.mouse.move(cx, cy);
+      await p.mouse.down();
+      await p.mouse.move(cx + 9, cy);
+      await p.mouse.move(cx, cy);
+      await p.mouse.up();
+      expect((await fx(p)).active).toEqual(['ilp']);
+      const rect = (await p.locator(C).boundingBox())!;
+      const x = rect.x + rect.width * .55, y = rect.y + rect.height * .63;
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(x + 70, y, {steps: 3});
+      await p.mouse.move(x, y, {steps: 3});
+      await p.mouse.up();
+      await settle(p);
+      expect((await fx(p)).active).toEqual(['ilp']);
+      // Exercise the same-scene rebind irrespective of the surface picked.
+      await p.evaluate(() => window.dispatchEvent(new Event('ylis-object-visibility-filter')));
+      await ready(p);
+      await settle(p);
+      expect((await fx(p)).active).toEqual(['ilp']);
+      expect((await fx(p)).groups).toHaveLength(1);
+      await expect(ring(p,k)).toHaveAttribute('aria-pressed','true');
+      await ring(p,k).click();
+      await expect.poll(async () => (await fx(p)).ticking, {timeout:30000}).toBe(false);
+      await p.evaluate(() => window.dispatchEvent(new Event('ylis-object-visibility-filter')));
+      await ready(p);
+      await settle(p);
+      await expect(ring(p,k)).toHaveAttribute('aria-pressed','false');
+      expect(await fx(p)).toEqual({ active: [], groups: [], ticking: false });
     }
   });
 async function stable(p: Page, k: string, n: number) {

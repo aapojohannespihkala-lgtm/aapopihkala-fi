@@ -76,7 +76,7 @@ export const D_INTERACTION_EFFECTS = Object.freeze([
   { key: 'savo-imu', label: 'Liesituulettimen imu', kind: 'suction', node: 17571, name: 'SAVO_I7603_V23_SAVO_FILTER_LONG_FRAME_BOTTOM',
     ring: [4019, 3475, 4261.46], box: { x: [3911, 4127], y: [3487, 3613], z: [3690, 4255] } },
   { key: 'ilp', label: 'Ilmalämpöpumppu', kind: 'airflow', node: 25028, name: 'R188U_T34_D1F_TOSHIBA_ILP_INDOOR_UNIT',
-    ring: [4680, 8618.94, 2100], emitter: { x: [4320, 5040], y: 8600, z: 2050 }, downDeg: [15, 25, 35], lengthMm: 2500 },
+    ring: [4680, 8618.94, 2100], emitter: { x: [4320, 5040], y: 8600, z: 2050 }, lengthMm: 590 },
 ]);
 
 /** Smoothstep easing u^2 (3 - 2u) (Astra ASENNOT2 viewer note). */
@@ -338,45 +338,81 @@ export function createDInteractionEffect(THREE, fx, toWorld, reach) {
     };
     update(0);
   } else if (fx.kind === 'airflow') {
-    const streams = [];
-    const xs = [0, 0.25, 0.5, 0.75, 1].map((f) => fx.emitter.x[0] + f * (fx.emitter.x[1] - fx.emitter.x[0]));
-    for (const xg of xs) for (const deg of fx.downDeg) {
-      const a = deg * Math.PI / 180;
-      const start = [xg, fx.emitter.y, fx.emitter.z];
-      const end = [xg, fx.emitter.y - Math.cos(a) * fx.lengthMm, fx.emitter.z - Math.sin(a) * fx.lengthMm];
-      const o = toWorld(start), dir = toWorld(end).sub(o).normalize();
-      streams.push({ o, dir, length: Math.max(0.1, reach(o, dir, fx.lengthMm / 1000)) });
-    }
-    // Continuous tapered streamlines, fading into the room. One buffer,
-    // no per-frame vector allocation or particles sent to infinity.
-    const steps = 30, count = streams.length * steps * 2;
-    const geometry = keep(new THREE.BufferGeometry());
-    const pos = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
-    const color = new THREE.BufferAttribute(new Float32Array(count * 4), 4);
-    geometry.setAttribute('position', pos);
-    geometry.setAttribute('color', color);
-    const material = keep(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
-    const lines = new THREE.LineSegments(geometry, material);
-    lines.frustumCulled = false;
-    group.add(lines);
-    const up = unit([0,0,0], [0,0,1000]);
-    const v = new THREE.Vector3();
-    let time = 0;
-    update = dt => {
-      time += dt;
-      let i = 0;
-      for (const [k, stream] of streams.entries()) {
-        for (let j = 0; j < steps; j++) for (let side = 0; side < 2; side++) {
-          const u = (j+side)/steps;
-          const phase = 7 * (stream.length * u - time * .85) + k * .23;
-          v.copy(stream.o).addScaledVector(stream.dir, u * stream.length)
-            .addScaledVector(up, stream.length * u * (1-u) * (.025 * Math.sin(phase) - .08));
-          pos.setXYZ(i, v.x,v.y,v.z);
-          color.setXYZW(i++, .23,.58,.94, (1-u*u) * (.44 + .23*Math.cos(phase)));
-        }
+    // Three curved wind arrows. Bake one indexed mesh at switch-on, then
+    // pass a highlight along it without moving the tips or emitting particles.
+    const vertices = [], indices = [], progress = [];
+    const side = unit([0,0,0], [1000,0,0]);
+    const forward = unit([0,0,0], [0,-1000,0]);
+    const down = unit([0,0,0], [0,0,-1000]);
+    const [left, right] = fx.emitter.x;
+    const steps = 18, sides = 8;
+    for (const lane of [-1, 0, 1]) {
+      const x = (left + right) / 2 + lane * (right - left) * .34;
+      const origin = toWorld([x, fx.emitter.y, fx.emitter.z + 38]);
+      const run = forward.clone().addScaledVector(side, lane * .18).normalize();
+      const across = run.clone().cross(down).normalize();
+      const at = (u, length) => origin.clone().addScaledVector(run, length * (.92*u - .26*u*u))
+        .addScaledVector(down, length * (.2*u + .49*u*u));
+      const length = fx.lengthMm / 1000 * (lane ? .86 : 1);
+      // Probe the bend and the flared tip, once. Avoid a minimum-length
+      // arrow which could poke through a very close obstacle.
+      let scale = 1;
+      for (const [u, offset] of [[.42,0],[.75,0],[1,0],[.88,-.093],[.88,.093]]) {
+        const d = at(u, length).addScaledVector(across, offset * length).sub(origin);
+        const max = d.length() + .018;
+        scale = Math.min(scale, reach(origin, d.normalize(), max) / max);
       }
-      pos.needsUpdate = color.needsUpdate = true;
-    };
+      const size = length * scale;
+      if (size < .11) continue;
+      const start = progress.length;
+      const section = (u, width, thickness) => {
+        const center = at(u, size);
+        const tangent = run.clone().multiplyScalar(.92 - .52*u).addScaledVector(down,.2 + .98*u);
+        const normal = tangent.cross(across).normalize();
+        const base = progress.length;
+        for (let j = 0; j < sides; j++) {
+          const angle = j * Math.PI * 2 / sides;
+          const p = center.clone().addScaledVector(across, width * size * Math.cos(angle))
+            .addScaledVector(normal, thickness * size * Math.sin(angle));
+          vertices.push(p.x,p.y,p.z);
+          progress.push(u);
+          if (base > start) {
+            const a = base+j, b = base+(j+1)%sides;
+            indices.push(a-sides,b-sides,a, b-sides,b,a);
+          }
+        }
+      };
+      for (let j = 0; j <= steps; j++) {
+        const r = .024 * Math.min(j/3,1);
+        section(.87*j/steps, r, r*.75);
+      }
+      section(.87, .093, .022);
+      section(1, 0, 0);
+    }
+    if (progress.length) {
+      const geometry = keep(new THREE.BufferGeometry());
+      const color = new THREE.BufferAttribute(new Float32Array(progress.length * 4), 4).setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setAttribute('color', color);
+      geometry.setIndex(indices);
+      const material = keep(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true,
+        depthWrite: false, toneMapped: false }));
+      const arrows = new THREE.Mesh(geometry, material);
+      arrows.name = 'D_AIRFLOW_ARROWS';
+      group.add(arrows);
+      let time = 0;
+      update = dt => {
+        time += dt;
+        for (let i = 0; i < progress.length; i += sides) {
+          const u = progress[i];
+          const pulse = (.5 + .5*Math.cos(2*Math.PI*(u-time/.96)))**3;
+          const alpha = Math.min(1, u*6) * (.66 + .3*pulse);
+          for (let j = i; j < i+sides; j++)
+            color.setXYZW(j, .018+.22*pulse, .39+.38*pulse, .78+.21*pulse, alpha);
+        }
+        color.needsUpdate = true;
+      };
+    }
     update(0);
   }
   return {
