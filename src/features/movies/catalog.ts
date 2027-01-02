@@ -6,7 +6,12 @@ export const MOVIE_GOALS = ['now','collection','discovery'] as const;
 export type MovieGoal = typeof MOVIE_GOALS[number];
 export type RecommendationProfile = {version:1;history:Record<string,number>;recent:Record<string,number>;goals:Record<MovieGoal,Record<string,number>>;selected:Record<MovieGoal,string[]>};
 export type RecommendationFeedback = {id:string;goal:MovieGoal;action:'shortlist'|'watched'|'dismissed'};
-export type Catalog = { version: 1; movies: Movie[]; recommendationProfile?:RecommendationProfile; recommendationFeedback?:RecommendationFeedback[] };
+type MovieClassificationLabel={primary:MovieGoal|null;goals:MovieGoal[]};
+type MovieProbability=[number,number,number];
+type MovieClassifierMember={intercept:number;coefficients:number[];calibration?:{a:number;b:number}};
+type MovieClassifier={features:string[];members:MovieClassifierMember[]};
+export type MovieClassification={version:1;labels:Record<string,MovieClassificationLabel>;scores:Record<string,MovieProbability>;predictors:Record<MovieGoal,MovieClassifier>};
+export type Catalog = { version: 1; movies: Movie[]; recommendationProfile?:RecommendationProfile; recommendationFeedback?:RecommendationFeedback[]; recommendationClassification?:MovieClassification };
 export const seedMovies: Movie[] = [
   {
     "id": "tt18270542",
@@ -203,6 +208,63 @@ export function cleanRecommendationProfile(raw:unknown):RecommendationProfile|nu
   const ids=(goal:MovieGoal)=>{const list=selected[goal];return Array.isArray(list)?[...new Set(list.filter(validMovieId))].slice(0,100):[];};
   return {version:1,history:cleanGenreWeights(raw.history),recent:cleanGenreWeights(raw.recent),goals:{now:goalMap('now'),collection:goalMap('collection'),discovery:goalMap('discovery')},selected:{now:ids('now'),collection:ids('collection'),discovery:ids('discovery')}};
 }
+// Owner-only classifier payload. Reject malformed, oversized or non-finite inputs before persistence.
+const isProbability=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1;
+const isCoefficient=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=64;
+function cleanMovieClassifier(raw:unknown):MovieClassifier|null{
+  if(!isRecord(raw)||!Array.isArray(raw.features)||!raw.features.length||raw.features.length>64||!Array.isArray(raw.members)||!raw.members.length||raw.members.length>5)return null;
+  const features:string[]=[];
+  for(const name of raw.features){
+    if(typeof name!=='string')return null;
+    const key=name.startsWith('genre:')?'genre:'+normalizeMovieGenre(name.slice(6)):name;
+    if(!['year','rating','runtime','logVotes'].includes(key)&&!(key.startsWith('genre:')&&recognizedGenres.has(key.slice(6))))return null;
+    if(features.includes(key))return null;
+    features.push(key);
+  }
+  const members:MovieClassifierMember[]=[];
+  for(const m of raw.members){
+    if(!isRecord(m)||!isCoefficient(m.intercept)||!Array.isArray(m.coefficients)||m.coefficients.length!==features.length||!m.coefficients.every(isCoefficient))return null;
+    if(m.calibration!==undefined&&(!isRecord(m.calibration)||!isCoefficient(m.calibration.a)||!isCoefficient(m.calibration.b)))return null;
+    const calibration=isRecord(m.calibration)&&isCoefficient(m.calibration.a)&&isCoefficient(m.calibration.b)?{a:m.calibration.a,b:m.calibration.b}:undefined;
+    members.push({intercept:m.intercept,coefficients:m.coefficients,...(calibration?{calibration}:{})});
+  }
+  return {features,members};
+}
+export function cleanMovieClassification(raw:unknown):MovieClassification|null{
+  if(!isRecord(raw)||raw.version!==1||!isRecord(raw.labels)||!isRecord(raw.scores)||!isRecord(raw.predictors))return null;
+  const labelEntries=Object.entries(raw.labels),scoreEntries=Object.entries(raw.scores);
+  if(!labelEntries.length||labelEntries.length>3000||scoreEntries.length>3000)return null;
+  const labels:Record<string,MovieClassificationLabel>={},scores:Record<string,MovieProbability>={};
+  for(const [id,value] of labelEntries){
+    if(!validMovieId(id)||!isRecord(value)||!Array.isArray(value.goals)||value.goals.length>3||!value.goals.every(isMovieGoal)||(value.primary!==null&&!isMovieGoal(value.primary)))return null;
+    const goals=[...new Set(value.goals)];
+    if(value.primary!==null&&!goals.includes(value.primary))return null;
+    labels[id]={primary:value.primary,goals};
+  }
+  for(const [id,value] of scoreEntries){
+    if(!validMovieId(id)||!Array.isArray(value)||value.length!==3||!value.every(isProbability))return null;
+    scores[id]=[value[0],value[1],value[2]];
+  }
+  const now=cleanMovieClassifier(raw.predictors.now),collection=cleanMovieClassifier(raw.predictors.collection),discovery=cleanMovieClassifier(raw.predictors.discovery);
+  return now&&collection&&discovery?{version:1,labels,scores,predictors:{now,collection,discovery}}:null;
+}
+const movieScale=(value:number|null,mean:number,range:number)=>value===null?0:Math.max(-3,Math.min(3,(value-mean)/range));
+const sigmoid=(z:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,z))));
+export function predictMovieGoal(movie:Movie,goal:MovieGoal,classification:MovieClassification):number{
+  const saved=classification.scores[movie.id];
+  if(saved)return saved[MOVIE_GOALS.indexOf(goal)];
+  const model=classification.predictors[goal];
+  const genres=new Set(movie.genres.split(',').map(normalizeMovieGenre));
+  // Existing Movie records do not store IMDb vote counts. The training schema uses a neutral
+  // standardized value when absent; the imported scores retain the exact full-metadata predictions.
+  const features=model.features.map(name=>name==='year'?movieScale(movie.year,2000,22):
+    name==='rating'?movieScale(movie.rating,6.6,1.3):name==='runtime'?movieScale(movie.runtime,105,30):
+    name==='logVotes'?0:genres.has(name.slice(6))?1:0);
+  return model.members.reduce((sum,m)=>{
+    const z=m.intercept+m.coefficients.reduce((value,w,i)=>value+w*features[i],0);
+    return sum+sigmoid(m.calibration?-(m.calibration.a*z+m.calibration.b):z);
+  },0)/model.members.length;
+}
 export function cleanRecommendationFeedback(raw:unknown):RecommendationFeedback[]{
   if(!Array.isArray(raw))return [];
   const events=new Map<string,RecommendationFeedback>();
@@ -331,7 +393,7 @@ export function parseImdbCsv(csv: string): Movie[] {
 
 // Intent-specific ranking without changing the catalog or making implicit decisions.
 // A stable random input makes rerenders identical; a fresh session can discover different titles.
-export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:readonly string[]=[],randomFor:(id:string)=>number=()=>Math.random()):Movie[]{
+export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,profile:RecommendationProfile|undefined,feedback:readonly RecommendationFeedback[]=[],size=30,previous:readonly string[]=[],randomFor:(id:string)=>number=()=>Math.random(),classification?:MovieClassification):Movie[]{
   const old=new Set(previous),byId=new Map(pool.map(m=>[m.id,m]));
   const tags=(m:Movie)=>m.genres.split(',').map(normalizeMovieGenre).filter(Boolean);
   const mean=(weights:Record<string,number>|undefined,g:string[])=>g.length?g.reduce((sum,key)=>sum+(weights?.[key]??0),0)/g.length:0;
@@ -362,14 +424,29 @@ export function rankMovieRecommendations(pool:readonly Movie[],goal:MovieGoal,pr
       .55*audience+.28*duration+.24*familiar+.15*taste+.25*intent+.2*novelty;
     // Keep an exploration component even for strong personal signals.
     const exploration=(Math.max(0,Math.min(1,randomFor(movie.id)))-.5)*(goal==='now'?1.5:goal==='collection'?1.05:1.35);
-    return {movie,genre:g[0]??'',score:base+selected+.25*adapted+exploration-(old.has(movie.id)?.16:0)};
-  }).sort((a,b)=>b.score-a.score||a.movie.id.localeCompare(b.movie.id));
+    const baseline=base+selected+.25*adapted+exploration-(old.has(movie.id)?.16:0);
+    const label=classification?.labels[movie.id];
+    // Primary and additional direct categories always retain priority. A direct selection of
+    // other categories is not a dismissal, but is not a recommendation for this goal.
+    const tier=label?(label.primary===goal?0:label.goals.includes(goal)?1:3):2;
+    const repeat=old.has(movie.id)?1:0;
+    if(!classification)return {movie,genre:g[0]??'',score:baseline,tier:2,repeat};
+    const probability=predictMovieGoal(movie,goal,classification);
+    // Keep direct and model ranks clearly distinct, with only a small session variation.
+    const directVariation=(Math.max(0,Math.min(1,randomFor(movie.id)))-.5)*.02-(old.has(movie.id)?.025:0);
+    // Discover has weaker validation than the other goals: use majority baseline exploration
+    // for unseen titles, not a confident categorical assignment.
+    const inferred=goal==='discovery'?.4*probability+.6*sigmoid(baseline):probability+.05*sigmoid(baseline)+directVariation;
+    return {movie,genre:g[0]??'',score:tier<2?probability+directVariation:inferred,tier,repeat};
+  }).filter(item=>!classification||item.tier<3).sort((a,b)=>a.tier-b.tier||a.repeat-b.repeat||b.score-a.score||a.movie.id.localeCompare(b.movie.id));
   const results:Movie[]=[],selected=new Set<string>(),genres=new Map<string,number>();
   // Soft genre diversity in the visible first five; fill pages without hard exclusions.
-  for(const phase of [0,1]){
+  // Preserve fresh-first session rotation inside each tier; diversity relaxes before repeats.
+  // Never promote a prediction over a direct label, even during a refresh.
+  for(const tier of [0,1,2])for(const repeat of [0,1])for(const phase of [0,1]){
     for(const item of ranked){
       if(results.length>=size)return results;
-      if(selected.has(item.movie.id))continue;
+      if(item.tier!==tier||item.repeat!==repeat||selected.has(item.movie.id))continue;
       if(phase===0&&results.length<5&&item.genre&&(genres.get(item.genre)??0)>=2)continue;
       results.push(item.movie);selected.add(item.movie.id);
       if(item.genre)genres.set(item.genre,(genres.get(item.genre)??0)+1);
