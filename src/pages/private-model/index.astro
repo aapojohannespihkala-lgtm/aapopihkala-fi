@@ -3028,6 +3028,12 @@ const title = 'Private 3D viewer';
         'C80R2_V12_D1F_SOUTH_TERRACE_WHITE_VERTICAL_SIDING_', 'C80R2_D1F_TERRACE_WEST_WALL_WHITE_BRICK_PHOTO_FACE',
         'C80R2_WEST_FACADE_BRICK_VENEER_1F_OUTWARD_NORMALS_', 'C80R2_WEST_BRICK_PIER_2F_OUTWARD_NORMALS_',
         'HJ2_D1F_NORTH_FACADE_WHITE_VERTICAL_BOARDS_SOURCE_', 'R117_NORTH_2F_UNIFIED_SKIN_BAND_',
+        'G2_D_2F_BALCONY_GLASS_FIELD_20261024_PANEL_', 'R106_V13_SOUTH_LOWER_BALCONY_RAIL_11_BOARDS_',
+        'C80R2_WP3_D2F_PANEL_END_WHITE_VERTICAL_BOARD_', 'C80R2_WP3_D2F_BRICK_END_PALE_STAGGERED_',
+        'C80R2_V20_D1F_TERRACE_DC_SIDE_WALL_WHITE_VERTICAL_SIDING_',
+        'C80_614R9_K17_RAILING_HANDRAIL_', 'C80_614R8_K17_TREADS_', 'C80_614R8_K17_CLOSED_WHITE_STAIR_SIDES_',
+        'OM_KORJ7_01_SAVO_VENT_', 'C80_548_K03_D2F_KSO125_', 'D2F_KVIK_CURTAIN_TRACK_',
+        'R188T_T26_D2F_KIV100_COVERS_', 'C80R2_D2F_BALCONY_LAMP_HEATER_ONLY_',
       ];
       const deskDFocus = createDFocusGhost(0.1, {
         hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint, faintRegion: dcNeighbourMassRegion,
@@ -4905,8 +4911,8 @@ const title = 'Private 3D viewer';
       // kept faces' outlines in one cached buffer with the same focus planes.
       const finishEdges = createMotionEdges(THREE, scene, (depthTest: boolean) => {
         const mat = makeEdgeMaterial(depthTest);
-        const source = deskDFocus.finishes[0].material;
-        mat.clippingPlanes = (Array.isArray(source) ? source[0] : source).clippingPlanes;
+        // Never propagate a moved glass pane's own clipping to the whole facade.
+        mat.clippingPlanes = deskDFocus.planes;
         return mat;
       }, VIEWER_EDGE_CREASE_DEGREES, 'D_FACADE_EDGES');
       let movingOwners: (root: any) => any[] = () => [];
@@ -15436,7 +15442,18 @@ const title = 'Private 3D viewer';
         if (selectedObject && !isEffectivelyVisible(selectedObject, modelRoot)) clearSelection();
       });
 
+      // Save intent before a desktop preset tears down its presentation.
+      // Keep no mesh, material or effect instances across the rebind.
+      const suspendedEffects = new Set<string>();
+      const captureInteractions = () => ({
+        root: dInteractions?.root, sha: layersLoadedSha,
+        doors: [...dDoorTurns], cabinets: [...dCabinetTurns],
+        parts: [...new Map([...dInteractionState, ...motionTargets])],
+        effects: [...dInteractionEffects.keys(), ...suspendedEffects], vaneFraction,
+      });
+      let presetResume: ReturnType<typeof captureInteractions> | null = null;
       const disposeLayersPresentation = () => {
+        suspendedEffects.clear();
         // Other preset/model paths also dispose Layerit directly. Always undo
         // #2177's temporary ghost copies before restoring the layer baseline.
         if (deskDFocus.active) {
@@ -15540,6 +15557,8 @@ const title = 'Private 3D viewer';
             ? r31ViewerLayerBindingScope(layersGltf?.parser?.json, layersLoadedSha, sceneIndex) : null;
           const verified = !!layersExpectedSha && layersExpectedSha === layersLoadedSha &&
             sceneIndex >= 0 && (!isR31FamilyViewerSha(layersLoadedSha) || !!r31SceneScope);
+          const pendingPreset = presetResume;
+          presetResume = null;
           const filterActive = canvas.dataset.objectVisibilityFilter === 'active';
           if (filterActive) {
             technicalReviewInput.disabled = true;
@@ -15554,12 +15573,8 @@ const title = 'Private 3D viewer';
           const reapplyDFocus = !!dFocusLabel && deskDFocus.active &&
             dFocusCoordinates.length === 4 && dFocusCoordinates.every(Number.isFinite);
           if (reapplyDFocus) deskDFocus.restore();
-          // Selection and layer changes rebind the same scene. Never carry a
-          // choice through a new model, a new floor or a failed receipt.
-          const resume = verified && root && root === dInteractions?.root ? {
-            doors: [...dDoorTurns], cabinets: [...dCabinetTurns],
-            parts: [...new Map([...dInteractionState, ...motionTargets])], effects: [...dInteractionEffects.keys()], vaneFraction,
-          } : null;
+          const saved = root && root === dInteractions?.root ? captureInteractions() : pendingPreset;
+          const resume = verified && root && saved && saved.root === root && saved.sha === layersLoadedSha ? saved : null;
           disposeLayersPresentation();
           technicalReviewInput.disabled = false;
           layersContextInput.disabled = false;
@@ -15775,7 +15790,10 @@ const title = 'Private 3D viewer';
               if (vaneFraction) runDInteractionEffects();
             }
             for (const effect of dInteractions.effects) {
-              if (resume.effects.includes(effect.spec.key)) startInteractionEffect(effect);
+              if (!resume.effects.includes(effect.spec.key)) continue;
+              const point = dInteractions.world(effect.spec.ring);
+              if (point && deskDFocus.allowsInteraction([effect.panel ?? effect.object], point)) startInteractionEffect(effect);
+              else suspendedEffects.add(effect.spec.key);
             }
             scheduleRings();
           }
@@ -15791,6 +15809,7 @@ const title = 'Private 3D viewer';
         v69C020UpperGlassPresentation?.dispose();
         v69C020UpperGlassPresentation = null;
         delete canvas.dataset.v69C020UpperGlassSourceReady;
+        presetResume = null;
         layersGltf = gltf;
         layersLoadedSha = loadedModelSha256(gltf);
         // Main-chain pins come from independently RAW-verified GLB bytes.
@@ -16376,15 +16395,21 @@ const title = 'Private 3D viewer';
           }
         }, true);
       }
-      const deskEnterWholeBuilding = () => {
+      const mountDeskBuilding = () => {
+        if (dInteractions && dInteractions.root === fullModelScene && layersLoadedSha === C80_R190J_SOURCE.glbSha256) {
+          presetResume = captureInteractions();
+        }
         applyStandardViewPreset('whole-building', true);
+      };
+      const deskEnterWholeBuilding = () => {
+        mountDeskBuilding();
         applyViewerLayerState({ roofVisible: true }, 'preset:whole-building');
         deskSyncLayerRoof(true);
         deskQueueDownspoutZones();
       };
       const deskEnterDFocus = (roof: boolean, storey: '1F' | '2F' | null = null) => {
         const key = storey === '1F' ? 'd-1f' : storey === '2F' ? 'd-2f' : roof ? 'd-roof' : 'd-apartment';
-        applyStandardViewPreset('whole-building', true);
+        mountDeskBuilding();
         // Owner 30.12.2026 17.40 (replaces the 22.11 faint roof): "Koko D, katto
         // piilossa" hides the roof, the attic and the D 2F ceilings; the other
         // apartments stay faint. Storey views keep the roof hidden.
@@ -17344,7 +17369,7 @@ const title = 'Private 3D viewer';
         if (activeCamera === camera && !activePlanFloor) {
           for (const ring of interactionRings()) {
             const point = ring.point();
-            if (!point) continue;
+            if (!point || !deskDFocus.allowsInteraction(ring.own(), point)) continue;
             const projected = point.clone().project(camera);
             // 31.12.2026 (CI run 53020493050): with the reversed depth buffer an object behind the camera also
             // projects to -1 < z < 1, so the oven ring showed while looking away. Require the point in front.
@@ -17373,7 +17398,9 @@ const title = 'Private 3D viewer';
                 const tap = press && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) <= pickDragThresholdPx;
                 press = null;
                 if (button!.hidden || ringMoving || qaNoRings || (event.detail > 0 && !tap)) return;
-                interactionRings().find(item => item.key === button!.dataset.ring)?.act();
+                const current = interactionRings().find(item => item.key === button!.dataset.ring);
+                const anchor = current?.point();
+                if (current && anchor && deskDFocus.allowsInteraction(current.own(), anchor)) current.act();
               });
               ringLayer.append(button);
               ringButtons.set(ring.key, button);
@@ -17397,10 +17424,10 @@ const title = 'Private 3D viewer';
         effectLast = performance.now();
         const tick = (now: number) => {
           effectFrame = 0;
-          if (!dInteractionEffects.size && !vaneFraction) return;
+          if (!dInteractionEffects.size && (!vaneFraction || suspendedEffects.has('ilp'))) return;
           const dt = Math.max(0, Math.min(0.1, (now - effectLast) / 1000)); effectLast = now;
           const goal = dInteractionEffects.has('ilp') ? 1 : 0;
-          if (vaneFraction !== goal && dInteractions?.detail?.outlet) {
+          if (!suspendedEffects.has('ilp') && vaneFraction !== goal && dInteractions?.detail?.outlet) {
             vaneFraction += Math.sign(goal-vaneFraction)*Math.min(Math.abs(goal-vaneFraction),dt/.38);
             dInteractions.detail.air(dInteractionEase(vaneFraction));
             motionEdges.sync();

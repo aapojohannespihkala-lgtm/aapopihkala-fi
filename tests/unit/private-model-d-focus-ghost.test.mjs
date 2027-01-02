@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DoubleSide, BackSide, Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { createDFocusGhost, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_FOCUS_CLIP_EPSILON, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
+import { createDFocusGhost, dApartmentOpenFootprint, dFootprintFromScope, footprintOverlap, dStoreyFootprint, architecturalCutMode, D_SECTION_FILL_COLOR, D_FOCUS_CLIP_EPSILON, D_STOREY_SPLIT_Y, D_STOREY_CUT_1F_Y, D_STOREY_CUT_2F_Y, D_FOOTPRINT_FALLBACK } from '../../src/scripts/privateModelDFocusGhost.ts';
 
 const meshAt = (x, z, sx = 1, sz = 1, scope) => {
   const m = new Mesh(new BoxGeometry(sx, 1, sz), new MeshStandardMaterial());
@@ -287,4 +287,62 @@ test('clipped finishes keep both faces and separate edges without changing a sha
   assert.equal(ghost.finishes.length, 0);
   assert.equal(finish.material, source);
   assert.equal(finish.userData.viewerSuppressEdgeOverlay, undefined);
+});
+
+test('open D retains verified high fittings and clips glazing without an opaque section', () => {
+  const root = new Group();
+  const part = (lower, upper) => {
+    const m = meshAt(2, 0, .4, .08);
+    m.scale.y = upper - lower;
+    m.position.y = (lower + upper) / 2;
+    root.add(m);
+    return m;
+  };
+  const grille = part(5.156, 5.206), valve = part(5.128, 5.272);
+  const ceiling = part(5.10, 5.13), attic = part(5.30, 5.40);
+  const glass = part(3.905, 5.285), original = glass.material;
+  glass.material.side = DoubleSide;
+  glass.material.transparent = true;
+  glass.material.opacity = .25;
+  // A copied panel can share the finish name across the party wall.
+  const neighbour = part(3.905, 5.285);
+  neighbour.position.x = F.x1 + .1999;
+  const finishes = new Set([grille, valve, glass, attic, neighbour]);
+  const focus = createDFocusGhost(.1, { isFinish: m => finishes.has(m) });
+  focus.apply(root, dApartmentOpenFootprint(F));
+  assert.equal(ceiling.visible, false);
+  assert.equal(attic.visible, false);
+  assert.equal(grille.visible, true);
+  assert.equal(neighbour.material.opacity, .1);
+  assert.ok(!focus.finishes.includes(neighbour));
+  assert.equal(glass.material.side, DoubleSide);
+  assert.equal(glass.material.opacity, .25);
+  for (const mesh of [valve, glass]) {
+    assert.ok(focus.finishes.includes(mesh));
+    assert.equal(mesh.children.length, 0);
+    assert.ok(mesh.material.clippingPlanes.some(p => p.normal.y === -1));
+  }
+  focus.restore();
+  assert.equal(glass.material, original);
+  assert.ok(root.children.every(m => m.visible));
+});
+
+test('a control needs a retained surface and an anchor inside the current cut', () => {
+  const root = new Group(), parent = new Group();
+  const local = meshAt(2, 0), neighbour = meshAt(20, 0), crossing = meshAt(6, 0, 10, 1);
+  parent.add(local);
+  root.add(parent, neighbour, crossing);
+  const focus = createDFocusGhost(), inside = new Vector3(2, .5, 0);
+  focus.apply(root, dStoreyFootprint(F, '1F', false));
+  assert.equal(focus.allowsInteraction([parent], inside), true);
+  assert.equal(focus.allowsInteraction([neighbour], inside), false);
+  assert.equal(focus.allowsInteraction([crossing], new Vector3(7, .5, 0)), false);
+  assert.equal(focus.allowsInteraction([crossing], new Vector3(2, 4, 0)), false);
+  parent.visible = false;
+  assert.equal(focus.allowsInteraction([local], inside), false);
+  parent.visible = true;
+  focus.apply(root, dStoreyFootprint(F, '2F', false));
+  assert.equal(focus.allowsInteraction([parent], inside), false);
+  focus.restore();
+  assert.equal(focus.allowsInteraction([parent], inside), true);
 });

@@ -306,7 +306,28 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
     return material;
   };
 
+  // A context copy is never a control surface. Test the actual retained
+  // mesh and the anchor against the same planes as the renderer.
+  let focusPlanes: Plane[] = [];
+  const allowsInteraction = (owners: Object3D[], point: Vector3) => {
+    if (!focusPlanes.length) return true;
+    if (focusPlanes.some(plane => plane.distanceToPoint(point) < 0)) return false;
+    const retained = (o: Object3D): boolean => {
+      if (!o.visible || o.raycast === noRaycast) return false;
+      if (renderableMesh(o)) {
+        const materials = Array.isArray(o.material) ? o.material : [o.material];
+        if (materials.some(m => m.visible && m.opacity > 0 &&
+          !m.clippingPlanes?.some(plane => plane.distanceToPoint(point) < 0))) return true;
+      }
+      return o.children.some(retained);
+    };
+    return owners.some(o => {
+      for (let parent = o.parent; parent; parent = parent.parent) if (!parent.visible) return false;
+      return retained(o);
+    });
+  };
   const restore = () => {
+    focusPlanes = [];
     for (const [mesh, s] of snapshots) {
       mesh.material = s.material;
       mesh.visible = s.visible;
@@ -360,6 +381,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       keepInside.push(new Plane(new Vector3(0, -1, 0), footprint.y1! + e));
       clipInside.push(new Plane(new Vector3(0, 1, 0), -(footprint.y1! + e)));
     }
+    focusPlanes = keepInside;
     ghostClipped = new MeshBasicMaterial({ ...ghostBase, clippingPlanes: clipInside, clipIntersection: true });
     const meshes: Mesh[] = [];
     root.traverseVisible((object) => { if (renderableMesh(object)) meshes.push(object); });
@@ -402,7 +424,11 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
         aids += 1;
         continue;
       }
-      if (Number.isFinite(footprint.hideFromY) && box.min.y >= footprint.hideFromY! - 1e-4) {
+      // The ceiling band can contain real fittings below the cut. Only
+      // verified finishes may cross it. Keep hiding ceilings and attic.
+      const finish = options.isFinish?.(mesh);
+      if (Number.isFinite(footprint.hideFromY) && box.min.y >= footprint.hideFromY! - 1e-4 &&
+          !(finish && box.min.y < (footprint.y1 ?? -Infinity) - 1e-4)) {
         snapshots.set(mesh, {
           material: mesh.material, visible: mesh.visible, raycast: mesh.raycast,
           ownRaycast: Object.prototype.hasOwnProperty.call(mesh, 'raycast'),
@@ -473,7 +499,6 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       }
       // Crossing the box: the D part keeps its look (one clipped clone per
       // source material, shared between meshes), the rest is the faint material.
-      const finish = options.isFinish?.(mesh);
       const sectionFill = !finish && Number.isFinite(footprint.ceilingFromY);
       const keptBySource = finish ? finishBySource : bulkBySource;
       if (finish && !snapshot.suppressEdges) finishes.push(mesh);
@@ -548,5 +573,9 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
    * order (owner 30.11.2026: Talotekniikka off left D-roof parts faint).
    */
   const reapply = () => (last ? apply(last.root, last.footprint) : null);
-  return { apply, restore, reapply, finishes, get active() { return snapshots.size > 0; } };
+  return {
+    apply, restore, reapply, finishes, allowsInteraction,
+    get active() { return snapshots.size > 0; },
+    get planes() { return focusPlanes; },
+  };
 };
