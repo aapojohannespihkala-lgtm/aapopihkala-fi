@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   encodeCameraViewFragment, decodeCameraViewFragment, makeCameraViewLink,
-  cameraLinkSourceMatches,
+  cameraLinkSourceMatches, cameraSceneIndexForView,
 } from '../../src/scripts/privateModelCameraPermalink.mjs';
 
 const sha = 'a'.repeat(64);
@@ -98,4 +98,52 @@ test('T74: source gate rejects missing identity or forged candidate', () => {
   assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: ''}), false);
   assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: null}), false);
   assert.equal(cameraLinkSourceMatches({...sourceGate, expectedCandidateId: 'other'}), false);
+});
+
+const v2Views = {dNormal:1422, dService:1423, upperNormal:1424, upperService:1425};
+
+test('T74 v2: all four SHA-locked R187 scene roles survive camera links', () => {
+  for (const [view,sceneIndex] of Object.entries(v2Views)) {
+    assert.equal(cameraSceneIndexForView(view), sceneIndex);
+    for (const pose of [persp, iso]) {
+      const scoped = {...pose,view,sceneIndex};
+      const fragment = encodeCameraViewFragment(scoped);
+      assert.ok(fragment.startsWith('#cam=v2%7C'));
+      assert.ok(fragment.length < 450);
+      assert.deepEqual(decodeCameraViewFragment(fragment),scoped);
+      const link = makeCameraViewLink('https://example.test/private-model/',scoped);
+      assert.equal(new URL(link).search,'');
+      assert.deepEqual(decodeCameraViewFragment(new URL(link).hash),scoped);
+    }
+  }
+});
+
+test('T74 v2: incomplete, unknown or mismatched role and glTF index fail closed', () => {
+  const scoped={...persp,view:'upperService',sceneIndex:1425};
+  for (const bad of [
+    {...scoped,sceneIndex:1422},
+    {...scoped,view:'upperNormal'},
+    {...scoped,sceneIndex:0},
+    {...scoped,view:'__scene18704'},
+    {...scoped,view:'__proto__'},
+    {...scoped,sceneIndex:null},
+    {...persp,view:'dNormal'},
+    {...persp,sceneIndex:1422},
+  ]) assert.equal(encodeCameraViewFragment(bad),null);
+  const parts=new URLSearchParams(encodeCameraViewFragment(scoped).slice(1)).get('cam').split('|');
+  for (const [i,value] of [[3,'dNormal'],[4,'1424'],[4,'01425'],[4,'-1'],[0,'v3']]) {
+    const bad=[...parts];bad[i]=value;
+    assert.equal(decodeCameraViewFragment('#cam='+encodeURIComponent(bad.join('|'))),null);
+  }
+  assert.equal(cameraSceneIndexForView('__proto__'),null);
+  assert.equal(decodeCameraViewFragment('#cam=v2'),null);
+});
+
+test('T74 v1: legacy bookmarks keep camera-only shape, no invented scene authorization', () => {
+  const fragment=encodeCameraViewFragment(persp);
+  assert.ok(fragment.startsWith('#cam=v1%7C'));
+  const parsed=decodeCameraViewFragment(fragment);
+  assert.deepEqual(parsed,persp);
+  assert.equal(Object.hasOwn(parsed,'view'),false);
+  assert.equal(Object.hasOwn(parsed,'sceneIndex'),false);
 });

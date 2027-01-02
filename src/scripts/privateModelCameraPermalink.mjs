@@ -1,6 +1,13 @@
 // T74: Camera-only permalink, never a model-source or authorization route.
 // The fragment is client-side. It contains a camera pose and source hash, not a token.
 const SHA256 = /^[0-9a-f]{64}$/i;
+// glTF scene indices for the four immutable R187 WORK_TEST views, not __scene labels.
+const CAMERA_VIEW_SCENES = Object.freeze({
+  dNormal: 1422, dService: 1423, upperNormal: 1424, upperService: 1425,
+});
+export const cameraSceneIndexForView = (view) =>
+  typeof view === 'string' && Object.hasOwn(CAMERA_VIEW_SCENES, view)
+    ? CAMERA_VIEW_SCENES[view] : null;
 const COORD_LIMIT = 10000;
 const scalar = (n, min, max) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
 const vec = (v, limit = COORD_LIMIT) =>
@@ -24,7 +31,13 @@ const parseScalar = (text) => /^-?\d+(?:\.\d{1,5})?$/.test(text) ? Number(text) 
 
 export const encodeCameraViewFragment = (pose) => {
   if (!valid(pose)) return null;
-  const fields = ['v1', pose.sha256.toLowerCase(), pose.kind,
+  // v1 bookmarks remain camera-only. New viewer bookmarks are v2, bound to
+  // an exact immutable R187 scene + role; a partial/forged v2 cannot fall back.
+  const scoped = Object.hasOwn(pose, 'view') || Object.hasOwn(pose, 'sceneIndex');
+  if (scoped && (cameraSceneIndexForView(pose.view) === null ||
+      pose.sceneIndex !== cameraSceneIndexForView(pose.view))) return null;
+  const fields = [scoped ? 'v2' : 'v1', pose.sha256.toLowerCase(), pose.kind,
+    ...(scoped ? [pose.view, String(pose.sceneIndex)] : []),
     packVec(pose.target), packVec(pose.offset),
     pose.halfHeight.toFixed(5), pose.distance.toFixed(5)];
   return '#cam=' + encodeURIComponent(fields.join('|'));
@@ -38,11 +51,20 @@ export const decodeCameraViewFragment = (hash) => {
     if ([...params.keys()].length !== 1 || !params.has('cam')) return null;
     fields = params.get('cam')?.split('|');
   } catch { return null; }
-  if (!fields || fields.length !== 7 || fields[0] !== 'v1') return null;
-  const target = parseVec(fields[3]);
-  const offset = parseVec(fields[4]);
+  const v2 = fields?.[0] === 'v2';
+  if (!fields || !(v2 ? fields.length === 9 :
+      fields.length === 7 && fields[0] === 'v1')) return null;
+  const start = v2 ? 5 : 3;
+  const target = parseVec(fields[start]);
+  const offset = parseVec(fields[start + 1]);
   const pose = {sha256:fields[1], kind:fields[2], target, offset,
-    halfHeight:parseScalar(fields[5]), distance:parseScalar(fields[6])};
+    halfHeight:parseScalar(fields[start + 2]), distance:parseScalar(fields[start + 3])};
+  if (v2) {
+    if (!/^(1422|1423|1424|1425)$/.test(fields[4]) ||
+        cameraSceneIndexForView(fields[3]) !== Number(fields[4])) return null;
+    pose.view = fields[3];
+    pose.sceneIndex = Number(fields[4]);
+  }
   return valid(pose) ? pose : null;
 };
 
