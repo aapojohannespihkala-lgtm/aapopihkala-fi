@@ -1,7 +1,7 @@
 // Separate the moving meshes before the worker snapshots the static building.
 // One packed line buffer, independent from the asynchronous static overlay.
 // Sources are kept in mesh space. Only a changed transform uploads its range.
-export function createMotionEdges(THREE, parent, materialFor, crease) {
+export function createMotionEdges(THREE, parent, materialFor, crease, name = 'D_MOTION_EDGES') {
   let line = null;
   let ranges = [];
   const point = new THREE.Vector3();
@@ -62,7 +62,7 @@ export function createMotionEdges(THREE, parent, materialFor, crease) {
     if (size) {
       const attr = new THREE.BufferAttribute(new Float32Array(size), 3).setUsage(THREE.DynamicDrawUsage);
       line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', attr), materialFor(depthTest));
-      line.name = 'D_MOTION_EDGES';
+      line.name = name;
       line.frustumCulled = false;
       line.renderOrder = 30;
       parent.add(line);

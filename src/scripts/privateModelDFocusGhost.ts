@@ -206,6 +206,8 @@ const noRaycast: Mesh['raycast'] = () => {};
  */
 export type DFocusGhostOptions = {
   hideObject?: (object: Object3D) => boolean;
+  // Thin finishes can expose their back faces outdoors. Never cap them as walls.
+  isFinish?: (mesh: Mesh) => boolean;
   /**
    * Owner 6.12.2026 15.27 ("tikkaiden osat voisi himmentää tässä näkymässä"): exterior parts that
    * are not part of the storey (the west gable ladder and its wall brackets) are faint context in
@@ -221,6 +223,7 @@ export type DFocusGhostOptions = {
 
 export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {}) => {
   const snapshots = new Map<Mesh, Snapshot>();
+  const finishes: Mesh[] = [];
   const level = Math.max(0.03, Math.min(0.3, opacity));
   // Owner 29.11.2026 21.11 ("ensimmäisen kerroksen seinissä on paljon vilkkumista"): a faint
   // surface coplanar with a kept one (C mass on the D/C party wall, split walls) z-fought it.
@@ -316,6 +319,7 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       for (const material of s.temporary) material.dispose();
     }
     snapshots.clear();
+    finishes.length = 0;
     ghostClipped?.dispose();
     ghostClipped = null;
     for (const cache of [sourceClippedGhosts, sourceClippedOutside]) {
@@ -380,7 +384,8 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       faintMemo.set(object, value);
       return value;
     };
-    const keptBySource = new Map<Material, Material>();
+    const bulkBySource = new Map<Material, Material>();
+    const finishBySource = new Map<Material, Material>();
     const capBySource = new Map<Material, MeshBasicMaterial>();
     for (const mesh of meshes) {
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
@@ -468,7 +473,10 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
       }
       // Crossing the box: the D part keeps its look (one clipped clone per
       // source material, shared between meshes), the rest is the faint material.
-      const sectionFill = Number.isFinite(footprint.ceilingFromY);
+      const finish = options.isFinish?.(mesh);
+      const sectionFill = !finish && Number.isFinite(footprint.ceilingFromY);
+      const keptBySource = finish ? finishBySource : bulkBySource;
+      if (finish && !snapshot.suppressEdges) finishes.push(mesh);
       const keep = (m: Material) => {
         let c = keptBySource.get(m);
         if (!c) {
@@ -540,5 +548,5 @@ export const createDFocusGhost = (opacity = 0.1, options: DFocusGhostOptions = {
    * order (owner 30.11.2026: Talotekniikka off left D-roof parts faint).
    */
   const reapply = () => (last ? apply(last.root, last.footprint) : null);
-  return { apply, restore, reapply, get active() { return snapshots.size > 0; } };
+  return { apply, restore, reapply, finishes, get active() { return snapshots.size > 0; } };
 };

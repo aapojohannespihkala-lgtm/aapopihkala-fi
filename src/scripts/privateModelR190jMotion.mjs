@@ -38,6 +38,8 @@ export function fittingGroups(json, objects) {
   for (const [id, mesh] of objects) {
     const node = json.nodes[id],
       name = node?.name ?? '';
+    if (name.startsWith('OM_KORJ7_01_SAVO_VENT_NEGATIVE_Z_LIVING_ROOMS_')) add('livingVent', mesh);
+    if (name.startsWith('OM_KORJ7_01_SAVO_VENT_POSITIVE_Z_BALCONY_')) add('balconyVent', mesh);
     if (node?.extras?.modelRole === 'K07_SAVO_CONTROL_PANEL') add('hood', mesh);
     if (name.includes('ENTRY_ELECTRIC_CENTRE_PANEL_')) add('panel', mesh);
     if (name.includes('ENTRY_SWITCH_ROCKER_KNOB_AND_CENTRE_LATCH')) add('latch', mesh);
@@ -82,7 +84,18 @@ export function hoodControl(root, groups, fx) {
   const [, front, y, y1, z] = sourceBounds(root, panel);
   const pad = (rise) => [front, (y + y1) / 2, z + rise];
   const [on, off] = fx.key === 'savo-imu' ? [100.75, 72.35] : [35.35, 7.75];
-  return { panel, spec: { ...fx, ring: pad(on), offRing: pad(off) } };
+  const spec = { ...fx, ring: pad(on), offRing: pad(off) };
+  if (fx.kind === 'suction') {
+    // Recirculation through the two grilles near the top of the column.
+    spec.returns = [];
+    for (const [key, sign] of [['livingVent', 1], ['balconyVent', -1]]) {
+      const [vent] = group(groups, key);
+      if (!vent?.isMesh) continue;
+      const [x0, x1, y0, y1, low, high] = sourceBounds(root, vent);
+      spec.returns.push({ at: [(x0 + x1) / 2, (sign > 0 ? y1 : y0) + sign * 5, (low + high) / 2], sign });
+    }
+  }
+  return { panel, spec };
 }
 
 export function fitR190j(T, resolved, splitTriangles) {
@@ -463,7 +476,7 @@ export function fitR190j(T, resolved, splitTriangles) {
   }
 
   // The source is already open. Rebuild the outlet in its own closed frame.
-  // Daiseikai 8, SVM-14016 §8 and p.107: one horizontal louver, internal fan.
+  // Owner photo and closed view: two full-width leaves meet along the underside.
   // Hinge depth, ribs and operating angle are display estimates.
   const indoor = get(25028);
   const outlet = indoor?.children[4];
@@ -495,22 +508,34 @@ export function fitR190j(T, resolved, splitTriangles) {
       profile(a - 10, a, -span + 4, -2, -18, 5),
       profile(b, b + 10, -span + 4, -2, -18, 5),
     ], outlet.material);
-    const blade = piece(outlet, profile(a, b, -span + 4, -2, -18, -15), outlet.material);
+    const seam = (-span + 4 - 2) / 2;
+    const sweep = Math.PI / 3;
+    const frontLeaf = piece(outlet, profile(a, b, -span + 4, seam, -18, -15), outlet.material);
+    const rearLeaf = piece(outlet, profile(a, b, seam, -2, -18, -15), outlet.material);
     const brace = [profile(a + 5, b - 5, -span + 17, -span + 20, -8, -6)];
     for (let k = 0; k <= 10; k++) {
       const x = a + 7 + k * (b - a - 14) / 10;
       brace.push(profile(x - 1, x + 1, -span + 16, -span + 21, -15, -8));
     }
-    batch(blade, brace, blade.material);
-    const pivot = new T.Vector3(0, -2, -18).applyAxisAngle(new T.Vector3(...X), slope);
-    const m = local(outlet).multiply(new T.Matrix4().makeTranslation(0, rear + pivot.y, z + pivot.z));
-    const inverse = m.clone().invert();
-    vanes.push((t) => {
-      if (t <= 0) blade.matrix.identity();
-      else blade.matrix.copy(m).multiply(new T.Matrix4().makeRotationX(Math.min(t, 1) * Math.PI / 3)).multiply(inverse);
-      blade.matrix.decompose(blade.position, blade.quaternion, blade.scale);
-      blade.updateMatrixWorld(true);
-    });
+    batch(frontLeaf, brace, frontLeaf.material);
+    const shaft = u => new T.Vector3(0, u, -18).applyAxisAngle(new T.Vector3(...X), slope)
+      .add(new T.Vector3(0, rear, z));
+    for (const [blade, u] of [[frontLeaf, seam], [rearLeaf, -2]]) {
+      const m = local(outlet).multiply(new T.Matrix4().makeTranslation(shaft(u)));
+      const inverse = m.clone().invert();
+      vanes.push((t) => {
+        if (t <= 0) blade.matrix.identity();
+        else blade.matrix.copy(m).multiply(new T.Matrix4().makeRotationX(Math.min(t, 1) * sweep)).multiply(inverse);
+        blade.matrix.decompose(blade.position, blade.quaternion, blade.scale);
+        blade.updateMatrixWorld(true);
+      });
+    }
+    const air = resolved.effects.find(({ spec }) => spec.key === 'ilp');
+    if (air) {
+      // Start between the two blades and follow their open tangent.
+      const mid = shaft(seam).lerp(shaft(-2), .5);
+      air.spec = { ...air.spec, pitch: slope + sweep, emitter: { x: [a,b], y: mid.y, z: mid.z } };
+    }
   }
   function handle(key, fraction) {
     for (const turn of grips.get(key) ?? []) turn(Math.min(1, Math.max(0, fraction * 3)));

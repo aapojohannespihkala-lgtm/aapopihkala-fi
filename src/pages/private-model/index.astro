@@ -2427,6 +2427,7 @@ const title = 'Private 3D viewer';
         type PointMeasurePoint,
       } from '../../scripts/privateModelPointMeasure';
       import {
+        hasVisibleEdgeMaterial,
         isEdgeMeshCandidate,
         isSemanticViewerLine,
         isTreeVisible,
@@ -3023,7 +3024,16 @@ const title = 'Private 3D viewer';
         if (Math.abs(box.min.x - 6.374) > 0.02 || Math.abs(box.max.x - 12.699) > 0.02) return null;
         return [new THREE.Plane(new THREE.Vector3(1, 0, 0), -6.5), new THREE.Plane(new THREE.Vector3(0, -1, 0), 5.24)];
       };
-      const deskDFocus = createDFocusGhost(0.1, { hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint, faintRegion: dcNeighbourMassRegion });
+      const facadeFinishes = [
+        'C80R2_V12_D1F_SOUTH_TERRACE_WHITE_VERTICAL_SIDING_', 'C80R2_D1F_TERRACE_WEST_WALL_WHITE_BRICK_PHOTO_FACE',
+        'C80R2_WEST_FACADE_BRICK_VENEER_1F_OUTWARD_NORMALS_', 'C80R2_WEST_BRICK_PIER_2F_OUTWARD_NORMALS_',
+        'HJ2_D1F_NORTH_FACADE_WHITE_VERTICAL_BOARDS_SOURCE_', 'R117_NORTH_2F_UNIFIED_SKIN_BAND_',
+      ];
+      const deskDFocus = createDFocusGhost(0.1, {
+        hideObject: isDeskReviewAid, storeyFaint: isDeskStoreyFaint, faintRegion: dcNeighbourMassRegion,
+        isFinish: mesh => layersLoadedSha === C80_R190J_SOURCE.glbSha256 &&
+          facadeFinishes.some(name => mesh.name.startsWith(name) || mesh.parent?.name.startsWith(name)),
+      });
       const status = document.querySelector<HTMLElement>('#viewer-status');
       const toolbarMenus = Array.from(document.querySelectorAll<HTMLDetailsElement>('.toolbar-menu'));
       const { closeToolbarMenus } = setupPrivateModelToolbarMenus(toolbarMenus);
@@ -4891,6 +4901,14 @@ const title = 'Private 3D viewer';
       };
 
       const motionEdges = createMotionEdges(THREE, scene, makeEdgeMaterial, VIEWER_EDGE_CREASE_DEGREES);
+      // Split cladding stays out of the uncut worker overlay. Pack only the
+      // kept faces' outlines in one cached buffer with the same focus planes.
+      const finishEdges = createMotionEdges(THREE, scene, (depthTest: boolean) => {
+        const mat = makeEdgeMaterial(depthTest);
+        const source = deskDFocus.finishes[0].material;
+        mat.clippingPlanes = (Array.isArray(source) ? source[0] : source).clippingPlanes;
+        return mat;
+      }, VIEWER_EDGE_CREASE_DEGREES, 'D_FACADE_EDGES');
       let movingOwners: (root: any) => any[] = () => [];
       let splitOverlay = false;
       const unifiedEdgeMemo = createUnifiedEdgeMemo(6);
@@ -5067,6 +5085,9 @@ const title = 'Private 3D viewer';
         canvas.dataset.edgeTJunctionSuppressedCount = '0';
         const depthTest = edgeMode === 'visible';
 
+        const finishes = !root || edgeMode === 'none' ? [] :
+          deskDFocus.finishes.filter(mesh => isTreeVisible(mesh, modelRoot) && hasVisibleEdgeMaterial(mesh));
+        finishEdges.bind(finishes, finishes, depthTest);
         const fixed = motionEdges.bind(meshes, owners, depthTest);
         canvas.dataset.motionEdgeSegments = String(motionEdges.segments);
         if (edgeMode === 'object') {
@@ -15425,6 +15446,7 @@ const title = 'Private 3D viewer';
         }
         resetRingMotion();
         motionEdges.clear();
+        finishEdges.clear();
         dDoorPoses?.dispose();
         dDoorPoses = null;
         delete canvas.dataset.dDoorPoses;
@@ -16565,7 +16587,11 @@ const title = 'Private 3D viewer';
         deskDoorNote.className = 'desk-preset-grid-note';
         deskDoorNote.setAttribute('aria-live', 'polite');
         const setDeskDoorPose = (mode: 'model' | 'closed' | 'open' | 'storage') => {
-          if (dDoorPoses?.doorKeys.some((k: string) => ringAnimating.has(k))) return;
+          if (dDoorPoses?.doorKeys.some((k: string) => ringAnimating.has(k)) || ringAnimating.has('pyykinpesukone')) return;
+          if ((mode === 'open' || mode === 'storage') && dDoorPoses?.door('sauna') && dInteractions?.part('pyykinpesukone')) {
+            dInteractionState.set('pyykinpesukone', 0);
+            dInteractions.set('pyykinpesukone', 0);
+          }
           dDoorPoseMode = mode;
           dDoorTurns.clear();
           if (dDoorPoses) {
@@ -17077,6 +17103,40 @@ const title = 'Private 3D viewer';
         }
         return new THREE.Vector3(hinge.x + (far.x - hinge.x) * 0.9, box.min.y + 1.0, hinge.z + (far.z - hinge.z) * 0.9);
       };
+      // These sweeps intersect. Reserve the destination immediately (including
+      // across layer rebinds), but finish the closing stroke before opening.
+      const clearSwing = (key: 'sauna' | 'pyykinpesukone') => {
+        const washer = 'pyykinpesukone';
+        const door = dDoorPoses?.door('sauna');
+        if (!door || !dInteractions?.part(washer)) return;
+        if (key === 'sauna') {
+          const from = dInteractionState.get(washer) ?? 0;
+          if (!from) return;
+          motionTargets.set(washer, 0);
+          return (u: number) => {
+            const t = from * (1 - u);
+            dInteractionState.set(washer, t);
+            dInteractions?.set(washer, dInteractionEase(t));
+            if (u === 1) motionTargets.delete(washer);
+          };
+        }
+        const from = dDoorTurns.get('sauna') ?? dDoorPoseDelta(door.spec, dDoorPoseMode);
+        const closed = dDoorPoseDelta(door.spec, 'closed');
+        if (from === closed) return;
+        dDoorTurns.set('sauna', closed);
+        return (u: number) => dDoorPoses?.turnDoor('sauna', dDoorHandleTurn(from, closed, u));
+      };
+      const swingProgress = (close?: (u: number) => unknown) => {
+        const delay = close ? 1 : 0;
+        return (elapsed: number) => {
+          const u = elapsed / D_DOOR_HANDLE_TRIAL.durationMs;
+          if (close) {
+            close(Math.min(1, u));
+            if (u >= 1) close = undefined;
+          }
+          return Math.max(0, Math.min(1, u - delay));
+        };
+      };
       const turnRings = (presentation: () => ReturnType<typeof createDDoorPosePresentation> | null, turns: Map<string, number>, mode: () => string, kind: string) => {
         const list: InteractionRing[] = [];
         for (const key of presentation()?.doorKeys ?? []) {
@@ -17119,13 +17179,15 @@ const title = 'Private 3D viewer';
                 }
               }
               if (moves.some(([k]) => ringAnimating.has(k))) return;
+              if (key === 'sauna' && ringAnimating.has('pyykinpesukone')) return;
+              const progress = swingProgress(opening && key === 'sauna' ? clearSwing(key) : undefined);
               const epoch = motionEpoch;
               let start: number | undefined;
               for (const [k, , , end] of moves) { ringAnimating.add(k); turns.set(k, end); }
               const step = (now: number) => {
                 if (epoch !== motionEpoch || p !== presentation()) return;
                 start ??= now;
-                const t = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
+                const t = progress(now - start);
                 for (const [k, , a, b] of moves) {
                   const angle = dDoorHandleTurn(a,b,t);
                   p.turnDoor(k,angle);
@@ -17171,7 +17233,9 @@ const title = 'Private 3D viewer';
             point: () => dInteractions?.ringWorld(key, dInteractionEase(dInteractionState.get(key) ?? 0)) ?? null,
             act: () => {
               if (!dInteractions || ringAnimating.has(key)) return;
+              if (key === 'pyykinpesukone' && ringAnimating.has('sauna')) return;
               const from = dInteractionState.get(key) ?? 0, to = from > 0.5 ? 0 : 1;
+              const progress = swingProgress(to && key === 'pyykinpesukone' ? clearSwing(key) : undefined);
               const epoch = motionEpoch;
               let start: number | undefined;
               ringAnimating.add(key);
@@ -17179,7 +17243,7 @@ const title = 'Private 3D viewer';
               const step = (now: number) => {
                 if (epoch !== motionEpoch) return;
                 start ??= now;
-                const u = Math.min(1, (now - start) / D_DOOR_HANDLE_TRIAL.durationMs);
+                const u = progress(now - start);
                 const t = from + (to - from) * u;
                 dInteractionState.set(key, t);
                 dInteractions?.set(key, dInteractionEase(t));
